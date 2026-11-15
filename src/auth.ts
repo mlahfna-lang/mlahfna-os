@@ -1,7 +1,21 @@
 import NextAuth from "next-auth";
 import Credentials from "next-auth/providers/credentials";
 import bcrypt from "bcryptjs";
+import { z } from "zod";
 import { prisma } from "@/lib/prisma";
+
+const CredentialsSchema = z.object({
+  email: z
+    .string()
+    .trim()
+    .toLowerCase()
+    .email("Format d'email invalide")
+    .max(255, "Email trop long"),
+  password: z
+    .string()
+    .min(8, "Mot de passe trop court")
+    .max(128, "Mot de passe trop long"),
+});
 
 export const { handlers, auth, signIn, signOut } = NextAuth({
   session: {
@@ -18,16 +32,16 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         email: { label: "Email", type: "email", placeholder: "admin@mlahfna.ma" },
         password: { label: "Mot de passe", type: "password" },
       },
-      async authorize(credentials) {
-        const email = credentials?.email as string | undefined;
-        const password = credentials?.password as string | undefined;
-
-        if (!email || !password) {
+      async authorize(rawCredentials) {
+        const parsed = CredentialsSchema.safeParse(rawCredentials);
+        if (!parsed.success) {
           return null;
         }
 
+        const { email, password } = parsed.data;
+
         const user = await prisma.user.findUnique({
-          where: { email: email.toLowerCase().trim() },
+          where: { email },
           include: {
             role: {
               include: {
@@ -38,7 +52,21 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
           },
         });
 
-        if (!user || !user.isActive) {
+        if (!user) {
+          return null;
+        }
+
+        if (!user.isActive) {
+          await prisma.auditLog.create({
+            data: {
+              action: "AUTH_LOGIN_BLOCKED_INACTIVE",
+              entity: "User",
+              entityId: user.id,
+              userId: user.id,
+              companyId: user.companyId,
+              details: { email: user.email, reason: "ACCOUNT_INACTIVE" },
+            },
+          });
           return null;
         }
 
@@ -57,7 +85,6 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
           return null;
         }
 
-        // Update lastLoginAt & record AuditLog
         await prisma.$transaction([
           prisma.user.update({
             where: { id: user.id },
@@ -104,9 +131,11 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
     },
     async session({ session, token }) {
       if (session.user) {
-        session.user.id = token.id as string;
-        session.user.role = token.role as string;
-        session.user.permissions = (token.permissions as string[]) ?? [];
+        session.user.id = (token.id as string) ?? "";
+        session.user.role = (token.role as string) ?? "VIEWER";
+        session.user.permissions = Array.isArray(token.permissions)
+          ? (token.permissions as string[])
+          : [];
         session.user.companyId = (token.companyId as string | null) ?? null;
         session.user.companyName = (token.companyName as string | null) ?? null;
       }
