@@ -1,0 +1,81 @@
+import type { PermissionCode } from "@/lib/rbac";
+
+export interface NavItem {
+  id: string;
+  href: string;
+  labelAr: string;
+  labelFr: string;
+  badge?: string;
+  section: "core" | "operations" | "finance" | "governance";
+  requiredPermission?: PermissionCode;
+}
+
+export const ERP_NAVIGATION: readonly NavItem[] = [
+  {
+    id: "dashboard",
+    href: "/",
+    labelAr: "لوحة القيادة",
+    labelFr: "Tableau de bord",
+    section: "core",
+  },
+  {
+    id: "products",
+    href: "/products",
+    labelAr: "المنتجات والكتالوج",
+    labelFr: "Produits & Catalogue",
+    badge: "CRUD",
+    section: "operations",
+    requiredPermission: "companies:read",
+  },
+  {
+    id: "inventory",
+    href: "/inventory",
+    labelAr: "المخزون والمستودعات",
+    labelFr: "Stock & Entrepôts",
+    section: "operations",
+    requiredPermission: "companies:read",
+  },
+  {
+    id: "pos",
+    href: "/pos",
+    labelAr: "نقطة البيع (POS)",
+    labelFr: "Caisse & POS",
+    section: "operations",
+    requiredPermission: "accounting:write",
+  },
+  {
+    id: "accounting",
+    href: "/accounting",
+    labelAr: "المحاسبة العامة (CGNC)",
+    labelFr: "Comptabilité CGNC",
+    badge: "CGNC",
+    section: "finance",
+    requiredPermission: "accounting:read",
+  },
+  {
+    id: "invoicing",
+    href: "/invoicing",
+    labelAr: "الفوترة والضرائب (TVA)",
+    labelFr: "Facturation & TVA",
+    section: "finance",
+    requiredPermission: "accounting:read",
+  },
+  {
+    id: "audit",
+    href: "/audit",
+    labelAr: "سجل المراجعة والأمان",
+    labelFr: "Journal d'Audit & Sécurité",
+    section: "governance",
+    requiredPermission: "audit:read",
+  },
+] as const;
+
+export const SECTION_LABELS: Record<
+  NavItem["section"],
+  { ar: string; fr: string }
+> = {
+  core: { ar: "الرئيسية", fr: "Principal" },
+  operations: { ar: "العمليات التجارية", fr: "Opérations" },
+  finance: { ar: "المالية والمحاسبة المغربية", fr: "Finance & Fiscalité" },
+  governance: { ar: "الحوكمة والأمان", fr: "Gouvernance & Sécurité" },
+};

@@ -1,5 +1,6 @@
 import "dotenv/config";
 import bcrypt from "bcryptjs";
+import { z } from "zod";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient, AccountType, BalanceSide } from "../src/generated/prisma/client";
 
@@ -10,15 +11,16 @@ const connectionString =
 const adapter = new PrismaPg({ connectionString });
 const prisma = new PrismaClient({ adapter });
 
-interface CgncSeedItem {
-  code: string;
-  name: string;
-  nameAr?: string;
-  classNumber: number;
-  type: AccountType;
-  normalBalance: BalanceSide;
-  isSummary?: boolean;
-}
+export const CgncSeedItemSchema = z.object({
+  code: z.string().regex(/^[1-8][0-9]{0,4}$/),
+  name: z.string().min(2),
+  nameAr: z.string().optional(),
+  classNumber: z.number().int().min(1).max(8),
+  type: z.nativeEnum(AccountType),
+  normalBalance: z.nativeEnum(BalanceSide),
+  isSummary: z.boolean().optional(),
+});
+export type CgncSeedItem = z.infer<typeof CgncSeedItemSchema>;
 
 const MOROCCAN_CGNC_ACCOUNTS: CgncSeedItem[] = [
   // ============================================================================
