@@ -15,6 +15,7 @@ import {
   ChevronRight,
   Building2,
   Languages,
+  QrCode,
   X,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -55,6 +56,7 @@ const ICON_MAP: Record<string, React.ComponentType<{ className?: string }>> = {
   dashboard: LayoutDashboard,
   products: Package,
   inventory: Boxes,
+  labels: QrCode,
   pos: ShoppingCart,
   accounting: BookOpen,
   invoicing: FileText,
