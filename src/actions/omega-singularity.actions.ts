@@ -976,6 +976,7 @@ export async function generateMoroccanPayrollSlipAction(
     cnssEmployerMad: number;
     irTaxMad: number;
     netSalaryMad: number;
+    cgncJournalRef: string;
   }>
 > {
   try {
@@ -1018,6 +1019,7 @@ export async function generateMoroccanPayrollSlipAction(
     });
 
     const slipCode = `PAIE-2026-${Date.now().toString().slice(-5)}`;
+    const cgncJournalRef = `OD-PAIE-${slipCode}`;
     await prisma.payrollSlip.create({
       data: {
         slipCode,
@@ -1030,11 +1032,12 @@ export async function generateMoroccanPayrollSlipAction(
         taxableNetMad: calc.taxableNetMonthlyMad,
         irTaxMad: calc.irTaxMad,
         netPayableMad: calc.netSalaryMad,
-        cgncJournalRef: `OD-PAIE-${slipCode}`,
+        cgncJournalRef,
       },
     });
 
     revalidatePath("/singularity");
+    revalidatePath("/hr");
     return {
       success: true,
       data: {
@@ -1043,6 +1046,7 @@ export async function generateMoroccanPayrollSlipAction(
         cnssEmployerMad: calc.cnssEmployerMad,
         irTaxMad: calc.irTaxMad,
         netSalaryMad: calc.netSalaryMad,
+        cgncJournalRef,
       },
     };
   } catch {

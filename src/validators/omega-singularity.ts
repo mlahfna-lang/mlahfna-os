@@ -601,6 +601,13 @@ export function calculateMoroccanPayroll(params: {
   };
 }
 
+export function computeMoroccanPayrollBreakdown(
+  grossSalaryMad: number,
+  familyDependents = 0
+): MoroccanPayrollComputation {
+  return calculateMoroccanPayroll({ grossSalaryMad, familyDependents });
+}
+
 // ============================================================================
 // PILLAR 10: SYSTEM ADMIN & BLOCKCHAIN TAMPER-PROOF AUDIT
 // ============================================================================

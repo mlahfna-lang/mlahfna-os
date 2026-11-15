@@ -17,6 +17,13 @@ import {
   Languages,
   QrCode,
   X,
+  Sparkles,
+  Printer,
+  MessageSquare,
+  Truck,
+  Users,
+  ShieldAlert,
+  Lock,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
@@ -54,13 +61,20 @@ export interface SidebarProps {
 
 const ICON_MAP: Record<string, React.ComponentType<{ className?: string }>> = {
   dashboard: LayoutDashboard,
+  singularity: Sparkles,
+  security: Lock,
   products: Package,
   inventory: Boxes,
-  labels: QrCode,
+  traceability: QrCode,
+  labels: Printer,
   pos: ShoppingCart,
+  omnichannel: MessageSquare,
+  logistics: Truck,
   accounting: BookOpen,
   invoicing: FileText,
+  hr: Users,
   audit: ShieldCheck,
+  anomalies: ShieldAlert,
 };
 
 export function Sidebar({
