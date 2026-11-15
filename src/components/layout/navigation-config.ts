@@ -77,6 +77,15 @@ export const ERP_NAVIGATION: readonly NavItem[] = [
     section: "governance",
     requiredPermission: "audit:read",
   },
+  {
+    id: "anomalies",
+    href: "/audit/anomalies",
+    labelAr: "مكافحة الاحتيال والذكاء الخارق",
+    labelFr: "Wicked Logic & Red Team AI",
+    badge: "WICKED",
+    section: "governance",
+    requiredPermission: "audit:read",
+  },
 ] as const;
 
 export const SECTION_LABELS: Record<

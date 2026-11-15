@@ -69,6 +69,17 @@ enum ReturnStatus {
   REJECTED
 }
 
+enum LabelType {
+  CARTON
+  ITEM
+}
+
+enum LabelStatus {
+  UNASSIGNED
+  ASSIGNED
+  VOIDED
+}
+
 model Company {
   id        String   @id @default(cuid())
   code      String   @unique
@@ -98,6 +109,11 @@ model Company {
   productionLines     ProductionLine[]
   manufacturingOrders ManufacturingOrder[]
   iotDevices          IoTDevice[]
+  labels              Label[]
+  brands              Brand[]
+  containers          ShippingContainer[]
+  journalEntries      JournalEntry[]
+  taxInvoices         TaxInvoiceDgi[]
 
   @@index([code])
 }
@@ -145,16 +161,20 @@ model User {
   isActive     Boolean   @default(true)
   lastLoginAt  DateTime?
   companyId    String?
+  branchId     String?
   roleId       String
   createdAt    DateTime  @default(now())
   updatedAt    DateTime  @updatedAt
 
-  company      Company?   @relation(fields: [companyId], references: [id], onDelete: SetNull)
-  role         Role       @relation(fields: [roleId], references: [id], onDelete: Restrict)
-  auditLogs    AuditLog[]
+  company             Company?             @relation(fields: [companyId], references: [id], onDelete: SetNull)
+  branch              Branch?              @relation(fields: [branchId], references: [id], onDelete: SetNull)
+  role                Role                 @relation(fields: [roleId], references: [id], onDelete: Restrict)
+  auditLogs           AuditLog[]
+  webAuthnCredentials WebAuthnCredential[]
 
   @@index([email])
   @@index([companyId])
+  @@index([branchId])
   @@index([roleId])
 }
 
@@ -252,6 +272,7 @@ model RawMaterial {
   supplier        Supplier         @relation(fields: [supplierId], references: [id], onDelete: Restrict)
   company         Company?         @relation(fields: [companyId], references: [id], onDelete: SetNull)
   batches         BatchNumber[]
+  labels          Label[]
 
   @@index([sku])
   @@index([category])
@@ -286,6 +307,7 @@ model BatchNumber {
   warranties          Warranty[]
   clientFeedbacks     ClientFeedback[]
   returnRequests      ReturnRequest[]
+  labels              Label[]
 
   @@index([batchCode])
   @@index([currentStage])
@@ -352,6 +374,7 @@ model ManufacturingOrder {
   productionLine   ProductionLine      @relation(fields: [productionLineId], references: [id], onDelete: Restrict)
   company          Company?            @relation(fields: [companyId], references: [id], onDelete: SetNull)
   qualityChecks    QualityCheck[]
+  labels           Label[]
 
   @@index([orderCode])
   @@index([status])
@@ -471,3 +494,787 @@ model ReturnRequest {
   @@index([batchId])
   @@index([status])
 }
+
+// ============================================================================
+// PHASE 8: WICKED LOGIC — PREDICTIVE AI, DYNAMIC PRICING, ANTI-FRAUD & DUAL AUTH
+// ============================================================================
+
+enum MoroccanSeason {
+  REGULAR
+  RAMADAN
+  EID_AL_FITR
+  EID_AL_ADHA
+  SUMMER
+}
+
+enum BranchOrderStatus {
+  DRAFT
+  SENT_TO_CENTRAL_WAREHOUSE
+  APPROVED
+  FULFILLED
+  CANCELLED
+}
+
+enum PurchaseOrderStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+enum AnomalyType {
+  CASHIER_RETURN_SPIKE
+  MASSIVE_CASH_DIFFERENCE
+  UNJUSTIFIED_STOCK_ADJUSTMENT
+}
+
+enum AnomalySeverity {
+  HIGH
+  CRITICAL
+}
+
+enum DualAuthStatus {
+  PENDING_DUAL_AUTH
+  EXECUTED
+  REJECTED
+}
+
+enum DualAuthActionType {
+  DESTROY_STOCK
+  EDIT_CLOSED_INVOICE
+}
+
+model Branch {
+  id           String   @id @default(cuid())
+  code         String   @unique
+  name         String
+  city         String
+  managerName  String
+  managerPhone String?
+  isActive     Boolean  @default(true)
+  companyId    String?
+  brandId      String?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  brand            Brand?            @relation(fields: [brandId], references: [id], onDelete: SetNull)
+  users            User[]
+  posDevices       PosDevice[]
+  stockLevels      StockLevel[]
+  sales            BranchSale[]
+  branchOrders     BranchOrder[]
+  posSessions      PosSession[]
+  stockAdjustments StockAdjustment[]
+  employees        Employee[]
+
+  @@index([code])
+  @@index([city])
+  @@index([brandId])
+}
+
+model Product {
+  id                      String    @id @default(cuid())
+  sku                     String    @unique
+  name                    String
+  nameAr                  String
+  category                String    @default("MLAHFNA_LUXE")
+  basePosPriceMad         Float
+  currentPosPriceMad      Float
+  discountPct             Float     @default(0)
+  isDynamicDiscountActive Boolean   @default(false)
+  highStockThreshold      Int       @default(100)
+  lowStockThreshold       Int       @default(25)
+  lastSoldAt              DateTime?
+  cgncAccountCode         String    @default("7111")
+  isActive                Boolean   @default(true)
+  createdAt               DateTime  @default(now())
+  updatedAt               DateTime  @updatedAt
+
+  stockLevels      StockLevel[]
+  sales            BranchSale[]
+  branchOrders     BranchOrder[]
+  stockAdjustments StockAdjustment[]
+  labels           Label[]
+
+  @@index([sku])
+  @@index([isDynamicDiscountActive])
+}
+
+model StockLevel {
+  id               String    @id @default(cuid())
+  productId        String
+  branchId         String
+  quantity         Int       @default(0)
+  dailyVelocity    Float     @default(5.0)
+  lastSoldAt       DateTime?
+  reorderThreshold Int       @default(30)
+  updatedAt        DateTime  @updatedAt
+
+  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+  branch  Branch  @relation(fields: [branchId], references: [id], onDelete: Cascade)
+
+  @@unique([productId, branchId])
+  @@index([branchId])
+  @@index([productId])
+}
+
+model BranchSale {
+  id             String         @id @default(cuid())
+  branchId       String
+  productId      String
+  quantity       Int
+  totalAmountMad Float
+  season         MoroccanSeason @default(REGULAR)
+  soldAt         DateTime       @default(now())
+
+  branch  Branch  @relation(fields: [branchId], references: [id], onDelete: Cascade)
+  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@index([branchId, soldAt])
+  @@index([productId, soldAt])
+  @@index([soldAt])
+}
+
+model BranchOrder {
+  id                 String            @id @default(cuid())
+  orderCode          String            @unique
+  branchId           String
+  productId          String
+  requestedQty       Int
+  daysUntilStockout  Int
+  seasonContext      MoroccanSeason    @default(REGULAR)
+  seasonMultiplier   Float             @default(1.0)
+  status             BranchOrderStatus @default(DRAFT)
+  darijaAlertMessage String
+  createdAt          DateTime          @default(now())
+  updatedAt          DateTime          @updatedAt
+
+  branch  Branch  @relation(fields: [branchId], references: [id], onDelete: Cascade)
+  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@index([branchId, status])
+  @@index([productId])
+}
+
+model PurchaseOrder {
+  id             String              @id @default(cuid())
+  poNumber       String              @unique
+  supplierName   String
+  description    String
+  totalAmountMad Float
+  status         PurchaseOrderStatus @default(PENDING)
+  approvedBy     String?
+  approvedVia    String?
+  approvedAt     DateTime?
+  createdAt      DateTime            @default(now())
+  updatedAt      DateTime            @updatedAt
+
+  @@index([poNumber])
+  @@index([status])
+}
+
+model WhatsAppWebhookLog {
+  id              String   @id @default(cuid())
+  senderPhone     String
+  incomingMessage String
+  replyMessage    String
+  commandType     String
+  createdAt       DateTime @default(now())
+
+  @@index([createdAt])
+}
+
+model PosSession {
+  id                String   @id @default(cuid())
+  sessionCode       String   @unique
+  branchId          String
+  cashierCode       String
+  cashierName       String
+  totalTransactions Int      @default(0)
+  returnCount       Int      @default(0)
+  returnRatePct     Float    @default(0)
+  expectedCashMad   Float    @default(0)
+  actualCashMad     Float    @default(0)
+  cashDifferenceMad Float    @default(0)
+  openedAt          DateTime @default(now())
+  closedAt          DateTime?
+
+  branch Branch @relation(fields: [branchId], references: [id], onDelete: Cascade)
+
+  @@index([branchId])
+  @@index([cashierCode])
+}
+
+model StockAdjustment {
+  id             String         @id @default(cuid())
+  adjustmentCode String         @unique
+  productId      String
+  branchId       String
+  quantityDelta  Int
+  reason         String?
+  performedBy    String
+  dualAuthStatus DualAuthStatus @default(EXECUTED)
+  createdAt      DateTime       @default(now())
+
+  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+  branch  Branch  @relation(fields: [branchId], references: [id], onDelete: Cascade)
+
+  @@index([branchId])
+  @@index([productId])
+}
+
+model FraudAnomaly {
+  id             String          @id @default(cuid())
+  anomalyCode    String          @unique
+  type           AnomalyType
+  severity       AnomalySeverity @default(CRITICAL)
+  subjectLabel   String
+  branchName     String
+  titleAr        String
+  titleFr        String
+  descriptionAr  String
+  descriptionFr  String
+  observedValue  Float
+  normalBaseline Float
+  unit           String
+  isAcknowledged Boolean         @default(false)
+  detectedAt     DateTime        @default(now())
+
+  @@index([type])
+  @@index([severity])
+  @@index([detectedAt])
+}
+
+model DualAuthRequest {
+  id              String             @id @default(cuid())
+  requestCode     String             @unique
+  actionType      DualAuthActionType
+  targetCode      String
+  targetTitle     String
+  reason          String
+  impactAmountMad Float              @default(0)
+  impactQty       Int                @default(0)
+  status          DualAuthStatus     @default(PENDING_DUAL_AUTH)
+  makerEmail      String
+  makerName       String
+  makerRole       String             @default("MANAGER")
+  checkerEmail    String?
+  checkerName     String?
+  checkerRole     String?
+  executedAt      DateTime?
+  createdAt       DateTime           @default(now())
+  updatedAt       DateTime           @updatedAt
+
+  @@index([status])
+  @@index([actionType])
+}
+
+// ============================================================================
+// PHASE 7.5: IN-HOUSE LABEL GENERATION & PDF/ZPL PRINTING ENGINE
+// ============================================================================
+
+model Label {
+  id                 String              @id @default(cuid())
+  code               String              @unique // e.g., ITM-2026-00001-8F4A2C or ITM-2026-00001
+  cryptoUuid         String              @unique // High-entropy cryptographic RFC 4122 UUID
+  serialNumber       String              // Sequential human-readable identifier e.g. ITM-2026-00001
+  type               LabelType           @default(ITEM)
+  status             LabelStatus         @default(UNASSIGNED)
+  qrPayload          String              @unique
+  barcodePayload     String              @unique
+  zplPayload         String?
+  sheetFormat        String              @default("AVERY_A4_3X8")
+  productName        String?
+  assignedProductId  String?
+  assignedBatchId    String?
+  assignedMaterialId String?
+  assignedOrderId    String?
+  assignedByActor    String?
+  assignedLocation   String?
+  assignedAt         DateTime?
+  printedAt          DateTime?
+  companyId          String?
+  createdAt          DateTime            @default(now())
+  updatedAt          DateTime            @updatedAt
+
+  assignedProduct    Product?            @relation(fields: [assignedProductId], references: [id], onDelete: SetNull)
+  assignedBatch      BatchNumber?        @relation(fields: [assignedBatchId], references: [id], onDelete: SetNull)
+  assignedMaterial   RawMaterial?        @relation(fields: [assignedMaterialId], references: [id], onDelete: SetNull)
+  assignedOrder      ManufacturingOrder? @relation(fields: [assignedOrderId], references: [id], onDelete: SetNull)
+  company            Company?            @relation(fields: [companyId], references: [id], onDelete: SetNull)
+
+  @@index([code])
+  @@index([serialNumber])
+  @@index([status, type])
+  @@index([assignedProductId])
+  @@index([assignedBatchId])
+  @@index([companyId])
+}
+
+// ============================================================================
+// OMEGA-SINGULARITY: THE 11 PILLARS ENTERPRISE DOMAIN SCHEMA
+// ============================================================================
+
+enum StockTransferStatus {
+  PENDING_MAKER
+  APPROVED_CHECKER
+  IN_TRANSIT
+  RECEIVED
+  REJECTED
+}
+
+enum PosPaymentMethod {
+  CASH
+  CMI_CARD
+  OFFLINE_QUEUE
+}
+
+enum OfflineQueueStatus {
+  QUEUED
+  PROCESSING
+  SYNCED
+  FAILED
+}
+
+enum CgncJournalCode {
+  ACH // Achats
+  VTE // Ventes
+  BNQ // Banque
+  CAI // Caisse
+  OD  // Opérations Diverses
+}
+
+enum DgiInvoiceStatus {
+  DRAFT
+  VALIDATED
+  DECLARED_DGI
+  CLOSED
+}
+
+enum OmnichannelSource {
+  WHATSAPP
+  SHOPIFY_ECOM
+  B2B_PORTAL
+}
+
+enum LogisticsTransportMode {
+  MARINE_TRAFFIC_VESSEL
+  TRACCAR_TRUCK
+  COLD_CHAIN_REEFER
+}
+
+// PILLAR 1: MULTI-TENANT CORE & ZERO-TRUST SECURITY (Company -> Brand -> Branch -> PosDevice)
+model Brand {
+  id          String   @id @default(cuid())
+  code        String   @unique
+  name        String
+  nameAr      String
+  segment     String   @default("HAUTE_COUTURE_SAHARIENNE")
+  companyId   String
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  company     Company  @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  branches    Branch[]
+
+  @@index([code])
+  @@index([companyId])
+}
+
+model PosDevice {
+  id                String   @id @default(cuid())
+  deviceCode        String   @unique
+  name              String
+  branchId          String
+  terminalSerial    String   @unique
+  ipAddress         String   @default("192.168.1.50")
+  printerModel      String   @default("EPSON_TM_T20III_ESCPOS")
+  cashDrawerEnabled Boolean  @default(true)
+  usbScannerPort    String   @default("/dev/hidraw0")
+  isOnline          Boolean  @default(true)
+  lastSyncAt        DateTime @default(now())
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  branch            Branch           @relation(fields: [branchId], references: [id], onDelete: Cascade)
+  transactions      PosTransaction[]
+  offlineJobs       OfflineSyncJob[]
+
+  @@index([deviceCode])
+  @@index([branchId])
+}
+
+model WebAuthnCredential {
+  id             String   @id @default(cuid())
+  credentialId   String   @unique
+  userId         String
+  publicKey      String
+  counter        Int      @default(0)
+  deviceLabel    String   @default("TouchID / FaceID Passkey")
+  transports     String   @default("internal,hybrid")
+  lastVerifiedAt DateTime @default(now())
+  createdAt      DateTime @default(now())
+
+  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model HoneypotTrapLog {
+  id              String   @id @default(cuid())
+  trapRoute       String
+  attackerIp      String
+  userAgent       String
+  payloadDigest   String
+  threatSeverity  String   @default("CRITICAL_ZERO_TRUST_BREACH")
+  autoBlocked     Boolean  @default(true)
+  triggeredAt     DateTime @default(now())
+
+  @@index([trapRoute])
+  @@index([triggeredAt])
+}
+
+// PILLAR 2: QUANTUM TRACEABILITY HIERARCHY (Container -> Carton -> Item)
+model ShippingContainer {
+  id              String      @id @default(cuid())
+  containerCode   String      @unique // e.g., MSKU-908412-6
+  sealNumber      String
+  vesselName      String      @default("CMA CGM TANGER MED EXPRESS")
+  imoNumber       String      @default("IMO-9839179")
+  originPort      String      @default("Ningbo-Zhoushan, China")
+  destinationPort String      @default("Tanger-Med Port, Morocco")
+  status          String      @default("IN_TRANSIT_MEDITERRANEAN")
+  latitude        Float       @default(35.8894)
+  longitude       Float       @default(-5.5028)
+  temperatureC    Float       @default(19.5)
+  humidityPct     Float       @default(44.0)
+  companyId       String?
+  createdAt       DateTime    @default(now())
+  updatedAt       DateTime    @updatedAt
+
+  company         Company?    @relation(fields: [companyId], references: [id], onDelete: SetNull)
+  cartons         CartonBox[]
+
+  @@index([containerCode])
+  @@index([status])
+}
+
+model CartonBox {
+  id              String            @id @default(cuid())
+  cartonCode      String            @unique // e.g., CTN-2026-0001
+  qrCode          String            @unique
+  containerId     String
+  batchCode       String
+  branchCode      String?
+  weightKg        Float             @default(18.5)
+  itemCapacity    Int               @default(25)
+  status          String            @default("SEALED_IN_CONTAINER")
+  scannedAt       DateTime          @default(now())
+
+  container       ShippingContainer @relation(fields: [containerId], references: [id], onDelete: Cascade)
+  items           TraceableItem[]
+
+  @@index([cartonCode])
+  @@index([containerId])
+}
+
+model TraceableItem {
+  id              String    @id @default(cuid())
+  serialCode      String    @unique // e.g., ITM-2026-00001
+  qrCode          String    @unique
+  cartonId        String
+  productSku      String
+  productName     String
+  originFactory   String    @default("Hangzhou Silk & Tadla Cotton Mill")
+  currentHolder   String    @default("Entrepôt Central Casablanca")
+  stage           String    @default("BOUND_TO_CARTON")
+  customerPhone   String?
+  soldAt          DateTime?
+  createdAt       DateTime  @default(now())
+
+  carton          CartonBox @relation(fields: [cartonId], references: [id], onDelete: Cascade)
+
+  @@index([serialCode])
+  @@index([cartonId])
+  @@index([productSku])
+}
+
+// PILLAR 3: INVENTORY & SUPPLY CHAIN (Strict Barcode Receiving & Dual-Approved Stock Transfers)
+model StockTransfer {
+  id                 String              @id @default(cuid())
+  transferCode       String              @unique
+  fromBranchCode     String
+  toBranchCode       String
+  productSku         String
+  productName        String
+  quantity           Int
+  status             StockTransferStatus @default(PENDING_MAKER)
+  makerEmail         String
+  checkerEmail       String?
+  receivedByEmail    String?
+  scannedBarcodes    String              @default("[]")
+  createdAt          DateTime            @default(now())
+  updatedAt          DateTime            @updatedAt
+
+  @@index([transferCode])
+  @@index([status])
+  @@index([fromBranchCode, toBranchCode])
+}
+
+model BranchReceiptScan {
+  id                String   @id @default(cuid())
+  orderCode         String
+  branchCode        String
+  scannedBarcode    String
+  expectedSku       String
+  isMatched         Boolean
+  rejectionReason   String?
+  scannedByEmail    String
+  scannedAt         DateTime @default(now())
+
+  @@index([orderCode])
+  @@index([branchCode])
+}
+
+// PILLAR 4: POS HARDWARE, CMI GATEWAY & BULLMQ OFFLINE SYNC
+model PosTransaction {
+  id                    String           @id @default(cuid())
+  receiptNumber         String           @unique
+  branchCode            String
+  posDeviceId           String
+  cashierEmail          String
+  subtotalHtMad         Float
+  tvaRatePct            Float            @default(20)
+  tvaAmountMad          Float
+  totalTtcMad           Float
+  paymentMethod         PosPaymentMethod @default(CMI_CARD)
+  cmiAuthCode           String?
+  cmiStan               String?
+  escPosHexCommand      String
+  cashDrawerKickCommand String           @default("1B700019FA")
+  isOfflineSynced       Boolean          @default(true)
+  idempotencyKey        String           @unique
+  createdAt             DateTime         @default(now())
+
+  posDevice             PosDevice        @relation(fields: [posDeviceId], references: [id], onDelete: Restrict)
+
+  @@index([branchCode, createdAt])
+  @@index([posDeviceId])
+}
+
+model OfflineSyncJob {
+  id             String             @id @default(cuid())
+  jobKey         String             @unique
+  posDeviceId    String
+  branchCode     String
+  bullMqQueue    String             @default("pos-offline-sync-queue")
+  payloadJson    String
+  status         OfflineQueueStatus @default(SYNCED)
+  retryCount     Int                @default(0)
+  syncedAt       DateTime           @default(now())
+  createdAt      DateTime           @default(now())
+
+  posDevice      PosDevice          @relation(fields: [posDeviceId], references: [id], onDelete: Cascade)
+
+  @@index([status])
+  @@index([posDeviceId])
+}
+
+// PILLAR 5: MOROCCAN FINANCE & ACCOUNTING (CGNC Classes 1-8, TVA 20/14/10/7/0, DGI SIMPL XML)
+model JournalEntry {
+  id             String          @id @default(cuid())
+  entryNumber    String          @unique
+  journalCode    CgncJournalCode @default(VTE)
+  entryDate      DateTime        @default(now())
+  description    String
+  referenceDoc   String
+  totalDebitMad  Float
+  totalCreditMad Float
+  isBalanced     Boolean         @default(true)
+  blockchainHash String
+  companyId      String?
+  createdAt      DateTime        @default(now())
+
+  company        Company?        @relation(fields: [companyId], references: [id], onDelete: SetNull)
+  lines          JournalLine[]
+
+  @@index([entryNumber])
+  @@index([journalCode, entryDate])
+}
+
+model JournalLine {
+  id             String       @id @default(cuid())
+  journalEntryId String
+  accountCode    String       // e.g., "3421" Clients, "7111" Ventes de marchandises, "4455" Etat TVA facturée
+  accountName    String
+  classNumber    Int
+  debitMad       Float        @default(0)
+  creditMad      Float        @default(0)
+  tvaRatePct     Float?
+
+  journalEntry   JournalEntry @relation(fields: [journalEntryId], references: [id], onDelete: Cascade)
+
+  @@index([journalEntryId])
+  @@index([accountCode])
+}
+
+model TaxInvoiceDgi {
+  id            String           @id @default(cuid())
+  invoiceNumber String           @unique
+  clientName    String
+  clientIce     String           // 15-digit Moroccan ICE
+  htAmountMad   Float
+  tvaRatePct    Float            @default(20) // 20, 14, 10, 7, or 0
+  tvaAmountMad  Float
+  ttcAmountMad  Float
+  dgiSimplXml   String           // Full DGI SIMPL-TVA XML payload
+  status        DgiInvoiceStatus @default(DECLARED_DGI)
+  companyId     String?
+  issuedAt      DateTime         @default(now())
+
+  company       Company?         @relation(fields: [companyId], references: [id], onDelete: SetNull)
+
+  @@index([invoiceNumber])
+  @@index([status])
+}
+
+// PILLAR 6: OMNICHANNEL COMMERCE (WhatsApp Orders & E-Commerce Store Sync)
+model OmnichannelOrder {
+  id             String            @id @default(cuid())
+  orderNumber    String            @unique
+  channel        OmnichannelSource @default(WHATSAPP)
+  customerName   String
+  customerPhone  String
+  branchCode     String
+  itemsSummary   String
+  totalTtcMad    Float
+  pdfReceiptHash String
+  ecomSyncStatus String            @default("SYNCED_REALTIME")
+  createdAt      DateTime          @default(now())
+
+  @@index([channel])
+  @@index([branchCode])
+}
+
+// PILLAR 8: IoT & LOGISTICS (MarineTraffic Vessel Tracking, Traccar Trucks & Cold Chain)
+model LogisticsTelemetry {
+  id                  String                 @id @default(cuid())
+  trackerCode         String                 @unique
+  transportMode       LogisticsTransportMode @default(MARINE_TRAFFIC_VESSEL)
+  vesselOrTruckLabel  String
+  routeOrigin         String
+  routeDestination    String
+  latitude            Float
+  longitude           Float
+  speedKnotsOrKmh     Float                  @default(18.4)
+  temperatureC        Float                  @default(18.0)
+  maxAllowedTempC     Float                  @default(24.0)
+  isColdChainBreached Boolean                @default(false)
+  recordedAt          DateTime               @default(now())
+
+  @@index([transportMode])
+  @@index([isColdChainBreached])
+}
+
+// PILLAR 9: HR & PAYROLL (Moroccan Labor Law, CNSS & IR Impôt sur le Revenu)
+model Employee {
+  id                    String        @id @default(cuid())
+  matricule             String        @unique
+  fullName              String
+  cin                   String        @unique
+  cnssNumber            String        @unique
+  roleTitle             String
+  branchId              String?
+  grossSalaryMad        Float
+  familyDependents      Int           @default(0)
+  cnssEmployeeMad       Float
+  cnssEmployerMad       Float
+  amoEmployeeMad        Float
+  irTaxMad              Float
+  netSalaryMad          Float
+  attendanceRatePct     Float         @default(99.2)
+  leaveBalanceDays      Float         @default(18.0)
+  performanceScore      Float         @default(95.0)
+  isActive              Boolean       @default(true)
+  hiredAt               DateTime      @default(now())
+
+  branch                Branch?       @relation(fields: [branchId], references: [id], onDelete: SetNull)
+  payrollSlips          PayrollSlip[]
+
+  @@index([matricule])
+  @@index([branchId])
+}
+
+model PayrollSlip {
+  id              String   @id @default(cuid())
+  slipCode        String   @unique
+  employeeId      String
+  periodMonth     String   // e.g., "2026-11"
+  grossMad        Float
+  cnssEmployeeMad Float
+  cnssEmployerMad Float
+  amoEmployeeMad  Float
+  taxableNetMad   Float
+  irTaxMad        Float
+  netPayableMad   Float
+  cgncJournalRef  String
+  generatedAt     DateTime @default(now())
+
+  employee        Employee @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+
+  @@index([employeeId, periodMonth])
+}
+
+// PILLAR 10: SYSTEM ADMIN, BLOCKCHAIN TAMPER-PROOF AUDIT & EXTERNAL API KEYS
+model BlockchainAuditBlock {
+  id                String   @id @default(cuid())
+  blockIndex        Int      @unique
+  mutationType      String
+  entityName        String
+  entityId          String
+  actorEmail        String
+  payloadHash       String
+  previousBlockHash String
+  blockHash         String   @unique
+  minedAt           DateTime @default(now())
+
+  @@index([blockIndex])
+  @@index([entityName])
+}
+
+model ExternalApiKey {
+  id          String    @id @default(cuid())
+  keyName     String
+  keyPrefix   String    @unique
+  keyHash     String    @unique
+  scopes      String    @default("pos:sync,ecom:webhook,dgi:simpl,traccar:iot")
+  webhookUrl  String
+  isActive    Boolean   @default(true)
+  lastUsedAt  DateTime?
+  createdAt   DateTime  @default(now())
+
+  @@index([keyPrefix])
+}
+
+// PILLAR 11: THE SINGULARITY (AI CO-CEO & GENERATIVE UI ENGINE)
+model SingularityBriefing {
+  id                         String   @id @default(cuid())
+  briefingCode               String   @unique
+  targetBranchCode           String
+  targetBranchName           String
+  salesDeltaPct              Float    // e.g., -15.0
+  targetProductSku           String
+  suggestedDiscountPct       Float    // e.g., 10.0
+  coCeoReportEn              String
+  coCeoReportAr              String
+  coCeoReportFr              String
+  whatsappSentToOwner        Boolean  @default(true)
+  generativeUiWidgetsPayload String   // JSON array of AI-generated dashboard widgets
+  generatedAt                DateTime @default(now())
+
+  @@index([targetBranchCode])
+  @@index([generatedAt])
+}
+
+
+
