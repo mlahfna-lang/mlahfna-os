@@ -1,0 +1,156 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum AccountType {
+  EQUITY_LIABILITY // Classe 1: Comptes de financement permanent
+  FIXED_ASSET      // Classe 2: Comptes d'actif immobilisé
+  INVENTORY        // Classe 3: Comptes d'actif circulant (hors trésorerie)
+  THIRD_PARTY      // Classe 4: Comptes de passif circulant (hors trésorerie)
+  TREASURY         // Classe 5: Comptes de trésorerie
+  EXPENSE          // Classe 6: Comptes de charges
+  REVENUE          // Classe 7: Comptes de produits
+  RESULT_SPECIAL   // Classe 8: Comptes de résultats
+}
+
+enum BalanceSide {
+  DEBIT
+  CREDIT
+}
+
+model Company {
+  id        String   @id @default(cuid())
+  code      String   @unique
+  name      String
+  legalForm String?  // e.g., SARL, SA, SAS
+  ice       String?  @unique // Identifiant Commun de l'Entreprise (15 digits)
+  ifNumber  String?  // Identifiant Fiscal (IF)
+  rc        String?  // Registre de Commerce (RC)
+  cnss      String?  // Numéro d'affiliation CNSS
+  patente   String?  // Taxe Professionnelle (Patente)
+  currency  String   @default("MAD")
+  email     String?
+  phone     String?
+  address   String?
+  city      String?
+  country   String   @default("MA")
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  users     User[]
+  accounts  Account[]
+  auditLogs AuditLog[]
+
+  @@index([code])
+}
+
+model Role {
+  id          String       @id @default(cuid())
+  code        String       @unique // e.g., SUPER_ADMIN, COMPANY_ADMIN, ACCOUNTANT, AUDITOR
+  name        String
+  description String?
+  isSystem    Boolean      @default(false)
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+
+  users       User[]
+  permissions Permission[]
+
+  @@index([code])
+}
+
+model Permission {
+  id          String   @id @default(cuid())
+  code        String   @unique // e.g., users:manage, companies:manage, accounting:write
+  name        String
+  module      String   // e.g., SYSTEM, COMPANIES, USERS, ROLES, ACCOUNTING, AUDIT
+  action      String   // e.g., CREATE, READ, UPDATE, DELETE, MANAGE
+  description String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  roles       Role[]
+
+  @@index([module])
+  @@index([code])
+}
+
+model User {
+  id           String    @id @default(cuid())
+  email        String    @unique
+  passwordHash String
+  name         String
+  firstName    String?
+  lastName     String?
+  phone        String?
+  avatarUrl    String?
+  isActive     Boolean   @default(true)
+  lastLoginAt  DateTime?
+  companyId    String?
+  roleId       String
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  company      Company?   @relation(fields: [companyId], references: [id], onDelete: SetNull)
+  role         Role       @relation(fields: [roleId], references: [id], onDelete: Restrict)
+  auditLogs    AuditLog[]
+
+  @@index([email])
+  @@index([companyId])
+  @@index([roleId])
+}
+
+model AuditLog {
+  id        String   @id @default(cuid())
+  action    String   // e.g., AUTH_LOGIN, USER_CREATE, SEED_INIT
+  entity    String   // e.g., User, Company, Role, Permission, Account
+  entityId  String?
+  details   Json?
+  ipAddress String?
+  userAgent String?
+  userId    String?
+  companyId String?
+  createdAt DateTime @default(now())
+
+  user      User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  company   Company? @relation(fields: [companyId], references: [id], onDelete: SetNull)
+
+  @@index([userId])
+  @@index([companyId])
+  @@index([entity, entityId])
+  @@index([createdAt])
+}
+
+// Moroccan Plan Comptable Général des Entreprises (CGNC)
+model Account {
+  id            String      @id @default(cuid())
+  code          String      // CGNC Account code (e.g., "1", "11", "111", "1111", "5141")
+  name          String      // Official French CGNC Account label
+  nameAr        String?     // Optional Arabic label
+  classNumber   Int         // 1 to 8 (Classe 1 .. Classe 8)
+  level         Int         // 1: Classe, 2: Rubrique, 3: Poste, 4: Compte, 5: Sous-compte
+  type          AccountType
+  normalBalance BalanceSide
+  isSummary     Boolean     @default(false)
+  isActive      Boolean     @default(true)
+  parentCode    String?
+  companyId     String?
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
+
+  company       Company?    @relation(fields: [companyId], references: [id], onDelete: Cascade)
+
+  @@unique([code, companyId])
+  @@index([code])
+  @@index([classNumber])
+  @@index([companyId])
+}
