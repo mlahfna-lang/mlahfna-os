@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { describe, it } from "vitest";
 import {
   CreateBatchInputSchema,
   AdvanceBatchStageInputSchema,
@@ -6,6 +7,12 @@ import {
   computeQuantumChainHash,
 } from "../traceability";
 import { emitQuantumEvent, getRecentQuantumEvents } from "../../lib/quantum-events";
+
+describe("Quantum Traceability TDD Suite", () => {
+  it("validates batch intake, chain hashing, GPS bounds, RMA returns, and event bus", () => {
+    runTraceabilitySuite();
+  });
+});
 
 function runTraceabilitySuite(): void {
   // 1. Validate CreateBatchInputSchema

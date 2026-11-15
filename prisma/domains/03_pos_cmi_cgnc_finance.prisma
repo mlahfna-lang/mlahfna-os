@@ -1,0 +1,9 @@
+// ============================================================================
+// DOMAIN 3: POS HARDWARE, CMI GATEWAY, CGNC FINANCE & DGI SIMPL (Pillar 4 & 5)
+// POS: ESC/POS Thermal Printer, Cash Drawer Kick, USB Barcode, CMI, BullMQ Sync
+// CGNC: Plan Comptable Marocain (Classes 1-8), TVA (20/14/10/7/0), DGI SIMPL XML
+// ============================================================================
+
+// Reference domain split for prisma/schema.prisma
+// Models: PosSession, PosTransaction, OfflineSyncJob, Account, JournalEntry,
+//         JournalLine, TaxInvoiceDgi

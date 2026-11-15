@@ -1,0 +1,12 @@
+// ============================================================================
+// DOMAIN 4: OMNICHANNEL, AI WICKED LOGIC, IoT, MOROCCAN HR & SINGULARITY (Pillars 6-11)
+// Omnichannel: WhatsApp Order Webhook, PDF Receipts, E-Commerce Store Sync
+// AI: Cashier Return Spike Fraud Detection, Ramadan/Eid Stock, Dynamic Pricing
+// IoT: MarineTraffic Vessel Tracking, Traccar Trucks, Cold Chain Monitoring
+// HR: Moroccan CNSS (Employee/Employer), AMO, IR (Impôt sur le Revenu)
+// Singularity: AI Co-CEO Daily Analysis, WhatsApp Executive Alerts & Generative UI
+// ============================================================================
+
+// Reference domain split for prisma/schema.prisma
+// Models: OmnichannelOrder, WhatsAppWebhookLog, FraudAnomaly, LogisticsTelemetry,
+//         Employee, PayrollSlip, SingularityBriefing

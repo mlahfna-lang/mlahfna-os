@@ -1,0 +1,10 @@
+// ============================================================================
+// DOMAIN 2: QUANTUM TRACEABILITY & SUPPLY CHAIN (Pillar 2 & Pillar 3)
+// Hierarchy: ShippingContainer -> CartonBox -> TraceableItem (Cotton to Customer)
+// Replenishment: BranchOrder -> Central Approval -> In Transit -> Barcode Scan
+// Transfers: StockTransfer with Maker-Checker Dual Approval
+// ============================================================================
+
+// Reference domain split for prisma/schema.prisma
+// Models: Supplier, RawMaterial, BatchNumber, ShippingContainer, CartonBox,
+//         TraceableItem, Label, BranchOrder, BranchReceiptScan, StockTransfer

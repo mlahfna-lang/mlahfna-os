@@ -1,0 +1,10 @@
+// ============================================================================
+// DOMAIN 1: MULTI-TENANT CORE & ZERO-TRUST SECURITY (Pillar 1 & Pillar 10)
+// Hierarchy: Company -> Brand -> Branch -> PosDevice
+// Security: Strict Branch RBAC, WebAuthn Biometrics, Maker-Checker, Honeypot
+// ============================================================================
+
+// Reference domain split for prisma/schema.prisma
+// Models: Company, Brand, Branch, PosDevice, Role, Permission, User,
+//         WebAuthnCredential, HoneypotTrapLog, DualAuthRequest,
+//         BlockchainAuditBlock, ExternalApiKey
