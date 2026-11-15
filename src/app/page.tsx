@@ -4,8 +4,6 @@ import { prisma } from "@/lib/prisma";
 import { DashboardShell, CgncClassSummary } from "@/components/dashboard/DashboardShell";
 import { DashboardSkeleton } from "@/components/dashboard/DashboardSkeleton";
 
-export const dynamic = "force-dynamic";
-
 const CGNC_CLASS_METADATA: Record<number, { labelFr: string; labelAr: string }> = {
   1: {
     labelFr: "Comptes de financement permanent",

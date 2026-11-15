@@ -2,25 +2,17 @@
 
 import { AuthError } from "next-auth";
 import { headers } from "next/headers";
-import { z } from "zod";
-import { signIn, signOut, LoginCredentialsSchema } from "@/auth";
+import { signIn, signOut } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { checkRateLimit } from "@/lib/rate-limiter";
 import { requireAuth, requirePermission, type AuthenticatedUser } from "@/lib/rbac";
 import { withResilience } from "@/lib/resilience";
 import { withSpan } from "@/lib/telemetry";
-
-export type ActionResult<T = void> =
-  | { success: true; data: T }
-  | { success: false; error: string; code?: string };
-
-export const AuditSnapshotSchema = z.object({
-  id: z.string(),
-  action: z.string(),
-  entity: z.string(),
-  createdAt: z.string(),
-});
-export type AuditSnapshot = z.infer<typeof AuditSnapshotSchema>;
+import {
+  LoginCredentialsSchema,
+  type ActionResult,
+  type AuditSnapshot,
+} from "@/validators/auth";
 
 async function resolveClientIp(): Promise<string> {
   try {

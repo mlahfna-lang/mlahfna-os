@@ -5,6 +5,7 @@ import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient, AccountType, BalanceSide } from "../src/generated/prisma/client";
 
 const connectionString =
+  process.env.DIRECT_URL ||
   process.env.DATABASE_URL ||
   "postgresql://mlahfna:mlahfna_secret@localhost:5432/mlahfna_db?schema=public";
 

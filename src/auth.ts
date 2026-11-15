@@ -1,25 +1,11 @@
 import NextAuth from "next-auth";
 import Credentials from "next-auth/providers/credentials";
 import bcrypt from "bcryptjs";
-import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { checkRateLimit } from "@/lib/rate-limiter";
 import { withResilience } from "@/lib/resilience";
 import { withSpan, logTelemetry } from "@/lib/telemetry";
-
-export const LoginCredentialsSchema = z.object({
-  email: z
-    .string()
-    .trim()
-    .toLowerCase()
-    .email("صيغة البريد الإلكتروني غير صحيحة / Format d'email invalide")
-    .max(254),
-  password: z
-    .string()
-    .min(8, "كلمة المرور يجب أن تتكون من 8 أحرف على الأقل / Mot de passe trop court")
-    .max(128),
-});
-export type LoginCredentials = z.infer<typeof LoginCredentialsSchema>;
+import { LoginCredentialsSchema } from "@/validators/auth";
 
 // Precomputed cost-12 bcrypt hash for constant-time timing-attack mitigation
 const DUMMY_BCRYPT_HASH =

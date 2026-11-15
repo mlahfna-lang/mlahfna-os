@@ -26,6 +26,49 @@ enum BalanceSide {
   CREDIT
 }
 
+enum MaterialCategory {
+  COTTON
+  YARN
+  CARTON
+  DYE
+  FABRIC
+}
+
+enum TraceabilityStage {
+  RAW_MATERIAL_INTAKE
+  SPINNING_WEAVING
+  QUALITY_ASSURANCE
+  PACKAGING_CARTON
+  WAREHOUSE_STORAGE
+  CONTAINER_TRANSIT
+  STORE_DELIVERY
+  CLIENT_HANDOVER
+  POST_SALE_RETURN
+}
+
+enum ManufacturingStatus {
+  PLANNED
+  IN_PRODUCTION
+  QUALITY_GATE
+  COMPLETED
+  HALTED
+}
+
+enum IoTDeviceType {
+  RFID_READER
+  MOISTURE_SENSOR
+  GPS_CONTAINER_TRACKER
+  THERMAL_CAMERA
+  LOOM_TELEMETRY
+}
+
+enum ReturnStatus {
+  REQUESTED
+  APPROVED_EXCHANGE
+  REFUNDED_CGNC
+  REJECTED
+}
+
 model Company {
   id        String   @id @default(cuid())
   code      String   @unique
@@ -46,9 +89,15 @@ model Company {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  users     User[]
-  accounts  Account[]
-  auditLogs AuditLog[]
+  users               User[]
+  accounts            Account[]
+  auditLogs           AuditLog[]
+  suppliers           Supplier[]
+  rawMaterials        RawMaterial[]
+  batches             BatchNumber[]
+  productionLines     ProductionLine[]
+  manufacturingOrders ManufacturingOrder[]
+  iotDevices          IoTDevice[]
 
   @@index([code])
 }
@@ -153,4 +202,272 @@ model Account {
   @@index([code])
   @@index([classNumber])
   @@index([companyId])
+}
+
+// ============================================================================
+// QUANTUM TRACEABILITY & END-TO-END SUPPLY CHAIN MODULE
+// ============================================================================
+
+model Supplier {
+  id               String   @id @default(cuid())
+  code             String   @unique
+  name             String
+  ice              String?
+  country          String   @default("MA")
+  city             String?
+  contactEmail     String?
+  esgScore         Float    @default(92.5)
+  reliabilityScore Float    @default(98.0)
+  cgncAccountCode  String   @default("4411") // Fournisseurs
+  isActive         Boolean  @default(true)
+  companyId        String?
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  company          Company?      @relation(fields: [companyId], references: [id], onDelete: SetNull)
+  rawMaterials     RawMaterial[]
+  batches          BatchNumber[]
+
+  @@index([code])
+  @@index([companyId])
+}
+
+model RawMaterial {
+  id              String           @id @default(cuid())
+  sku             String           @unique
+  name            String
+  nameAr          String?
+  category        MaterialCategory
+  unit            String           @default("KG")
+  moisturePct     Float?
+  micronaireIndex Float?
+  unitCostMad     Float            @default(0)
+  stockQuantity   Float            @default(0)
+  cgncAccountCode String           @default("3121") // Matières premières
+  supplierId      String
+  companyId       String?
+  createdAt       DateTime         @default(now())
+  updatedAt       DateTime         @updatedAt
+
+  supplier        Supplier         @relation(fields: [supplierId], references: [id], onDelete: Restrict)
+  company         Company?         @relation(fields: [companyId], references: [id], onDelete: SetNull)
+  batches         BatchNumber[]
+
+  @@index([sku])
+  @@index([category])
+  @@index([supplierId])
+}
+
+model BatchNumber {
+  id                String            @id @default(cuid())
+  batchCode         String            @unique
+  qrPayload         String            @unique
+  blockchainHash    String
+  currentStage      TraceabilityStage @default(RAW_MATERIAL_INTAKE)
+  quantity          Float
+  unit              String            @default("KG")
+  aiQualityGrade    String            @default("A+")
+  carbonFootprintKg Float             @default(12.4)
+  waterLitersUsed   Float             @default(420.0)
+  originRegion      String            @default("Tadla-Azilal, Maroc")
+  destinationClient String?
+  rawMaterialId     String
+  supplierId        String
+  companyId         String?
+  createdAt         DateTime          @default(now())
+  updatedAt         DateTime          @updatedAt
+
+  rawMaterial         RawMaterial          @relation(fields: [rawMaterialId], references: [id], onDelete: Restrict)
+  supplier            Supplier             @relation(fields: [supplierId], references: [id], onDelete: Restrict)
+  company             Company?             @relation(fields: [companyId], references: [id], onDelete: SetNull)
+  manufacturingOrders ManufacturingOrder[]
+  qualityChecks       QualityCheck[]
+  traceabilityLogs    TraceabilityLog[]
+  warranties          Warranty[]
+  clientFeedbacks     ClientFeedback[]
+  returnRequests      ReturnRequest[]
+
+  @@index([batchCode])
+  @@index([currentStage])
+  @@index([rawMaterialId])
+}
+
+model ProductionLine {
+  id                  String   @id @default(cuid())
+  code                String   @unique
+  name                String
+  factoryLocation     String   @default("Zone Industrielle Tanger-Med")
+  oeeAvailability     Float    @default(96.4)
+  oeePerformance      Float    @default(94.1)
+  oeeQuality          Float    @default(99.2)
+  energyKwhPerHour    Float    @default(48.5)
+  isActive            Boolean  @default(true)
+  companyId           String?
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+
+  company             Company?             @relation(fields: [companyId], references: [id], onDelete: SetNull)
+  machines            Machine[]
+  manufacturingOrders ManufacturingOrder[]
+
+  @@index([code])
+}
+
+model Machine {
+  id                String         @id @default(cuid())
+  code              String         @unique
+  name              String
+  machineType       String         // e.g., AIR_JET_LOOM, RING_SPINNER, AUTO_CARTONER
+  rpm               Int            @default(1250)
+  temperatureC      Float          @default(38.2)
+  vibrationMmPerSec Float          @default(1.4)
+  aiFailureRiskPct  Float          @default(2.1)
+  isOperational     Boolean        @default(true)
+  productionLineId  String
+  createdAt         DateTime       @default(now())
+  updatedAt         DateTime       @updatedAt
+
+  productionLine    ProductionLine @relation(fields: [productionLineId], references: [id], onDelete: Cascade)
+
+  @@index([productionLineId])
+}
+
+model ManufacturingOrder {
+  id               String              @id @default(cuid())
+  orderCode        String              @unique
+  productName      String
+  targetUnits      Int
+  completedUnits   Int                 @default(0)
+  scrapUnits       Int                 @default(0)
+  status           ManufacturingStatus @default(IN_PRODUCTION)
+  batchId          String
+  productionLineId String
+  companyId        String?
+  startedAt        DateTime            @default(now())
+  completedAt      DateTime?
+  createdAt        DateTime            @default(now())
+  updatedAt        DateTime            @updatedAt
+
+  batch            BatchNumber         @relation(fields: [batchId], references: [id], onDelete: Restrict)
+  productionLine   ProductionLine      @relation(fields: [productionLineId], references: [id], onDelete: Restrict)
+  company          Company?            @relation(fields: [companyId], references: [id], onDelete: SetNull)
+  qualityChecks    QualityCheck[]
+
+  @@index([orderCode])
+  @@index([status])
+  @@index([batchId])
+}
+
+model QualityCheck {
+  id                   String              @id @default(cuid())
+  checkCode            String              @unique
+  inspectorName        String
+  aiVisionConfidence   Float               @default(99.4)
+  defectRatePct        Float               @default(0.2)
+  tensileStrengthN     Float               @default(410.0)
+  passed               Boolean             @default(true)
+  notes                String?
+  batchId              String
+  manufacturingOrderId String?
+  checkedAt            DateTime            @default(now())
+
+  batch                BatchNumber         @relation(fields: [batchId], references: [id], onDelete: Cascade)
+  manufacturingOrder   ManufacturingOrder? @relation(fields: [manufacturingOrderId], references: [id], onDelete: SetNull)
+
+  @@index([batchId])
+}
+
+model TraceabilityLog {
+  id            String            @id @default(cuid())
+  stage         TraceabilityStage
+  locationName  String
+  latitude      Float
+  longitude     Float
+  temperatureC  Float             @default(22.5)
+  humidityPct   Float             @default(48.0)
+  previousHash  String
+  currentHash   String
+  actorName     String
+  notes         String?
+  batchId       String
+  iotDeviceId   String?
+  recordedAt    DateTime          @default(now())
+
+  batch         BatchNumber       @relation(fields: [batchId], references: [id], onDelete: Cascade)
+  iotDevice     IoTDevice?        @relation(fields: [iotDeviceId], references: [id], onDelete: SetNull)
+
+  @@index([batchId, recordedAt])
+  @@index([stage])
+}
+
+model IoTDevice {
+  id            String            @id @default(cuid())
+  deviceCode    String            @unique
+  name          String
+  type          IoTDeviceType
+  locationLabel String
+  latitude      Float
+  longitude     Float
+  batteryPct    Float             @default(94.0)
+  temperatureC  Float             @default(21.8)
+  humidityPct   Float             @default(46.5)
+  isOnline      Boolean           @default(true)
+  lastPingAt    DateTime          @default(now())
+  companyId     String?
+  createdAt     DateTime          @default(now())
+  updatedAt     DateTime          @updatedAt
+
+  company          Company?          @relation(fields: [companyId], references: [id], onDelete: SetNull)
+  traceabilityLogs TraceabilityLog[]
+
+  @@index([deviceCode])
+  @@index([type])
+}
+
+model Warranty {
+  id               String      @id @default(cuid())
+  certificateCode  String      @unique
+  clientName       String
+  clientPhone      String?
+  garmentSerial    String      @unique
+  validUntil       DateTime
+  isActive         Boolean     @default(true)
+  batchId          String
+  createdAt        DateTime    @default(now())
+
+  batch            BatchNumber @relation(fields: [batchId], references: [id], onDelete: Cascade)
+
+  @@index([batchId])
+}
+
+model ClientFeedback {
+  id          String      @id @default(cuid())
+  clientName  String
+  rating      Int         @default(5)
+  sentiment   String      @default("POSITIVE")
+  comment     String
+  batchId     String
+  createdAt   DateTime    @default(now())
+
+  batch       BatchNumber @relation(fields: [batchId], references: [id], onDelete: Cascade)
+
+  @@index([batchId])
+}
+
+model ReturnRequest {
+  id              String       @id @default(cuid())
+  rmaCode         String       @unique
+  clientName      String
+  reason          String
+  status          ReturnStatus @default(REQUESTED)
+  refundAmountMad Float        @default(0)
+  cgncCreditNote  String       @default("7119") // Rabais, remises et ristournes accordés
+  batchId         String
+  createdAt       DateTime     @default(now())
+  updatedAt       DateTime     @updatedAt
+
+  batch           BatchNumber  @relation(fields: [batchId], references: [id], onDelete: Cascade)
+
+  @@index([batchId])
+  @@index([status])
 }

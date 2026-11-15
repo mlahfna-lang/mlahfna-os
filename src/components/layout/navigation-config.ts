@@ -36,6 +36,15 @@ export const ERP_NAVIGATION: readonly NavItem[] = [
     requiredPermission: "companies:read",
   },
   {
+    id: "traceability",
+    href: "/traceability",
+    labelAr: "التتبع الكمي وسلسلة التوريد",
+    labelFr: "Traceabilité Quantum & IoT",
+    badge: "300 AI",
+    section: "operations",
+    requiredPermission: "companies:read",
+  },
+  {
     id: "pos",
     href: "/pos",
     labelAr: "نقطة البيع (POS)",
