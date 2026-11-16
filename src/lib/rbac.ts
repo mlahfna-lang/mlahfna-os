@@ -43,6 +43,10 @@ export function hasPermission(
   );
 }
 
+export function hasRole(userRole: string, allowedRoles: readonly string[]): boolean {
+  return allowedRoles.includes(userRole);
+}
+
 export async function requireAuth(
   actionName: string,
   rateLimitMax = 60
@@ -91,6 +95,32 @@ export async function requireAuth(
   }
 
   return { ok: true, user: parsedUser.data };
+}
+
+export async function requireRole(
+  actionName: string,
+  allowedRoles: readonly string[],
+  rateLimitMax = 60
+): Promise<GuardResult<AuthenticatedUser>> {
+  const authResult = await requireAuth(actionName, rateLimitMax);
+  if (!authResult.ok) {
+    return authResult;
+  }
+
+  if (!hasRole(authResult.user.role, allowedRoles)) {
+    logTelemetry("SECURITY", actionName, "RBAC role denied", {
+      userId: authResult.user.id,
+      role: authResult.user.role,
+      allowedRoles: allowedRoles.join(","),
+    });
+    return {
+      ok: false,
+      error: "ليس لديك الصلاحية الكافية لتنفيذ هذا الإجراء. / Accès refusé (RBAC).",
+      code: "FORBIDDEN",
+    };
+  }
+
+  return authResult;
 }
 
 export async function requirePermission(

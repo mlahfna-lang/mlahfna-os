@@ -15,6 +15,7 @@ const authUserSelect = {
   id: true,
   email: true,
   name: true,
+  avatarUrl: true,
   passwordHash: true,
   isActive: true,
   companyId: true,
@@ -180,6 +181,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
               id: user.id,
               email: user.email,
               name: user.name,
+              avatarUrl: user.avatarUrl,
               role: user.role.code,
               permissions: user.role.permissions.map((p) => p.code),
               companyId: user.companyId,
@@ -209,12 +211,62 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         token.permissions = user.permissions;
         token.companyId = user.companyId;
         token.companyName = user.companyName;
+        token.avatarUrl = user.avatarUrl;
+      } else if (typeof token.id === "string" && token.id.length > 0) {
+        const currentUser = await prisma.user.findUnique({
+          where: { id: token.id },
+          select: {
+            id: true,
+            name: true,
+            email: true,
+            avatarUrl: true,
+            isActive: true,
+            companyId: true,
+            role: {
+              select: {
+                code: true,
+                permissions: { select: { code: true } },
+              },
+            },
+            company: { select: { name: true, isActive: true } },
+          },
+        });
+
+        if (
+          !currentUser ||
+          !currentUser.isActive ||
+          (currentUser.company && !currentUser.company.isActive)
+        ) {
+          token.id = "";
+          token.role = "GUEST";
+          token.permissions = [];
+          token.companyId = null;
+          token.companyName = null;
+          token.name = null;
+          token.email = null;
+          token.avatarUrl = null;
+        } else {
+          token.id = currentUser.id;
+          token.name = currentUser.name;
+          token.email = currentUser.email;
+          token.avatarUrl = currentUser.avatarUrl;
+          token.role = currentUser.role.code;
+          token.permissions = currentUser.role.permissions.map((item) => item.code);
+          token.companyId = currentUser.companyId;
+          token.companyName = currentUser.company?.name ?? null;
+        }
       }
       return token;
     },
     async session({ session, token }) {
       if (session.user) {
         session.user.id = typeof token.id === "string" ? token.id : "";
+        session.user.name = typeof token.name === "string" ? token.name : "";
+        session.user.email = typeof token.email === "string" ? token.email : "";
+        session.user.image =
+          typeof token.avatarUrl === "string" ? token.avatarUrl : null;
+        session.user.avatarUrl =
+          typeof token.avatarUrl === "string" ? token.avatarUrl : null;
         session.user.role = typeof token.role === "string" ? token.role : "GUEST";
         session.user.permissions = Array.isArray(token.permissions)
           ? token.permissions.filter((p): p is string => typeof p === "string")

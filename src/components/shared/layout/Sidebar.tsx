@@ -148,6 +148,12 @@ export const SIDEBAR_NAVIGATION: readonly NavGroup[] = [
     icon: Settings,
     label: { ar: "الإعدادات", fr: "Paramètres" },
   },
+  {
+    id: "admin",
+    href: "/admin",
+    icon: ShieldCheck,
+    label: { ar: "لوحة الإدارة", fr: "Administration" },
+  },
 ];
 
 /* ------------------------------------------------------------------ */
@@ -454,7 +460,11 @@ export function Sidebar({
           </p>
         )}
 
-        {SIDEBAR_NAVIGATION.map((group) => {
+        {SIDEBAR_NAVIGATION.filter(
+          (group) =>
+            group.id !== "admin" ||
+            user?.permissions?.includes("system:admin") === true
+        ).map((group) => {
           const Icon = group.icon;
           const hasChildren = !!group.children?.length;
           const isOpen = hasChildren && openGroups.has(group.id) && !isCollapsed;

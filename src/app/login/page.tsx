@@ -2,12 +2,13 @@
 
 import { useState, useTransition, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 import { ShieldAlert, LockKeyhole, Mail, CheckCircle2 } from "lucide-react";
 import { authenticateAction } from "@/features/auth/actions";
 
 export default function LoginPage() {
   const router = useRouter();
-  const [email, setEmail] = useState("admin@mlahfna.ma");
+  const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
@@ -17,7 +18,8 @@ export default function LoginPage() {
     setError(null);
 
     startTransition(async () => {
-      const result = await authenticateAction({ email, password });
+      const callbackUrl = new URLSearchParams(window.location.search).get("callbackUrl");
+      const result = await authenticateAction({ email, password, callbackUrl });
       if (!result.success) {
         setError(result.error);
         return;
@@ -74,7 +76,7 @@ export default function LoginPage() {
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder="admin@mlahfna.ma"
+                placeholder="name@example.com"
                 className="w-full rounded-xl bg-slate-950 border border-slate-800 ps-4 pe-10 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-emerald-500"
               />
               <Mail
@@ -116,6 +118,13 @@ export default function LoginPage() {
               : "تسجيل الدخول الآمن • Connexion Zero-Trust"}
           </button>
         </form>
+
+        <p className="mt-5 text-center text-xs text-slate-400">
+          ليس لديك حساب؟{" "}
+          <Link href="/register" className="font-semibold text-emerald-400 hover:text-emerald-300">
+            إنشاء حساب
+          </Link>
+        </p>
 
         <div className="mt-6 pt-5 border-t border-slate-800/80 flex items-center justify-between text-[11px] text-slate-400">
           <span className="flex items-center gap-1.5">

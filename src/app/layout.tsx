@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import { Inter } from "next/font/google";
+import { Suspense } from "react";
 import "@/app/globals.css";
 import { AppShell } from "@/components/shared/layout/AppShell";
+import { auth } from "@/lib/auth";
 
 const inter = Inter({ subsets: ["latin"], display: "swap" });
 
@@ -18,8 +20,35 @@ export default function RootLayout({
   return (
     <html lang="ar" dir="rtl" className="dark h-full antialiased">
       <body className={`${inter.className} min-h-full bg-[#08080a] text-white`}>
-        <AppShell>{children}</AppShell>
+        <Suspense fallback={<AppShell>{children}</AppShell>}>
+          <AuthenticatedAppShell>{children}</AuthenticatedAppShell>
+        </Suspense>
       </body>
     </html>
+  );
+}
+
+async function AuthenticatedAppShell({
+  children,
+}: Readonly<{ children: React.ReactNode }>) {
+  const session = await auth();
+  return (
+    <AppShell
+      user={
+        session?.user
+          ? {
+              id: session.user.id,
+              name: session.user.name,
+              email: session.user.email,
+              role: session.user.role,
+              permissions: session.user.permissions,
+              companyName: session.user.companyName,
+              avatarUrl: session.user.avatarUrl,
+            }
+          : null
+      }
+    >
+      {children}
+    </AppShell>
   );
 }

@@ -16,6 +16,20 @@ bun dev
 
 Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
 
+## Authentication setup
+
+Set `DATABASE_URL` and a cryptographically random `AUTH_SECRET` (or
+`NEXTAUTH_SECRET`) in your local `.env` and deployment environment. Generate a
+secret with `openssl rand -base64 32`; do not commit `.env` files. New
+registrations receive the least-privileged `USER` role. Administrative access
+must be assigned by an existing administrator; client-side navigation visibility
+does not replace server-side authorization.
+
+Auth.js uses the Credentials provider with JWT sessions, so database-adapter
+`Session` and `VerificationToken` tables are not required. The existing Prisma
+`Account` model represents CGNC ledger accounts and must remain separate from
+Auth.js adapter models.
+
 You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
 
 This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.

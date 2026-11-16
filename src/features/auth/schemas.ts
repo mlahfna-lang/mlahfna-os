@@ -11,8 +11,34 @@ export const LoginCredentialsSchema = z.object({
     .string()
     .min(8, "كلمة المرور يجب أن تتكون من 8 أحرف على الأقل / Mot de passe trop court")
     .max(128),
+  callbackUrl: z.string().max(2048).optional(),
 });
 export type LoginCredentials = z.infer<typeof LoginCredentialsSchema>;
+
+export const RegistrationSchema = z.object({
+  name: z.string().trim().min(2).max(100),
+  email: z.string().trim().toLowerCase().email().max(254),
+  password: z
+    .string()
+    .min(12)
+    .max(72)
+    .refine((value) => new TextEncoder().encode(value).length <= 72),
+}).strict();
+export type RegistrationInput = z.infer<typeof RegistrationSchema>;
+
+export const ProfileUpdateSchema = z.object({
+  name: z.string().trim().min(2).max(100),
+  avatarUrl: z.union([
+    z
+      .string()
+      .trim()
+      .url()
+      .max(2048)
+      .refine((value) => ["https:", "http:"].includes(new URL(value).protocol)),
+    z.literal(""),
+  ]),
+}).strict();
+export type ProfileUpdateInput = z.infer<typeof ProfileUpdateSchema>;
 
 export const AuditSnapshotSchema = z.object({
   id: z.string(),

@@ -10,9 +10,11 @@ import { withResilience } from "@/lib/resilience";
 import { withSpan } from "@/lib/telemetry";
 import {
   LoginCredentialsSchema,
+  ProfileUpdateSchema,
   type ActionResult,
   type AuditSnapshot,
 } from "@/features/auth/schemas";
+import { revalidatePath } from "next/cache";
 
 async function resolveClientIp(): Promise<string> {
   try {
@@ -68,9 +70,16 @@ export async function authenticateAction(
       });
 
       span.setAttribute("auth.status", "AUTHENTICATED");
+      const callbackUrl = parsed.data.callbackUrl;
+      const redirectTo =
+        callbackUrl?.startsWith("/") &&
+        !callbackUrl.startsWith("//") &&
+        !callbackUrl.includes("\\")
+          ? callbackUrl
+          : "/";
       return {
         success: true,
-        data: { redirectTo: "/" },
+        data: { redirectTo },
       };
     } catch (error) {
       if (error instanceof AuthError) {
@@ -131,6 +140,76 @@ export async function signOutAction(): Promise<ActionResult<{ signedOut: boolean
       };
     }
   });
+}
+
+export async function updateProfileAction(
+  rawInput: unknown
+): Promise<ActionResult<{ name: string; avatarUrl: string | null }>> {
+  const parsed = ProfileUpdateSchema.safeParse(rawInput);
+  if (!parsed.success) {
+    return {
+      success: false,
+      error: "بيانات الملف الشخصي غير صالحة / Informations de profil invalides.",
+      code: "VALIDATION_ERROR",
+    };
+  }
+
+  const guard = await requireAuth("updateProfileAction", 20);
+  if (!guard.ok) {
+    return { success: false, error: guard.error, code: guard.code };
+  }
+
+  const avatarUrl = parsed.data.avatarUrl || null;
+  try {
+    const updatedUser = await prisma.$transaction(async (transaction) => {
+      const currentUser = await transaction.user.findUnique({
+        where: { id: guard.user.id },
+        select: { name: true, avatarUrl: true },
+      });
+      if (!currentUser) {
+        throw new Error("Authenticated user no longer exists.");
+      }
+
+      const user = await transaction.user.update({
+        where: { id: guard.user.id },
+        data: { name: parsed.data.name, avatarUrl },
+        select: { id: true, name: true, avatarUrl: true },
+      });
+
+      await transaction.auditLog.create({
+        data: {
+          action: "USER_PROFILE_UPDATED",
+          entity: "User",
+          entityId: user.id,
+          userId: user.id,
+          companyId: guard.user.companyId,
+          details: {
+            before: {
+              name: currentUser.name,
+              avatarUrl: currentUser.avatarUrl,
+            },
+            after: { name: user.name, avatarUrl: user.avatarUrl },
+          },
+        },
+        select: { id: true },
+      });
+
+      return user;
+    });
+
+    revalidatePath("/settings");
+    revalidatePath("/", "layout");
+    return {
+      success: true,
+      data: { name: updatedUser.name, avatarUrl: updatedUser.avatarUrl },
+    };
+  } catch {
+    return {
+      success: false,
+      error: "تعذر تحديث الملف الشخصي حالياً / Impossible de mettre à jour le profil.",
+      code: "UPDATE_FAILED",
+    };
+  }
 }
 
 export async function getSystemSecuritySnapshotAction(): Promise<

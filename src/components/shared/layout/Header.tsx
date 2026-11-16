@@ -7,10 +7,13 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 
 export interface HeaderUser {
+  id?: string;
   name?: string | null;
   email?: string | null;
   role?: string | null;
+  permissions?: string[];
   companyName?: string | null;
+  avatarUrl?: string | null;
 }
 
 export interface HeaderProps {
