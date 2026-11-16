@@ -1,9 +1,9 @@
 import { Suspense } from "react";
 import { connection } from "next/server";
 import { prisma } from "@/lib/prisma";
-import { ensureOmegaSingularitySeedAction } from "@/actions/omega-singularity.actions";
-import { DashboardSkeleton } from "@/components/dashboard/DashboardSkeleton";
-import { HrPayrollSecurityVaultClient } from "@/components/singularity/HrPayrollSecurityVaultClient";
+import { ensureOmegaSingularitySeedAction } from "@/features/singularity/actions";
+import { DashboardSkeleton } from "@/components/shared/DashboardSkeleton";
+import { HrPayrollSecurityVaultClient } from "@/features/hr/components/HrPayrollSecurityVaultClient";
 
 async function SecurityVaultDataLoader() {
   await connection();

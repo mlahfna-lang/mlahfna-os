@@ -1,10 +1,27 @@
-import { NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
+import { z } from "zod";
 import {
   ensureWickedLogicSeedDataAction,
   runRedTeamAnomalyDetectionCron,
-} from "@/actions/wicked-logic.actions";
+} from "@/features/audit/actions";
 
-export async function GET() {
+const CronTriggerQuerySchema = z.object({
+  key: z.string().optional(),
+  force: z.enum(["true", "false", "1", "0"]).optional(),
+});
+
+export async function GET(request: NextRequest) {
+  const { searchParams } = new URL(request.url);
+  const parsed = CronTriggerQuerySchema.safeParse(
+    Object.fromEntries(searchParams.entries())
+  );
+  if (!parsed.success) {
+    return NextResponse.json(
+      { success: false, error: "Invalid cron query parameters" },
+      { status: 400 }
+    );
+  }
+
   await ensureWickedLogicSeedDataAction();
   const result = await runRedTeamAnomalyDetectionCron();
 
@@ -22,6 +39,6 @@ export async function GET() {
   });
 }
 
-export async function POST() {
-  return GET();
+export async function POST(request: NextRequest) {
+  return GET(request);
 }

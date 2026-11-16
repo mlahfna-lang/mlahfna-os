@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { auth } from "@/auth";
+import { auth } from "@/lib/auth";
 import { checkRateLimit } from "@/lib/rate-limiter";
 import { logTelemetry } from "@/lib/telemetry";
 

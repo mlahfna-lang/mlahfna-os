@@ -1,6 +1,16 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createHash } from "crypto";
+import { z } from "zod";
 import { prisma } from "@/lib/prisma";
+
+const HoneypotProbePayloadSchema = z
+  .object({
+    username: z.string().optional(),
+    password: z.string().optional(),
+    token: z.string().optional(),
+    action: z.string().optional(),
+  })
+  .passthrough();
 
 /**
  * PILLAR 1: ZERO-TRUST HONEYPOT ROUTE (/api/honeypot/admin-vault)
@@ -11,6 +21,12 @@ export async function GET(request: NextRequest) {
 }
 
 export async function POST(request: NextRequest) {
+  try {
+    const raw = await request.json().catch(() => ({}));
+    HoneypotProbePayloadSchema.safeParse(raw);
+  } catch {
+    // Ignore invalid JSON on honeypot probe
+  }
   return recordHoneypotIntrusion(request, "POST /api/honeypot/admin-vault");
 }
 

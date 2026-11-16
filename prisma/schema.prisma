@@ -12,13 +12,13 @@ datasource db {
 
 enum AccountType {
   EQUITY_LIABILITY // Classe 1: Comptes de financement permanent
-  FIXED_ASSET      // Classe 2: Comptes d'actif immobilisé
-  INVENTORY        // Classe 3: Comptes d'actif circulant (hors trésorerie)
-  THIRD_PARTY      // Classe 4: Comptes de passif circulant (hors trésorerie)
-  TREASURY         // Classe 5: Comptes de trésorerie
-  EXPENSE          // Classe 6: Comptes de charges
-  REVENUE          // Classe 7: Comptes de produits
-  RESULT_SPECIAL   // Classe 8: Comptes de résultats
+  FIXED_ASSET // Classe 2: Comptes d'actif immobilisé
+  INVENTORY // Classe 3: Comptes d'actif circulant (hors trésorerie)
+  THIRD_PARTY // Classe 4: Comptes de passif circulant (hors trésorerie)
+  TREASURY // Classe 5: Comptes de trésorerie
+  EXPENSE // Classe 6: Comptes de charges
+  REVENUE // Classe 7: Comptes de produits
+  RESULT_SPECIAL // Classe 8: Comptes de résultats
 }
 
 enum BalanceSide {
@@ -84,12 +84,12 @@ model Company {
   id        String   @id @default(cuid())
   code      String   @unique
   name      String
-  legalForm String?  // e.g., SARL, SA, SAS
+  legalForm String? // e.g., SARL, SA, SAS
   ice       String?  @unique // Identifiant Commun de l'Entreprise (15 digits)
-  ifNumber  String?  // Identifiant Fiscal (IF)
-  rc        String?  // Registre de Commerce (RC)
-  cnss      String?  // Numéro d'affiliation CNSS
-  patente   String?  // Taxe Professionnelle (Patente)
+  ifNumber  String? // Identifiant Fiscal (IF)
+  rc        String? // Registre de Commerce (RC)
+  cnss      String? // Numéro d'affiliation CNSS
+  patente   String? // Taxe Professionnelle (Patente)
   currency  String   @default("MAD")
   email     String?
   phone     String?
@@ -119,13 +119,13 @@ model Company {
 }
 
 model Role {
-  id          String       @id @default(cuid())
-  code        String       @unique // e.g., SUPER_ADMIN, COMPANY_ADMIN, ACCOUNTANT, AUDITOR
+  id          String   @id @default(cuid())
+  code        String   @unique // e.g., SUPER_ADMIN, COMPANY_ADMIN, ACCOUNTANT, AUDITOR
   name        String
   description String?
-  isSystem    Boolean      @default(false)
-  createdAt   DateTime     @default(now())
-  updatedAt   DateTime     @updatedAt
+  isSystem    Boolean  @default(false)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
 
   users       User[]
   permissions Permission[]
@@ -137,13 +137,13 @@ model Permission {
   id          String   @id @default(cuid())
   code        String   @unique // e.g., users:manage, companies:manage, accounting:write
   name        String
-  module      String   // e.g., SYSTEM, COMPANIES, USERS, ROLES, ACCOUNTING, AUDIT
-  action      String   // e.g., CREATE, READ, UPDATE, DELETE, MANAGE
+  module      String // e.g., SYSTEM, COMPANIES, USERS, ROLES, ACCOUNTING, AUDIT
+  action      String // e.g., CREATE, READ, UPDATE, DELETE, MANAGE
   description String?
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
 
-  roles       Role[]
+  roles Role[]
 
   @@index([module])
   @@index([code])
@@ -171,6 +171,7 @@ model User {
   role                Role                 @relation(fields: [roleId], references: [id], onDelete: Restrict)
   auditLogs           AuditLog[]
   webAuthnCredentials WebAuthnCredential[]
+  investorContracts   InvestorContract[]
 
   @@index([email])
   @@index([companyId])
@@ -180,8 +181,8 @@ model User {
 
 model AuditLog {
   id        String   @id @default(cuid())
-  action    String   // e.g., AUTH_LOGIN, USER_CREATE, SEED_INIT
-  entity    String   // e.g., User, Company, Role, Permission, Account
+  action    String // e.g., AUTH_LOGIN, USER_CREATE, SEED_INIT
+  entity    String // e.g., User, Company, Role, Permission, Account
   entityId  String?
   details   Json?
   ipAddress String?
@@ -190,8 +191,8 @@ model AuditLog {
   companyId String?
   createdAt DateTime @default(now())
 
-  user      User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
-  company   Company? @relation(fields: [companyId], references: [id], onDelete: SetNull)
+  user    User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  company Company? @relation(fields: [companyId], references: [id], onDelete: SetNull)
 
   @@index([userId])
   @@index([companyId])
@@ -202,11 +203,11 @@ model AuditLog {
 // Moroccan Plan Comptable Général des Entreprises (CGNC)
 model Account {
   id            String      @id @default(cuid())
-  code          String      // CGNC Account code (e.g., "1", "11", "111", "1111", "5141")
-  name          String      // Official French CGNC Account label
-  nameAr        String?     // Optional Arabic label
-  classNumber   Int         // 1 to 8 (Classe 1 .. Classe 8)
-  level         Int         // 1: Classe, 2: Rubrique, 3: Poste, 4: Compte, 5: Sous-compte
+  code          String // CGNC Account code (e.g., "1", "11", "111", "1111", "5141")
+  name          String // Official French CGNC Account label
+  nameAr        String? // Optional Arabic label
+  classNumber   Int // 1 to 8 (Classe 1 .. Classe 8)
+  level         Int // 1: Classe, 2: Rubrique, 3: Poste, 4: Compte, 5: Sous-compte
   type          AccountType
   normalBalance BalanceSide
   isSummary     Boolean     @default(false)
@@ -216,7 +217,7 @@ model Account {
   createdAt     DateTime    @default(now())
   updatedAt     DateTime    @updatedAt
 
-  company       Company?    @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  company Company? @relation(fields: [companyId], references: [id], onDelete: Cascade)
 
   @@unique([code, companyId])
   @@index([code])
@@ -244,9 +245,9 @@ model Supplier {
   createdAt        DateTime @default(now())
   updatedAt        DateTime @updatedAt
 
-  company          Company?      @relation(fields: [companyId], references: [id], onDelete: SetNull)
-  rawMaterials     RawMaterial[]
-  batches          BatchNumber[]
+  company      Company?      @relation(fields: [companyId], references: [id], onDelete: SetNull)
+  rawMaterials RawMaterial[]
+  batches      BatchNumber[]
 
   @@index([code])
   @@index([companyId])
@@ -269,14 +270,15 @@ model RawMaterial {
   createdAt       DateTime         @default(now())
   updatedAt       DateTime         @updatedAt
 
-  supplier        Supplier         @relation(fields: [supplierId], references: [id], onDelete: Restrict)
-  company         Company?         @relation(fields: [companyId], references: [id], onDelete: SetNull)
-  batches         BatchNumber[]
-  labels          Label[]
+  supplier Supplier      @relation(fields: [supplierId], references: [id], onDelete: Restrict)
+  company  Company?      @relation(fields: [companyId], references: [id], onDelete: SetNull)
+  batches  BatchNumber[]
+  labels   Label[]
 
   @@index([sku])
   @@index([category])
   @@index([supplierId])
+  @@index([companyId])
 }
 
 model BatchNumber {
@@ -312,44 +314,47 @@ model BatchNumber {
   @@index([batchCode])
   @@index([currentStage])
   @@index([rawMaterialId])
+  @@index([supplierId])
+  @@index([companyId])
 }
 
 model ProductionLine {
-  id                  String   @id @default(cuid())
-  code                String   @unique
-  name                String
-  factoryLocation     String   @default("Zone Industrielle Tanger-Med")
-  oeeAvailability     Float    @default(96.4)
-  oeePerformance      Float    @default(94.1)
-  oeeQuality          Float    @default(99.2)
-  energyKwhPerHour    Float    @default(48.5)
-  isActive            Boolean  @default(true)
-  companyId           String?
-  createdAt           DateTime @default(now())
-  updatedAt           DateTime @updatedAt
+  id               String   @id @default(cuid())
+  code             String   @unique
+  name             String
+  factoryLocation  String   @default("Zone Industrielle Tanger-Med")
+  oeeAvailability  Float    @default(96.4)
+  oeePerformance   Float    @default(94.1)
+  oeeQuality       Float    @default(99.2)
+  energyKwhPerHour Float    @default(48.5)
+  isActive         Boolean  @default(true)
+  companyId        String?
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
 
   company             Company?             @relation(fields: [companyId], references: [id], onDelete: SetNull)
   machines            Machine[]
   manufacturingOrders ManufacturingOrder[]
 
   @@index([code])
+  @@index([companyId])
 }
 
 model Machine {
-  id                String         @id @default(cuid())
-  code              String         @unique
+  id                String   @id @default(cuid())
+  code              String   @unique
   name              String
-  machineType       String         // e.g., AIR_JET_LOOM, RING_SPINNER, AUTO_CARTONER
-  rpm               Int            @default(1250)
-  temperatureC      Float          @default(38.2)
-  vibrationMmPerSec Float          @default(1.4)
-  aiFailureRiskPct  Float          @default(2.1)
-  isOperational     Boolean        @default(true)
+  machineType       String // e.g., AIR_JET_LOOM, RING_SPINNER, AUTO_CARTONER
+  rpm               Int      @default(1250)
+  temperatureC      Float    @default(38.2)
+  vibrationMmPerSec Float    @default(1.4)
+  aiFailureRiskPct  Float    @default(2.1)
+  isOperational     Boolean  @default(true)
   productionLineId  String
-  createdAt         DateTime       @default(now())
-  updatedAt         DateTime       @updatedAt
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
 
-  productionLine    ProductionLine @relation(fields: [productionLineId], references: [id], onDelete: Cascade)
+  productionLine ProductionLine @relation(fields: [productionLineId], references: [id], onDelete: Cascade)
 
   @@index([productionLineId])
 }
@@ -370,109 +375,114 @@ model ManufacturingOrder {
   createdAt        DateTime            @default(now())
   updatedAt        DateTime            @updatedAt
 
-  batch            BatchNumber         @relation(fields: [batchId], references: [id], onDelete: Restrict)
-  productionLine   ProductionLine      @relation(fields: [productionLineId], references: [id], onDelete: Restrict)
-  company          Company?            @relation(fields: [companyId], references: [id], onDelete: SetNull)
-  qualityChecks    QualityCheck[]
-  labels           Label[]
+  batch          BatchNumber    @relation(fields: [batchId], references: [id], onDelete: Restrict)
+  productionLine ProductionLine @relation(fields: [productionLineId], references: [id], onDelete: Restrict)
+  company        Company?       @relation(fields: [companyId], references: [id], onDelete: SetNull)
+  qualityChecks  QualityCheck[]
+  labels         Label[]
 
   @@index([orderCode])
   @@index([status])
   @@index([batchId])
+  @@index([productionLineId])
+  @@index([companyId])
 }
 
 model QualityCheck {
-  id                   String              @id @default(cuid())
-  checkCode            String              @unique
+  id                   String   @id @default(cuid())
+  checkCode            String   @unique
   inspectorName        String
-  aiVisionConfidence   Float               @default(99.4)
-  defectRatePct        Float               @default(0.2)
-  tensileStrengthN     Float               @default(410.0)
-  passed               Boolean             @default(true)
+  aiVisionConfidence   Float    @default(99.4)
+  defectRatePct        Float    @default(0.2)
+  tensileStrengthN     Float    @default(410.0)
+  passed               Boolean  @default(true)
   notes                String?
   batchId              String
   manufacturingOrderId String?
-  checkedAt            DateTime            @default(now())
+  checkedAt            DateTime @default(now())
 
-  batch                BatchNumber         @relation(fields: [batchId], references: [id], onDelete: Cascade)
-  manufacturingOrder   ManufacturingOrder? @relation(fields: [manufacturingOrderId], references: [id], onDelete: SetNull)
+  batch              BatchNumber         @relation(fields: [batchId], references: [id], onDelete: Cascade)
+  manufacturingOrder ManufacturingOrder? @relation(fields: [manufacturingOrderId], references: [id], onDelete: SetNull)
 
   @@index([batchId])
+  @@index([manufacturingOrderId])
 }
 
 model TraceabilityLog {
-  id            String            @id @default(cuid())
-  stage         TraceabilityStage
-  locationName  String
-  latitude      Float
-  longitude     Float
-  temperatureC  Float             @default(22.5)
-  humidityPct   Float             @default(48.0)
-  previousHash  String
-  currentHash   String
-  actorName     String
-  notes         String?
-  batchId       String
-  iotDeviceId   String?
-  recordedAt    DateTime          @default(now())
+  id           String            @id @default(cuid())
+  stage        TraceabilityStage
+  locationName String
+  latitude     Float
+  longitude    Float
+  temperatureC Float             @default(22.5)
+  humidityPct  Float             @default(48.0)
+  previousHash String
+  currentHash  String
+  actorName    String
+  notes        String?
+  batchId      String
+  iotDeviceId  String?
+  recordedAt   DateTime          @default(now())
 
-  batch         BatchNumber       @relation(fields: [batchId], references: [id], onDelete: Cascade)
-  iotDevice     IoTDevice?        @relation(fields: [iotDeviceId], references: [id], onDelete: SetNull)
+  batch     BatchNumber @relation(fields: [batchId], references: [id], onDelete: Cascade)
+  iotDevice IoTDevice?  @relation(fields: [iotDeviceId], references: [id], onDelete: SetNull)
 
   @@index([batchId, recordedAt])
   @@index([stage])
+  @@index([iotDeviceId])
 }
 
 model IoTDevice {
-  id            String            @id @default(cuid())
-  deviceCode    String            @unique
+  id            String        @id @default(cuid())
+  deviceCode    String        @unique
   name          String
   type          IoTDeviceType
   locationLabel String
   latitude      Float
   longitude     Float
-  batteryPct    Float             @default(94.0)
-  temperatureC  Float             @default(21.8)
-  humidityPct   Float             @default(46.5)
-  isOnline      Boolean           @default(true)
-  lastPingAt    DateTime          @default(now())
+  batteryPct    Float         @default(94.0)
+  temperatureC  Float         @default(21.8)
+  humidityPct   Float         @default(46.5)
+  isOnline      Boolean       @default(true)
+  lastPingAt    DateTime      @default(now())
   companyId     String?
-  createdAt     DateTime          @default(now())
-  updatedAt     DateTime          @updatedAt
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
 
   company          Company?          @relation(fields: [companyId], references: [id], onDelete: SetNull)
   traceabilityLogs TraceabilityLog[]
 
   @@index([deviceCode])
   @@index([type])
+  @@index([companyId])
 }
 
 model Warranty {
-  id               String      @id @default(cuid())
-  certificateCode  String      @unique
-  clientName       String
-  clientPhone      String?
-  garmentSerial    String      @unique
-  validUntil       DateTime
-  isActive         Boolean     @default(true)
-  batchId          String
-  createdAt        DateTime    @default(now())
+  id              String   @id @default(cuid())
+  certificateCode String   @unique
+  clientName      String
+  clientPhone     String?
+  garmentSerial   String   @unique
+  validUntil      DateTime
+  isActive        Boolean  @default(true)
+  batchId         String
+  createdAt       DateTime @default(now())
 
-  batch            BatchNumber @relation(fields: [batchId], references: [id], onDelete: Cascade)
+  batch BatchNumber @relation(fields: [batchId], references: [id], onDelete: Cascade)
 
   @@index([batchId])
 }
 
 model ClientFeedback {
-  id          String      @id @default(cuid())
-  clientName  String
-  rating      Int         @default(5)
-  sentiment   String      @default("POSITIVE")
-  comment     String
-  batchId     String
-  createdAt   DateTime    @default(now())
+  id         String   @id @default(cuid())
+  clientName String
+  rating     Int      @default(5)
+  sentiment  String   @default("POSITIVE")
+  comment    String
+  batchId    String
+  createdAt  DateTime @default(now())
 
-  batch       BatchNumber @relation(fields: [batchId], references: [id], onDelete: Cascade)
+  batch BatchNumber @relation(fields: [batchId], references: [id], onDelete: Cascade)
 
   @@index([batchId])
 }
@@ -489,7 +499,7 @@ model ReturnRequest {
   createdAt       DateTime     @default(now())
   updatedAt       DateTime     @updatedAt
 
-  batch           BatchNumber  @relation(fields: [batchId], references: [id], onDelete: Cascade)
+  batch BatchNumber @relation(fields: [batchId], references: [id], onDelete: Cascade)
 
   @@index([batchId])
   @@index([status])
@@ -684,18 +694,18 @@ model WhatsAppWebhookLog {
 }
 
 model PosSession {
-  id                String   @id @default(cuid())
-  sessionCode       String   @unique
+  id                String    @id @default(cuid())
+  sessionCode       String    @unique
   branchId          String
   cashierCode       String
   cashierName       String
-  totalTransactions Int      @default(0)
-  returnCount       Int      @default(0)
-  returnRatePct     Float    @default(0)
-  expectedCashMad   Float    @default(0)
-  actualCashMad     Float    @default(0)
-  cashDifferenceMad Float    @default(0)
-  openedAt          DateTime @default(now())
+  totalTransactions Int       @default(0)
+  returnCount       Int       @default(0)
+  returnRatePct     Float     @default(0)
+  expectedCashMad   Float     @default(0)
+  actualCashMad     Float     @default(0)
+  cashDifferenceMad Float     @default(0)
+  openedAt          DateTime  @default(now())
   closedAt          DateTime?
 
   branch Branch @relation(fields: [branchId], references: [id], onDelete: Cascade)
@@ -773,16 +783,16 @@ model DualAuthRequest {
 // ============================================================================
 
 model Label {
-  id                 String              @id @default(cuid())
-  code               String              @unique // e.g., ITM-2026-00001-8F4A2C or ITM-2026-00001
-  cryptoUuid         String              @unique // High-entropy cryptographic RFC 4122 UUID
-  serialNumber       String              // Sequential human-readable identifier e.g. ITM-2026-00001
-  type               LabelType           @default(ITEM)
-  status             LabelStatus         @default(UNASSIGNED)
-  qrPayload          String              @unique
-  barcodePayload     String              @unique
+  id                 String      @id @default(cuid())
+  code               String      @unique // e.g., ITM-2026-00001-8F4A2C or ITM-2026-00001
+  cryptoUuid         String      @unique // High-entropy cryptographic RFC 4122 UUID
+  serialNumber       String // Sequential human-readable identifier e.g. ITM-2026-00001
+  type               LabelType   @default(ITEM)
+  status             LabelStatus @default(UNASSIGNED)
+  qrPayload          String      @unique
+  barcodePayload     String      @unique
   zplPayload         String?
-  sheetFormat        String              @default("AVERY_A4_3X8")
+  sheetFormat        String      @default("AVERY_A4_3X8")
   productName        String?
   assignedProductId  String?
   assignedBatchId    String?
@@ -793,20 +803,22 @@ model Label {
   assignedAt         DateTime?
   printedAt          DateTime?
   companyId          String?
-  createdAt          DateTime            @default(now())
-  updatedAt          DateTime            @updatedAt
+  createdAt          DateTime    @default(now())
+  updatedAt          DateTime    @updatedAt
 
-  assignedProduct    Product?            @relation(fields: [assignedProductId], references: [id], onDelete: SetNull)
-  assignedBatch      BatchNumber?        @relation(fields: [assignedBatchId], references: [id], onDelete: SetNull)
-  assignedMaterial   RawMaterial?        @relation(fields: [assignedMaterialId], references: [id], onDelete: SetNull)
-  assignedOrder      ManufacturingOrder? @relation(fields: [assignedOrderId], references: [id], onDelete: SetNull)
-  company            Company?            @relation(fields: [companyId], references: [id], onDelete: SetNull)
+  assignedProduct  Product?            @relation(fields: [assignedProductId], references: [id], onDelete: SetNull)
+  assignedBatch    BatchNumber?        @relation(fields: [assignedBatchId], references: [id], onDelete: SetNull)
+  assignedMaterial RawMaterial?        @relation(fields: [assignedMaterialId], references: [id], onDelete: SetNull)
+  assignedOrder    ManufacturingOrder? @relation(fields: [assignedOrderId], references: [id], onDelete: SetNull)
+  company          Company?            @relation(fields: [companyId], references: [id], onDelete: SetNull)
 
   @@index([code])
   @@index([serialNumber])
   @@index([status, type])
   @@index([assignedProductId])
   @@index([assignedBatchId])
+  @@index([assignedMaterialId])
+  @@index([assignedOrderId])
   @@index([companyId])
 }
 
@@ -840,7 +852,7 @@ enum CgncJournalCode {
   VTE // Ventes
   BNQ // Banque
   CAI // Caisse
-  OD  // Opérations Diverses
+  OD // Opérations Diverses
 }
 
 enum DgiInvoiceStatus {
@@ -864,18 +876,18 @@ enum LogisticsTransportMode {
 
 // PILLAR 1: MULTI-TENANT CORE & ZERO-TRUST SECURITY (Company -> Brand -> Branch -> PosDevice)
 model Brand {
-  id          String   @id @default(cuid())
-  code        String   @unique
-  name        String
-  nameAr      String
-  segment     String   @default("HAUTE_COUTURE_SAHARIENNE")
-  companyId   String
-  isActive    Boolean  @default(true)
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  id        String   @id @default(cuid())
+  code      String   @unique
+  name      String
+  nameAr    String
+  segment   String   @default("HAUTE_COUTURE_SAHARIENNE")
+  companyId String
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
-  company     Company  @relation(fields: [companyId], references: [id], onDelete: Cascade)
-  branches    Branch[]
+  company  Company  @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  branches Branch[]
 
   @@index([code])
   @@index([companyId])
@@ -896,9 +908,9 @@ model PosDevice {
   createdAt         DateTime @default(now())
   updatedAt         DateTime @updatedAt
 
-  branch            Branch           @relation(fields: [branchId], references: [id], onDelete: Cascade)
-  transactions      PosTransaction[]
-  offlineJobs       OfflineSyncJob[]
+  branch       Branch           @relation(fields: [branchId], references: [id], onDelete: Cascade)
+  transactions PosTransaction[]
+  offlineJobs  OfflineSyncJob[]
 
   @@index([deviceCode])
   @@index([branchId])
@@ -915,20 +927,20 @@ model WebAuthnCredential {
   lastVerifiedAt DateTime @default(now())
   createdAt      DateTime @default(now())
 
-  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId])
 }
 
 model HoneypotTrapLog {
-  id              String   @id @default(cuid())
-  trapRoute       String
-  attackerIp      String
-  userAgent       String
-  payloadDigest   String
-  threatSeverity  String   @default("CRITICAL_ZERO_TRUST_BREACH")
-  autoBlocked     Boolean  @default(true)
-  triggeredAt     DateTime @default(now())
+  id             String   @id @default(cuid())
+  trapRoute      String
+  attackerIp     String
+  userAgent      String
+  payloadDigest  String
+  threatSeverity String   @default("CRITICAL_ZERO_TRUST_BREACH")
+  autoBlocked    Boolean  @default(true)
+  triggeredAt    DateTime @default(now())
 
   @@index([trapRoute])
   @@index([triggeredAt])
@@ -936,63 +948,73 @@ model HoneypotTrapLog {
 
 // PILLAR 2: QUANTUM TRACEABILITY HIERARCHY (Container -> Carton -> Item)
 model ShippingContainer {
-  id              String      @id @default(cuid())
-  containerCode   String      @unique // e.g., MSKU-908412-6
-  sealNumber      String
-  vesselName      String      @default("CMA CGM TANGER MED EXPRESS")
-  imoNumber       String      @default("IMO-9839179")
-  originPort      String      @default("Ningbo-Zhoushan, China")
-  destinationPort String      @default("Tanger-Med Port, Morocco")
-  status          String      @default("IN_TRANSIT_MEDITERRANEAN")
-  latitude        Float       @default(35.8894)
-  longitude       Float       @default(-5.5028)
-  temperatureC    Float       @default(19.5)
-  humidityPct     Float       @default(44.0)
-  companyId       String?
-  createdAt       DateTime    @default(now())
-  updatedAt       DateTime    @updatedAt
+  id                        String   @id @default(cuid())
+  containerCode             String   @unique // e.g., MSKU-908412-6
+  sealNumber                String
+  vesselName                String   @default("CMA CGM TANGER MED EXPRESS")
+  imoNumber                 String   @default("IMO-9839179")
+  originPort                String   @default("Ningbo-Zhoushan, China")
+  destinationPort           String   @default("Tanger-Med Port, Morocco")
+  supplierName              String   @default("Coopérative Cotonnière Tadla & Filature Atlas")
+  status                    String   @default("IN_TRANSIT_MEDITERRANEAN") // e.g. SOLD_OUT, RECEIVED, IN_TRANSIT_MEDITERRANEAN
+  allowEarlyPayoutOnArrival Boolean  @default(false)
+  productCostMad            Decimal  @default(0) @db.Decimal(12, 2)
+  shippingCostMad           Decimal  @default(0) @db.Decimal(12, 2)
+  customsCostMad            Decimal  @default(0) @db.Decimal(12, 2)
+  taxesCostMad              Decimal  @default(0) @db.Decimal(12, 2)
+  otherCostsMad             Decimal  @default(0) @db.Decimal(12, 2)
+  latitude                  Float    @default(35.8894)
+  longitude                 Float    @default(-5.5028)
+  temperatureC              Float    @default(19.5)
+  humidityPct               Float    @default(44.0)
+  companyId                 String?
+  createdAt                 DateTime @default(now())
+  updatedAt                 DateTime @updatedAt
 
-  company         Company?    @relation(fields: [companyId], references: [id], onDelete: SetNull)
-  cartons         CartonBox[]
+  company           Company?           @relation(fields: [companyId], references: [id], onDelete: SetNull)
+  cartons           CartonBox[]
+  salesOrderLines   SalesOrderLine[]
+  investorContracts InvestorContract[]
 
   @@index([containerCode])
   @@index([status])
+  @@index([companyId])
 }
 
 model CartonBox {
-  id              String            @id @default(cuid())
-  cartonCode      String            @unique // e.g., CTN-2026-0001
-  qrCode          String            @unique
-  containerId     String
-  batchCode       String
-  branchCode      String?
-  weightKg        Float             @default(18.5)
-  itemCapacity    Int               @default(25)
-  status          String            @default("SEALED_IN_CONTAINER")
-  scannedAt       DateTime          @default(now())
+  id           String   @id @default(cuid())
+  cartonCode   String   @unique // e.g., CTN-2026-0001
+  qrCode       String   @unique
+  containerId  String
+  batchCode    String
+  branchCode   String?
+  weightKg     Float    @default(18.5)
+  itemCapacity Int      @default(25)
+  status       String   @default("SEALED_IN_CONTAINER")
+  scannedAt    DateTime @default(now())
 
-  container       ShippingContainer @relation(fields: [containerId], references: [id], onDelete: Cascade)
-  items           TraceableItem[]
+  container ShippingContainer @relation(fields: [containerId], references: [id], onDelete: Cascade)
+  items     TraceableItem[]
 
   @@index([cartonCode])
   @@index([containerId])
 }
 
 model TraceableItem {
-  id              String    @id @default(cuid())
-  serialCode      String    @unique // e.g., ITM-2026-00001
-  qrCode          String    @unique
-  cartonId        String
-  productSku      String
-  productName     String
-  originFactory   String    @default("Hangzhou Silk & Tadla Cotton Mill")
-  currentHolder   String    @default("Entrepôt Central Casablanca")
-  stage           String    @default("BOUND_TO_CARTON")
-  customerPhone   String?
-  soldAt          DateTime?
-  createdAt       DateTime  @default(now())
+  id            String    @id @default(cuid())
+  serialCode    String    @unique // e.g., ITM-2026-00001
+  qrCode        String    @unique
+  cartonId      String
+  productSku    String
+  productName   String
+  originFactory String    @default("Hangzhou Silk & Tadla Cotton Mill")
+  currentHolder String    @default("Entrepôt Central Casablanca")
+  stage         String    @default("BOUND_TO_CARTON")
+  customerPhone String?
+  soldAt        DateTime?
+  createdAt     DateTime  @default(now())
 
-  carton          CartonBox @relation(fields: [cartonId], references: [id], onDelete: Cascade)
+  carton CartonBox @relation(fields: [cartonId], references: [id], onDelete: Cascade)
 
   @@index([serialCode])
   @@index([cartonId])
@@ -1001,20 +1023,20 @@ model TraceableItem {
 
 // PILLAR 3: INVENTORY & SUPPLY CHAIN (Strict Barcode Receiving & Dual-Approved Stock Transfers)
 model StockTransfer {
-  id                 String              @id @default(cuid())
-  transferCode       String              @unique
-  fromBranchCode     String
-  toBranchCode       String
-  productSku         String
-  productName        String
-  quantity           Int
-  status             StockTransferStatus @default(PENDING_MAKER)
-  makerEmail         String
-  checkerEmail       String?
-  receivedByEmail    String?
-  scannedBarcodes    String              @default("[]")
-  createdAt          DateTime            @default(now())
-  updatedAt          DateTime            @updatedAt
+  id              String              @id @default(cuid())
+  transferCode    String              @unique
+  fromBranchCode  String
+  toBranchCode    String
+  productSku      String
+  productName     String
+  quantity        Int
+  status          StockTransferStatus @default(PENDING_MAKER)
+  makerEmail      String
+  checkerEmail    String?
+  receivedByEmail String?
+  scannedBarcodes String              @default("[]")
+  createdAt       DateTime            @default(now())
+  updatedAt       DateTime            @updatedAt
 
   @@index([transferCode])
   @@index([status])
@@ -1022,15 +1044,15 @@ model StockTransfer {
 }
 
 model BranchReceiptScan {
-  id                String   @id @default(cuid())
-  orderCode         String
-  branchCode        String
-  scannedBarcode    String
-  expectedSku       String
-  isMatched         Boolean
-  rejectionReason   String?
-  scannedByEmail    String
-  scannedAt         DateTime @default(now())
+  id              String   @id @default(cuid())
+  orderCode       String
+  branchCode      String
+  scannedBarcode  String
+  expectedSku     String
+  isMatched       Boolean
+  rejectionReason String?
+  scannedByEmail  String
+  scannedAt       DateTime @default(now())
 
   @@index([orderCode])
   @@index([branchCode])
@@ -1056,25 +1078,25 @@ model PosTransaction {
   idempotencyKey        String           @unique
   createdAt             DateTime         @default(now())
 
-  posDevice             PosDevice        @relation(fields: [posDeviceId], references: [id], onDelete: Restrict)
+  posDevice PosDevice @relation(fields: [posDeviceId], references: [id], onDelete: Restrict)
 
   @@index([branchCode, createdAt])
   @@index([posDeviceId])
 }
 
 model OfflineSyncJob {
-  id             String             @id @default(cuid())
-  jobKey         String             @unique
-  posDeviceId    String
-  branchCode     String
-  bullMqQueue    String             @default("pos-offline-sync-queue")
-  payloadJson    String
-  status         OfflineQueueStatus @default(SYNCED)
-  retryCount     Int                @default(0)
-  syncedAt       DateTime           @default(now())
-  createdAt      DateTime           @default(now())
+  id          String             @id @default(cuid())
+  jobKey      String             @unique
+  posDeviceId String
+  branchCode  String
+  bullMqQueue String             @default("pos-offline-sync-queue")
+  payloadJson String
+  status      OfflineQueueStatus @default(SYNCED)
+  retryCount  Int                @default(0)
+  syncedAt    DateTime           @default(now())
+  createdAt   DateTime           @default(now())
 
-  posDevice      PosDevice          @relation(fields: [posDeviceId], references: [id], onDelete: Cascade)
+  posDevice PosDevice @relation(fields: [posDeviceId], references: [id], onDelete: Cascade)
 
   @@index([status])
   @@index([posDeviceId])
@@ -1095,24 +1117,25 @@ model JournalEntry {
   companyId      String?
   createdAt      DateTime        @default(now())
 
-  company        Company?        @relation(fields: [companyId], references: [id], onDelete: SetNull)
-  lines          JournalLine[]
+  company Company?      @relation(fields: [companyId], references: [id], onDelete: SetNull)
+  lines   JournalLine[]
 
   @@index([entryNumber])
   @@index([journalCode, entryDate])
+  @@index([companyId])
 }
 
 model JournalLine {
-  id             String       @id @default(cuid())
+  id             String @id @default(cuid())
   journalEntryId String
-  accountCode    String       // e.g., "3421" Clients, "7111" Ventes de marchandises, "4455" Etat TVA facturée
+  accountCode    String // e.g., "3421" Clients, "7111" Ventes de marchandises, "4455" Etat TVA facturée
   accountName    String
   classNumber    Int
-  debitMad       Float        @default(0)
-  creditMad      Float        @default(0)
+  debitMad       Float  @default(0)
+  creditMad      Float  @default(0)
   tvaRatePct     Float?
 
-  journalEntry   JournalEntry @relation(fields: [journalEntryId], references: [id], onDelete: Cascade)
+  journalEntry JournalEntry @relation(fields: [journalEntryId], references: [id], onDelete: Cascade)
 
   @@index([journalEntryId])
   @@index([accountCode])
@@ -1122,20 +1145,21 @@ model TaxInvoiceDgi {
   id            String           @id @default(cuid())
   invoiceNumber String           @unique
   clientName    String
-  clientIce     String           // 15-digit Moroccan ICE
+  clientIce     String // 15-digit Moroccan ICE
   htAmountMad   Float
   tvaRatePct    Float            @default(20) // 20, 14, 10, 7, or 0
   tvaAmountMad  Float
   ttcAmountMad  Float
-  dgiSimplXml   String           // Full DGI SIMPL-TVA XML payload
+  dgiSimplXml   String // Full DGI SIMPL-TVA XML payload
   status        DgiInvoiceStatus @default(DECLARED_DGI)
   companyId     String?
   issuedAt      DateTime         @default(now())
 
-  company       Company?         @relation(fields: [companyId], references: [id], onDelete: SetNull)
+  company Company? @relation(fields: [companyId], references: [id], onDelete: SetNull)
 
   @@index([invoiceNumber])
   @@index([status])
+  @@index([companyId])
 }
 
 // PILLAR 6: OMNICHANNEL COMMERCE (WhatsApp Orders & E-Commerce Store Sync)
@@ -1178,28 +1202,28 @@ model LogisticsTelemetry {
 
 // PILLAR 9: HR & PAYROLL (Moroccan Labor Law, CNSS & IR Impôt sur le Revenu)
 model Employee {
-  id                    String        @id @default(cuid())
-  matricule             String        @unique
-  fullName              String
-  cin                   String        @unique
-  cnssNumber            String        @unique
-  roleTitle             String
-  branchId              String?
-  grossSalaryMad        Float
-  familyDependents      Int           @default(0)
-  cnssEmployeeMad       Float
-  cnssEmployerMad       Float
-  amoEmployeeMad        Float
-  irTaxMad              Float
-  netSalaryMad          Float
-  attendanceRatePct     Float         @default(99.2)
-  leaveBalanceDays      Float         @default(18.0)
-  performanceScore      Float         @default(95.0)
-  isActive              Boolean       @default(true)
-  hiredAt               DateTime      @default(now())
+  id                String   @id @default(cuid())
+  matricule         String   @unique
+  fullName          String
+  cin               String   @unique
+  cnssNumber        String   @unique
+  roleTitle         String
+  branchId          String?
+  grossSalaryMad    Float
+  familyDependents  Int      @default(0)
+  cnssEmployeeMad   Float
+  cnssEmployerMad   Float
+  amoEmployeeMad    Float
+  irTaxMad          Float
+  netSalaryMad      Float
+  attendanceRatePct Float    @default(99.2)
+  leaveBalanceDays  Float    @default(18.0)
+  performanceScore  Float    @default(95.0)
+  isActive          Boolean  @default(true)
+  hiredAt           DateTime @default(now())
 
-  branch                Branch?       @relation(fields: [branchId], references: [id], onDelete: SetNull)
-  payrollSlips          PayrollSlip[]
+  branch       Branch?       @relation(fields: [branchId], references: [id], onDelete: SetNull)
+  payrollSlips PayrollSlip[]
 
   @@index([matricule])
   @@index([branchId])
@@ -1209,7 +1233,7 @@ model PayrollSlip {
   id              String   @id @default(cuid())
   slipCode        String   @unique
   employeeId      String
-  periodMonth     String   // e.g., "2026-11"
+  periodMonth     String // e.g., "2026-11"
   grossMad        Float
   cnssEmployeeMad Float
   cnssEmployerMad Float
@@ -1220,7 +1244,7 @@ model PayrollSlip {
   cgncJournalRef  String
   generatedAt     DateTime @default(now())
 
-  employee        Employee @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  employee Employee @relation(fields: [employeeId], references: [id], onDelete: Cascade)
 
   @@index([employeeId, periodMonth])
 }
@@ -1243,15 +1267,15 @@ model BlockchainAuditBlock {
 }
 
 model ExternalApiKey {
-  id          String    @id @default(cuid())
-  keyName     String
-  keyPrefix   String    @unique
-  keyHash     String    @unique
-  scopes      String    @default("pos:sync,ecom:webhook,dgi:simpl,traccar:iot")
-  webhookUrl  String
-  isActive    Boolean   @default(true)
-  lastUsedAt  DateTime?
-  createdAt   DateTime  @default(now())
+  id         String    @id @default(cuid())
+  keyName    String
+  keyPrefix  String    @unique
+  keyHash    String    @unique
+  scopes     String    @default("pos:sync,ecom:webhook,dgi:simpl,traccar:iot")
+  webhookUrl String
+  isActive   Boolean   @default(true)
+  lastUsedAt DateTime?
+  createdAt  DateTime  @default(now())
 
   @@index([keyPrefix])
 }
@@ -1262,19 +1286,129 @@ model SingularityBriefing {
   briefingCode               String   @unique
   targetBranchCode           String
   targetBranchName           String
-  salesDeltaPct              Float    // e.g., -15.0
+  salesDeltaPct              Float // e.g., -15.0
   targetProductSku           String
-  suggestedDiscountPct       Float    // e.g., 10.0
+  suggestedDiscountPct       Float // e.g., 10.0
   coCeoReportEn              String
   coCeoReportAr              String
   coCeoReportFr              String
   whatsappSentToOwner        Boolean  @default(true)
-  generativeUiWidgetsPayload String   // JSON array of AI-generated dashboard widgets
+  generativeUiWidgetsPayload String // JSON array of AI-generated dashboard widgets
   generatedAt                DateTime @default(now())
 
   @@index([targetBranchCode])
   @@index([generatedAt])
 }
 
+// ============================================================================
+// PHASE 12: PRECISION SMART CONTRACTS FOR INVESTOR PAYOUTS (DECIMAL 12,2)
+// ============================================================================
 
+enum InvestorContractStatus {
+  PENDING
+  READY_FOR_PAYOUT
+  PROCESSING
+  PAID
+  FAILED
+  CANCELLED
+}
 
+enum PayoutPaymentMethod {
+  BANK_TRANSFER
+  CASH
+  CRYPTO
+}
+
+enum PayoutTransactionStatus {
+  PENDING
+  SUCCESS
+  FAILED
+}
+
+model SalesOrderLine {
+  id              String   @id @default(uuid())
+  containerId     String
+  traceableItemId String?
+  productSku      String
+  productName     String
+  quantity        Int      @default(1)
+  unitPrice       Decimal  @db.Decimal(12, 2)
+  totalPrice      Decimal  @db.Decimal(12, 2)
+  isReturned      Boolean  @default(false)
+  soldAt          DateTime @default(now())
+
+  container ShippingContainer @relation(fields: [containerId], references: [id], onDelete: Cascade)
+
+  @@index([containerId])
+  @@index([isReturned])
+}
+
+model InvestorContract {
+  id                           String                 @id @default(uuid())
+  contractCode                 String                 @unique
+  containerId                  String
+  investorId                   String
+  investorName                 String
+  investorPhone                String                 @default("+212661445566")
+  investmentAmount             Decimal                @db.Decimal(12, 2)
+  profitSharePercent           Decimal                @db.Decimal(5, 2)
+  withholdingTaxPercent        Decimal                @default(15.00) @db.Decimal(5, 2)
+  status                       InvestorContractStatus @default(PENDING)
+  totalRevenueMad              Decimal?               @db.Decimal(12, 2)
+  totalCostsMad                Decimal?               @db.Decimal(12, 2)
+  netProfitMad                 Decimal?               @db.Decimal(12, 2)
+  grossPayoutMad               Decimal?               @db.Decimal(12, 2)
+  taxDeductionMad              Decimal?               @db.Decimal(12, 2)
+  negativeAdjustmentAppliedMad Decimal                @default(0) @db.Decimal(12, 2)
+  payoutAmount                 Decimal?               @db.Decimal(12, 2)
+  payoutDate                   DateTime?
+  makerFinanceManagerEmail     String?
+  checkerSuperAdminEmail       String?
+  whatsappDispatched           Boolean                @default(false)
+  whatsappMessagePreview       String?
+  createdAt                    DateTime               @default(now())
+  updatedAt                    DateTime               @updatedAt
+
+  container           ShippingContainer    @relation(fields: [containerId], references: [id], onDelete: Restrict)
+  investor            User                 @relation(fields: [investorId], references: [id], onDelete: Restrict)
+  payoutTransactions  PayoutTransaction[]
+  negativeAdjustments NegativeAdjustment[]
+
+  @@index([containerId])
+  @@index([investorId])
+  @@index([status])
+}
+
+model PayoutTransaction {
+  id                   String                  @id @default(uuid())
+  contractId           String
+  amount               Decimal                 @db.Decimal(12, 2)
+  paymentMethod        PayoutPaymentMethod     @default(BANK_TRANSFER)
+  transactionReference String                  @unique
+  status               PayoutTransactionStatus @default(PENDING)
+  webhookPayloadJson   String?
+  executedAt           DateTime                @default(now())
+
+  contract InvestorContract @relation(fields: [contractId], references: [id], onDelete: Cascade)
+
+  @@index([contractId])
+  @@index([status])
+}
+
+model NegativeAdjustment {
+  id                         String   @id @default(uuid())
+  contractId                 String
+  investorId                 String
+  containerId                String
+  returnedOrderLineId        String?
+  returnedAmountMad          Decimal  @db.Decimal(12, 2)
+  proportionalLossMad        Decimal  @db.Decimal(12, 2)
+  reason                     String
+  isDeductedFromFuturePayout Boolean  @default(false)
+  createdAt                  DateTime @default(now())
+
+  contract InvestorContract @relation(fields: [contractId], references: [id], onDelete: Cascade)
+
+  @@index([investorId, isDeductedFromFuturePayout])
+  @@index([contractId])
+}

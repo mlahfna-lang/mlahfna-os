@@ -1,15 +1,15 @@
 import { Suspense } from "react";
 import { connection } from "next/server";
 import { prisma } from "@/lib/prisma";
-import { ensureQuantumSeedDataAction } from "@/actions/traceability.actions";
+import { ensureQuantumSeedDataAction } from "@/features/traceability/actions";
 import {
   QuantumTraceabilityClient,
   type SerializedBatch,
   type SerializedProductionLine,
   type SerializedIoTDevice,
   type SerializedReturnRequest,
-} from "@/components/traceability/QuantumTraceabilityClient";
-import { DashboardSkeleton } from "@/components/dashboard/DashboardSkeleton";
+} from "@/features/traceability/components/QuantumTraceabilityClient";
+import { DashboardSkeleton } from "@/components/shared/DashboardSkeleton";
 
 async function QuantumTraceabilityLoader() {
   await connection();

@@ -3,7 +3,7 @@ import { z } from "zod";
 import {
   ensureWickedLogicSeedDataAction,
   processWhatsAppCLevelMessage,
-} from "@/actions/wicked-logic.actions";
+} from "@/features/audit/actions";
 
 const WebhookPayloadSchema = z.object({
   from: z.string().optional(),

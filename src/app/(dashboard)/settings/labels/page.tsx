@@ -1,19 +1,19 @@
 import { Suspense } from "react";
 import { connection } from "next/server";
 import { prisma } from "@/lib/prisma";
-import { ensureQuantumSeedDataAction } from "@/actions/traceability.actions";
+import { ensureQuantumSeedDataAction } from "@/features/traceability/actions";
 import {
   ensureLabelSeedDataAction,
   type AssignableCatalogItem,
   type SerializedLabelRecord,
-} from "@/actions/labels.actions";
+} from "@/features/labels/actions";
 import {
   generateUniqueLabelBatchDescriptors,
   generateZplForSingleLabel,
-} from "@/lib/label-engine";
-import type { SheetFormatId } from "@/validators/labels";
-import { LabelEngineWorkspaceClient } from "@/components/labels/LabelEngineWorkspaceClient";
-import { DashboardSkeleton } from "@/components/dashboard/DashboardSkeleton";
+} from "@/features/labels/lib/label-engine";
+import type { SheetFormatId } from "@/features/labels/schemas";
+import { LabelEngineWorkspaceClient } from "@/features/labels/components/LabelEngineWorkspaceClient";
+import { DashboardSkeleton } from "@/components/shared/DashboardSkeleton";
 
 async function LabelsEngineDataLoader() {
   await connection();

@@ -1,16 +1,16 @@
 import { Suspense } from "react";
 import { connection } from "next/server";
 import { prisma } from "@/lib/prisma";
-import { ensureOmegaSingularitySeedAction } from "@/actions/omega-singularity.actions";
+import { ensureOmegaSingularitySeedAction } from "@/features/singularity/actions";
 import {
   computeMoroccanBilan,
   computeMoroccanCpc,
   computeMoroccanGrandLivre,
   type CgncLedgerLineInput,
-} from "@/lib/cgnc-financial-reports";
-import { buildBullMqOfflineSyncBatch } from "@/lib/pos-offline-indexeddb";
-import { CgncFinancialReportsClient } from "@/components/accounting/CgncFinancialReportsClient";
-import { DashboardSkeleton } from "@/components/dashboard/DashboardSkeleton";
+} from "@/features/accounting/lib/cgnc-financial-reports";
+import { buildBullMqOfflineSyncBatch } from "@/features/pos/lib/pos-offline-indexeddb";
+import { CgncFinancialReportsClient } from "@/features/accounting/components/CgncFinancialReportsClient";
+import { DashboardSkeleton } from "@/components/shared/DashboardSkeleton";
 
 async function CgncFinancialReportsLoader() {
   await connection();

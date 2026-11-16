@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import { connection } from "next/server";
 import { prisma } from "@/lib/prisma";
-import { ensureWickedLogicSeedDataAction } from "@/actions/wicked-logic.actions";
+import { ensureWickedLogicSeedDataAction } from "@/features/audit/actions";
 import {
   WickedLogicAnomaliesClient,
   type SerializedAnomaly,
@@ -10,8 +10,8 @@ import {
   type SerializedPurchaseOrder,
   type SerializedWhatsAppLog,
   type SerializedDualAuthRequest,
-} from "@/components/audit/WickedLogicAnomaliesClient";
-import { DashboardSkeleton } from "@/components/dashboard/DashboardSkeleton";
+} from "@/features/audit/components/WickedLogicAnomaliesClient";
+import { DashboardSkeleton } from "@/components/shared/DashboardSkeleton";
 
 async function AnomaliesWarRoomLoader() {
   await connection();

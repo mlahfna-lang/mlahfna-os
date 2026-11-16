@@ -3,7 +3,7 @@
 import { useState, useTransition, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { ShieldAlert, LockKeyhole, Mail, CheckCircle2 } from "lucide-react";
-import { authenticateAction } from "@/actions/auth.actions";
+import { authenticateAction } from "@/features/auth/actions";
 
 export default function LoginPage() {
   const router = useRouter();

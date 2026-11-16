@@ -1,8 +1,8 @@
 import { Suspense } from "react";
-import { auth } from "@/auth";
+import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
-import { DashboardShell, CgncClassSummary } from "@/components/dashboard/DashboardShell";
-import { DashboardSkeleton } from "@/components/dashboard/DashboardSkeleton";
+import { DashboardShell, CgncClassSummary } from "@/features/dashboard/components/DashboardShell";
+import { DashboardSkeleton } from "@/components/shared/DashboardSkeleton";
 
 const CGNC_CLASS_METADATA: Record<number, { labelFr: string; labelAr: string }> = {
   1: {
