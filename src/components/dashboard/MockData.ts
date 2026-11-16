@@ -1017,3 +1017,629 @@ export const AI_ALERTS: AiAlert[] = [
     actionLabelAr: "عرض سجل التدقيق",
   },
 ];
+
+// ============================================================================
+// 9. PREDICTIVE ANALYTICS (FORECASTING NEXT 3 MONTHS)
+// ============================================================================
+
+export interface PredictiveForecastPoint {
+  month: string;
+  monthAr: string;
+  actualRevenue?: number;
+  projectedRevenue: number;
+  lowerConfidenceBound: number;
+  upperConfidenceBound: number;
+  actualProfit?: number;
+  projectedProfit: number;
+  isProjected: boolean;
+}
+
+export const PREDICTIVE_FORECAST_DATA: PredictiveForecastPoint[] = [
+  {
+    month: "Juil 2026",
+    monthAr: "يوليوز",
+    actualRevenue: 15100000,
+    projectedRevenue: 15100000,
+    lowerConfidenceBound: 14700000,
+    upperConfidenceBound: 15500000,
+    actualProfit: 3650000,
+    projectedProfit: 3650000,
+    isProjected: false,
+  },
+  {
+    month: "Août 2026",
+    monthAr: "غشت",
+    actualRevenue: 16800000,
+    projectedRevenue: 16800000,
+    lowerConfidenceBound: 16300000,
+    upperConfidenceBound: 17200000,
+    actualProfit: 4100000,
+    projectedProfit: 4100000,
+    isProjected: false,
+  },
+  {
+    month: "Sept 2026",
+    monthAr: "شتنبر",
+    actualRevenue: 16100000,
+    projectedRevenue: 16100000,
+    lowerConfidenceBound: 15600000,
+    upperConfidenceBound: 16500000,
+    actualProfit: 3950000,
+    projectedProfit: 3950000,
+    isProjected: false,
+  },
+  {
+    month: "Oct 2026",
+    monthAr: "أكتوبر",
+    actualRevenue: 17200000,
+    projectedRevenue: 17200000,
+    lowerConfidenceBound: 16800000,
+    upperConfidenceBound: 17600000,
+    actualProfit: 4430000,
+    projectedProfit: 4430000,
+    isProjected: false,
+  },
+  {
+    month: "Nov 2026 (Actuel)",
+    monthAr: "نونبر",
+    actualRevenue: 18450200,
+    projectedRevenue: 18450200,
+    lowerConfidenceBound: 18100000,
+    upperConfidenceBound: 18900000,
+    actualProfit: 4820500,
+    projectedProfit: 4820500,
+    isProjected: false,
+  },
+  {
+    month: "Déc 2026 (IA Proj.)",
+    monthAr: "دجنبر (توقع)",
+    projectedRevenue: 21300000,
+    lowerConfidenceBound: 20100000,
+    upperConfidenceBound: 22600000,
+    projectedProfit: 5680000,
+    isProjected: true,
+  },
+  {
+    month: "Jan 2027 (IA Proj.)",
+    monthAr: "يناير (توقع)",
+    projectedRevenue: 19800000,
+    lowerConfidenceBound: 18400000,
+    upperConfidenceBound: 21200000,
+    projectedProfit: 5120000,
+    isProjected: true,
+  },
+  {
+    month: "Fév 2027 (IA Proj.)",
+    monthAr: "فبراير (توقع)",
+    projectedRevenue: 22400000,
+    lowerConfidenceBound: 20900000,
+    upperConfidenceBound: 23900000,
+    projectedProfit: 5940000,
+    isProjected: true,
+  },
+];
+
+// ============================================================================
+// 10. LIVE ACTIVITY MATRIX TICKER (REAL-TIME STREAM)
+// ============================================================================
+
+export interface MatrixTickerItem {
+  id: string;
+  timestamp: string;
+  channel: "B2B_GROS" | "ECOMMERCE" | "POS_STORE" | "LOGISTICS";
+  clientName: string;
+  city: string;
+  amountMad: number;
+  itemSnippet: string;
+  status: "CONFIRMED" | "DISPATCHED" | "PAID_COD" | "CLEARANCE";
+}
+
+export const MATRIX_TICKER_STREAM: MatrixTickerItem[] = [
+  {
+    id: "CMD-9801",
+    timestamp: "10:24:12",
+    channel: "B2B_GROS",
+    clientName: "Comptoir Textile Sahara SARL",
+    city: "Laâyoune",
+    amountMad: 185000,
+    itemSnippet: "600x Mlahfa Royale Soie Dorée",
+    status: "CONFIRMED",
+  },
+  {
+    id: "CMD-9802",
+    timestamp: "10:23:45",
+    channel: "ECOMMERCE",
+    clientName: "Kawtar B.",
+    city: "Casablanca (Anfa)",
+    amountMad: 1450,
+    itemSnippet: "Pack 2x Voiles Traditionnels Satin",
+    status: "DISPATCHED",
+  },
+  {
+    id: "CMD-9803",
+    timestamp: "10:23:01",
+    channel: "LOGISTICS",
+    clientName: "Port Tanger-Med",
+    city: "Tanger",
+    amountMad: 24800000,
+    itemSnippet: "Conteneur #TGHU-88203 Douane BAD Validé",
+    status: "CLEARANCE",
+  },
+  {
+    id: "CMD-9804",
+    timestamp: "10:22:18",
+    channel: "POS_STORE",
+    clientName: "Boutique Flagship Gueliz",
+    city: "Marrakech",
+    amountMad: 4890,
+    itemSnippet: "3x Tissus Brodés Main Or 24k",
+    status: "PAID_COD",
+  },
+  {
+    id: "CMD-9805",
+    timestamp: "10:21:40",
+    channel: "ECOMMERCE",
+    clientName: "Yassine M.",
+    city: "Agadir",
+    amountMad: 890,
+    itemSnippet: "Coffret Cadeau Sahara Chic",
+    status: "DISPATCHED",
+  },
+  {
+    id: "CMD-9806",
+    timestamp: "10:20:55",
+    channel: "B2B_GROS",
+    clientName: "Établissements Oued Ed-Dahab",
+    city: "Dakhla",
+    amountMad: 340000,
+    itemSnippet: "1,200x Rouleaux Satin Supima",
+    status: "CONFIRMED",
+  },
+];
+
+// ============================================================================
+// 11. SMART WAREHOUSE HEATMAP (STOCK AGING & TURNOVER)
+// ============================================================================
+
+export interface WarehouseHeatmapCell {
+  rackId: string;
+  aisle: "A" | "B" | "C" | "D";
+  level: number;
+  skuCode: string;
+  skuName: string;
+  category: "FAST_MOVING" | "OPTIMAL" | "SLOW_MOVING" | "DEAD_STOCK";
+  quantityUnits: number;
+  daysInStorage: number;
+  turnoverRatio: number;
+  storageTempCelsius: number;
+}
+
+export const WAREHOUSE_HEATMAP_DATA: WarehouseHeatmapCell[] = [
+  { rackId: "A1-01", aisle: "A", level: 1, skuCode: "MLH-SAT-01", skuName: "Mlahfa Satin Noir Atlas", category: "FAST_MOVING", quantityUnits: 1420, daysInStorage: 8, turnoverRatio: 8.4, storageTempCelsius: 21.2 },
+  { rackId: "A1-02", aisle: "A", level: 2, skuCode: "MLH-SAT-02", skuName: "Mlahfa Soie Sahara Rouge", category: "FAST_MOVING", quantityUnits: 980, daysInStorage: 12, turnoverRatio: 7.9, storageTempCelsius: 21.4 },
+  { rackId: "A2-01", aisle: "A", level: 1, skuCode: "MLH-COT-05", skuName: "Coton Supima Écru 120g", category: "OPTIMAL", quantityUnits: 2400, daysInStorage: 22, turnoverRatio: 6.2, storageTempCelsius: 21.0 },
+  { rackId: "B1-01", aisle: "B", level: 1, skuCode: "MLH-VEL-09", skuName: "Velours Royal Brodé Or", category: "SLOW_MOVING", quantityUnits: 450, daysInStorage: 64, turnoverRatio: 3.1, storageTempCelsius: 20.8 },
+  { rackId: "B2-03", aisle: "B", level: 3, skuCode: "MLH-LIN-04", skuName: "Lin Naturel Teint Indigo", category: "OPTIMAL", quantityUnits: 820, daysInStorage: 28, turnoverRatio: 5.8, storageTempCelsius: 21.1 },
+  { rackId: "C1-02", aisle: "C", level: 2, skuCode: "ACC-BOX-12", skuName: "Boîtes Cadeaux Rigides Luxe", category: "FAST_MOVING", quantityUnits: 3100, daysInStorage: 14, turnoverRatio: 9.1, storageTempCelsius: 22.0 },
+  { rackId: "C3-04", aisle: "C", level: 4, skuCode: "MLH-LEG-99", skuName: "Ancienne Collection Hiver 2025", category: "DEAD_STOCK", quantityUnits: 210, daysInStorage: 142, turnoverRatio: 0.8, storageTempCelsius: 20.5 },
+  { rackId: "D1-01", aisle: "D", level: 1, skuCode: "RAW-YRN-88", skuName: "Bobines Fils Tissage Q-Tech", category: "OPTIMAL", quantityUnits: 1650, daysInStorage: 19, turnoverRatio: 6.9, storageTempCelsius: 21.3 },
+  { rackId: "D2-02", aisle: "D", level: 2, skuCode: "MLH-FLK-07", skuName: "Voile Mousseline Dégradé Ciel", category: "SLOW_MOVING", quantityUnits: 380, daysInStorage: 78, turnoverRatio: 2.4, storageTempCelsius: 21.5 },
+];
+
+// ============================================================================
+// 12. LIVE DRIVER TRACKING MOCK (FLEET TELEMETRY)
+// ============================================================================
+
+export interface FleetVehicleMock {
+  vehicleId: string;
+  driverName: string;
+  plateNumber: string;
+  currentCity: string;
+  destinationCity: string;
+  latitude: number;
+  longitude: number;
+  speedKmh: number;
+  batteryOrFuelPct: number;
+  parcelsLoaded: number;
+  parcelsDelivered: number;
+  status: "EN_ROUTE" | "DELIVERING" | "CHARGING" | "REST_STOP";
+  eta: string;
+}
+
+export const FLEET_VEHICLES_MOCK: FleetVehicleMock[] = [
+  {
+    vehicleId: "FLT-TRK-01",
+    driverName: "Tariq Benali",
+    plateNumber: "26-A-94012",
+    currentCity: "Casablanca ➔ Marrakech (Autoroute A3)",
+    destinationCity: "Marrakech",
+    latitude: 32.4150,
+    longitude: -7.8210,
+    speedKmh: 88,
+    batteryOrFuelPct: 76,
+    parcelsLoaded: 180,
+    parcelsDelivered: 42,
+    status: "EN_ROUTE",
+    eta: "12:15",
+  },
+  {
+    vehicleId: "FLT-TRK-02",
+    driverName: "Hassan Daoudi",
+    plateNumber: "1-B-81490",
+    currentCity: "Rabat (Agdal Centre)",
+    destinationCity: "Rabat / Salé",
+    latitude: 33.9980,
+    longitude: -6.8450,
+    speedKmh: 34,
+    batteryOrFuelPct: 91,
+    parcelsLoaded: 95,
+    parcelsDelivered: 68,
+    status: "DELIVERING",
+    eta: "11:45",
+  },
+  {
+    vehicleId: "FLT-TRK-03",
+    driverName: "Omar Sahraoui",
+    plateNumber: "68-A-33120",
+    currentCity: "Agadir ➔ Laâyoune (Voie Express N1)",
+    destinationCity: "Laâyoune",
+    latitude: 28.4350,
+    longitude: -11.1020,
+    speedKmh: 92,
+    batteryOrFuelPct: 64,
+    parcelsLoaded: 310,
+    parcelsDelivered: 110,
+    status: "EN_ROUTE",
+    eta: "16:30",
+  },
+  {
+    vehicleId: "FLT-TRK-04",
+    driverName: "Hamza Idrissi",
+    plateNumber: "40-D-19044",
+    currentCity: "Tanger Med Port Logistique",
+    destinationCity: "Casablanca Sapino",
+    latitude: 35.8850,
+    longitude: -5.5100,
+    speedKmh: 0,
+    batteryOrFuelPct: 98,
+    parcelsLoaded: 540,
+    parcelsDelivered: 0,
+    status: "REST_STOP",
+    eta: "18:00",
+  },
+];
+
+// ============================================================================
+// 13. AI SENTIMENT FEED (WHATSAPP CUSTOMER PULSE)
+// ============================================================================
+
+export interface AiSentimentLog {
+  id: string;
+  customerName: string;
+  phoneMasked: string;
+  sentiment: "POSITIVE" | "NEUTRAL" | "NEGATIVE";
+  sentimentScore: number; // 0 to 100
+  language: "Darija" | "Français" | "Arabe";
+  textSnippet: string;
+  timestamp: string;
+  topic: "LIVRAISON" | "QUALITE_TISSUS" | "PAIEMENT_COD" | "SERVICE_CLIENT";
+}
+
+export const AI_SENTIMENT_FEED: AiSentimentLog[] = [
+  {
+    id: "SENT-101",
+    customerName: "Laila E.",
+    phoneMasked: "+212 661-***421",
+    sentiment: "POSITIVE",
+    sentimentScore: 96,
+    language: "Darija",
+    textSnippet: "Tbarkellah 3likom lmelhfa wslatni f wa9tha w t-tissu ghzal bzaf machallah!",
+    timestamp: "Il y a 3 min",
+    topic: "QUALITE_TISSUS",
+  },
+  {
+    id: "SENT-102",
+    customerName: "Mohammed K.",
+    phoneMasked: "+212 672-***890",
+    sentiment: "NEUTRAL",
+    sentimentScore: 68,
+    language: "Français",
+    textSnippet: "Bonjour, est-ce que le livreur peut passer après 17h sur Casablanca Bourgogne ?",
+    timestamp: "Il y a 7 min",
+    topic: "LIVRAISON",
+  },
+  {
+    id: "SENT-103",
+    customerName: "Fatima Zahra T.",
+    phoneMasked: "+212 660-***119",
+    sentiment: "POSITIVE",
+    sentimentScore: 92,
+    language: "Arabe",
+    textSnippet: "شكراً جزيلاً، جودة القماش ممتازة والتغليف راقي جداً. سأطلب كمية أخرى لمتجري.",
+    timestamp: "Il y a 12 min",
+    topic: "QUALITE_TISSUS",
+  },
+  {
+    id: "SENT-104",
+    customerName: "Rachid B.",
+    phoneMasked: "+212 654-***672",
+    sentiment: "NEGATIVE",
+    sentimentScore: 24,
+    language: "Darija",
+    textSnippet: "Livreur ma 3ayet lia 9bel ma yji w kant kharej, 3afakom 3awdo siftoha ghedda.",
+    timestamp: "Il y a 18 min",
+    topic: "LIVRAISON",
+  },
+];
+
+// ============================================================================
+// 14. AUTOMATED WORKFLOWS (n8n BOT PIPELINE NODES)
+// ============================================================================
+
+export interface WorkflowNodeMock {
+  id: string;
+  name: string;
+  nameAr: string;
+  type: "WEBHOOK" | "AI_PARSER" | "PRISMA_MUTATION" | "WHATSAPP_DISPATCH" | "BANK_RECON";
+  status: "ACTIVE" | "IDLE" | "PROCESSING" | "ERROR";
+  executions24h: number;
+  successRatePct: number;
+  avgLatencyMs: number;
+  lastExecution: string;
+}
+
+export const WORKFLOW_NODES_DATA: WorkflowNodeMock[] = [
+  {
+    id: "node-1",
+    name: "PortNet DUM Webhook Ingestion",
+    nameAr: "استقبال بيانات الجمارك PortNet",
+    type: "WEBHOOK",
+    status: "ACTIVE",
+    executions24h: 1420,
+    successRatePct: 99.8,
+    avgLatencyMs: 42,
+    lastExecution: "Il y a 12s",
+  },
+  {
+    id: "node-2",
+    name: "Gemini AI Invoice OCR & Tax Check",
+    nameAr: "معالجة الفواتير بالذكاء الاصطناعي",
+    type: "AI_PARSER",
+    status: "PROCESSING",
+    executions24h: 890,
+    successRatePct: 99.1,
+    avgLatencyMs: 380,
+    lastExecution: "En cours",
+  },
+  {
+    id: "node-3",
+    name: "Prisma Ledger Transaction (CGNC)",
+    nameAr: "التقييد المحاسبي التلقائي بالدفتر",
+    type: "PRISMA_MUTATION",
+    status: "ACTIVE",
+    executions24h: 3120,
+    successRatePct: 100.0,
+    avgLatencyMs: 18,
+    lastExecution: "Il y a 4s",
+  },
+  {
+    id: "node-4",
+    name: "WhatsApp Meta Cloud Confirmation Bot",
+    nameAr: "روبوت تأكيد الطلبات عبر واتساب",
+    type: "WHATSAPP_DISPATCH",
+    status: "ACTIVE",
+    executions24h: 2450,
+    successRatePct: 98.4,
+    avgLatencyMs: 95,
+    lastExecution: "Il y a 22s",
+  },
+  {
+    id: "node-5",
+    name: "Attijariwafa / BCP EDI Bank Reconciliation",
+    nameAr: "المطابقة البنكية الإلكترونية المباشرة",
+    type: "BANK_RECON",
+    status: "ACTIVE",
+    executions24h: 620,
+    successRatePct: 99.5,
+    avgLatencyMs: 120,
+    lastExecution: "Il y a 1m",
+  },
+];
+
+// ============================================================================
+// 15. BIOMETRIC AUTHENTICATION & SECURITY STATUS MOCK
+// ============================================================================
+
+export interface BiometricAuthProfile {
+  operatorId: string;
+  name: string;
+  role: string;
+  clearanceLevel: "OMEGA-1" | "LEVEL-4" | "LEVEL-3";
+  biometricMatchRatePct: number;
+  fingerprintStatus: "VERIFIED" | "SCANNING" | "STANDBY";
+  faceIdConfidencePct: number;
+  tamperHoneypotStatus: "SHIELD_ACTIVE" | "ALERT";
+  lastVerifiedAt: string;
+}
+
+export const BIOMETRIC_AUTH_MOCK: BiometricAuthProfile = {
+  operatorId: "USR-MICH-001",
+  name: "Moulay Hicham Lahfna",
+  role: "Directeur Général & Fondateur",
+  clearanceLevel: "OMEGA-1",
+  biometricMatchRatePct: 99.98,
+  fingerprintStatus: "VERIFIED",
+  faceIdConfidencePct: 99.4,
+  tamperHoneypotStatus: "SHIELD_ACTIVE",
+  lastVerifiedAt: "2026-11-16 10:00:00 GMT+1",
+};
+
+// ============================================================================
+// 16. AI DYNAMIC PRICING ENGINE RECOMMENDATIONS
+// ============================================================================
+
+export interface DynamicPricingRec {
+  skuCode: string;
+  productName: string;
+  currentPriceMad: number;
+  recommendedPriceMad: number;
+  expectedMarginDeltaPct: number;
+  priceElasticityScore: number;
+  reasoning: string;
+  reasoningAr: string;
+  suggestedAction: "APPLY_DISCOUNT" | "INCREASE_PRICE" | "BUNDLE_OFFER";
+}
+
+export const DYNAMIC_PRICING_RECOMMENDATIONS: DynamicPricingRec[] = [
+  {
+    skuCode: "MLH-SAT-02",
+    productName: "Mlahfa Soie Sahara Rouge",
+    currentPriceMad: 690,
+    recommendedPriceMad: 740,
+    expectedMarginDeltaPct: +7.2,
+    priceElasticityScore: 0.35, // Inelastic demand = can increase price
+    reasoning: "Forte tension de la demande à Casablanca et Laâyoune; stock restant faible.",
+    reasoningAr: "إقبال كثيف في العيون والدار البيضاء مع قرب نفاد الكمية.",
+    suggestedAction: "INCREASE_PRICE",
+  },
+  {
+    skuCode: "MLH-VEL-09",
+    productName: "Velours Royal Brodé Or",
+    currentPriceMad: 1250,
+    recommendedPriceMad: 1090,
+    expectedMarginDeltaPct: +14.5, // Faster inventory turnover drives total margin
+    priceElasticityScore: 1.85, // Elastic = lower price unlocks high sales volume
+    reasoning: "Stock dormant depuis 64 jours. Une remise de 12.8% débloquera 450 unités.",
+    reasoningAr: "المخزون راكد منذ 64 يوماً. التخفيض بنسبة 12.8% سيسرع البيع.",
+    suggestedAction: "APPLY_DISCOUNT",
+  },
+  {
+    skuCode: "MLH-COT-05",
+    productName: "Coton Supima Écru 120g",
+    currentPriceMad: 340,
+    recommendedPriceMad: 320,
+    expectedMarginDeltaPct: +9.0,
+    priceElasticityScore: 1.10,
+    reasoning: "Opportunité de vente groupée (Bundle 3 pièces à 899 MAD).",
+    reasoningAr: "فرصة إنشاء حزمة ثلاثية مميزة بسعر 899 درهم.",
+    suggestedAction: "BUNDLE_OFFER",
+  },
+];
+
+// ============================================================================
+// 17. BLOCKCHAIN B2B TRUST SCORE & LEDGER
+// ============================================================================
+
+export interface BlockchainBlock {
+  blockNumber: number;
+  timestamp: string;
+  supplierName: string;
+  supplierIce: string;
+  trustScore: number; // 0 to 100
+  transactionValueMad: number;
+  hash: string;
+  previousHash: string;
+  contractStatus: "SMART_CONTRACT_VERIFIED" | "PENDING_AUDIT";
+}
+
+export const BLOCKCHAIN_TRUST_LEDGER: BlockchainBlock[] = [
+  {
+    blockNumber: 48921,
+    timestamp: "10:20:15",
+    supplierName: "Zhejiang Silk & Textile Exports Ltd",
+    supplierIce: "ICE-INT-891024",
+    trustScore: 98.5,
+    transactionValueMad: 14200000,
+    hash: "0x8f2b...c914",
+    previousHash: "0x3a19...e840",
+    contractStatus: "SMART_CONTRACT_VERIFIED",
+  },
+  {
+    blockNumber: 48920,
+    timestamp: "09:45:00",
+    supplierName: "Société Marocaine de Filature & Tissage",
+    supplierIce: "001894210000088",
+    trustScore: 96.2,
+    transactionValueMad: 3840000,
+    hash: "0x3a19...e840",
+    previousHash: "0x11ce...4b01",
+    contractStatus: "SMART_CONTRACT_VERIFIED",
+  },
+  {
+    blockNumber: 48919,
+    timestamp: "08:12:30",
+    supplierName: "Atlas Trans Logistique Express SARL",
+    supplierIce: "002491033000042",
+    trustScore: 94.8,
+    transactionValueMad: 1250000,
+    hash: "0x11ce...4b01",
+    previousHash: "0x77de...a099",
+    contractStatus: "SMART_CONTRACT_VERIFIED",
+  },
+];
+
+// ============================================================================
+// 18. AR WAREHOUSE SIMULATED TELEMETRY
+// ============================================================================
+
+export interface ArWarehouseTelemetry {
+  cameraAngle: string;
+  fovDegrees: number;
+  racksInViewCount: number;
+  optimalStorageCapacityPct: number;
+  ambientHumidityPct: number;
+  ambientTempCelsius: number;
+  qrCodesScannedCount: number;
+}
+
+export const AR_WAREHOUSE_TELEMETRY: ArWarehouseTelemetry = {
+  cameraAngle: "Caméra Dôme 3D — Zone Nord Allée A-B",
+  fovDegrees: 110,
+  racksInViewCount: 24,
+  optimalStorageCapacityPct: 86.4,
+  ambientHumidityPct: 48.2,
+  ambientTempCelsius: 21.4,
+  qrCodesScannedCount: 342,
+};
+
+// ============================================================================
+// 19. BENTO WIDGETS CONFIGURATION (DRAG & DROP READY)
+// ============================================================================
+
+export interface BentoWidgetConfig {
+  id: string;
+  title: string;
+  titleAr: string;
+  defaultColSpan: number; // 1 to 3
+  isPinned: boolean;
+  category: "PRIMARY" | "SECONDARY" | "ANALYTICS";
+}
+
+export const BENTO_WIDGET_CONFIG: BentoWidgetConfig[] = [
+  { id: "widget-kpi-grid", title: "Indicateurs Clés (KPI)", titleAr: "المؤشرات الرئيسية", defaultColSpan: 3, isPinned: true, category: "PRIMARY" },
+  { id: "widget-maps", title: "Cartographie Maroc & Import Chine", titleAr: "الخرائط واللوجستيك", defaultColSpan: 2, isPinned: false, category: "PRIMARY" },
+  { id: "widget-ticker", title: "Flux d'Activité en Direct", titleAr: "مصفوفة المعاملات المباشرة", defaultColSpan: 1, isPinned: false, category: "PRIMARY" },
+  { id: "widget-charts", title: "Analyses Financières & Simulateur", titleAr: "الرسوم البيانية والمحاكي", defaultColSpan: 3, isPinned: false, category: "ANALYTICS" },
+  { id: "widget-ai-nodes", title: "Bots d'Automatisation n8n", titleAr: "سير العمليات الذكية", defaultColSpan: 2, isPinned: false, category: "SECONDARY" },
+  { id: "widget-sentiment", title: "Pouls Clients WhatsApp", titleAr: "نبض العملاء واتساب", defaultColSpan: 1, isPinned: false, category: "SECONDARY" },
+];
+
+// ============================================================================
+// 20. PDF REPORT GENERATOR TEMPLATES
+// ============================================================================
+
+export interface ReportTemplateMock {
+  id: string;
+  title: string;
+  titleAr: string;
+  period: string;
+  format: "PDF_EXECUTIVE" | "EXCEL_FULL" | "DGI_SIMPL";
+  estimatedPages: number;
+  generationDurationSec: number;
+}
+
+export const REPORT_TEMPLATES_MOCK: ReportTemplateMock[] = [
+  { id: "rep-exec-summary", title: "Rapport Exécutif de Direction", titleAr: "التقرير الإداري التنفيذي", period: "Novembre 2026", format: "PDF_EXECUTIVE", estimatedPages: 12, generationDurationSec: 2 },
+  { id: "rep-cgnc-balance", title: "Grand Livre & Bilan CGNC", titleAr: "ميزان المراجعة المحاسبي", period: "Exercice Fiscal 2026", format: "EXCEL_FULL", estimatedPages: 48, generationDurationSec: 4 },
+  { id: "rep-dgi-tva", title: "Déclaration TVA Simpl-TVA DGI", titleAr: "إقرار الضريبة على القيمة المضافة", period: "Oct-Nov 2026", format: "DGI_SIMPL", estimatedPages: 6, generationDurationSec: 1 },
+];
