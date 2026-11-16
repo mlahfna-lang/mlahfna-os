@@ -1,99 +1,11 @@
-import { Suspense } from "react";
-import { connection } from "next/server";
-import { prisma } from "@/lib/prisma";
-import { ensureOmegaSingularitySeedAction } from "@/features/singularity/actions";
-import { DashboardSkeleton } from "@/components/shared/DashboardSkeleton";
-import { HrPayrollSecurityVaultClient } from "@/features/hr/components/HrPayrollSecurityVaultClient";
+import { PillarModuleView } from "@/components/pillars/PillarModuleView";
+import { CYBERSECURITY_BLOCKCHAIN_DATA } from "@/lib/pillars-data";
 
-async function SecurityVaultDataLoader() {
-  await connection();
-  await ensureOmegaSingularitySeedAction();
+export const metadata = {
+  title: "Cybersecurity & Blockchain Audit Vault | MLAHFNA OS",
+  description: "Tamper-proof financial ledger, honeypot intrusion detection, RBAC zero-trust enforcement, and IP whitelisting.",
+};
 
-  const [employees, blocks, apiKeys] = await Promise.all([
-    prisma.employee
-      .findMany({
-        orderBy: { hiredAt: "desc" },
-        take: 25,
-        select: {
-          id: true,
-          matricule: true,
-          fullName: true,
-          cin: true,
-          cnssNumber: true,
-          roleTitle: true,
-          grossSalaryMad: true,
-          familyDependents: true,
-          cnssEmployeeMad: true,
-          cnssEmployerMad: true,
-          amoEmployeeMad: true,
-          irTaxMad: true,
-          netSalaryMad: true,
-          attendanceRatePct: true,
-        },
-      })
-      .catch(() => []),
-    prisma.blockchainAuditBlock
-      .findMany({
-        orderBy: { blockIndex: "desc" },
-        take: 25,
-        select: {
-          id: true,
-          blockIndex: true,
-          mutationType: true,
-          entityName: true,
-          entityId: true,
-          actorEmail: true,
-          blockHash: true,
-          previousBlockHash: true,
-          minedAt: true,
-        },
-      })
-      .catch(() => []),
-    prisma.externalApiKey
-      .findMany({
-        take: 15,
-        select: {
-          id: true,
-          keyName: true,
-          keyPrefix: true,
-          scopes: true,
-          webhookUrl: true,
-          isActive: true,
-        },
-      })
-      .catch(() => []),
-  ]);
-
-  return (
-    <HrPayrollSecurityVaultClient
-      initialTab="SECURITY_VAULT"
-      initialEmployees={employees}
-      initialBlocks={blocks.map((b) => ({
-        id: b.id,
-        blockIndex: b.blockIndex,
-        mutationType: b.mutationType,
-        entityName: b.entityName,
-        entityId: b.entityId,
-        actorEmail: b.actorEmail,
-        blockHash: b.blockHash,
-        previousBlockHash: b.previousBlockHash,
-        minedAtIso: b.minedAt.toISOString().slice(0, 19).replace("T", " "),
-      }))}
-      initialApiKeys={apiKeys}
-    />
-  );
-}
-
-export default function SecurityMultiTenantPage() {
-  return (
-    <Suspense
-      fallback={
-        <div className="min-h-screen bg-slate-950 p-6 lg:p-8">
-          <DashboardSkeleton />
-        </div>
-      }
-    >
-      <SecurityVaultDataLoader />
-    </Suspense>
-  );
+export default function SecurityPage() {
+  return <PillarModuleView pillar={CYBERSECURITY_BLOCKCHAIN_DATA} />;
 }

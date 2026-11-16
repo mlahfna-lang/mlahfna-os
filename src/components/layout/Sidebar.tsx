@@ -1,17 +1,12 @@
 "use client";
 
 /**
- * Mlahfna OS — Obsidian Glassmorphism Sidebar
- * ------------------------------------------------------------------
- * - RTL / LTR aware (Tailwind logical properties only: ps/pe/ms/me/start/end)
- * - Controlled or uncontrolled collapse (260px ↔ 72px)
- * - Shared-layout active indicator (`layoutId="active-indicator"`)
- * - Spring accordions, portal glass tooltips when collapsed
- * - Mobile drawer
+ * MLAHFNA OS (v4.0 Hyper-Enterprise)
+ * Executive Dark Mode Sidebar (#0b0f19 background, #111827 cards, amber-500 & emerald-500 accents)
+ * Full 30-Pillar Routing Architecture with Zero 404s
  */
 
 import * as React from "react";
-import { createPortal } from "react-dom";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
@@ -21,25 +16,47 @@ import {
   type Transition,
 } from "framer-motion";
 import {
+  LayoutDashboard,
+  Boxes,
+  LineChart,
+  Scissors,
+  Ship,
+  Layers,
+  Factory,
+  Package,
+  ShoppingBag,
+  Store,
+  Building2,
+  Headphones,
+  Sparkles,
+  Receipt,
+  Wallet,
+  ScrollText,
+  FileCheck,
+  Brain,
+  Cpu,
   Bot,
+  Megaphone,
+  Users,
+  ShieldAlert,
+  Truck,
+  Server,
+  Terminal,
+  Award,
+  Globe,
+  Flame,
+  Activity,
+  TrendingUp,
+  Settings,
+  ShieldCheck,
   ChevronDown,
   ChevronLeft,
   ChevronRight,
-  LayoutDashboard,
-  Package,
-  Settings,
-  ShieldCheck,
-  Truck,
-  Users,
-  Wallet,
   X,
+  Command,
   type LucideIcon,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
-
-/* ------------------------------------------------------------------ */
-/* Types                                                               */
-/* ------------------------------------------------------------------ */
 
 export type LocaleDir = "rtl" | "ltr";
 type Locale = "ar" | "fr";
@@ -57,15 +74,14 @@ export interface SidebarUser {
 export interface SidebarProps {
   locale?: Locale;
   dir?: LocaleDir;
-  /** Kept for backward compatibility with older shells. */
   onToggleDir?: () => void;
   user?: SidebarUser | null;
-  /** Controlled collapse state. Omit to let the sidebar manage itself. */
   collapsed?: boolean;
   onToggleCollapse?: () => void;
   mobileOpen?: boolean;
   onCloseMobile?: () => void;
   companyName?: string | null;
+  onOpenCommandPalette?: () => void;
 }
 
 interface NavLeaf {
@@ -79,86 +95,253 @@ interface NavGroup {
   href: string;
   icon: LucideIcon;
   label: Record<Locale, string>;
-  /** Extra paths that should mark this item active (exact match). */
+  category?: string;
+  categoryAr?: string;
   aliases?: string[];
   children?: NavLeaf[];
 }
 
-/* ------------------------------------------------------------------ */
-/* Navigation data — The Pillars                                       */
-/* ------------------------------------------------------------------ */
-
 export const SIDEBAR_NAVIGATION: readonly NavGroup[] = [
+  // 1. Executive & Holding
   {
-    id: "dashboard",
+    id: "executive-command",
     href: "/dashboard",
     aliases: ["/"],
     icon: LayoutDashboard,
-    label: { ar: "لوحة القيادة", fr: "Tableau de bord" },
+    category: "Holding & Governance",
+    categoryAr: "القيادة والحوكمة",
+    label: { ar: "مركز القيادة التنفيذي", fr: "Executive Command" },
   },
   {
-    id: "products",
+    id: "multi-brand-holding",
+    href: "/holding",
+    icon: Boxes,
+    label: { ar: "إدارة العلامات القابضة", fr: "Holding Multi-Marques" },
+  },
+  {
+    id: "business-intelligence",
+    href: "/bi",
+    icon: LineChart,
+    label: { ar: "ذكاء الأعمال والتحليلات", fr: "Business Intelligence" },
+  },
+
+  // 2. Manufacturing & Supply
+  {
+    id: "manufacturing",
+    href: "/manufacturing",
+    icon: Scissors,
+    category: "Production & Supply",
+    categoryAr: "التصنيع وسلاسل الإمداد",
+    label: { ar: "ورشة النسيج والتصنيع", fr: "Atelier & Fabrication" },
+  },
+  {
+    id: "supply-chain",
+    href: "/supply-chain",
+    icon: Ship,
+    label: { ar: "استيراد الصين والحاويات", fr: "Imports Chine & Maritime" },
+  },
+  {
+    id: "distributed-wms",
+    href: "/wms",
+    icon: Layers,
+    label: { ar: "إدارة المستودعات FIFO", fr: "WMS & Stocks FIFO" },
+  },
+  {
+    id: "factory-roi",
+    href: "/factory-roi",
+    icon: Factory,
+    label: { ar: "توسعة المصانع وعائد ROI", fr: "Extension Usine & ROI" },
+  },
+  {
+    id: "products-catalog",
     href: "/products",
     icon: Package,
-    label: { ar: "المخزون والمنتجات", fr: "Stocks & Produits" },
+    label: { ar: "كتالوج المنتجات والمخزون", fr: "Catalogue & Articles" },
     children: [
-      { id: "products-list", href: "/products", label: { ar: "المنتجات", fr: "Produits" } },
-      { id: "products-warehouses", href: "/products/warehouses", label: { ar: "المخازن", fr: "Entrepôts" } },
-      { id: "products-transfers", href: "/products/transfers", label: { ar: "التحويلات", fr: "Transferts" } },
+      { id: "products-all", href: "/products", label: { ar: "جميع المنتجات", fr: "Tous les Produits" } },
+      { id: "products-inventory", href: "/inventory", label: { ar: "جرد المستودعات", fr: "Inventaire Dépôts" } },
+      { id: "products-traceability", href: "/traceability", label: { ar: "تتبع الباركود والمصدر", fr: "Traçabilité Barcodes" } },
+    ],
+  },
+
+  // 3. Commerce & Retail
+  {
+    id: "ecommerce-cod",
+    href: "/ecommerce",
+    icon: ShoppingBag,
+    category: "Commerce & Omnichannel",
+    categoryAr: "التجارة وقنوات البيع",
+    label: { ar: "التجارة الإلكترونية COD", fr: "E-Commerce & COD" },
+  },
+  {
+    id: "multi-branch-pos",
+    href: "/pos",
+    icon: Store,
+    label: { ar: "شبكة الفروع ونقاط البيع", fr: "Réseau Boutiques POS" },
+  },
+  {
+    id: "b2b-wholesale",
+    href: "/wholesale",
+    icon: Building2,
+    label: { ar: "تجارة الجملة B2B", fr: "Grossistes & B2B CRM" },
+  },
+  {
+    id: "omnichannel-helpdesk",
+    href: "/omnichannel",
+    icon: Headphones,
+    label: { ar: "خدمة العملاء واتساب", fr: "Helpdesk WhatsApp" },
+  },
+  {
+    id: "viral-marketing",
+    href: "/viral-marketing",
+    icon: Sparkles,
+    label: { ar: "التسويق الفيروسي والمؤثرين", fr: "Marketing Viral & KOL" },
+  },
+
+  // 4. Finance & Compliance
+  {
+    id: "moroccan-accounting",
+    href: "/accounting",
+    aliases: ["/finance"],
+    icon: Receipt,
+    category: "Finance & Compliance",
+    categoryAr: "المالية والمحاسبة والضرائب",
+    label: { ar: "المحاسبة المغربية DGI", fr: "Comptabilité CGNC & DGI" },
+    children: [
+      { id: "accounting-ledger", href: "/accounting", label: { ar: "دفتر الحسابات العام", fr: "Grand Livre CGNC" } },
+      { id: "accounting-invoicing", href: "/invoicing", label: { ar: "الفواتير والإشعارات", fr: "Facturation & Avoirs" } },
+      { id: "accounting-reports", href: "/accounting/reports", label: { ar: "التقارير والميزان", fr: "Bilan & Déclarations" } },
     ],
   },
   {
-    id: "finance",
-    href: "/finance",
+    id: "vip-wallets",
+    href: "/wallets",
     icon: Wallet,
-    label: { ar: "المالية والمحاسبة", fr: "Finance & Comptabilité" },
-    children: [
-      { id: "finance-accounts", href: "/finance/accounts", label: { ar: "دليل الحسابات", fr: "Plan comptable" } },
-      { id: "finance-journal", href: "/finance/journal", label: { ar: "القيود اليومية", fr: "Écritures journal" } },
-      { id: "finance-reports", href: "/finance/reports", label: { ar: "التقارير", fr: "Rapports" } },
-    ],
+    label: { ar: "المحافظ الرقمية والائتمان", fr: "Wallets & Crédit B2B" },
   },
   {
-    id: "ai",
-    href: "/singularity/ai",
+    id: "smart-contracts",
+    href: "/smart-contracts",
+    icon: ScrollText,
+    label: { ar: "عقود تمويل المرابحة", fr: "Contrats & Murabaha" },
+  },
+  {
+    id: "legal-contracts",
+    href: "/legal",
+    icon: FileCheck,
+    label: { ar: "الخزينة القانونية ICE/RC", fr: "Coffre Légal & ICE" },
+  },
+
+  // 5. AI, Tech & Automation
+  {
+    id: "ai-predictive",
+    href: "/predictive",
+    icon: Brain,
+    category: "Intelligence & Tech",
+    categoryAr: "الذكاء الاصطناعي والتكنولوجيا",
+    label: { ar: "محرك الذكاء التنبؤي", fr: "Moteur IA Prédictif" },
+  },
+  {
+    id: "n8n-automation",
+    href: "/automation",
+    icon: Cpu,
+    label: { ar: "محرك الأتمتة n8n", fr: "Automatisation n8n" },
+  },
+  {
+    id: "autonomous-ai-agents",
+    href: "/ai-agents",
     icon: Bot,
-    label: { ar: "الذكاء الاصطناعي", fr: "Intelligence artificielle" },
+    label: { ar: "وكلاء الذكاء الاصطناعي", fr: "Agents IA Autonomes" },
   },
   {
-    id: "security",
-    href: "/audit/security",
-    icon: ShieldCheck,
-    label: { ar: "الأمن السيبراني", fr: "Cybersécurité" },
+    id: "adtech-media",
+    href: "/adtech",
+    icon: Megaphone,
+    label: { ar: "التكنولوجيا الإعلانية ROAS", fr: "AdTech & Media Buying" },
   },
+
+  // 6. Operations, HR & Security
   {
-    id: "hr",
+    id: "hr-payroll",
     href: "/hr",
     icon: Users,
-    label: { ar: "الموارد البشرية", fr: "Ressources humaines" },
+    category: "Operations & Infrastructure",
+    categoryAr: "العمليات والموارد البشرية والأمان",
+    label: { ar: "الموارد البشرية وكشوف الأجور", fr: "RH & Paie CNSS/IR" },
   },
   {
-    id: "logistics",
-    href: "/logistics",
+    id: "cybersecurity-blockchain",
+    href: "/security",
+    aliases: ["/audit"],
+    icon: ShieldAlert,
+    label: { ar: "الأمن السيبراني وبلوك تشين", fr: "Cybersécurité & Vault" },
+  },
+  {
+    id: "fleet-gps",
+    href: "/fleet",
+    aliases: ["/logistics"],
     icon: Truck,
-    label: { ar: "اللوجستيك", fr: "Logistique" },
+    label: { ar: "تتبع الأسطول والشحن", fr: "Flotte GPS & Chauffeurs" },
   },
   {
-    id: "settings",
+    id: "asset-infrastructure",
+    href: "/assets",
+    icon: Server,
+    label: { ar: "الأصول الثابتة والخوادم", fr: "Immobilisations & VPS" },
+  },
+  {
+    id: "devops-maintenance",
+    href: "/devops",
+    icon: Terminal,
+    label: { ar: "مراقبة دوكر والأنظمة", fr: "DevOps & Docker Health" },
+  },
+  {
+    id: "gamification-incentives",
+    href: "/gamification",
+    icon: Award,
+    label: { ar: "لوحة الشرف والمكافآت", fr: "Incentives & Gamification" },
+  },
+
+  // 7. Global Expansion & Resilience
+  {
+    id: "cross-border",
+    href: "/cross-border",
+    icon: Globe,
+    category: "Global Expansion",
+    categoryAr: "التوسع الدولي وإدارة المخاطر",
+    label: { ar: "رواق التصدير الإفريقي", fr: "Export & Transit Sahel" },
+  },
+  {
+    id: "crisis-failover",
+    href: "/crisis",
+    icon: Flame,
+    label: { ar: "إدارة أزمات الإمداد", fr: "Failover & Gestion Crise" },
+  },
+  {
+    id: "infrastructure-telemetry",
+    href: "/infrastructure",
+    icon: Activity,
+    label: { ar: "قياسات الأداء الحيوية", fr: "Télémétrie & Latence" },
+  },
+  {
+    id: "macro-economic-sim",
+    href: "/macro-sim",
+    icon: TrendingUp,
+    label: { ar: "محاكي العملات والأسواق", fr: "Simulateur Devises MAD" },
+  },
+  {
+    id: "system-settings",
     href: "/settings",
     icon: Settings,
-    label: { ar: "الإعدادات", fr: "Paramètres" },
+    label: { ar: "إعدادات المنظومة", fr: "Configuration Système" },
   },
   {
-    id: "admin",
+    id: "master-admin",
     href: "/admin",
     icon: ShieldCheck,
-    label: { ar: "لوحة الإدارة", fr: "Administration" },
+    label: { ar: "لوحة الإدارة العليا", fr: "Administration OMEGA-1" },
   },
 ];
-
-/* ------------------------------------------------------------------ */
-/* Motion presets                                                      */
-/* ------------------------------------------------------------------ */
 
 const SPRING: Transition = { type: "spring", stiffness: 300, damping: 30 };
 const WIDTH_SPRING: Transition = { type: "spring", stiffness: 260, damping: 32 };
@@ -167,16 +350,13 @@ const FADE: Transition = { duration: 0.18, ease: [0.4, 0, 0.2, 1] };
 const EXPANDED_W = 260;
 const COLLAPSED_W = 72;
 
-/* ------------------------------------------------------------------ */
-/* Helpers                                                             */
-/* ------------------------------------------------------------------ */
-
 function matches(pathname: string, href: string) {
-  if (href === "/") return pathname === "/";
+  if (href === "/" || href === "/dashboard") {
+    return pathname === "/" || pathname === "/dashboard";
+  }
   return pathname === href || pathname.startsWith(`${href}/`);
 }
 
-/** Resolve the single most specific active href for the current route. */
 function resolveActiveId(pathname: string): string | null {
   let best: { id: string; len: number } | null = null;
   const consider = (id: string, href: string) => {
@@ -191,14 +371,16 @@ function resolveActiveId(pathname: string): string | null {
       consider(group.id, group.href);
     }
     group.aliases?.forEach((alias) => {
-      if (pathname === alias) best = { id: group.id, len: Number.MAX_SAFE_INTEGER };
+      if (pathname === alias || pathname.startsWith(`${alias}/`)) {
+        best = { id: group.id, len: Number.MAX_SAFE_INTEGER };
+      }
     });
   }
   return (best as { id: string; len: number } | null)?.id ?? null;
 }
 
 function initials(name?: string | null) {
-  if (!name) return "M";
+  if (!name) return "ML";
   return name
     .split(/\s+/)
     .filter(Boolean)
@@ -207,26 +389,18 @@ function initials(name?: string | null) {
     .join("");
 }
 
-/* ------------------------------------------------------------------ */
-/* Active indicator (shared layout)                                    */
-/* ------------------------------------------------------------------ */
-
 function ActiveIndicator() {
   return (
     <motion.span
       layoutId="active-indicator"
       transition={SPRING}
       aria-hidden
-      className="pointer-events-none absolute inset-0 rounded-lg bg-gradient-to-r from-red-500/10 to-transparent rtl:bg-gradient-to-l"
+      className="pointer-events-none absolute inset-0 rounded-xl bg-gradient-to-r from-amber-500/15 via-amber-500/5 to-transparent rtl:bg-gradient-to-l"
     >
-      <span className="absolute inset-y-1.5 start-0 w-[3px] rounded-full bg-red-500 shadow-[0_0_8px_rgba(239,68,68,0.55)]" />
+      <span className="absolute inset-y-1.5 start-0 w-[3px] rounded-full bg-amber-500 shadow-[0_0_10px_rgba(245,158,11,0.65)]" />
     </motion.span>
   );
 }
-
-/* ------------------------------------------------------------------ */
-/* Collapsible label                                                   */
-/* ------------------------------------------------------------------ */
 
 function RevealText({
   show,
@@ -255,153 +429,43 @@ function RevealText({
   );
 }
 
-/* ------------------------------------------------------------------ */
-/* Glass tooltip (portal so it escapes the scroll container)           */
-/* ------------------------------------------------------------------ */
-
-interface TooltipState {
-  groupId: string;
-  top: number;
-  inline: number; // distance from the sidebar's edge (left in LTR, right in RTL)
-}
-
-const emptySubscribe = () => () => {};
-
-function GlassTooltip({
-  state,
-  group,
-  locale,
-  isRtl,
-  activeId,
-  onEnter,
-  onLeave,
-  onNavigate,
-}: {
-  state: TooltipState | null;
-  group: NavGroup | undefined;
-  locale: Locale;
-  isRtl: boolean;
-  activeId: string | null;
-  onEnter: () => void;
-  onLeave: () => void;
-  onNavigate: () => void;
-}) {
-  const mounted = React.useSyncExternalStore(
-    emptySubscribe,
-    () => true,
-    () => false
-  );
-  if (!mounted) return null;
-
-  return createPortal(
-    <AnimatePresence>
-      {state && group && (
-        <motion.div
-          key={state.groupId}
-          dir={isRtl ? "rtl" : "ltr"}
-          role="tooltip"
-          onMouseEnter={onEnter}
-          onMouseLeave={onLeave}
-          initial={{ opacity: 0, scale: 0.94, x: isRtl ? 6 : -6, y: "-50%" }}
-          animate={{ opacity: 1, scale: 1, x: 0, y: "-50%" }}
-          exit={{ opacity: 0, scale: 0.96, x: isRtl ? 4 : -4, y: "-50%" }}
-          transition={{ type: "spring", stiffness: 420, damping: 32 }}
-          style={{
-            top: state.top,
-            ...(isRtl ? { right: state.inline } : { left: state.inline }),
-            transformOrigin: isRtl ? "right center" : "left center",
-          }}
-          className="fixed z-[70] ps-2"
-        >
-          <div className="min-w-[168px] overflow-hidden rounded-xl border border-white/10 bg-[#242F49]/95 p-1.5 shadow-[0_12px_40px_-12px_rgba(0,0,0,0.8)] backdrop-blur-2xl">
-            {group.children?.length ? (
-              <>
-                <p className="px-2.5 pb-1.5 pt-1 text-[11px] font-semibold uppercase tracking-wider text-gray-500">
-                  {group.label[locale]}
-                </p>
-                <div className="space-y-0.5">
-                  {group.children.map((leaf) => (
-                    <Link
-                      key={leaf.id}
-                      href={leaf.href}
-                      onClick={onNavigate}
-                      className={cn(
-                        "flex h-8 items-center rounded-md px-2.5 text-[13px] transition-colors",
-                        activeId === leaf.id
-                          ? "bg-white/[0.06] text-white"
-                          : "text-gray-400 hover:bg-white/[0.04] hover:text-white"
-                      )}
-                    >
-                      {leaf.label[locale]}
-                    </Link>
-                  ))}
-                </div>
-              </>
-            ) : (
-              <span className="block whitespace-nowrap px-2.5 py-1 text-[13px] font-medium text-gray-200">
-                {group.label[locale]}
-              </span>
-            )}
-          </div>
-        </motion.div>
-      )}
-    </AnimatePresence>,
-    document.body
-  );
-}
-
-/* ------------------------------------------------------------------ */
-/* Sidebar                                                             */
-/* ------------------------------------------------------------------ */
 
 export function Sidebar({
-  locale,
-  dir,
+  locale = "ar",
   user,
-  collapsed: collapsedProp,
+  collapsed: controlledCollapsed,
   onToggleCollapse,
   mobileOpen = false,
   onCloseMobile,
-  companyName,
+  companyName = "MLAHFNA SARL AU",
+  onOpenCommandPalette,
 }: SidebarProps) {
   const pathname = usePathname() ?? "/";
-  const effectiveLocale: Locale = locale ?? (dir === "ltr" ? "fr" : "ar");
-  const isRtl = effectiveLocale === "ar";
-  const resolvedCompany =
-    companyName ?? user?.companyName ?? (isRtl ? "مجموعة ملحفنة القابضة" : "Mlahfna Holding");
+  const [internalCollapsed, setInternalCollapsed] = React.useState(false);
+  const collapsed = controlledCollapsed ?? internalCollapsed;
+  const setCollapsed = onToggleCollapse ?? (() => setInternalCollapsed((p) => !p));
 
-  /* Collapse: controlled or uncontrolled */
-  const [innerCollapsed, setInnerCollapsed] = React.useState(false);
-  const isControlled = collapsedProp !== undefined;
-  const collapsed = isControlled ? collapsedProp : innerCollapsed;
-  const toggleCollapse = React.useCallback(() => {
-    if (onToggleCollapse) onToggleCollapse();
-    if (!isControlled) setInnerCollapsed((v) => !v);
-  }, [isControlled, onToggleCollapse]);
+  const isRtl = locale === "ar";
+  const effectiveLocale: Locale = locale;
 
-  /* Active route */
   const activeId = React.useMemo(() => resolveActiveId(pathname), [pathname]);
-  const activeGroupId = React.useMemo(
-    () =>
-      SIDEBAR_NAVIGATION.find(
-        (g) => g.id === activeId || g.children?.some((c) => c.id === activeId)
-      )?.id ?? null,
-    [activeId]
-  );
 
-  /* Accordion */
-  const [openGroups, setOpenGroups] = React.useState<Set<string>>(
-    () => new Set(activeGroupId ? [activeGroupId] : [])
-  );
-  const [prevActiveGroupId, setPrevActiveGroupId] = React.useState(activeGroupId);
-  if (prevActiveGroupId !== activeGroupId) {
-    setPrevActiveGroupId(activeGroupId);
-    if (activeGroupId && !openGroups.has(activeGroupId)) {
-      setOpenGroups((prev) =>
-        prev.has(activeGroupId) ? prev : new Set(prev).add(activeGroupId)
-      );
-    }
-  }
+  const activeGroupId = React.useMemo(() => {
+    if (!activeId) return null;
+    const direct = SIDEBAR_NAVIGATION.find((g) => g.id === activeId);
+    if (direct) return direct.id;
+    const parent = SIDEBAR_NAVIGATION.find((g) =>
+      g.children?.some((c) => c.id === activeId)
+    );
+    return parent?.id ?? null;
+  }, [activeId]);
+
+  const [openGroups, setOpenGroups] = React.useState<Set<string>>(() => {
+    const s = new Set<string>();
+    if (activeGroupId) s.add(activeGroupId);
+    return s;
+  });
+
   const toggleGroup = (id: string) =>
     setOpenGroups((prev) => {
       const next = new Set(prev);
@@ -410,365 +474,238 @@ export function Sidebar({
       return next;
     });
 
-  /* Tooltip (collapsed desktop only) */
-  const [tooltip, setTooltip] = React.useState<TooltipState | null>(null);
-  const closeTimer = React.useRef<ReturnType<typeof setTimeout> | null>(null);
-  const cancelClose = () => {
-    if (closeTimer.current) clearTimeout(closeTimer.current);
-    closeTimer.current = null;
-  };
-  const scheduleClose = () => {
-    cancelClose();
-    closeTimer.current = setTimeout(() => setTooltip(null), 120);
-  };
-  const openTooltip = (groupId: string, el: HTMLElement) => {
-    cancelClose();
-    const rect = el.getBoundingClientRect();
-    const aside = el.closest("aside")?.getBoundingClientRect() ?? rect;
-    setTooltip({
-      groupId,
-      top: rect.top + rect.height / 2,
-      inline: isRtl ? window.innerWidth - aside.left + 4 : aside.right + 4,
-    });
-  };
-  const [prevCollapsed, setPrevCollapsed] = React.useState(collapsed);
-  if (prevCollapsed !== collapsed) {
-    setPrevCollapsed(collapsed);
-    if (!collapsed && tooltip !== null) {
-      setTooltip(null);
-    }
-  }
-  React.useEffect(() => () => cancelClose(), []);
-
   const CollapseChevron = isRtl ? ChevronRight : ChevronLeft;
-  const tooltipGroup = SIDEBAR_NAVIGATION.find((g) => g.id === tooltip?.groupId);
-
-  /* ---------------------------------------------------------------- */
-  /* Render helpers                                                    */
-  /* ---------------------------------------------------------------- */
 
   const renderNav = (isCollapsed: boolean, variant: "desktop" | "mobile") => (
     <LayoutGroup id={`sidebar-${variant}`}>
       <nav
         aria-label={isRtl ? "التنقل الرئيسي" : "Navigation principale"}
-        onScroll={() => setTooltip(null)}
-        className="sidebar-scroll flex-1 space-y-0.5 overflow-y-auto overflow-x-hidden px-3 py-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        className="flex-1 space-y-1 overflow-y-auto overflow-x-hidden px-3 py-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
       >
-        {!isCollapsed && (
-          <p className="px-3 pb-2 text-[10px] font-medium uppercase tracking-[0.14em] text-gray-600">
-            {isRtl ? "الركائز" : "Modules"}
-          </p>
+        {/* Quick Command Palette Trigger in Sidebar */}
+        {!isCollapsed && onOpenCommandPalette && (
+          <button
+            onClick={onOpenCommandPalette}
+            className="w-full flex items-center justify-between px-3 py-2 mb-3 rounded-xl bg-slate-900 border border-slate-700/80 hover:border-amber-500/50 text-slate-400 hover:text-white transition-all text-xs font-mono"
+          >
+            <span className="flex items-center gap-2">
+              <Command className="h-3.5 w-3.5 text-amber-500" />
+              <span>{isRtl ? "البحث السريع..." : "Recherche rapide..."}</span>
+            </span>
+            <kbd className="px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700 text-[10px] text-amber-500">
+              Ctrl+K
+            </kbd>
+          </button>
         )}
 
         {SIDEBAR_NAVIGATION.filter(
           (group) =>
-            group.id !== "admin" ||
+            group.id !== "master-admin" ||
             user?.permissions?.includes("system:admin") === true
-        ).map((group) => {
+        ).map((group, gIdx) => {
           const Icon = group.icon;
           const hasChildren = !!group.children?.length;
           const isOpen = hasChildren && openGroups.has(group.id) && !isCollapsed;
           const groupContainsActive = activeGroupId === group.id;
-          // Show indicator on the parent when its active child is hidden.
           const showIndicatorOnParent =
             activeId === group.id || (groupContainsActive && hasChildren && !isOpen);
 
-          const rowClass = cn(
-            "group relative flex h-10 w-full items-center rounded-lg text-sm font-semibold outline-none transition-colors duration-200",
-            "focus-visible:ring-1 focus-visible:ring-white/20",
-            groupContainsActive ? "text-white" : "text-gray-400 hover:text-white",
-            !showIndicatorOnParent && "hover:bg-white/[0.03]"
-          );
-
-          const content = (
-            <>
-              {showIndicatorOnParent && <ActiveIndicator />}
-              <span className="relative z-10 flex h-10 w-12 shrink-0 items-center justify-center">
-                <Icon
-                  size={18}
-                  strokeWidth={1.75}
-                  className={cn(
-                    "shrink-0 transition-colors duration-200",
-                    groupContainsActive ? "text-white" : "text-gray-500 group-hover:text-gray-200"
-                  )}
-                />
-              </span>
-              <RevealText show={!isCollapsed} className="relative z-10 flex-1 text-start">
-                {group.label[effectiveLocale]}
-              </RevealText>
-              {hasChildren && (
-                <RevealText show={!isCollapsed} className="relative z-10 pe-3">
-                  <motion.span
-                    animate={{ rotate: isOpen ? 180 : 0 }}
-                    transition={SPRING}
-                    className="flex"
-                  >
-                    <ChevronDown size={14} className="shrink-0 text-gray-500 group-hover:text-gray-300" />
-                  </motion.span>
-                </RevealText>
-              )}
-            </>
-          );
-
-          const hoverHandlers =
-            isCollapsed && variant === "desktop"
-              ? {
-                  onMouseEnter: (e: React.MouseEvent<HTMLElement>) =>
-                    openTooltip(group.id, e.currentTarget),
-                  onMouseLeave: scheduleClose,
-                  onFocus: (e: React.FocusEvent<HTMLElement>) =>
-                    openTooltip(group.id, e.currentTarget),
-                  onBlur: scheduleClose,
-                }
-              : {};
+          const isNewCategory =
+            group.category &&
+            (gIdx === 0 || SIDEBAR_NAVIGATION[gIdx - 1]?.category !== group.category);
 
           return (
-            <div key={group.id}>
-              {hasChildren ? (
-                <button
-                  type="button"
-                  aria-expanded={isOpen}
-                  aria-label={isCollapsed ? group.label[effectiveLocale] : undefined}
-                  onClick={(e) => {
-                    if (isCollapsed) {
-                      openTooltip(group.id, e.currentTarget);
-                      return;
-                    }
-                    toggleGroup(group.id);
-                  }}
-                  className={rowClass}
-                  {...hoverHandlers}
-                >
-                  {content}
-                </button>
-              ) : (
-                <Link
-                  href={group.href}
-                  onClick={onCloseMobile}
-                  aria-current={activeId === group.id ? "page" : undefined}
-                  aria-label={isCollapsed ? group.label[effectiveLocale] : undefined}
-                  className={rowClass}
-                  {...hoverHandlers}
-                >
-                  {content}
-                </Link>
+            <React.Fragment key={group.id}>
+              {/* Category Divider */}
+              {!isCollapsed && isNewCategory && (
+                <div className="pt-3 pb-1 px-3">
+                  <p className="text-[10px] font-mono font-bold uppercase tracking-wider text-slate-400">
+                    {isRtl ? group.categoryAr : group.category}
+                  </p>
+                </div>
               )}
 
-              {/* Accordion */}
-              <AnimatePresence initial={false}>
-                {isOpen && (
-                  <motion.div
-                    key="sub"
-                    initial={{ height: 0, opacity: 0 }}
-                    animate={{ height: "auto", opacity: 1 }}
-                    exit={{ height: 0, opacity: 0 }}
-                    transition={SPRING}
-                    className="overflow-hidden"
+              <div className="relative">
+                {hasChildren ? (
+                  <button
+                    type="button"
+                    onClick={() => toggleGroup(group.id)}
+                    className={cn(
+                      "group relative flex h-10 w-full items-center rounded-xl text-xs font-bold outline-none transition-colors duration-200 cursor-pointer",
+                      groupContainsActive ? "text-amber-400 bg-slate-900/80" : "text-slate-400 hover:text-white hover:bg-slate-900/40"
+                    )}
                   >
-                    <div className="relative ms-6 space-y-0.5 border-s border-white/[0.06] py-1 ps-3">
-                      {group.children!.map((leaf) => {
-                        const isActive = activeId === leaf.id;
-                        return (
-                          <Link
-                            key={leaf.id}
-                            href={leaf.href}
-                            onClick={onCloseMobile}
-                            aria-current={isActive ? "page" : undefined}
-                            className={cn(
-                              "relative flex h-9 items-center rounded-lg ps-3 text-[13px] outline-none transition-colors duration-200",
-                              "focus-visible:ring-1 focus-visible:ring-white/20",
-                              isActive
-                                ? "font-medium text-white"
-                                : "text-gray-400 hover:bg-white/[0.03] hover:text-white"
-                            )}
-                          >
-                            {isActive && <ActiveIndicator />}
-                            <span className="relative z-10 truncate">
-                              {leaf.label[effectiveLocale]}
-                            </span>
-                          </Link>
-                        );
-                      })}
-                    </div>
-                  </motion.div>
+                    {showIndicatorOnParent && <ActiveIndicator />}
+                    <span className="relative z-10 flex h-10 w-11 shrink-0 items-center justify-center">
+                      <Icon
+                        size={17}
+                        strokeWidth={2}
+                        className={cn(
+                          "shrink-0 transition-colors duration-200",
+                          groupContainsActive ? "text-amber-500" : "text-slate-400 group-hover:text-amber-400"
+                        )}
+                      />
+                    </span>
+                    <RevealText show={!isCollapsed} className="relative z-10 flex-1 text-start">
+                      {group.label[effectiveLocale]}
+                    </RevealText>
+                    <RevealText show={!isCollapsed} className="relative z-10 pe-3">
+                      <ChevronDown
+                        size={14}
+                        className={cn(
+                          "text-slate-400 transition-transform duration-200",
+                          isOpen && "rotate-180"
+                        )}
+                      />
+                    </RevealText>
+                  </button>
+                ) : (
+                  <Link
+                    href={group.href}
+                    onClick={() => onCloseMobile?.()}
+                    className={cn(
+                      "group relative flex h-10 w-full items-center rounded-xl text-xs font-bold outline-none transition-colors duration-200",
+                      groupContainsActive ? "text-amber-400 bg-slate-900/80" : "text-slate-400 hover:text-white hover:bg-slate-900/40"
+                    )}
+                  >
+                    {showIndicatorOnParent && <ActiveIndicator />}
+                    <span className="relative z-10 flex h-10 w-11 shrink-0 items-center justify-center">
+                      <Icon
+                        size={17}
+                        strokeWidth={2}
+                        className={cn(
+                          "shrink-0 transition-colors duration-200",
+                          groupContainsActive ? "text-amber-500" : "text-slate-400 group-hover:text-amber-400"
+                        )}
+                      />
+                    </span>
+                    <RevealText show={!isCollapsed} className="relative z-10 flex-1 text-start">
+                      {group.label[effectiveLocale]}
+                    </RevealText>
+                  </Link>
                 )}
-              </AnimatePresence>
-            </div>
+
+                {/* Submenu Children */}
+                {hasChildren && !isCollapsed && isOpen && (
+                  <div className="ms-6 space-y-0.5 border-s border-slate-700/60 ps-2 py-1">
+                    {group.children?.map((child) => {
+                      const isChildActive = activeId === child.id;
+                      return (
+                        <Link
+                          key={child.id}
+                          href={child.href}
+                          onClick={() => onCloseMobile?.()}
+                          className={cn(
+                            "relative flex h-8 items-center rounded-lg px-2 text-[11px] font-medium transition-colors",
+                            isChildActive
+                              ? "text-amber-400 font-bold bg-amber-500/10"
+                              : "text-slate-400 hover:text-white hover:bg-slate-800/40"
+                          )}
+                        >
+                          {child.label[effectiveLocale]}
+                        </Link>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+            </React.Fragment>
           );
         })}
       </nav>
     </LayoutGroup>
   );
 
-  const renderShell = (isCollapsed: boolean, variant: "desktop" | "mobile") => (
-    <div className="relative flex h-full flex-col overflow-hidden">
-      {/* Subtle top sheen — no neon */}
-      <div
-        aria-hidden
-        className="pointer-events-none absolute inset-x-0 top-0 h-40 bg-gradient-to-b from-white/[0.025] to-transparent"
-      />
-
-      <div
-        aria-hidden="true"
-        className={cn(
-          "relative flex h-7 shrink-0 items-center gap-1.5 px-4",
-          isCollapsed && "justify-center"
-        )}
-      >
-        <span className="h-2.5 w-2.5 rounded-full bg-[#FF5F57] shadow-sm" />
-        <span className="h-2.5 w-2.5 rounded-full bg-[#FEBC2E] shadow-sm" />
-        <span className="h-2.5 w-2.5 rounded-full bg-[#28C840] shadow-sm" />
-      </div>
-
-      {/* Brand */}
-      <div className="relative flex h-16 shrink-0 items-center px-3">
-        <Link
-          href="/dashboard"
-          onClick={onCloseMobile}
-          className="flex min-w-0 flex-1 items-center rounded-lg outline-none focus-visible:ring-1 focus-visible:ring-white/20"
-        >
-          <span className="flex h-10 w-12 shrink-0 items-center justify-center">
-            <span className="flex h-8 w-8 items-center justify-center rounded-lg border border-white/10 bg-gradient-to-b from-white/[0.08] to-white/[0.02] text-[13px] font-semibold tracking-tight text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]">
-              M
-            </span>
-          </span>
-          <RevealText show={!isCollapsed} className="flex flex-col leading-tight">
-            <span className="text-[14px] font-semibold tracking-tight text-white">
-              Mlahfna OS
-            </span>
-            <span className="max-w-[160px] truncate text-[11px] text-gray-500">
-              {resolvedCompany}
-            </span>
-          </RevealText>
-        </Link>
-
-        {variant === "mobile" && onCloseMobile && (
-          <button
-            type="button"
-            onClick={onCloseMobile}
-            aria-label={isRtl ? "إغلاق القائمة" : "Fermer le menu"}
-            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-gray-400 transition-colors hover:bg-white/5 hover:text-white"
-          >
-            <X size={16} className="shrink-0" />
-          </button>
-        )}
-      </div>
-
-      <div className="mx-4 h-px shrink-0 bg-white/[0.05]" />
-
-      {renderNav(isCollapsed, variant)}
-
-      <div className="mx-4 h-px shrink-0 bg-white/[0.05]" />
-
-      {/* Footer — user */}
-      <div className="shrink-0 p-3">
-        <div
-          className={cn(
-            "flex items-center rounded-lg py-1.5 transition-colors hover:bg-white/[0.03]",
-            isCollapsed && "justify-center"
-          )}
-        >
-          <span className="flex w-12 shrink-0 items-center justify-center">
-            <span className="relative flex h-8 w-8 items-center justify-center rounded-full border border-white/10 bg-white/[0.04] text-[11px] font-semibold text-gray-200">
-              {initials(user?.name ?? user?.email)}
-              <span className="absolute -bottom-0.5 -end-0.5 h-2.5 w-2.5 rounded-full border-2 border-[#0a0a0c] bg-emerald-500" />
-            </span>
-          </span>
-          <RevealText show={!isCollapsed} className="flex min-w-0 flex-col leading-tight">
-            <span className="truncate text-[13px] font-medium text-gray-200">
-              {user?.name ?? user?.email ?? (isRtl ? "المدير العام" : "Administrateur")}
-            </span>
-            <span className="truncate text-[11px] text-gray-500">
-              {user?.role ?? (isRtl ? "جميع الأنظمة تعمل" : "Systèmes opérationnels")}
-            </span>
-          </RevealText>
-        </div>
-      </div>
-    </div>
-  );
-
-  /* ---------------------------------------------------------------- */
-  /* Output                                                            */
-  /* ---------------------------------------------------------------- */
-
   return (
     <>
-      {/* Desktop */}
+      {/* DESKTOP SIDEBAR */}
       <motion.aside
         initial={false}
         animate={{ width: collapsed ? COLLAPSED_W : EXPANDED_W }}
         transition={WIDTH_SPRING}
-        className="sticky top-0 z-40 hidden h-screen shrink-0 border-e border-white/10 bg-[#1B1E2F]/95 font-sans text-gray-300 antialiased backdrop-blur-2xl select-none lg:block"
+        className={cn(
+          "sticky top-0 hidden h-screen shrink-0 flex-col border-e border-slate-700/80 bg-[#0b0f19] text-slate-100 lg:flex z-30"
+        )}
       >
-        {renderShell(collapsed, "desktop")}
+        {/* Brand Header */}
+        <div className="flex h-16 items-center justify-between border-b border-slate-700/80 px-4">
+          <div className="flex items-center gap-3 overflow-hidden">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-amber-500 to-amber-600 text-slate-950 font-black text-xs shadow-md shadow-amber-500/20">
+              MO
+            </div>
+            <RevealText show={!collapsed} className="flex flex-col">
+              <span className="text-xs font-black tracking-tight text-white uppercase">
+                {companyName}
+              </span>
+              <span className="text-[10px] font-mono text-emerald-400">
+                v4.0 Hyper-Enterprise
+              </span>
+            </RevealText>
+          </div>
 
-        {/* Collapse toggle — sits half-way over the border */}
-        <button
-          type="button"
-          onClick={toggleCollapse}
-          aria-label={
-            collapsed
-              ? isRtl ? "توسيع القائمة الجانبية" : "Développer le menu"
-              : isRtl ? "طي القائمة الجانبية" : "Réduire le menu"
-          }
-          aria-expanded={!collapsed}
-          className="absolute -end-3 top-[80px] z-50 flex h-6 w-6 items-center justify-center rounded-full border border-white/10 bg-[#242F49] text-gray-300 shadow-[0_2px_8px_rgba(0,0,0,0.5)] transition-colors hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
-        >
-          <motion.span
-            animate={{ rotate: collapsed ? 180 : 0 }}
-            transition={SPRING}
-            className="flex"
+          <button
+            type="button"
+            onClick={setCollapsed}
+            aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+            className="flex h-7 w-7 items-center justify-center rounded-lg text-slate-400 hover:bg-slate-800 hover:text-white transition-colors cursor-pointer"
           >
-            <CollapseChevron size={14} className="shrink-0" />
-          </motion.span>
-        </button>
+            <CollapseChevron size={14} />
+          </button>
+        </div>
+
+        {/* Navigation */}
+        {renderNav(collapsed, "desktop")}
+
+        {/* User Footer Profile */}
+        <div className="border-t border-slate-700/80 p-3">
+          <div className="flex items-center gap-3 overflow-hidden rounded-xl bg-slate-900/60 border border-slate-700/60 p-2">
+            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-amber-500/20 text-amber-400 font-bold text-xs border border-amber-500/30">
+              {initials(user?.name)}
+            </div>
+            <RevealText show={!collapsed} className="min-w-0 flex-1">
+              <p className="truncate text-xs font-bold text-slate-200">
+                {user?.name ?? "Moulay Hicham"}
+              </p>
+              <p className="truncate text-[10px] font-mono text-amber-500">
+                OMEGA-1 Executive
+              </p>
+            </RevealText>
+          </div>
+        </div>
       </motion.aside>
 
-      <GlassTooltip
-        state={collapsed ? tooltip : null}
-        group={tooltipGroup}
-        locale={effectiveLocale}
-        isRtl={isRtl}
-        activeId={activeId}
-        onEnter={cancelClose}
-        onLeave={scheduleClose}
-        onNavigate={() => setTooltip(null)}
-      />
-
-      {/* Mobile drawer */}
+      {/* MOBILE DRAWER */}
       <AnimatePresence>
         {mobileOpen && (
-          <motion.div
-            key="mobile-drawer"
-            initial={{ opacity: 1 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 1, transition: { duration: 0.35 } }}
-            className="fixed inset-0 z-50 lg:hidden"
-            dir={isRtl ? "rtl" : "ltr"}
-          >
+          <div className="fixed inset-0 z-50 flex lg:hidden">
             <motion.div
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
-              transition={FADE}
               onClick={onCloseMobile}
-              aria-hidden
-              className="absolute inset-0 bg-black/60 backdrop-blur-sm"
+              className="fixed inset-0 bg-black/80 backdrop-blur-sm cursor-pointer"
             />
-            <motion.aside
+            <motion.div
               initial={{ x: isRtl ? "100%" : "-100%" }}
               animate={{ x: 0 }}
               exit={{ x: isRtl ? "100%" : "-100%" }}
-              transition={SPRING}
-              className="absolute inset-y-0 start-0 w-[260px] max-w-[85vw] border-e border-white/10 bg-[#1B1E2F]/95 font-sans text-gray-300 antialiased backdrop-blur-2xl"
+              transition={{ type: "spring", stiffness: 300, damping: 30 }}
+              className="relative z-10 flex h-full w-72 flex-col bg-[#0b0f19] border-e border-slate-700/80 shadow-2xl"
             >
-              {renderShell(false, "mobile")}
-            </motion.aside>
-          </motion.div>
+              <div className="flex h-16 items-center justify-between border-b border-slate-700/80 px-4">
+                <span className="text-sm font-black text-white">{companyName}</span>
+                <button
+                  onClick={onCloseMobile}
+                  className="p-1 rounded-lg text-slate-400 hover:text-white"
+                >
+                  <X size={18} />
+                </button>
+              </div>
+              {renderNav(false, "mobile")}
+            </motion.div>
+          </div>
         )}
       </AnimatePresence>
     </>
   );
 }
-
-export default Sidebar;

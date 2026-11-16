@@ -4,6 +4,7 @@ import * as React from "react";
 import { usePathname } from "next/navigation";
 import { Sidebar } from "@/components/layout/Sidebar";
 import { Header, type HeaderUser } from "@/components/shared/layout/Header";
+import { CommandPalette } from "@/components/shared/CommandPalette";
 
 export interface AppShellProps {
   children: React.ReactNode;
@@ -12,11 +13,6 @@ export interface AppShellProps {
 
 const STANDALONE_ROUTES = ["/login", "/register"];
 
-/**
- * The shell is mounted once in the root layout. Pages/components that still
- * wrap themselves in <AppShell> (legacy) render as a pass-through so the
- * sidebar is never duplicated; they can still hand their `user` up.
- */
 const ShellContext = React.createContext<{
   setUser: (user: HeaderUser | null | undefined) => void;
 } | null>(null);
@@ -40,6 +36,7 @@ function RootShell({ children, user: initialUser }: AppShellProps) {
   const [locale, setLocale] = React.useState<"ar" | "fr">("ar");
   const [collapsed, setCollapsed] = React.useState(false);
   const [mobileOpen, setMobileOpen] = React.useState(false);
+  const [commandPaletteOpen, setCommandPaletteOpen] = React.useState(false);
   const [user, setUser] = React.useState<HeaderUser | null | undefined>(initialUser);
 
   const ctx = React.useMemo(() => ({ setUser }), []);
@@ -59,10 +56,22 @@ function RootShell({ children, user: initialUser }: AppShellProps) {
     document.documentElement.lang = isRtl ? "ar" : "fr";
   }, [isRtl]);
 
+  // Global Ctrl+K / Cmd+K listener
+  React.useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key === "k") {
+        e.preventDefault();
+        setCommandPaletteOpen((prev) => !prev);
+      }
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, []);
+
   if (isStandalone) {
     return (
       <ShellContext.Provider value={ctx}>
-        <div dir={isRtl ? "rtl" : "ltr"} className="min-h-screen bg-[#08080a] text-slate-100">
+        <div dir={isRtl ? "rtl" : "ltr"} className="min-h-screen bg-[#0b0f19] text-slate-100">
           {children}
         </div>
       </ShellContext.Provider>
@@ -73,7 +82,7 @@ function RootShell({ children, user: initialUser }: AppShellProps) {
     <ShellContext.Provider value={ctx}>
       <div
         dir={isRtl ? "rtl" : "ltr"}
-        className="flex min-h-screen w-full bg-[#08080a] text-slate-100"
+        className="flex min-h-screen w-full bg-[#0b0f19] text-slate-100"
       >
         <Sidebar
           locale={locale}
@@ -82,7 +91,8 @@ function RootShell({ children, user: initialUser }: AppShellProps) {
           onToggleCollapse={() => setCollapsed((prev) => !prev)}
           mobileOpen={mobileOpen}
           onCloseMobile={() => setMobileOpen(false)}
-          companyName={user?.companyName}
+          companyName={user?.companyName ?? "MLAHFNA SARL AU"}
+          onOpenCommandPalette={() => setCommandPaletteOpen(true)}
         />
 
         <div className="flex min-w-0 flex-1 flex-col">
@@ -91,9 +101,16 @@ function RootShell({ children, user: initialUser }: AppShellProps) {
             onToggleLocale={() => setLocale((prev) => (prev === "ar" ? "fr" : "ar"))}
             onOpenMobileMenu={() => setMobileOpen(true)}
             user={user}
+            onOpenCommandPalette={() => setCommandPaletteOpen(true)}
           />
-          <main className="flex-1 p-4 lg:p-6">{children}</main>
+          <main className="flex-1 p-4 lg:p-6 bg-[#0b0f19]">{children}</main>
         </div>
+
+        {/* Global Command Palette */}
+        <CommandPalette
+          isOpen={commandPaletteOpen}
+          onClose={() => setCommandPaletteOpen(false)}
+        />
       </div>
     </ShellContext.Provider>
   );
