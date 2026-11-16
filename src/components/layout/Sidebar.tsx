@@ -188,6 +188,10 @@ export const SIDEBAR_NAVIGATION: readonly NavGroup[] = [
     href: "/wholesale",
     icon: Building2,
     label: { ar: "تجارة الجملة B2B", fr: "Grossistes & B2B CRM" },
+    children: [
+      { id: "wholesale-crm", href: "/wholesale", label: { ar: "شبكة الشركاء B2B", fr: "Grossistes & CRM" } },
+      { id: "b2b-portal", href: "/portal", label: { ar: "بوابة الطلبيات بالجملة", fr: "Portail Client Gros" } },
+    ],
   },
   {
     id: "omnichannel-helpdesk",
@@ -215,6 +219,7 @@ export const SIDEBAR_NAVIGATION: readonly NavGroup[] = [
       { id: "accounting-ledger", href: "/accounting", label: { ar: "دفتر الحسابات العام", fr: "Grand Livre CGNC" } },
       { id: "accounting-invoicing", href: "/invoicing", label: { ar: "الفواتير والإشعارات", fr: "Facturation & Avoirs" } },
       { id: "accounting-reports", href: "/accounting/reports", label: { ar: "التقارير والميزان", fr: "Bilan & Déclarations" } },
+      { id: "accounting-installments", href: "/finance/installments", label: { ar: "تتبع أقساط BNPL (3421)", fr: "Échéanciers BNPL (3421)" } },
     ],
   },
   {
