@@ -1,11 +1,10 @@
-import { Suspense } from "react";
-import { DashboardSkeleton } from "@/components/shared/DashboardSkeleton";
-import { OmegaSingularityServerView } from "@/features/singularity/components/OmegaSingularityServerView";
+import { LogisticsHub } from "@/features/logistics/components/LogisticsHub";
+
+export const metadata = {
+  title: "Global Supply Chain & Logistics Hub | MLAHFNA OS",
+  description: "Ningbo to Tanger-Med container maritime tracking, domestic courier dispatch, and anti-fraud address blacklist.",
+};
 
 export default function LogisticsPage() {
-  return (
-    <Suspense fallback={<DashboardSkeleton />}>
-      <OmegaSingularityServerView defaultPillarTab={8} />
-    </Suspense>
-  );
+  return <LogisticsHub />;
 }
