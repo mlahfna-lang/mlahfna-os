@@ -13,8 +13,13 @@ import {
   MapPin,
   AlertCircle,
   CheckCircle2,
+  Send,
+  Zap,
+  Truck,
+  RefreshCw,
 } from "lucide-react";
 import type { Order, MoroccanOrderStatus } from "@/types/orders";
+import { assignBestCarrier } from "@/lib/actions/logistics-actions";
 
 export const MOCK_ORDERS: Order[] = [
   {
@@ -413,6 +418,63 @@ export function OrdersTable({
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedStatusFilter, setSelectedStatusFilter] = useState<string>("ALL");
   const [copiedPhone, setCopiedPhone] = useState<string | null>(null);
+  const [sendingWhatsAppOrderId, setSendingWhatsAppOrderId] = useState<string | null>(null);
+  const [whatsAppSuccessMessage, setWhatsAppSuccessMessage] = useState<{
+    orderId: string;
+    message: string;
+  } | null>(null);
+  const [assigningCarrierOrderId, setAssigningCarrierOrderId] = useState<string | null>(null);
+  const [assignedCarriers, setAssignedCarriers] = useState<
+    Record<string, { carrier: string; rate: number }>
+  >({});
+
+  const handleSendWhatsAppUpdate = async (e: React.MouseEvent, order: Order) => {
+    e.stopPropagation();
+    setSendingWhatsAppOrderId(order.id);
+    try {
+      const res = await fetch("/api/webhooks/whatsapp", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          phone: order.phone,
+          eventType: "SHIPPED",
+          orderId: order.id.replace("#", ""),
+          carrier: assignedCarriers[order.id]?.carrier || order.carrier,
+        }),
+      });
+      const data = await res.json();
+      if (data.success) {
+        setWhatsAppSuccessMessage({
+          orderId: order.id,
+          message: data.data.sentMessage,
+        });
+        setTimeout(() => setWhatsAppSuccessMessage(null), 5000);
+      }
+    } catch {
+      // Fallback non-blocking
+    } finally {
+      setSendingWhatsAppOrderId(null);
+    }
+  };
+
+  const handleAutoAssignCarrier = async (e: React.MouseEvent, order: Order) => {
+    e.stopPropagation();
+    setAssigningCarrierOrderId(order.id);
+    try {
+      const result = await assignBestCarrier(order.id, order.city);
+      if (result.success) {
+        setAssignedCarriers((prev) => ({
+          ...prev,
+          [order.id]: {
+            carrier: result.data.assignedCarrier,
+            rate: result.data.successRatePct,
+          },
+        }));
+      }
+    } finally {
+      setAssigningCarrierOrderId(null);
+    }
+  };
 
   // Status Badge Color Mapping (Exact Moroccan Statuses)
   const getStatusBadge = (status: MoroccanOrderStatus) => {
@@ -644,6 +706,22 @@ export function OrdersTable({
         </div>
       </div>
 
+      {/* WHATSAPP NOTIFICATION DISPATCH FEEDBACK */}
+      {whatsAppSuccessMessage && (
+        <div className="p-3.5 rounded-2xl bg-emerald-500/15 border border-emerald-500/40 text-emerald-300 text-xs font-mono flex items-center justify-between shadow-lg">
+          <div className="flex items-center gap-2">
+            <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
+            <span>
+              WhatsApp Envoyé ({whatsAppSuccessMessage.orderId}): &ldquo;
+              {whatsAppSuccessMessage.message}&rdquo;
+            </span>
+          </div>
+          <span className="text-[10px] text-emerald-400 font-bold bg-emerald-500/20 px-2 py-0.5 rounded-full">
+            Meta API Deliv. OK
+          </span>
+        </div>
+      )}
+
       {/* ORDERS DATA TABLE */}
       <div className="overflow-x-auto rounded-2xl border border-[#384358]/80 bg-[#1B1E2F]/60">
         <table className="w-full text-left text-xs">
@@ -656,6 +734,7 @@ export function OrdersTable({
               <th className="py-3 px-4 text-right">Prix (MAD)</th>
               <th className="py-3 px-4">Date</th>
               <th className="py-3 px-4 text-center">Statut Maroc</th>
+              <th className="py-3 px-4 text-center">Smart Carrier &amp; WhatsApp</th>
               <th className="py-3 px-3 text-center">360°</th>
             </tr>
           </thead>
@@ -787,7 +866,50 @@ export function OrdersTable({
                       </span>
                     </td>
 
-                    {/* Column 8: Drawer Drilldown Indicator */}
+                    {/* Column 8: Smart Carrier & WhatsApp Dispatch */}
+                    <td className="py-3.5 px-4 text-center whitespace-nowrap" onClick={(e) => e.stopPropagation()}>
+                      <div className="flex items-center justify-center gap-2">
+                        {/* Send WhatsApp Update Trigger */}
+                        <button
+                          type="button"
+                          onClick={(e) => handleSendWhatsAppUpdate(e, order)}
+                          disabled={sendingWhatsAppOrderId === order.id}
+                          title="Envoyer notification WhatsApp d'expédition"
+                          className="px-2.5 py-1 rounded-xl bg-[#25D366]/15 hover:bg-[#25D366] text-[#25D366] hover:text-black transition border border-[#25D366]/30 text-[11px] font-bold font-mono flex items-center gap-1 cursor-pointer disabled:opacity-50 shadow-sm"
+                        >
+                          {sendingWhatsAppOrderId === order.id ? (
+                            <RefreshCw className="w-3 h-3 animate-spin" />
+                          ) : (
+                            <Send className="w-3 h-3" />
+                          )}
+                          <span>WhatsApp Update</span>
+                        </button>
+
+                        {/* Smart Carrier Routing Button */}
+                        {assignedCarriers[order.id] ? (
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-sky-500/15 text-sky-300 border border-sky-500/30 text-[10px] font-mono font-bold">
+                            <Truck className="w-3 h-3" />
+                            {assignedCarriers[order.id].carrier} ({assignedCarriers[order.id].rate}%)
+                          </span>
+                        ) : (
+                          <button
+                            type="button"
+                            onClick={(e) => handleAutoAssignCarrier(e, order)}
+                            disabled={assigningCarrierOrderId === order.id}
+                            title={`Assigner le meilleur transporteur pour ${order.city}`}
+                            className="p-1 rounded-lg bg-[#1B1E2F] hover:bg-[#FFA586] text-slate-400 hover:text-black transition border border-[#384358] text-[10px] font-mono flex items-center gap-1 cursor-pointer"
+                          >
+                            {assigningCarrierOrderId === order.id ? (
+                              <RefreshCw className="w-3 h-3 animate-spin text-[#FFA586]" />
+                            ) : (
+                              <Zap className="w-3 h-3 text-[#FFA586]" />
+                            )}
+                          </button>
+                        )}
+                      </div>
+                    </td>
+
+                    {/* Column 9: Drawer Drilldown Indicator */}
                     <td className="py-3.5 px-3 text-center">
                       <span className="inline-flex p-1 rounded-lg text-slate-400 group-hover:text-[#FFA586] group-hover:translate-x-0.5 transition">
                         <ChevronRight className="w-4 h-4" />

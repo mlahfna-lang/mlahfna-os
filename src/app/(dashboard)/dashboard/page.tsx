@@ -17,6 +17,7 @@ import { AdvancedCharts } from "@/components/dashboard/AdvancedCharts";
 import { AICopilot } from "@/components/dashboard/AICopilot";
 import { OrdersTable } from "@/components/dashboard/OrdersTable";
 import { OrderDrawer } from "@/components/dashboard/OrderDrawer";
+import { PredictiveStock } from "@/components/dashboard/PredictiveStock";
 import type { Order } from "@/types/orders";
 
 // Mock Live Orders data for the LiveActivityFeed placeholder
@@ -294,7 +295,14 @@ export default function CommandCenterDashboardPage() {
       </section>
 
       {/* ============================================================ */}
-      {/* SECTION 4: ADVANCED PREDICTIVE CHARTS (FULL WIDTH)           */}
+      {/* SECTION 4: PREDICTIVE INVENTORY AI ENGINE                    */}
+      {/* ============================================================ */}
+      <section className="w-full">
+        <PredictiveStock />
+      </section>
+
+      {/* ============================================================ */}
+      {/* SECTION 5: ADVANCED PREDICTIVE CHARTS (FULL WIDTH)           */}
       {/* ============================================================ */}
       <section className="w-full">
         <AdvancedCharts isPrivacyMode={isPrivacyMode} />

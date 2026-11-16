@@ -172,6 +172,10 @@ export const SIDEBAR_NAVIGATION: readonly NavGroup[] = [
     category: "Commerce & Omnichannel",
     categoryAr: "التجارة وقنوات البيع",
     label: { ar: "التجارة الإلكترونية COD", fr: "E-Commerce & COD" },
+    children: [
+      { id: "ecommerce-hub", href: "/ecommerce", label: { ar: "عمليات التوصيل COD", fr: "Opérations COD" } },
+      { id: "logistics-reconciliation", href: "/logistics/reconciliation", label: { ar: "مطابقة أموال الشحن 5141", fr: "Rapprochement COD (5141)" } },
+    ],
   },
   {
     id: "multi-branch-pos",
