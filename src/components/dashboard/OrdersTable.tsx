@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useMemo } from "react";
+import React, { useState, useMemo, useCallback } from "react";
 import { motion } from "framer-motion";
 import {
   Phone,
@@ -428,7 +428,7 @@ export function OrdersTable({
     Record<string, { carrier: string; rate: number }>
   >({});
 
-  const handleSendWhatsAppUpdate = async (e: React.MouseEvent, order: Order) => {
+  const handleSendWhatsAppUpdate = useCallback(async (e: React.MouseEvent, order: Order) => {
     e.stopPropagation();
     setSendingWhatsAppOrderId(order.id);
     try {
@@ -455,9 +455,9 @@ export function OrdersTable({
     } finally {
       setSendingWhatsAppOrderId(null);
     }
-  };
+  }, [assignedCarriers]);
 
-  const handleAutoAssignCarrier = async (e: React.MouseEvent, order: Order) => {
+  const handleAutoAssignCarrier = useCallback(async (e: React.MouseEvent, order: Order) => {
     e.stopPropagation();
     setAssigningCarrierOrderId(order.id);
     try {
@@ -474,10 +474,10 @@ export function OrdersTable({
     } finally {
       setAssigningCarrierOrderId(null);
     }
-  };
+  }, []);
 
   // Status Badge Color Mapping (Exact Moroccan Statuses)
-  const getStatusBadge = (status: MoroccanOrderStatus) => {
+  const getStatusBadge = useCallback((status: MoroccanOrderStatus) => {
     switch (status) {
       // GREEN: "Livré", "Payé"
       case "Livré":
@@ -528,16 +528,16 @@ export function OrdersTable({
           dot: "bg-slate-400",
         };
     }
-  };
+  }, []);
 
-  const handleCopyPhone = (e: React.MouseEvent, phone: string) => {
+  const handleCopyPhone = useCallback((e: React.MouseEvent, phone: string) => {
     e.stopPropagation();
     navigator.clipboard.writeText(phone);
     setCopiedPhone(phone);
     setTimeout(() => {
       setCopiedPhone(null);
     }, 2000);
-  };
+  }, []);
 
   // Filter and search logic
   const filteredOrders = useMemo(() => {

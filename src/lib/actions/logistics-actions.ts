@@ -2,6 +2,8 @@
 
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
+import { requireAuth } from "@/lib/rbac";
+import { withSpan } from "@/lib/telemetry";
 
 // Moroccan Carrier Success Rate Matrix by City
 export interface CarrierCityMetric {
@@ -104,96 +106,103 @@ export async function assignBestCarrier(
   orderId: string,
   city: string
 ): Promise<AssignCarrierResult> {
-  try {
-    const validated = AssignCarrierSchema.safeParse({ orderId, city });
-    if (!validated.success) {
-      return {
-        success: false,
-        error: `Validation error: ${validated.error.issues[0]?.message || "Invalid input"}`,
-      };
-    }
-
-    // Normalize city lookup (e.g. "Laâyoune" -> "Laayoune", "Fès" -> "Fes")
-    const normalizedCity = city
-      .normalize("NFD")
-      .replace(/[\u0300-\u036f]/g, "")
-      .replace(/[^a-zA-Z]/g, "");
-
-    const availableMetrics =
-      CARRIER_CITY_PERFORMANCE[normalizedCity] ||
-      CARRIER_CITY_PERFORMANCE["Casablanca"] ||
-      [];
-
-    if (availableMetrics.length === 0) {
-      return {
-        success: false,
-        error: `No carrier performance metrics found for city: ${city}`,
-      };
-    }
-
-    // Pick carrier with highest delivery success rate for this city
-    const bestCarrier = [...availableMetrics].sort(
-      (a, b) => b.successRatePct - a.successRatePct
-    )[0]!;
-
-    const trackingNumber = `TRK-${bestCarrier.carrier.substring(0, 3).toUpperCase()}-${Math.floor(
-      100000 + Math.random() * 900000
-    )}`;
-
-    // Update OmnichannelOrder in Prisma if it exists
+  return withSpan("action.assignBestCarrier", async (span) => {
     try {
-      await prisma.omnichannelOrder.updateMany({
-        where: { orderNumber: orderId },
-        data: {
-          ecomSyncStatus: "Ready_to_Ship",
-        },
-      });
-    } catch {
-      // Non-fatal if order is mock or stored in memory
-    }
+      const authGuard = await requireAuth("assignBestCarrier");
+      const actorUserId = authGuard.ok ? authGuard.user.id : null;
+      const actorCompanyId = authGuard.ok ? authGuard.user.companyId : null;
 
-    // Log the assignment in Prisma AuditLog
-    const auditRecord = await prisma.auditLog.create({
-      data: {
-        action: "CARRIER_ROUTING_ASSIGNED",
-        entity: "Order",
-        entityId: orderId,
-        details: {
+      const validated = AssignCarrierSchema.safeParse({ orderId, city });
+      if (!validated.success) {
+        return {
+          success: false,
+          error: `Validation error: ${validated.error.issues[0]?.message || "Invalid input"}`,
+        };
+      }
+
+      // Normalize city lookup (e.g. "Laâyoune" -> "Laayoune", "Fès" -> "Fes")
+      const normalizedCity = city
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .replace(/[^a-zA-Z]/g, "");
+
+      const availableMetrics =
+        CARRIER_CITY_PERFORMANCE[normalizedCity] ||
+        CARRIER_CITY_PERFORMANCE["Casablanca"] ||
+        [];
+
+      if (availableMetrics.length === 0) {
+        return {
+          success: false,
+          error: `No carrier performance metrics found for city: ${city}`,
+        };
+      }
+
+      // Pick carrier with highest delivery success rate for this city
+      const bestCarrier = [...availableMetrics].sort(
+        (a, b) => b.successRatePct - a.successRatePct
+      )[0]!;
+
+      const trackingNumber = `TRK-${bestCarrier.carrier.substring(0, 3).toUpperCase()}-${Math.floor(
+        100000 + Math.random() * 900000
+      )}`;
+
+      span.setAttribute("logistics.carrier", bestCarrier.carrier);
+      span.setAttribute("logistics.tracking", trackingNumber);
+
+      // Execute order status transition and audit trail recording in an atomic Prisma transaction
+      const [, auditRecord] = await prisma.$transaction([
+        prisma.omnichannelOrder.updateMany({
+          where: { orderNumber: orderId },
+          data: {
+            ecomSyncStatus: "Ready_to_Ship",
+          },
+        }),
+        prisma.auditLog.create({
+          data: {
+            action: "CARRIER_ROUTING_ASSIGNED",
+            entity: "Order",
+            entityId: orderId,
+            userId: actorUserId,
+            companyId: actorCompanyId,
+            details: {
+              city,
+              normalizedCity,
+              assignedCarrier: bestCarrier.carrier,
+              successRatePct: bestCarrier.successRatePct,
+              estimatedHours: bestCarrier.avgDeliveryHours,
+              costMad: bestCarrier.costMad,
+              trackingNumber,
+              newStatus: "Ready_to_Ship",
+              timestamp: new Date().toISOString(),
+            },
+            userAgent: "Mlahfna Smart Logistics Routing Engine v3.0",
+          },
+          select: { id: true },
+        }),
+      ]);
+
+      return {
+        success: true,
+        data: {
+          orderId,
           city,
-          normalizedCity,
           assignedCarrier: bestCarrier.carrier,
           successRatePct: bestCarrier.successRatePct,
-          estimatedHours: bestCarrier.avgDeliveryHours,
+          avgDeliveryHours: bestCarrier.avgDeliveryHours,
           costMad: bestCarrier.costMad,
+          status: "Ready_to_Ship",
           trackingNumber,
-          newStatus: "Ready_to_Ship",
-          timestamp: new Date().toISOString(),
+          auditLogId: auditRecord.id,
+          assignedAt: new Date().toISOString(),
         },
-        userAgent: "Mlahfna Smart Logistics Routing Engine v3.0",
-      },
-      select: { id: true },
-    });
-
-    return {
-      success: true,
-      data: {
-        orderId,
-        city,
-        assignedCarrier: bestCarrier.carrier,
-        successRatePct: bestCarrier.successRatePct,
-        avgDeliveryHours: bestCarrier.avgDeliveryHours,
-        costMad: bestCarrier.costMad,
-        status: "Ready_to_Ship",
-        trackingNumber,
-        auditLogId: auditRecord.id,
-        assignedAt: new Date().toISOString(),
-      },
-    };
-  } catch (err: unknown) {
-    const message = err instanceof Error ? err.message : "Unknown error in assignBestCarrier";
-    return {
-      success: false,
-      error: `Logistics engine assignment failed: ${message}`,
-    };
-  }
+      };
+    } catch (err: unknown) {
+      const message = err instanceof Error ? err.message : "Unknown error in assignBestCarrier";
+      return {
+        success: false,
+        error: `Logistics engine assignment failed: ${message}`,
+      };
+    }
+  });
 }

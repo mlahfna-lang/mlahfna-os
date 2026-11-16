@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
+import { checkRateLimit } from "@/lib/rate-limiter";
 import {
   ensureWickedLogicSeedDataAction,
   processWhatsAppCLevelMessage,
@@ -40,6 +41,31 @@ export async function GET(request: NextRequest) {
 
 export async function POST(request: NextRequest) {
   try {
+    const clientIp =
+      request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ??
+      request.headers.get("x-real-ip") ??
+      "webhook-caller";
+
+    const rateCheck = checkRateLimit({
+      key: `webhook:whatsapp:${clientIp}`,
+      limit: 30,
+      windowMs: 60_000,
+    });
+
+    if (!rateCheck.allowed) {
+      return NextResponse.json(
+        {
+          success: false,
+          error: "Too many webhook requests. Rate limit exceeded.",
+          retryAfterSeconds: rateCheck.retryAfterSeconds,
+        },
+        {
+          status: 429,
+          headers: { "Retry-After": String(rateCheck.retryAfterSeconds) },
+        }
+      );
+    }
+
     await ensureWickedLogicSeedDataAction();
 
     const bodyUnknown: unknown = await request.json();

@@ -606,7 +606,10 @@ model Product {
   labels           Label[]
 
   @@index([sku])
+  @@index([category])
   @@index([isDynamicDiscountActive])
+  @@index([cgncAccountCode])
+  @@index([createdAt])
 }
 
 model StockLevel {
@@ -625,6 +628,7 @@ model StockLevel {
   @@unique([productId, branchId])
   @@index([branchId])
   @@index([productId])
+  @@index([quantity])
 }
 
 model BranchSale {
@@ -691,6 +695,8 @@ model WhatsAppWebhookLog {
   createdAt       DateTime @default(now())
 
   @@index([createdAt])
+  @@index([senderPhone])
+  @@index([commandType])
 }
 
 model PosSession {
@@ -730,6 +736,8 @@ model StockAdjustment {
 
   @@index([branchId])
   @@index([productId])
+  @@index([dualAuthStatus])
+  @@index([createdAt])
 }
 
 model FraudAnomaly {
@@ -776,6 +784,7 @@ model DualAuthRequest {
 
   @@index([status])
   @@index([actionType])
+  @@index([createdAt])
 }
 
 // ============================================================================
@@ -1041,6 +1050,8 @@ model StockTransfer {
   @@index([transferCode])
   @@index([status])
   @@index([fromBranchCode, toBranchCode])
+  @@index([productSku])
+  @@index([createdAt])
 }
 
 model BranchReceiptScan {
@@ -1122,7 +1133,9 @@ model JournalEntry {
 
   @@index([entryNumber])
   @@index([journalCode, entryDate])
+  @@index([referenceDoc])
   @@index([companyId])
+  @@index([createdAt])
 }
 
 model JournalLine {
@@ -1159,7 +1172,9 @@ model TaxInvoiceDgi {
 
   @@index([invoiceNumber])
   @@index([status])
+  @@index([clientIce])
   @@index([companyId])
+  @@index([issuedAt])
 }
 
 // PILLAR 6: OMNICHANNEL COMMERCE (WhatsApp Orders & E-Commerce Store Sync)
@@ -1178,6 +1193,10 @@ model OmnichannelOrder {
 
   @@index([channel])
   @@index([branchCode])
+  @@index([customerPhone])
+  @@index([ecomSyncStatus])
+  @@index([createdAt])
+  @@index([branchCode, createdAt])
 }
 
 // PILLAR 8: IoT & LOGISTICS (MarineTraffic Vessel Tracking, Traccar Trucks & Cold Chain)
@@ -1198,6 +1217,8 @@ model LogisticsTelemetry {
 
   @@index([transportMode])
   @@index([isColdChainBreached])
+  @@index([recordedAt])
+  @@index([transportMode, recordedAt])
 }
 
 // PILLAR 9: HR & PAYROLL (Moroccan Labor Law, CNSS & IR Impôt sur le Revenu)
@@ -1247,6 +1268,8 @@ model PayrollSlip {
   employee Employee @relation(fields: [employeeId], references: [id], onDelete: Cascade)
 
   @@index([employeeId, periodMonth])
+  @@index([periodMonth])
+  @@index([generatedAt])
 }
 
 // PILLAR 10: SYSTEM ADMIN, BLOCKCHAIN TAMPER-PROOF AUDIT & EXTERNAL API KEYS

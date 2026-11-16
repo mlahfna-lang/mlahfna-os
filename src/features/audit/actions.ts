@@ -863,20 +863,24 @@ export async function runRedTeamAnomalyDetectionCron(): Promise<
         })),
       });
 
-      for (const anomaly of detected) {
-        await prisma.fraudAnomaly.upsert({
-          where: { anomalyCode: anomaly.anomalyCode },
-          update: {
-            observedValue: anomaly.observedValue,
-            severity: anomaly.severity,
-            titleAr: anomaly.titleAr,
-            titleFr: anomaly.titleFr,
-            descriptionAr: anomaly.descriptionAr,
-            descriptionFr: anomaly.descriptionFr,
-            detectedAt: new Date(),
-          },
-          create: anomaly,
-        });
+      if (detected.length > 0) {
+        await prisma.$transaction(
+          detected.map((anomaly) =>
+            prisma.fraudAnomaly.upsert({
+              where: { anomalyCode: anomaly.anomalyCode },
+              update: {
+                observedValue: anomaly.observedValue,
+                severity: anomaly.severity,
+                titleAr: anomaly.titleAr,
+                titleFr: anomaly.titleFr,
+                descriptionAr: anomaly.descriptionAr,
+                descriptionFr: anomaly.descriptionFr,
+                detectedAt: new Date(),
+              },
+              create: anomaly,
+            })
+          )
+        );
       }
 
       await prisma.auditLog.create({
@@ -1094,37 +1098,38 @@ export async function executeDualAuthCheckerAction(
         checkerDisplayName = `المدير المصادق (Checker): ${checkerEmail}`;
       }
 
-      const updated = await prisma.dualAuthRequest.update({
-        where: { id: existingRequest.id },
-        data: {
-          status: "EXECUTED",
-          checkerEmail: checkerEmail.toLowerCase(),
-          checkerName: checkerDisplayName,
-          checkerRole: "MANAGER",
-          executedAt: new Date(),
-        },
-        select: {
-          id: true,
-          requestCode: true,
-          status: true,
-          checkerName: true,
-        },
-      });
-
-      await prisma.auditLog.create({
-        data: {
-          action: "DUAL_AUTH_EXECUTED_BY_CHECKER",
-          entity: "DualAuthRequest",
-          entityId: updated.id,
-          details: {
-            requestCode: updated.requestCode,
-            makerEmail: existingRequest.makerEmail,
+      const [updated] = await prisma.$transaction([
+        prisma.dualAuthRequest.update({
+          where: { id: existingRequest.id },
+          data: {
+            status: "EXECUTED",
             checkerEmail: checkerEmail.toLowerCase(),
-            actionType: existingRequest.actionType,
-            targetCode: existingRequest.targetCode,
+            checkerName: checkerDisplayName,
+            checkerRole: "MANAGER",
+            executedAt: new Date(),
           },
-        },
-      });
+          select: {
+            id: true,
+            requestCode: true,
+            status: true,
+            checkerName: true,
+          },
+        }),
+        prisma.auditLog.create({
+          data: {
+            action: "DUAL_AUTH_EXECUTED_BY_CHECKER",
+            entity: "DualAuthRequest",
+            entityId: existingRequest.id,
+            details: {
+              requestCode: existingRequest.requestCode,
+              makerEmail: existingRequest.makerEmail,
+              checkerEmail: checkerEmail.toLowerCase(),
+              actionType: existingRequest.actionType,
+              targetCode: existingRequest.targetCode,
+            },
+          },
+        }),
+      ]);
 
       revalidatePath("/audit/anomalies");
       return {

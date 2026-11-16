@@ -10,15 +10,50 @@ import {
   ArrowUpRight,
   ShieldCheck,
 } from "lucide-react";
+import dynamic from "next/dynamic";
 import { Header } from "@/components/dashboard/Header";
 import { KpiGrid } from "@/components/dashboard/KpiGrid";
-import { Maps } from "@/components/dashboard/Maps";
-import { AdvancedCharts } from "@/components/dashboard/AdvancedCharts";
-import { AICopilot } from "@/components/dashboard/AICopilot";
 import { OrdersTable } from "@/components/dashboard/OrdersTable";
 import { OrderDrawer } from "@/components/dashboard/OrderDrawer";
 import { PredictiveStock } from "@/components/dashboard/PredictiveStock";
 import type { Order } from "@/types/orders";
+
+const Maps = dynamic(
+  () => import("@/components/dashboard/Maps").then((mod) => mod.Maps),
+  {
+    ssr: false,
+    loading: () => (
+      <div className="w-full h-[320px] rounded-3xl bg-[#242F49]/60 border border-[#384358] flex items-center justify-center animate-pulse">
+        <div className="flex flex-col items-center gap-2 text-slate-400">
+          <div className="w-8 h-8 rounded-full border-2 border-[#FFA586] border-t-transparent animate-spin" />
+          <span className="text-xs font-mono text-slate-400">Chargement carte satellite...</span>
+        </div>
+      </div>
+    ),
+  }
+);
+
+const AdvancedCharts = dynamic(
+  () => import("@/components/dashboard/AdvancedCharts").then((mod) => mod.AdvancedCharts),
+  {
+    ssr: false,
+    loading: () => (
+      <div className="w-full h-[380px] rounded-3xl bg-[#242F49]/60 border border-[#384358] flex items-center justify-center animate-pulse">
+        <div className="flex flex-col items-center gap-2 text-slate-400">
+          <div className="w-8 h-8 rounded-full border-2 border-[#B51A2B] border-t-transparent animate-spin" />
+          <span className="text-xs font-mono text-slate-400">Chargement graphiques prédictifs...</span>
+        </div>
+      </div>
+    ),
+  }
+);
+
+const AICopilot = dynamic(
+  () => import("@/components/dashboard/AICopilot").then((mod) => mod.AICopilot),
+  {
+    ssr: false,
+  }
+);
 
 // Mock Live Orders data for the LiveActivityFeed placeholder
 interface LiveOrder {

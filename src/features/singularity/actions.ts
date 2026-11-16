@@ -808,43 +808,47 @@ export async function generateCgncAndDgiSimplInvoiceAction(
     }
 
     const computed = buildMoroccanCgncAndDgiInvoice(parsed.data);
-
-    const invoice = await prisma.taxInvoiceDgi.create({
-      data: {
-        invoiceNumber: parsed.data.invoiceNumber,
-        clientName: parsed.data.clientName,
-        clientIce: parsed.data.clientIce,
-        htAmountMad: computed.htAmountMad,
-        tvaRatePct: computed.tvaRatePct,
-        tvaAmountMad: computed.tvaAmountMad,
-        ttcAmountMad: computed.ttcAmountMad,
-        dgiSimplXml: computed.dgiSimplXml,
-        status: "DECLARED_DGI",
-      },
-    });
-
     const entryNumber = `EC-CGNC-${Date.now().toString().slice(-6)}`;
-    await prisma.journalEntry.create({
-      data: {
-        entryNumber,
-        journalCode: "VTE",
-        description: `Auto-écriture CGNC Facture ${invoice.invoiceNumber} (${invoice.clientName})`,
-        referenceDoc: invoice.invoiceNumber,
-        totalDebitMad: computed.ttcAmountMad,
-        totalCreditMad: computed.ttcAmountMad,
-        isBalanced: true,
-        blockchainHash: `SHA256-${invoice.invoiceNumber}-${computed.ttcAmountMad}`,
-        lines: {
-          create: computed.journalLines.map((l) => ({
-            accountCode: l.accountCode,
-            accountName: l.accountName,
-            classNumber: l.classNumber,
-            debitMad: l.debitMad,
-            creditMad: l.creditMad,
-            tvaRatePct: l.tvaRatePct,
-          })),
+
+    const { invoice } = await prisma.$transaction(async (tx) => {
+      const createdInvoice = await tx.taxInvoiceDgi.create({
+        data: {
+          invoiceNumber: parsed.data.invoiceNumber,
+          clientName: parsed.data.clientName,
+          clientIce: parsed.data.clientIce,
+          htAmountMad: computed.htAmountMad,
+          tvaRatePct: computed.tvaRatePct,
+          tvaAmountMad: computed.tvaAmountMad,
+          ttcAmountMad: computed.ttcAmountMad,
+          dgiSimplXml: computed.dgiSimplXml,
+          status: "DECLARED_DGI",
         },
-      },
+      });
+
+      await tx.journalEntry.create({
+        data: {
+          entryNumber,
+          journalCode: "VTE",
+          description: `Auto-écriture CGNC Facture ${createdInvoice.invoiceNumber} (${createdInvoice.clientName})`,
+          referenceDoc: createdInvoice.invoiceNumber,
+          totalDebitMad: computed.ttcAmountMad,
+          totalCreditMad: computed.ttcAmountMad,
+          isBalanced: true,
+          blockchainHash: `SHA256-${createdInvoice.invoiceNumber}-${computed.ttcAmountMad}`,
+          lines: {
+            create: computed.journalLines.map((l) => ({
+              accountCode: l.accountCode,
+              accountName: l.accountName,
+              classNumber: l.classNumber,
+              debitMad: l.debitMad,
+              creditMad: l.creditMad,
+              tvaRatePct: l.tvaRatePct,
+            })),
+          },
+        },
+      });
+
+      return { invoice: createdInvoice };
     });
 
     revalidatePath("/singularity");
