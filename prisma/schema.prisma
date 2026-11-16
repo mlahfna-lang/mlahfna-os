@@ -1539,3 +1539,34 @@ model InstallmentPayment {
   @@index([status])
   @@index([dueDate])
 }
+
+// ============================================================================
+// SMART CAMERA MANAGEMENT SYSTEM (IoT Vision, RTSP Streams & Warehouse Security)
+// ============================================================================
+
+enum CameraType {
+  USB_WEBCAM
+  IP_CAMERA
+  RTSP_STREAM
+}
+
+model Camera {
+  id        String     @id @default(uuid())
+  name      String
+  location  String
+  type      CameraType
+  ipAddress String?
+  port      Int?
+  username  String?
+  password  String?
+  streamUrl String?
+  isActive  Boolean    @default(true)
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+
+  @@index([location])
+  @@index([type])
+  @@index([isActive])
+  @@index([createdAt])
+}
+

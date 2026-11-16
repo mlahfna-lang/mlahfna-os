@@ -145,6 +145,10 @@ export const SIDEBAR_NAVIGATION: readonly NavGroup[] = [
     href: "/wms",
     icon: Layers,
     label: { ar: "إدارة المستودعات FIFO", fr: "WMS & Stocks FIFO" },
+    children: [
+      { id: "wms-overview", href: "/wms", label: { ar: "مستودعات ورفوف FIFO", fr: "Dépôts & Rayonnages" } },
+      { id: "wms-cameras", href: "/cameras", label: { ar: "غرفة المراقبة والكاميرات", fr: "Caméras & Contrôle CCTV" } },
+    ],
   },
   {
     id: "factory-roi",
