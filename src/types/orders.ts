@@ -69,6 +69,8 @@ export interface Order {
   carrier: string; // e.g. "Amana Express", "Ozon Express", "Asmena"
   trackingNumber?: string;
   risk: CustomerRiskProfile;
+  customerRiskScore?: number; // 0-100
+  returnRate?: number; // percentage, e.g. 8.5 (8.5%)
   financials: OrderFinancials;
   timeline: OrderTimelineStep[];
   notes: OrderNote[];

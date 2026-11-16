@@ -177,6 +177,7 @@ export const SIDEBAR_NAVIGATION: readonly NavGroup[] = [
     categoryAr: "التجارة وقنوات البيع",
     label: { ar: "التجارة الإلكترونية COD", fr: "E-Commerce & COD" },
     children: [
+      { id: "orders-hub", href: "/orders", label: { ar: "إدارة الطلبيات الموحدة", fr: "Hub des Commandes" } },
       { id: "ecommerce-hub", href: "/ecommerce", label: { ar: "عمليات التوصيل COD", fr: "Opérations COD" } },
       { id: "logistics-reconciliation", href: "/logistics/reconciliation", label: { ar: "مطابقة أموال الشحن 5141", fr: "Rapprochement COD (5141)" } },
     ],
