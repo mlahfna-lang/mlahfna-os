@@ -198,6 +198,10 @@ export const SIDEBAR_NAVIGATION: readonly NavGroup[] = [
     href: "/omnichannel",
     icon: Headphones,
     label: { ar: "خدمة العملاء واتساب", fr: "Helpdesk WhatsApp" },
+    children: [
+      { id: "omnichannel-chat", href: "/omnichannel", label: { ar: "شات واتساب الموحد", fr: "Chat WhatsApp Omnicanal" } },
+      { id: "call-center-crm", href: "/crm", label: { ar: "مركز الاتصال الذكي CRM", fr: "Call Center & Dialer AI" } },
+    ],
   },
   {
     id: "viral-marketing",
