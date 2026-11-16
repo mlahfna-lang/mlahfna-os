@@ -12,59 +12,83 @@ export interface AppShellProps {
 
 const STANDALONE_ROUTES = ["/login", "/register"];
 
+/**
+ * The shell is mounted once in the root layout. Pages/components that still
+ * wrap themselves in <AppShell> (legacy) render as a pass-through so the
+ * sidebar is never duplicated; they can still hand their `user` up.
+ */
+const ShellContext = React.createContext<{
+  setUser: (user: HeaderUser | null | undefined) => void;
+} | null>(null);
+
 export function AppShell({ children, user }: AppShellProps) {
-  const pathname = usePathname();
+  const parent = React.useContext(ShellContext);
+  if (parent) return <NestedShell user={user}>{children}</NestedShell>;
+  return <RootShell user={user}>{children}</RootShell>;
+}
+
+function NestedShell({ children, user }: AppShellProps) {
+  const parent = React.useContext(ShellContext);
+  React.useEffect(() => {
+    if (user) parent?.setUser(user);
+  }, [parent, user]);
+  return <>{children}</>;
+}
+
+function RootShell({ children, user: initialUser }: AppShellProps) {
+  const pathname = usePathname() ?? "/";
   const [locale, setLocale] = React.useState<"ar" | "fr">("ar");
   const [collapsed, setCollapsed] = React.useState(false);
   const [mobileOpen, setMobileOpen] = React.useState(false);
+  const [user, setUser] = React.useState<HeaderUser | null | undefined>(initialUser);
 
+  const ctx = React.useMemo(() => ({ setUser }), []);
   const isRtl = locale === "ar";
-  const isStandalone = STANDALONE_ROUTES.some((route) =>
-    pathname.startsWith(route)
-  );
+  const isStandalone = STANDALONE_ROUTES.some((route) => pathname.startsWith(route));
 
   React.useEffect(() => {
     document.documentElement.dir = isRtl ? "rtl" : "ltr";
     document.documentElement.lang = isRtl ? "ar" : "fr";
   }, [isRtl]);
 
+  React.useEffect(() => setMobileOpen(false), [pathname]);
+
   if (isStandalone) {
     return (
-      <div
-        dir={isRtl ? "rtl" : "ltr"}
-        className="min-h-screen bg-slate-950 text-slate-100"
-      >
-        {children}
-      </div>
+      <ShellContext.Provider value={ctx}>
+        <div dir={isRtl ? "rtl" : "ltr"} className="min-h-screen bg-[#08080a] text-slate-100">
+          {children}
+        </div>
+      </ShellContext.Provider>
     );
   }
 
   return (
-    <div
-      dir={isRtl ? "rtl" : "ltr"}
-      className="flex min-h-screen w-full bg-slate-950 text-slate-100"
-    >
-      <Sidebar
-        locale={locale}
-        collapsed={collapsed}
-        onToggleCollapse={() => setCollapsed((prev) => !prev)}
-        mobileOpen={mobileOpen}
-        onCloseMobile={() => setMobileOpen(false)}
-        companyName={user?.companyName}
-      />
-
-      <div className="flex flex-1 flex-col min-w-0">
-        <Header
+    <ShellContext.Provider value={ctx}>
+      <div
+        dir={isRtl ? "rtl" : "ltr"}
+        className="flex min-h-screen w-full bg-[#08080a] text-slate-100"
+      >
+        <Sidebar
           locale={locale}
-          onToggleLocale={() =>
-            setLocale((prev) => (prev === "ar" ? "fr" : "ar"))
-          }
-          onOpenMobileMenu={() => setMobileOpen(true)}
           user={user}
+          collapsed={collapsed}
+          onToggleCollapse={() => setCollapsed((prev) => !prev)}
+          mobileOpen={mobileOpen}
+          onCloseMobile={() => setMobileOpen(false)}
+          companyName={user?.companyName}
         />
 
-        <main className="flex-1 overflow-y-auto p-4 lg:p-6">{children}</main>
+        <div className="flex min-w-0 flex-1 flex-col">
+          <Header
+            locale={locale}
+            onToggleLocale={() => setLocale((prev) => (prev === "ar" ? "fr" : "ar"))}
+            onOpenMobileMenu={() => setMobileOpen(true)}
+            user={user}
+          />
+          <main className="flex-1 p-4 lg:p-6">{children}</main>
+        </div>
       </div>
-    </div>
+    </ShellContext.Provider>
   );
 }

@@ -1,41 +1,48 @@
 "use client";
 
+/**
+ * Mlahfna OS — Obsidian Glassmorphism Sidebar
+ * ------------------------------------------------------------------
+ * - RTL / LTR aware (Tailwind logical properties only: ps/pe/ms/me/start/end)
+ * - Controlled or uncontrolled collapse (260px ↔ 72px)
+ * - Shared-layout active indicator (`layoutId="active-indicator"`)
+ * - Spring accordions, portal glass tooltips when collapsed
+ * - Mobile drawer
+ */
+
 import * as React from "react";
+import { createPortal } from "react-dom";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
-  LayoutDashboard,
-  Package,
-  Boxes,
-  ShoppingCart,
-  BookOpen,
-  FileText,
-  ShieldCheck,
+  AnimatePresence,
+  LayoutGroup,
+  motion,
+  type Transition,
+} from "framer-motion";
+import {
+  Bot,
+  ChevronDown,
   ChevronLeft,
   ChevronRight,
-  Building2,
-  Languages,
-  QrCode,
-  X,
-  Sparkles,
-  Printer,
-  MessageSquare,
+  LayoutDashboard,
+  Package,
+  Settings,
+  ShieldCheck,
   Truck,
   Users,
-  ShieldAlert,
-  Lock,
+  Wallet,
+  X,
+  type LucideIcon,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
-import { Separator } from "@/components/ui/separator";
-import {
-  ERP_NAVIGATION,
-  SECTION_LABELS,
-  type NavItem,
-} from "@/components/layout/navigation-config";
+
+/* ------------------------------------------------------------------ */
+/* Types                                                               */
+/* ------------------------------------------------------------------ */
 
 export type LocaleDir = "rtl" | "ltr";
+type Locale = "ar" | "fr";
 
 export interface SidebarUser {
   id?: string;
@@ -48,10 +55,12 @@ export interface SidebarUser {
 }
 
 export interface SidebarProps {
-  locale?: "ar" | "fr";
+  locale?: Locale;
   dir?: LocaleDir;
+  /** Kept for backward compatibility with older shells. */
   onToggleDir?: () => void;
   user?: SidebarUser | null;
+  /** Controlled collapse state. Omit to let the sidebar manage itself. */
   collapsed?: boolean;
   onToggleCollapse?: () => void;
   mobileOpen?: boolean;
@@ -59,255 +68,673 @@ export interface SidebarProps {
   companyName?: string | null;
 }
 
-const ICON_MAP: Record<string, React.ComponentType<{ className?: string }>> = {
-  dashboard: LayoutDashboard,
-  singularity: Sparkles,
-  security: Lock,
-  products: Package,
-  inventory: Boxes,
-  traceability: QrCode,
-  labels: Printer,
-  pos: ShoppingCart,
-  omnichannel: MessageSquare,
-  logistics: Truck,
-  accounting: BookOpen,
-  invoicing: FileText,
-  hr: Users,
-  audit: ShieldCheck,
-  anomalies: ShieldAlert,
-};
+interface NavLeaf {
+  id: string;
+  href: string;
+  label: Record<Locale, string>;
+}
+
+interface NavGroup {
+  id: string;
+  href: string;
+  icon: LucideIcon;
+  label: Record<Locale, string>;
+  /** Extra paths that should mark this item active (exact match). */
+  aliases?: string[];
+  children?: NavLeaf[];
+}
+
+/* ------------------------------------------------------------------ */
+/* Navigation data — The Pillars                                       */
+/* ------------------------------------------------------------------ */
+
+export const SIDEBAR_NAVIGATION: readonly NavGroup[] = [
+  {
+    id: "dashboard",
+    href: "/dashboard",
+    aliases: ["/"],
+    icon: LayoutDashboard,
+    label: { ar: "لوحة القيادة", fr: "Tableau de bord" },
+  },
+  {
+    id: "products",
+    href: "/products",
+    icon: Package,
+    label: { ar: "المخزون والمنتجات", fr: "Stocks & Produits" },
+    children: [
+      { id: "products-list", href: "/products", label: { ar: "المنتجات", fr: "Produits" } },
+      { id: "products-warehouses", href: "/products/warehouses", label: { ar: "المخازن", fr: "Entrepôts" } },
+      { id: "products-transfers", href: "/products/transfers", label: { ar: "التحويلات", fr: "Transferts" } },
+    ],
+  },
+  {
+    id: "finance",
+    href: "/finance",
+    icon: Wallet,
+    label: { ar: "المالية والمحاسبة", fr: "Finance & Comptabilité" },
+    children: [
+      { id: "finance-accounts", href: "/finance/accounts", label: { ar: "دليل الحسابات", fr: "Plan comptable" } },
+      { id: "finance-journal", href: "/finance/journal", label: { ar: "القيود اليومية", fr: "Écritures journal" } },
+      { id: "finance-reports", href: "/finance/reports", label: { ar: "التقارير", fr: "Rapports" } },
+    ],
+  },
+  {
+    id: "ai",
+    href: "/singularity/ai",
+    icon: Bot,
+    label: { ar: "الذكاء الاصطناعي", fr: "Intelligence artificielle" },
+  },
+  {
+    id: "security",
+    href: "/audit/security",
+    icon: ShieldCheck,
+    label: { ar: "الأمن السيبراني", fr: "Cybersécurité" },
+  },
+  {
+    id: "hr",
+    href: "/hr",
+    icon: Users,
+    label: { ar: "الموارد البشرية", fr: "Ressources humaines" },
+  },
+  {
+    id: "logistics",
+    href: "/logistics",
+    icon: Truck,
+    label: { ar: "اللوجستيك", fr: "Logistique" },
+  },
+  {
+    id: "settings",
+    href: "/settings",
+    icon: Settings,
+    label: { ar: "الإعدادات", fr: "Paramètres" },
+  },
+];
+
+/* ------------------------------------------------------------------ */
+/* Motion presets                                                      */
+/* ------------------------------------------------------------------ */
+
+const SPRING: Transition = { type: "spring", stiffness: 300, damping: 30 };
+const WIDTH_SPRING: Transition = { type: "spring", stiffness: 260, damping: 32 };
+const FADE: Transition = { duration: 0.18, ease: [0.4, 0, 0.2, 1] };
+
+const EXPANDED_W = 260;
+const COLLAPSED_W = 72;
+
+/* ------------------------------------------------------------------ */
+/* Helpers                                                             */
+/* ------------------------------------------------------------------ */
+
+function matches(pathname: string, href: string) {
+  if (href === "/") return pathname === "/";
+  return pathname === href || pathname.startsWith(`${href}/`);
+}
+
+/** Resolve the single most specific active href for the current route. */
+function resolveActiveId(pathname: string): string | null {
+  let best: { id: string; len: number } | null = null;
+  const consider = (id: string, href: string) => {
+    if (matches(pathname, href) && (!best || href.length > best.len)) {
+      best = { id, len: href.length };
+    }
+  };
+  for (const group of SIDEBAR_NAVIGATION) {
+    if (group.children?.length) {
+      group.children.forEach((leaf) => consider(leaf.id, leaf.href));
+    } else {
+      consider(group.id, group.href);
+    }
+    group.aliases?.forEach((alias) => {
+      if (pathname === alias) best = { id: group.id, len: Number.MAX_SAFE_INTEGER };
+    });
+  }
+  return (best as { id: string; len: number } | null)?.id ?? null;
+}
+
+function initials(name?: string | null) {
+  if (!name) return "M";
+  return name
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((p) => p[0]?.toUpperCase())
+    .join("");
+}
+
+/* ------------------------------------------------------------------ */
+/* Active indicator (shared layout)                                    */
+/* ------------------------------------------------------------------ */
+
+function ActiveIndicator() {
+  return (
+    <motion.span
+      layoutId="active-indicator"
+      transition={SPRING}
+      aria-hidden
+      className="pointer-events-none absolute inset-0 rounded-lg bg-gradient-to-r from-red-500/10 to-transparent rtl:bg-gradient-to-l"
+    >
+      <span className="absolute inset-y-1.5 start-0 w-[3px] rounded-full bg-red-500 shadow-[0_0_8px_rgba(239,68,68,0.55)]" />
+    </motion.span>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* Collapsible label                                                   */
+/* ------------------------------------------------------------------ */
+
+function RevealText({
+  show,
+  className,
+  children,
+}: {
+  show: boolean;
+  className?: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <AnimatePresence initial={false}>
+      {show && (
+        <motion.span
+          key="label"
+          initial={{ opacity: 0, width: 0 }}
+          animate={{ opacity: 1, width: "auto" }}
+          exit={{ opacity: 0, width: 0 }}
+          transition={FADE}
+          className={cn("overflow-hidden whitespace-nowrap", className)}
+        >
+          {children}
+        </motion.span>
+      )}
+    </AnimatePresence>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* Glass tooltip (portal so it escapes the scroll container)           */
+/* ------------------------------------------------------------------ */
+
+interface TooltipState {
+  groupId: string;
+  top: number;
+  inline: number; // distance from the sidebar's edge (left in LTR, right in RTL)
+}
+
+function GlassTooltip({
+  state,
+  group,
+  locale,
+  isRtl,
+  activeId,
+  onEnter,
+  onLeave,
+  onNavigate,
+}: {
+  state: TooltipState | null;
+  group: NavGroup | undefined;
+  locale: Locale;
+  isRtl: boolean;
+  activeId: string | null;
+  onEnter: () => void;
+  onLeave: () => void;
+  onNavigate: () => void;
+}) {
+  const [mounted, setMounted] = React.useState(false);
+  React.useEffect(() => setMounted(true), []);
+  if (!mounted) return null;
+
+  return createPortal(
+    <AnimatePresence>
+      {state && group && (
+        <motion.div
+          key={state.groupId}
+          dir={isRtl ? "rtl" : "ltr"}
+          role="tooltip"
+          onMouseEnter={onEnter}
+          onMouseLeave={onLeave}
+          initial={{ opacity: 0, scale: 0.94, x: isRtl ? 6 : -6, y: "-50%" }}
+          animate={{ opacity: 1, scale: 1, x: 0, y: "-50%" }}
+          exit={{ opacity: 0, scale: 0.96, x: isRtl ? 4 : -4, y: "-50%" }}
+          transition={{ type: "spring", stiffness: 420, damping: 32 }}
+          style={{
+            top: state.top,
+            ...(isRtl ? { right: state.inline } : { left: state.inline }),
+            transformOrigin: isRtl ? "right center" : "left center",
+          }}
+          className="fixed z-[70] ps-2"
+        >
+          <div className="min-w-[168px] overflow-hidden rounded-xl border border-white/10 bg-[#121216]/85 p-1.5 shadow-[0_12px_40px_-12px_rgba(0,0,0,0.8)] backdrop-blur-2xl">
+            {group.children?.length ? (
+              <>
+                <p className="px-2.5 pb-1.5 pt-1 text-[11px] font-semibold uppercase tracking-wider text-gray-500">
+                  {group.label[locale]}
+                </p>
+                <div className="space-y-0.5">
+                  {group.children.map((leaf) => (
+                    <Link
+                      key={leaf.id}
+                      href={leaf.href}
+                      onClick={onNavigate}
+                      className={cn(
+                        "flex h-8 items-center rounded-md px-2.5 text-[13px] transition-colors",
+                        activeId === leaf.id
+                          ? "bg-white/[0.06] text-white"
+                          : "text-gray-400 hover:bg-white/[0.04] hover:text-white"
+                      )}
+                    >
+                      {leaf.label[locale]}
+                    </Link>
+                  ))}
+                </div>
+              </>
+            ) : (
+              <span className="block whitespace-nowrap px-2.5 py-1 text-[13px] font-medium text-gray-200">
+                {group.label[locale]}
+              </span>
+            )}
+          </div>
+        </motion.div>
+      )}
+    </AnimatePresence>,
+    document.body
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* Sidebar                                                             */
+/* ------------------------------------------------------------------ */
 
 export function Sidebar({
   locale,
   dir,
-  onToggleDir,
   user,
-  collapsed = false,
+  collapsed: collapsedProp,
   onToggleCollapse,
   mobileOpen = false,
   onCloseMobile,
   companyName,
 }: SidebarProps) {
-  const pathname = usePathname();
-  const effectiveLocale: "ar" | "fr" =
-    locale ?? (dir === "ltr" ? "fr" : "ar");
+  const pathname = usePathname() ?? "/";
+  const effectiveLocale: Locale = locale ?? (dir === "ltr" ? "fr" : "ar");
   const isRtl = effectiveLocale === "ar";
-  const resolvedCompanyName = companyName ?? user?.companyName;
+  const resolvedCompany =
+    companyName ?? user?.companyName ?? (isRtl ? "مجموعة ملحفنة القابضة" : "Mlahfna Holding");
 
-  const sections: NavItem["section"][] = [
-    "core",
-    "operations",
-    "finance",
-    "governance",
-  ];
+  /* Collapse: controlled or uncontrolled */
+  const [innerCollapsed, setInnerCollapsed] = React.useState(false);
+  const isControlled = collapsedProp !== undefined;
+  const collapsed = isControlled ? collapsedProp : innerCollapsed;
+  const toggleCollapse = React.useCallback(() => {
+    if (onToggleCollapse) onToggleCollapse();
+    if (!isControlled) setInnerCollapsed((v) => !v);
+  }, [isControlled, onToggleCollapse]);
 
-  const CollapseIcon = isRtl
-    ? collapsed
-      ? ChevronLeft
-      : ChevronRight
-    : collapsed
-      ? ChevronRight
-      : ChevronLeft;
+  /* Active route */
+  const activeId = React.useMemo(() => resolveActiveId(pathname), [pathname]);
+  const activeGroupId = React.useMemo(
+    () =>
+      SIDEBAR_NAVIGATION.find(
+        (g) => g.id === activeId || g.children?.some((c) => c.id === activeId)
+      )?.id ?? null,
+    [activeId]
+  );
 
-  const sidebarContent = (
-    <div className="flex h-full flex-col bg-slate-950 text-slate-100 border-e border-slate-800/80 select-none">
-      {/* Brand Header */}
-      <div className="flex h-16 items-center justify-between px-4 border-b border-slate-800/80">
-        <Link
-          href="/"
-          className="flex items-center gap-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 rounded-lg"
-        >
-          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-emerald-600/20 border border-emerald-500/40 text-emerald-400">
-            <Building2 className="h-5 w-5" />
-          </div>
-          {!collapsed && (
-            <div className="flex flex-col">
-              <span className="text-sm font-bold tracking-tight text-white">
-                Mlahfna OS
-              </span>
-              <span className="text-[11px] text-slate-400 truncate max-w-[150px]">
-                {resolvedCompanyName ??
-                  (isRtl ? "مجموعة ملحفنة القابضة" : "Mlahfna Holding ERP")}
-              </span>
-            </div>
-          )}
-        </Link>
+  /* Accordion */
+  const [openGroups, setOpenGroups] = React.useState<Set<string>>(
+    () => new Set(activeGroupId ? [activeGroupId] : [])
+  );
+  React.useEffect(() => {
+    if (!activeGroupId) return;
+    setOpenGroups((prev) =>
+      prev.has(activeGroupId) ? prev : new Set(prev).add(activeGroupId)
+    );
+  }, [activeGroupId]);
+  const toggleGroup = (id: string) =>
+    setOpenGroups((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
 
-        {/* Desktop collapse button */}
-        {onToggleCollapse && (
-          <Button
-            variant="ghost"
-            size="icon"
-            onClick={onToggleCollapse}
-            className="hidden lg:inline-flex h-8 w-8 text-slate-400 hover:text-white"
-            aria-label={
-              isRtl ? "طي أو توسيع القائمة الجانبية" : "Réduire le menu latéral"
-            }
-          >
-            <CollapseIcon className="h-4 w-4" />
-          </Button>
-        )}
+  /* Tooltip (collapsed desktop only) */
+  const [tooltip, setTooltip] = React.useState<TooltipState | null>(null);
+  const closeTimer = React.useRef<ReturnType<typeof setTimeout> | null>(null);
+  const cancelClose = () => {
+    if (closeTimer.current) clearTimeout(closeTimer.current);
+    closeTimer.current = null;
+  };
+  const scheduleClose = () => {
+    cancelClose();
+    closeTimer.current = setTimeout(() => setTooltip(null), 120);
+  };
+  const openTooltip = (groupId: string, el: HTMLElement) => {
+    cancelClose();
+    const rect = el.getBoundingClientRect();
+    const aside = el.closest("aside")?.getBoundingClientRect() ?? rect;
+    setTooltip({
+      groupId,
+      top: rect.top + rect.height / 2,
+      inline: isRtl ? window.innerWidth - aside.left + 4 : aside.right + 4,
+    });
+  };
+  React.useEffect(() => {
+    if (!collapsed) setTooltip(null);
+  }, [collapsed]);
+  React.useEffect(() => () => cancelClose(), []);
 
-        {/* Standalone direction toggle when used inside DashboardShell */}
-        {onToggleDir && !onToggleCollapse && (
-          <Button
-            variant="ghost"
-            size="icon"
-            onClick={onToggleDir}
-            className="h-8 w-8 text-slate-400 hover:text-white"
-            aria-label={isRtl ? "Basculer vers LTR" : "التبديل إلى RTL"}
-          >
-            <Languages className="h-4 w-4 text-emerald-400" />
-          </Button>
-        )}
+  const CollapseChevron = isRtl ? ChevronRight : ChevronLeft;
+  const tooltipGroup = SIDEBAR_NAVIGATION.find((g) => g.id === tooltip?.groupId);
 
-        {/* Mobile close button */}
-        {onCloseMobile && (
-          <Button
-            variant="ghost"
-            size="icon"
-            onClick={onCloseMobile}
-            className="lg:hidden h-8 w-8 text-slate-400 hover:text-white"
-            aria-label={isRtl ? "إغلاق القائمة" : "Fermer le menu"}
-          >
-            <X className="h-4 w-4" />
-          </Button>
-        )}
-      </div>
+  /* ---------------------------------------------------------------- */
+  /* Render helpers                                                    */
+  /* ---------------------------------------------------------------- */
 
-      {/* Navigation Sections */}
+  const renderNav = (isCollapsed: boolean, variant: "desktop" | "mobile") => (
+    <LayoutGroup id={`sidebar-${variant}`}>
       <nav
         aria-label={isRtl ? "التنقل الرئيسي" : "Navigation principale"}
-        className="flex-1 overflow-y-auto px-3 py-4 space-y-5"
+        onScroll={() => setTooltip(null)}
+        className="sidebar-scroll flex-1 space-y-0.5 overflow-y-auto overflow-x-hidden px-3 py-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
       >
-        {sections.map((sectionKey) => {
-          const items = ERP_NAVIGATION.filter(
-            (item) => item.section === sectionKey
+        {!isCollapsed && (
+          <p className="px-3 pb-2 text-[10px] font-medium uppercase tracking-[0.14em] text-gray-600">
+            {isRtl ? "الركائز" : "Modules"}
+          </p>
+        )}
+
+        {SIDEBAR_NAVIGATION.map((group) => {
+          const Icon = group.icon;
+          const hasChildren = !!group.children?.length;
+          const isOpen = hasChildren && openGroups.has(group.id) && !isCollapsed;
+          const groupContainsActive = activeGroupId === group.id;
+          // Show indicator on the parent when its active child is hidden.
+          const showIndicatorOnParent =
+            activeId === group.id || (groupContainsActive && hasChildren && !isOpen);
+
+          const rowClass = cn(
+            "group relative flex h-10 w-full items-center rounded-lg text-sm font-semibold outline-none transition-colors duration-200",
+            "focus-visible:ring-1 focus-visible:ring-white/20",
+            groupContainsActive ? "text-white" : "text-gray-400 hover:text-white",
+            !showIndicatorOnParent && "hover:bg-white/[0.03]"
           );
-          const sectionTitle = isRtl
-            ? SECTION_LABELS[sectionKey].ar
-            : SECTION_LABELS[sectionKey].fr;
+
+          const content = (
+            <>
+              {showIndicatorOnParent && <ActiveIndicator />}
+              <span className="relative z-10 flex h-10 w-12 shrink-0 items-center justify-center">
+                <Icon
+                  size={18}
+                  strokeWidth={1.75}
+                  className={cn(
+                    "shrink-0 transition-colors duration-200",
+                    groupContainsActive ? "text-white" : "text-gray-500 group-hover:text-gray-200"
+                  )}
+                />
+              </span>
+              <RevealText show={!isCollapsed} className="relative z-10 flex-1 text-start">
+                {group.label[effectiveLocale]}
+              </RevealText>
+              {hasChildren && (
+                <RevealText show={!isCollapsed} className="relative z-10 pe-3">
+                  <motion.span
+                    animate={{ rotate: isOpen ? 180 : 0 }}
+                    transition={SPRING}
+                    className="flex"
+                  >
+                    <ChevronDown size={14} className="shrink-0 text-gray-500 group-hover:text-gray-300" />
+                  </motion.span>
+                </RevealText>
+              )}
+            </>
+          );
+
+          const hoverHandlers =
+            isCollapsed && variant === "desktop"
+              ? {
+                  onMouseEnter: (e: React.MouseEvent<HTMLElement>) =>
+                    openTooltip(group.id, e.currentTarget),
+                  onMouseLeave: scheduleClose,
+                  onFocus: (e: React.FocusEvent<HTMLElement>) =>
+                    openTooltip(group.id, e.currentTarget),
+                  onBlur: scheduleClose,
+                }
+              : {};
 
           return (
-            <div key={sectionKey} className="space-y-1">
-              {!collapsed && (
-                <p className="px-3 pb-1 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
-                  {sectionTitle}
-                </p>
+            <div key={group.id}>
+              {hasChildren ? (
+                <button
+                  type="button"
+                  aria-expanded={isOpen}
+                  aria-label={isCollapsed ? group.label[effectiveLocale] : undefined}
+                  onClick={(e) => {
+                    if (isCollapsed) {
+                      openTooltip(group.id, e.currentTarget);
+                      return;
+                    }
+                    toggleGroup(group.id);
+                  }}
+                  className={rowClass}
+                  {...hoverHandlers}
+                >
+                  {content}
+                </button>
+              ) : (
+                <Link
+                  href={group.href}
+                  onClick={onCloseMobile}
+                  aria-current={activeId === group.id ? "page" : undefined}
+                  aria-label={isCollapsed ? group.label[effectiveLocale] : undefined}
+                  className={rowClass}
+                  {...hoverHandlers}
+                >
+                  {content}
+                </Link>
               )}
-              {items.map((item) => {
-                const Icon = ICON_MAP[item.id] ?? LayoutDashboard;
-                const isActive =
-                  item.href === "/"
-                    ? pathname === "/"
-                    : pathname.startsWith(item.href);
-                const label = isRtl ? item.labelAr : item.labelFr;
 
-                return (
-                  <Link
-                    key={item.id}
-                    href={item.href}
-                    onClick={onCloseMobile}
-                    title={collapsed ? label : undefined}
-                    className={cn(
-                      "group flex items-center justify-between rounded-lg px-3 py-2.5 text-sm font-medium transition-colors",
-                      isActive
-                        ? "bg-emerald-600/15 text-emerald-400 border border-emerald-500/30"
-                        : "text-slate-400 hover:bg-slate-900 hover:text-slate-100 border border-transparent"
-                    )}
+              {/* Accordion */}
+              <AnimatePresence initial={false}>
+                {isOpen && (
+                  <motion.div
+                    key="sub"
+                    initial={{ height: 0, opacity: 0 }}
+                    animate={{ height: "auto", opacity: 1 }}
+                    exit={{ height: 0, opacity: 0 }}
+                    transition={SPRING}
+                    className="overflow-hidden"
                   >
-                    <div className="flex items-center gap-3 min-w-0">
-                      <Icon
-                        className={cn(
-                          "h-4 w-4 shrink-0 transition-colors",
-                          isActive
-                            ? "text-emerald-400"
-                            : "text-slate-400 group-hover:text-slate-200"
-                        )}
-                      />
-                      {!collapsed && (
-                        <span className="truncate">{label}</span>
-                      )}
+                    <div className="relative ms-6 space-y-0.5 border-s border-white/[0.06] py-1 ps-3">
+                      {group.children!.map((leaf) => {
+                        const isActive = activeId === leaf.id;
+                        return (
+                          <Link
+                            key={leaf.id}
+                            href={leaf.href}
+                            onClick={onCloseMobile}
+                            aria-current={isActive ? "page" : undefined}
+                            className={cn(
+                              "relative flex h-9 items-center rounded-lg ps-3 text-[13px] outline-none transition-colors duration-200",
+                              "focus-visible:ring-1 focus-visible:ring-white/20",
+                              isActive
+                                ? "font-medium text-white"
+                                : "text-gray-400 hover:bg-white/[0.03] hover:text-white"
+                            )}
+                          >
+                            {isActive && <ActiveIndicator />}
+                            <span className="relative z-10 truncate">
+                              {leaf.label[effectiveLocale]}
+                            </span>
+                          </Link>
+                        );
+                      })}
                     </div>
-
-                    {!collapsed && item.badge && (
-                      <Badge
-                        variant={isActive ? "default" : "secondary"}
-                        className="ms-2 text-[10px] px-1.5 py-0"
-                      >
-                        {item.badge}
-                      </Badge>
-                    )}
-                  </Link>
-                );
-              })}
+                  </motion.div>
+                )}
+              </AnimatePresence>
             </div>
           );
         })}
       </nav>
+    </LayoutGroup>
+  );
 
-      <Separator />
+  const renderShell = (isCollapsed: boolean, variant: "desktop" | "mobile") => (
+    <div className="relative flex h-full flex-col overflow-hidden">
+      {/* Subtle top sheen — no neon */}
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-x-0 top-0 h-40 bg-gradient-to-b from-white/[0.025] to-transparent"
+      />
 
-      {/* Compliance Footer */}
-      <div className="p-3">
+      {/* Brand */}
+      <div className="relative flex h-16 shrink-0 items-center px-3">
+        <Link
+          href="/dashboard"
+          onClick={onCloseMobile}
+          className="flex min-w-0 flex-1 items-center rounded-lg outline-none focus-visible:ring-1 focus-visible:ring-white/20"
+        >
+          <span className="flex h-10 w-12 shrink-0 items-center justify-center">
+            <span className="flex h-8 w-8 items-center justify-center rounded-lg border border-white/10 bg-gradient-to-b from-white/[0.08] to-white/[0.02] text-[13px] font-semibold tracking-tight text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]">
+              M
+            </span>
+          </span>
+          <RevealText show={!isCollapsed} className="flex flex-col leading-tight">
+            <span className="text-[14px] font-semibold tracking-tight text-white">
+              Mlahfna OS
+            </span>
+            <span className="max-w-[160px] truncate text-[11px] text-gray-500">
+              {resolvedCompany}
+            </span>
+          </RevealText>
+        </Link>
+
+        {variant === "mobile" && onCloseMobile && (
+          <button
+            type="button"
+            onClick={onCloseMobile}
+            aria-label={isRtl ? "إغلاق القائمة" : "Fermer le menu"}
+            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-gray-400 transition-colors hover:bg-white/5 hover:text-white"
+          >
+            <X size={16} className="shrink-0" />
+          </button>
+        )}
+      </div>
+
+      <div className="mx-4 h-px shrink-0 bg-white/[0.05]" />
+
+      {renderNav(isCollapsed, variant)}
+
+      <div className="mx-4 h-px shrink-0 bg-white/[0.05]" />
+
+      {/* Footer — user */}
+      <div className="shrink-0 p-3">
         <div
           className={cn(
-            "rounded-lg bg-slate-900/90 border border-slate-800 p-3",
-            collapsed && "flex items-center justify-center p-2"
+            "flex items-center rounded-lg py-1.5 transition-colors hover:bg-white/[0.03]",
+            isCollapsed && "justify-center"
           )}
         >
-          {collapsed ? (
-            <ShieldCheck
-              className="h-4 w-4 text-emerald-400"
-              aria-label="CGNC & OWASP Verified"
-            />
-          ) : (
-            <div className="space-y-1">
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-semibold text-slate-200">
-                  {isRtl ? "النظام المحاسبي المغربي" : "Conformité Maroc"}
-                </span>
-                <Badge variant="success" className="text-[10px]">
-                  CGNC / DGI
-                </Badge>
-              </div>
-              <p className="text-[11px] text-slate-400">
-                {isRtl
-                  ? "محمي بمعايير OWASP & RBAC"
-                  : "Sécurisé OWASP Top 10 & RBAC"}
-              </p>
-            </div>
-          )}
+          <span className="flex w-12 shrink-0 items-center justify-center">
+            <span className="relative flex h-8 w-8 items-center justify-center rounded-full border border-white/10 bg-white/[0.04] text-[11px] font-semibold text-gray-200">
+              {initials(user?.name ?? user?.email)}
+              <span className="absolute -bottom-0.5 -end-0.5 h-2.5 w-2.5 rounded-full border-2 border-[#0a0a0c] bg-emerald-500" />
+            </span>
+          </span>
+          <RevealText show={!isCollapsed} className="flex min-w-0 flex-col leading-tight">
+            <span className="truncate text-[13px] font-medium text-gray-200">
+              {user?.name ?? user?.email ?? (isRtl ? "المدير العام" : "Administrateur")}
+            </span>
+            <span className="truncate text-[11px] text-gray-500">
+              {user?.role ?? (isRtl ? "جميع الأنظمة تعمل" : "Systèmes opérationnels")}
+            </span>
+          </RevealText>
         </div>
       </div>
     </div>
   );
 
+  /* ---------------------------------------------------------------- */
+  /* Output                                                            */
+  /* ---------------------------------------------------------------- */
+
   return (
     <>
-      {/* Desktop Sidebar */}
-      <aside
-        className={cn(
-          "hidden lg:block shrink-0 transition-all duration-200",
-          collapsed ? "w-20" : "w-68"
-        )}
+      {/* Desktop */}
+      <motion.aside
+        initial={false}
+        animate={{ width: collapsed ? COLLAPSED_W : EXPANDED_W }}
+        transition={WIDTH_SPRING}
+        className="sticky top-0 z-40 hidden h-screen shrink-0 border-e border-white/5 bg-[#0a0a0c]/90 font-sans text-gray-400 antialiased backdrop-blur-2xl select-none lg:block"
       >
-        {sidebarContent}
-      </aside>
+        {renderShell(collapsed, "desktop")}
 
-      {/* Mobile Drawer Backdrop & Sidebar */}
-      {mobileOpen && (
-        <div className="fixed inset-0 z-50 flex lg:hidden">
-          <div
-            className="fixed inset-0 bg-black/60 backdrop-blur-xs"
-            onClick={onCloseMobile}
-            aria-hidden="true"
-          />
-          <aside className="relative z-10 w-72 max-w-[85vw] h-full">
-            {sidebarContent}
-          </aside>
-        </div>
-      )}
+        {/* Collapse toggle — sits half-way over the border */}
+        <button
+          type="button"
+          onClick={toggleCollapse}
+          aria-label={
+            collapsed
+              ? isRtl ? "توسيع القائمة الجانبية" : "Développer le menu"
+              : isRtl ? "طي القائمة الجانبية" : "Réduire le menu"
+          }
+          aria-expanded={!collapsed}
+          className="absolute -end-3 top-[52px] z-50 flex h-6 w-6 items-center justify-center rounded-full border border-white/10 bg-[#1a1a1e] text-gray-400 shadow-[0_2px_8px_rgba(0,0,0,0.5)] transition-colors hover:text-white focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-white/30"
+        >
+          <motion.span
+            animate={{ rotate: collapsed ? 180 : 0 }}
+            transition={SPRING}
+            className="flex"
+          >
+            <CollapseChevron size={14} className="shrink-0" />
+          </motion.span>
+        </button>
+      </motion.aside>
+
+      <GlassTooltip
+        state={collapsed ? tooltip : null}
+        group={tooltipGroup}
+        locale={effectiveLocale}
+        isRtl={isRtl}
+        activeId={activeId}
+        onEnter={cancelClose}
+        onLeave={scheduleClose}
+        onNavigate={() => setTooltip(null)}
+      />
+
+      {/* Mobile drawer */}
+      <AnimatePresence>
+        {mobileOpen && (
+          <motion.div
+            key="mobile-drawer"
+            initial={{ opacity: 1 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 1, transition: { duration: 0.35 } }}
+            className="fixed inset-0 z-50 lg:hidden"
+            dir={isRtl ? "rtl" : "ltr"}
+          >
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={FADE}
+              onClick={onCloseMobile}
+              aria-hidden
+              className="absolute inset-0 bg-black/60 backdrop-blur-sm"
+            />
+            <motion.aside
+              initial={{ x: isRtl ? "100%" : "-100%" }}
+              animate={{ x: 0 }}
+              exit={{ x: isRtl ? "100%" : "-100%" }}
+              transition={SPRING}
+              className="absolute inset-y-0 start-0 w-[260px] max-w-[85vw] border-e border-white/5 bg-[#0a0a0c]/95 font-sans text-gray-400 antialiased backdrop-blur-2xl"
+            >
+              {renderShell(false, "mobile")}
+            </motion.aside>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </>
   );
 }
+
+export default Sidebar;

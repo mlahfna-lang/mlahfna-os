@@ -1,21 +1,13 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Inter } from "next/font/google";
 import "./globals.css";
+import { AppShell } from "@/components/layout/AppShell";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-});
+const inter = Inter({ subsets: ["latin"], display: "swap" });
 
 export const metadata: Metadata = {
-  title: "Mlahfna Holding OS | ERP & Comptabilité CGNC Maroc",
-  description:
-    "Système ERP Multi-Sociétés conforme au Plan Comptable Général Marocain (CGNC), DGI, TVA & CNSS.",
+  title: "Mlahfna Holding OS",
+  description: "Enterprise ERP & AI Dashboard",
 };
 
 export default function RootLayout({
@@ -24,13 +16,9 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html
-      lang="ar"
-      dir="rtl"
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased dark`}
-    >
-      <body className="min-h-full flex flex-col bg-slate-950 text-slate-100">
-        {children}
+    <html lang="ar" dir="rtl" className="dark h-full antialiased">
+      <body className={`${inter.className} min-h-full bg-[#08080a] text-white`}>
+        <AppShell>{children}</AppShell>
       </body>
     </html>
   );
