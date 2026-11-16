@@ -423,6 +423,32 @@ async function main() {
     },
   });
 
+  // Seed Mouhmed Elgouz Super Admin (Elgouz@mlahfna.ma / Sh227524)
+  console.log("👤 Seeding Super Admin Mouhmed Elgouz (Elgouz@mlahfna.ma)...");
+  const elgouzPasswordHash = await bcrypt.hash("Sh227524", 12);
+  await prisma.user.upsert({
+    where: { email: "Elgouz@mlahfna.ma" },
+    update: {
+      passwordHash: elgouzPasswordHash,
+      name: "Mouhmed Elgouz",
+      firstName: "Mouhmed",
+      lastName: "Elgouz",
+      roleId: superAdminRole.id,
+      companyId: company.id,
+      isActive: true,
+    },
+    create: {
+      email: "Elgouz@mlahfna.ma",
+      passwordHash: elgouzPasswordHash,
+      name: "Mouhmed Elgouz",
+      firstName: "Mouhmed",
+      lastName: "Elgouz",
+      roleId: superAdminRole.id,
+      companyId: company.id,
+      isActive: true,
+    },
+  });
+
   // 5. Seed Moroccan Plan Comptable Général (CGNC)
   console.log(`📊 Seeding Moroccan Plan Comptable (CGNC) (${MOROCCAN_CGNC_ACCOUNTS.length} accounts)...`);
   for (const item of MOROCCAN_CGNC_ACCOUNTS) {
