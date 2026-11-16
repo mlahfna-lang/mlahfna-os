@@ -15,6 +15,9 @@ import { KpiGrid } from "@/components/dashboard/KpiGrid";
 import { Maps } from "@/components/dashboard/Maps";
 import { AdvancedCharts } from "@/components/dashboard/AdvancedCharts";
 import { AICopilot } from "@/components/dashboard/AICopilot";
+import { OrdersTable } from "@/components/dashboard/OrdersTable";
+import { OrderDrawer } from "@/components/dashboard/OrderDrawer";
+import type { Order } from "@/types/orders";
 
 // Mock Live Orders data for the LiveActivityFeed placeholder
 interface LiveOrder {
@@ -232,6 +235,7 @@ export default function CommandCenterDashboardPage() {
   const [selectedBrand, setSelectedBrand] = useState("ALL");
   const [selectedBranch, setSelectedBranch] = useState("ALL");
   const [isVoiceActive, setIsVoiceActive] = useState(false);
+  const [selectedOrder, setSelectedOrder] = useState<Order | null>(null);
 
   return (
     <div className="min-h-screen w-full bg-[#1B1E2F] text-slate-100 p-4 sm:p-6 lg:p-8 space-y-6 sm:space-y-7 relative overflow-x-hidden selection:bg-[#B51A2B] selection:text-white">
@@ -280,11 +284,30 @@ export default function CommandCenterDashboardPage() {
       </section>
 
       {/* ============================================================ */}
-      {/* SECTION 3: ADVANCED PREDICTIVE CHARTS (FULL WIDTH)           */}
+      {/* SECTION 3: SMART ORDERS MANAGEMENT & COD FULFILLMENT         */}
+      {/* ============================================================ */}
+      <section className="w-full">
+        <OrdersTable
+          onSelectOrder={(ord) => setSelectedOrder(ord)}
+          selectedOrderId={selectedOrder?.id}
+        />
+      </section>
+
+      {/* ============================================================ */}
+      {/* SECTION 4: ADVANCED PREDICTIVE CHARTS (FULL WIDTH)           */}
       {/* ============================================================ */}
       <section className="w-full">
         <AdvancedCharts isPrivacyMode={isPrivacyMode} />
       </section>
+
+      {/* ============================================================ */}
+      {/* SIDE DRAWER: ORDER 360 DETAILS                               */}
+      {/* ============================================================ */}
+      <OrderDrawer
+        order={selectedOrder}
+        isOpen={Boolean(selectedOrder)}
+        onClose={() => setSelectedOrder(null)}
+      />
 
       {/* ============================================================ */}
       {/* FLOATING ACTION: AI COPILOT (FIXED BOTTOM-6 RIGHT-6)          */}
