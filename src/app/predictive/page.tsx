@@ -1,5 +1,4 @@
-import { PillarModuleView } from "@/components/pillars/PillarModuleView";
-import { AI_PREDICTIVE_DATA } from "@/lib/pillars-data";
+import { PredictiveAiCopilot } from "@/features/predictive/components/PredictiveAiCopilot";
 
 export const metadata = {
   title: "AI Predictive Engine & What-If Simulator | MLAHFNA OS",
@@ -7,5 +6,15 @@ export const metadata = {
 };
 
 export default function PredictivePage() {
-  return <PillarModuleView pillar={AI_PREDICTIVE_DATA} />;
+  return (
+    <div className="space-y-6">
+      <div className="flex flex-col gap-1">
+        <h1 className="text-2xl font-bold tracking-tight text-white">AI Predictive Engine &amp; What-If Simulator</h1>
+        <p className="text-sm text-gray-400">
+          Media budget allocation • Real-time ROAS &amp; Net Profit simulator • Ramadan demand forecasting
+        </p>
+      </div>
+      <PredictiveAiCopilot />
+    </div>
+  );
 }

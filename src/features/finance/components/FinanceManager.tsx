@@ -8,7 +8,9 @@ import {
   Scale,
   CreditCard,
   FileSpreadsheet,
+  Landmark,
 } from "lucide-react";
+import { BalanceSheetCpcManager } from "@/features/accounting/components/BalanceSheetCpcManager";
 import type {
   CgncAccountBalance,
   TvaRateBracket,
@@ -80,7 +82,7 @@ const OPEX_EXPENSES: OpexExpenseItem[] = [
 ];
 
 export function FinanceManager() {
-  const [activeTab, setActiveTab] = React.useState<"general-ledger" | "tva-dgi" | "cod-reconcile" | "opex-tracker">("general-ledger");
+  const [activeTab, setActiveTab] = React.useState<"general-ledger" | "tva-dgi" | "cod-reconcile" | "opex-tracker" | "bilan-cpc">("general-ledger");
   const [accounts] = React.useState<CgncAccountBalance[]>(CGNC_LEDGER_ACCOUNTS);
   const [tvaList] = React.useState<TvaRateBracket[]>(TVA_BRACKETS);
   const [codReconciliations] = React.useState<CodCarrierReconciliation[]>(COD_RECONCILIATIONS);
@@ -299,6 +301,18 @@ ${tvaList
             <FileSpreadsheet className="h-3.5 w-3.5" />
             <span>OPEX Expenses (Classe 6)</span>
           </button>
+
+          <button
+            onClick={() => setActiveTab("bilan-cpc")}
+            className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition-all whitespace-nowrap cursor-pointer ${
+              activeTab === "bilan-cpc"
+                ? "bg-[#111827] text-amber-500 border border-slate-700"
+                : "text-slate-400 hover:text-white"
+            }`}
+          >
+            <Landmark className="h-3.5 w-3.5" />
+            <span>Bilan &amp; CPC (Liasse CGNC)</span>
+          </button>
         </div>
 
         {/* Tab 1: General Ledger */}
@@ -502,6 +516,13 @@ ${tvaList
                 </tbody>
               </table>
             </div>
+          </div>
+        )}
+
+        {/* Tab 5: Bilan & CPC */}
+        {activeTab === "bilan-cpc" && (
+          <div className="p-5">
+            <BalanceSheetCpcManager />
           </div>
         )}
       </div>

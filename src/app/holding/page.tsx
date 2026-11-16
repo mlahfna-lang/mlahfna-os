@@ -1,11 +1,10 @@
-import { PillarModuleView } from "@/components/pillars/PillarModuleView";
-import { MULTI_BRAND_HOLDING_DATA } from "@/lib/pillars-data";
+import { BrandPortfolioHub } from "@/features/holding/components/BrandPortfolioHub";
 
 export const metadata = {
   title: "Multi-Brand Holding Governance | MLAHFNA OS",
-  description: "Unified holding management for MLAHFNA, Le Reem, Sabr, Arzi, Muqam, Dôu, and Cervid.",
+  description: "Executive multi-brand holding governance for MLAHFNA, Le Reem, Sabr, Arzi, Muqam, Dôu, and Cervid.",
 };
 
 export default function HoldingPage() {
-  return <PillarModuleView pillar={MULTI_BRAND_HOLDING_DATA} />;
+  return <BrandPortfolioHub />;
 }
