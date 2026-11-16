@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { usePathname } from "next/navigation";
-import { Sidebar } from "@/components/shared/layout/Sidebar";
+import { Sidebar } from "@/components/layout/Sidebar";
 import { Header, type HeaderUser } from "@/components/shared/layout/Header";
 
 export interface AppShellProps {

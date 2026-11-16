@@ -3,95 +3,228 @@
 import React, { useState } from "react";
 import { motion } from "framer-motion";
 import {
-  Activity,
+  ShoppingBag,
+  Clock,
   Radio,
   Truck,
-  Ship,
-  Coins,
-  ShieldAlert,
-  Clock,
   ArrowUpRight,
-  PackageCheck,
+  ShieldCheck,
 } from "lucide-react";
-import { DashboardHeader } from "@/components/dashboard/Header";
+import { Header } from "@/components/dashboard/Header";
 import { KpiGrid } from "@/components/dashboard/KpiGrid";
-import { DashboardMaps } from "@/components/dashboard/Maps";
+import { Maps } from "@/components/dashboard/Maps";
 import { AdvancedCharts } from "@/components/dashboard/AdvancedCharts";
 import { AICopilot } from "@/components/dashboard/AICopilot";
 
-interface ActivityItem {
+// Mock Live Orders data for the LiveActivityFeed placeholder
+interface LiveOrder {
   id: string;
-  type: "LOGISTICS" | "FINANCE" | "CUSTOMS" | "SECURITY" | "COMMERCE";
-  title: string;
-  titleAr: string;
+  orderNumber: string;
+  customerName: string;
+  customerCity: string;
+  customerCityAr: string;
+  itemsSummary: string;
+  totalMad: string;
   timeAgo: string;
-  amountMad?: string;
-  statusText: string;
-  isPositive: boolean;
-  icon: React.ElementType;
-  accentColor: string;
+  status: "EXPÉDIÉ" | "EN_LIVRAISON" | "LIVRÉ" | "EN_PRÉPARATION";
+  carrier: string;
 }
 
-const LIVE_ACTIVITIES: ActivityItem[] = [
+const MOCK_LIVE_ORDERS: LiveOrder[] = [
   {
-    id: "act-1",
-    type: "CUSTOMS",
-    title: "Dédouanement BAD Électronique Validé",
-    titleAr: "تصريح جمركي رقم DUM-904812 بميناء طنجة المتوسط",
-    timeAgo: "Il y a 2 min",
-    statusText: "Port Tanger-Med",
-    isPositive: true,
-    icon: Ship,
-    accentColor: "#10B981", // Emerald
+    id: "ord-1",
+    orderNumber: "CMD-2026-9841",
+    customerName: "Lalla Fatima Zahra El Fassi",
+    customerCity: "Casablanca (Anfa)",
+    customerCityAr: "الدار البيضاء (أنفا)",
+    itemsSummary: "Pack Sahara Royal — 3 Melfas Soie",
+    totalMad: "2,850 MAD",
+    timeAgo: "Il y a 3 min",
+    status: "EN_LIVRAISON",
+    carrier: "Mlahfna Dedicated Fleet",
   },
   {
-    id: "act-2",
-    type: "LOGISTICS",
-    title: "Départ Convoi Flotte Mlahfna vers Laâyoune",
-    titleAr: "انطلاق أسطول ملاحفنا اللوجستي نحو العيون الصحراء",
-    timeAgo: "Il y a 7 min",
-    amountMad: "340,000 MAD",
-    statusText: "En transit A7 Sud",
-    isPositive: true,
-    icon: Truck,
-    accentColor: "#38BDF8", // Cyan
+    id: "ord-2",
+    orderNumber: "CMD-2026-9840",
+    customerName: "Comptoir Textile du Sud (Gros)",
+    customerCity: "Laâyoune (Zone Industrielle)",
+    customerCityAr: "العيون (المنطقة الصناعية)",
+    itemsSummary: "Lot 80 Pièces Coton Supima Tadla",
+    totalMad: "64,200 MAD",
+    timeAgo: "Il y a 8 min",
+    status: "EXPÉDIÉ",
+    carrier: "Atlas Freight Express",
   },
   {
-    id: "act-3",
-    type: "FINANCE",
-    title: "Versement COD Rapproché (Chronopost)",
-    titleAr: "تحويل مالي COD مؤكد بحساب التجاري وفا بنك",
+    id: "ord-3",
+    orderNumber: "CMD-2026-9839",
+    customerName: "Sidi Mohamed Benali",
+    customerCity: "Tanger (Malabata)",
+    customerCityAr: "طنجة (مالاباطا)",
+    itemsSummary: "Coffret Cadeau Satin Mlahfna & Musc",
+    totalMad: "1,420 MAD",
     timeAgo: "Il y a 14 min",
-    amountMad: "184,500 MAD",
-    statusText: "Attijariwafa 5141",
-    isPositive: true,
-    icon: Coins,
-    accentColor: "#FFA586", // Peach
+    status: "LIVRÉ",
+    carrier: "Chronopost Maroc",
   },
   {
-    id: "act-4",
-    type: "COMMERCE",
-    title: "Commande Wholesale Validée (Revendeur Agadir)",
-    titleAr: "طلبية بيع بالجملة معتمدة لفرع أكادير",
-    timeAgo: "Il y a 21 min",
-    amountMad: "92,800 MAD",
-    statusText: "120 Melfas Soie",
-    isPositive: true,
-    icon: PackageCheck,
-    accentColor: "#FFA586",
+    id: "ord-4",
+    orderNumber: "CMD-2026-9838",
+    customerName: "Boutique Sahara Élégance",
+    customerCity: "Agadir (Centre Ville)",
+    customerCityAr: "أكادير (وسط المدينة)",
+    itemsSummary: "Réassort Voiles Bleus Guédra (35 pcs)",
+    totalMad: "24,500 MAD",
+    timeAgo: "Il y a 22 min",
+    status: "EN_PRÉPARATION",
+    carrier: "Amana Express Barid",
   },
   {
-    id: "act-5",
-    type: "SECURITY",
-    title: "Tentative de Scan Bloquée par le Honeypot",
-    titleAr: "اعتراض محاولة اختراق إلكترونية وحظر عنوان IP",
-    timeAgo: "Il y a 38 min",
-    statusText: "IP 185.220.101.44 Bannie",
-    isPositive: false,
-    icon: ShieldAlert,
-    accentColor: "#B51A2B", // Deep Red
+    id: "ord-5",
+    orderNumber: "CMD-2026-9837",
+    customerName: "Coopérative Artisanale Oued Ed-Dahab",
+    customerCity: "Dakhla (Port Atlantique)",
+    customerCityAr: "الداخلة (الميناء)",
+    itemsSummary: "Tissus Traditionnels Indigo (50m)",
+    totalMad: "18,900 MAD",
+    timeAgo: "Il y a 31 min",
+    status: "EXPÉDIÉ",
+    carrier: "Flotte Spéciale Sud",
   },
 ];
+
+// Placeholder component: Live Orders Activity Feed
+const LiveActivityFeed: React.FC<{ isPrivacyMode?: boolean }> = ({
+  isPrivacyMode = false,
+}) => {
+  return (
+    <div className="relative h-full flex flex-col justify-between overflow-hidden rounded-3xl bg-[#242F49]/80 backdrop-blur-xl border border-[#384358] p-5 sm:p-6 shadow-2xl transition-colors hover:border-[#FFA586]/40">
+      {/* Top ambient glow */}
+      <div className="absolute top-0 right-0 w-48 h-48 bg-[#FFA586]/10 rounded-full blur-3xl pointer-events-none" />
+
+      <div>
+        {/* Card Header */}
+        <div className="flex items-start justify-between gap-3 mb-4 pb-3 border-b border-[#384358]/60">
+          <div className="flex items-center gap-3">
+            <div className="flex items-center justify-center h-10 w-10 rounded-2xl bg-[#FFA586]/15 border border-[#FFA586]/30 text-[#FFA586] shadow-inner">
+              <ShoppingBag className="h-5 w-5" />
+            </div>
+            <div>
+              <div className="flex items-center gap-2">
+                <h3 className="text-base font-bold text-white tracking-tight">
+                  Live Orders
+                </h3>
+                <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-[#FFA586]/15 text-[#FFA586] border border-[#FFA586]/30 font-semibold uppercase">
+                  Temps Réel
+                </span>
+              </div>
+              <p className="text-xs text-slate-400 mt-0.5" dir="rtl">
+                شريط الطلبيات الحية • التجارة الإلكترونية والجملة
+              </p>
+            </div>
+          </div>
+
+          {/* Pulse Status */}
+          <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/30">
+            <Radio className="h-3 w-3 text-emerald-400 animate-pulse" />
+            <span className="text-[10px] font-mono font-bold text-emerald-400 uppercase tracking-wider">
+              STREAM
+            </span>
+          </div>
+        </div>
+
+        {/* Live Orders Stream List */}
+        <div className="space-y-3">
+          {MOCK_LIVE_ORDERS.map((ord) => {
+            const isDelivered = ord.status === "LIVRÉ";
+            const isInTransit = ord.status === "EN_LIVRAISON" || ord.status === "EXPÉDIÉ";
+
+            return (
+              <motion.div
+                key={ord.id}
+                whileHover={{ x: 3 }}
+                className="group p-3 sm:p-3.5 rounded-2xl bg-[#1B1E2F]/80 border border-[#384358]/70 hover:border-[#FFA586]/50 transition-all duration-200 space-y-1.5"
+              >
+                {/* Order Top Bar */}
+                <div className="flex items-center justify-between gap-2 text-xs">
+                  <div className="flex items-center gap-2">
+                    <span className="font-mono font-bold text-white group-hover:text-[#FFA586] transition-colors">
+                      {ord.orderNumber}
+                    </span>
+                    <span className="text-slate-500">•</span>
+                    <span className="text-slate-300 font-medium truncate max-w-[130px] sm:max-w-[160px]">
+                      {ord.customerName}
+                    </span>
+                  </div>
+
+                  <span className="text-[10px] font-mono text-slate-400 shrink-0 flex items-center gap-1">
+                    <Clock className="h-3 w-3 text-slate-400" />
+                    {ord.timeAgo}
+                  </span>
+                </div>
+
+                {/* Items & Destination */}
+                <div className="flex items-center justify-between text-xs text-slate-300">
+                  <span className="text-[11px] text-slate-400 line-clamp-1">
+                    {ord.itemsSummary}
+                  </span>
+                  <span className="text-[11px] font-bold text-[#FFA586] shrink-0 font-mono" dir="rtl">
+                    {ord.customerCityAr}
+                  </span>
+                </div>
+
+                {/* Order Bottom Bar: Carrier + Status + MAD Amount */}
+                <div className="flex items-center justify-between text-[11px] font-mono pt-1.5 border-t border-[#384358]/40">
+                  <span className="text-slate-400 text-[10px] flex items-center gap-1">
+                    <Truck className="h-3 w-3 text-slate-400" />
+                    {ord.carrier}
+                  </span>
+
+                  <div className="flex items-center gap-2">
+                    <span
+                      className={`text-[9px] font-bold px-2 py-0.5 rounded-md border ${
+                        isDelivered
+                          ? "bg-emerald-500/15 text-emerald-400 border-emerald-500/30"
+                          : isInTransit
+                          ? "bg-[#38BDF8]/15 text-[#38BDF8] border-[#38BDF8]/30"
+                          : "bg-[#FFA586]/15 text-[#FFA586] border-[#FFA586]/30"
+                      }`}
+                    >
+                      {ord.status}
+                    </span>
+
+                    <span
+                      className={`font-black text-[#FFA586] ${
+                        isPrivacyMode ? "blur-sm select-none" : ""
+                      }`}
+                    >
+                      {ord.totalMad}
+                    </span>
+                  </div>
+                </div>
+              </motion.div>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* Card Footer */}
+      <div className="pt-4 mt-3 border-t border-[#384358]/60 flex items-center justify-between text-xs text-slate-400 font-mono">
+        <span className="flex items-center gap-1 text-emerald-400">
+          <ShieldCheck className="h-3.5 w-3.5" />
+          COD 100% Rapproché
+        </span>
+        <button
+          type="button"
+          className="flex items-center gap-1 text-[#FFA586] text-[11px] font-bold hover:underline cursor-pointer"
+        >
+          <span>Toutes les Commandes (OMS)</span>
+          <ArrowUpRight className="h-3 w-3" />
+        </button>
+      </div>
+    </div>
+  );
+};
 
 export default function CommandCenterDashboardPage() {
   const [isPrivacyMode, setIsPrivacyMode] = useState(false);
@@ -101,16 +234,16 @@ export default function CommandCenterDashboardPage() {
   const [isVoiceActive, setIsVoiceActive] = useState(false);
 
   return (
-    <div className="min-h-screen w-full bg-[#1B1E2F] text-slate-100 p-3 sm:p-5 lg:p-7 space-y-6 sm:space-y-7 relative overflow-x-hidden selection:bg-[#B51A2B] selection:text-white">
+    <div className="min-h-screen w-full bg-[#1B1E2F] text-slate-100 p-4 sm:p-6 lg:p-8 space-y-6 sm:space-y-7 relative overflow-x-hidden selection:bg-[#B51A2B] selection:text-white">
       {/* Sci-Fi Ambient Glow Spheres in the Deep Navy Background */}
       <div className="fixed top-0 left-1/4 w-[520px] h-[520px] bg-[#B51A2B]/10 rounded-full blur-[140px] pointer-events-none -z-10" />
       <div className="fixed bottom-1/4 right-1/4 w-[620px] h-[620px] bg-[#FFA586]/10 rounded-full blur-[160px] pointer-events-none -z-10" />
       <div className="fixed top-1/2 right-10 w-[420px] h-[420px] bg-[#38BDF8]/5 rounded-full blur-[130px] pointer-events-none -z-10" />
 
       {/* ============================================================ */}
-      {/* TOP: DASHBOARD HEADER (FILTERS + PRIVACY + VOICE + PROFILE)   */}
+      {/* TOP: HEADER (FULL WIDTH)                                     */}
       {/* ============================================================ */}
-      <DashboardHeader
+      <Header
         privacyMode={isPrivacyMode}
         onTogglePrivacy={() => setIsPrivacyMode((prev) => !prev)}
         selectedDate={selectedDate}
@@ -124,124 +257,37 @@ export default function CommandCenterDashboardPage() {
       />
 
       {/* ============================================================ */}
-      {/* MAIN BENTO BOX GRID LAYOUT (3 COLUMNS ON LARGE SCREENS)      */}
+      {/* SECTION 1: KPI GRID (FULL WIDTH)                             */}
       {/* ============================================================ */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* ROW 1: 10 STRATEGIC KPI CARDS (SPANS FULL WIDTH: COL-SPAN 3) */}
-        <div className="lg:col-span-3">
-          <KpiGrid isPrivacyMode={isPrivacyMode} />
-        </div>
-
-        {/* ROW 2 - LEFT: INTERACTIVE MAPS (SPANS 2 COLUMNS) */}
-        <div className="lg:col-span-2">
-          <DashboardMaps isPrivacyMode={isPrivacyMode} />
-        </div>
-
-        {/* ROW 2 - RIGHT: LIVE ACTIVITY FEED (SPANS 1 COLUMN) */}
-        <div className="lg:col-span-1 flex flex-col">
-          <div className="relative flex-1 overflow-hidden rounded-3xl bg-[#242F49]/80 backdrop-blur-xl border border-[#384358] p-5 sm:p-6 shadow-2xl flex flex-col justify-between">
-            {/* Ambient subtle glow */}
-            <div className="absolute top-0 right-0 w-44 h-44 bg-[#FFA586]/10 rounded-full blur-3xl pointer-events-none" />
-
-            <div>
-              {/* Header */}
-              <div className="flex items-start justify-between gap-3 mb-4 border-b border-[#384358]/60 pb-3">
-                <div className="flex items-center gap-2.5">
-                  <div className="flex items-center justify-center h-9 w-9 rounded-2xl bg-[#FFA586]/15 border border-[#FFA586]/30 text-[#FFA586]">
-                    <Activity className="h-4 w-4" />
-                  </div>
-                  <div>
-                    <h3 className="text-base font-bold text-white flex items-center gap-2">
-                      <span>Flux d&apos;Activité en Direct</span>
-                    </h3>
-                    <p className="text-xs text-slate-400" dir="rtl">
-                      شريط العمليات اللوجستية والمالية الحية
-                    </p>
-                  </div>
-                </div>
-
-                <div className="flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/30">
-                  <Radio className="h-3 w-3 text-emerald-400 animate-pulse" />
-                  <span className="text-[10px] font-mono font-bold text-emerald-400 uppercase">
-                    STREAM
-                  </span>
-                </div>
-              </div>
-
-              {/* Event Stream List */}
-              <div className="space-y-3">
-                {LIVE_ACTIVITIES.map((act) => {
-                  const Icon = act.icon;
-                  return (
-                    <motion.div
-                      key={act.id}
-                      whileHover={{ x: 3 }}
-                      className="group p-3 rounded-2xl bg-[#1B1E2F]/80 border border-[#384358]/70 hover:border-[#FFA586]/50 transition-all duration-200 space-y-1.5"
-                    >
-                      <div className="flex items-start justify-between gap-2">
-                        <div className="flex items-center gap-2">
-                          <div
-                            className="flex items-center justify-center h-7 w-7 rounded-xl border shrink-0"
-                            style={{
-                              backgroundColor: `${act.accentColor}18`,
-                              borderColor: `${act.accentColor}35`,
-                              color: act.accentColor,
-                            }}
-                          >
-                            <Icon className="h-3.5 w-3.5" />
-                          </div>
-                          <span className="text-xs font-bold text-white group-hover:text-[#FFA586] transition-colors line-clamp-1">
-                            {act.title}
-                          </span>
-                        </div>
-
-                        <span className="text-[10px] font-mono text-slate-400 shrink-0 flex items-center gap-1">
-                          <Clock className="h-2.5 w-2.5" />
-                          {act.timeAgo}
-                        </span>
-                      </div>
-
-                      <p className="text-[11px] font-medium text-slate-300 pr-1" dir="rtl">
-                        {act.titleAr}
-                      </p>
-
-                      <div className="flex items-center justify-between text-[10px] font-mono pt-1 border-t border-[#384358]/40">
-                        <span className="text-slate-400">{act.statusText}</span>
-                        {act.amountMad && (
-                          <span
-                            className={`font-bold text-[#FFA586] ${
-                              isPrivacyMode ? "blur-sm select-none" : ""
-                            }`}
-                          >
-                            {act.amountMad}
-                          </span>
-                        )}
-                      </div>
-                    </motion.div>
-                  );
-                })}
-              </div>
-            </div>
-
-            {/* Footer Summary */}
-            <div className="pt-4 mt-3 border-t border-[#384358]/60 flex items-center justify-between text-xs text-slate-400 font-mono">
-              <span className="text-[11px]">Audit Zero-Trust: Conforme</span>
-              <span className="flex items-center gap-1 text-[#FFA586] text-[11px] font-bold hover:underline cursor-pointer">
-                <span>Journal Complet</span>
-                <ArrowUpRight className="h-3 w-3" />
-              </span>
-            </div>
-          </div>
-        </div>
-
-        {/* ROW 3: ADVANCED PREDICTIVE & FINANCIAL CHARTS (SPANS FULL WIDTH: COL-SPAN 3) */}
-        <div className="lg:col-span-3">
-          <AdvancedCharts isPrivacyMode={isPrivacyMode} />
-        </div>
-      </div>
+      <section className="w-full">
+        <KpiGrid isPrivacyMode={isPrivacyMode} />
+      </section>
 
       {/* ============================================================ */}
-      {/* FLOATING ACTION: AI COPILOT (BOTTOM RIGHT)                   */}
+      {/* SECTION 2: 2-COLUMN BENTO GRID ON DESKTOP                    */}
+      {/* LEFT: MAPS | RIGHT: LIVE ORDERS ACTIVITY FEED               */}
+      {/* ============================================================ */}
+      <section className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-stretch">
+        {/* Left Column: Maps Component */}
+        <div className="w-full">
+          <Maps isPrivacyMode={isPrivacyMode} />
+        </div>
+
+        {/* Right Column: LiveActivityFeed Component */}
+        <div className="w-full">
+          <LiveActivityFeed isPrivacyMode={isPrivacyMode} />
+        </div>
+      </section>
+
+      {/* ============================================================ */}
+      {/* SECTION 3: ADVANCED PREDICTIVE CHARTS (FULL WIDTH)           */}
+      {/* ============================================================ */}
+      <section className="w-full">
+        <AdvancedCharts isPrivacyMode={isPrivacyMode} />
+      </section>
+
+      {/* ============================================================ */}
+      {/* FLOATING ACTION: AI COPILOT (FIXED BOTTOM-6 RIGHT-6)          */}
       {/* ============================================================ */}
       <AICopilot isPrivacyMode={isPrivacyMode} />
     </div>

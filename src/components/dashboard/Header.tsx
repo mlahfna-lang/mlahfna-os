@@ -281,3 +281,5 @@ export const DashboardHeader: React.FC<DashboardHeaderProps> = ({
     </header>
   );
 };
+
+export const Header = DashboardHeader;

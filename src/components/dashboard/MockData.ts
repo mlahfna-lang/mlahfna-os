@@ -119,6 +119,21 @@ export interface CopilotMessage {
   };
 }
 
+export interface AiAlert {
+  id: string;
+  severity: "CRITICAL" | "WARNING" | "INFO";
+  category: "INVENTORY" | "FINANCE" | "LOGISTICS" | "SECURITY";
+  title: string;
+  titleAr: string;
+  description: string;
+  descriptionAr: string;
+  occurredAt: string;
+  status: "OPEN" | "ACKNOWLEDGED";
+  impactMad?: number;
+  actionLabel?: string;
+  actionLabelAr?: string;
+}
+
 // ============================================================================
 // 1. 10 COMMAND CENTER KPI METRICS
 // ============================================================================
@@ -936,5 +951,69 @@ export const COPILOT_MOCK_CONVERSATIONS: CopilotMessage[] = [
     metadata: {
       anomalyId: "ANOMALY-ALERT-0021",
     },
+  },
+];
+
+export const AI_ALERTS: AiAlert[] = [
+  {
+    id: "alert-inventory-042",
+    severity: "WARNING",
+    category: "INVENTORY",
+    title: "Risque de rupture — Velours Atlas",
+    titleAr: "خطر نفاد المخزون — مخمل الأطلس",
+    description:
+      "Le stock projeté couvre 4 jours, sous le seuil de réapprovisionnement de 7 jours.",
+    descriptionAr:
+      "المخزون المتوقع يكفي لأربعة أيام، وهو أقل من حد إعادة التوريد البالغ سبعة أيام.",
+    occurredAt: "09:42",
+    status: "OPEN",
+    impactMad: 186000,
+    actionLabel: "Créer un réapprovisionnement",
+    actionLabelAr: "إنشاء طلب توريد",
+  },
+  {
+    id: "alert-cod-reconciliation",
+    severity: "WARNING",
+    category: "FINANCE",
+    title: "Rapprochement COD à vérifier",
+    titleAr: "مراجعة تسوية الدفع عند الاستلام",
+    description:
+      "Trois remises transporteur restent non rapprochées depuis plus de 48 heures.",
+    descriptionAr:
+      "ثلاث تحويلات من شركات النقل لم تتم تسويتها منذ أكثر من 48 ساعة.",
+    occurredAt: "09:18",
+    status: "OPEN",
+    impactMad: 48200,
+    actionLabel: "Ouvrir le rapprochement",
+    actionLabelAr: "فتح التسوية",
+  },
+  {
+    id: "alert-tanger-arrival",
+    severity: "INFO",
+    category: "LOGISTICS",
+    title: "Arrivée des conteneurs en approche",
+    titleAr: "اقتراب وصول الحاويات",
+    description:
+      "Le navire CMA CGM Tanger Med Express est attendu au port dans 36 heures.",
+    descriptionAr:
+      "من المتوقع وصول سفينة CMA CGM Tanger Med Express إلى الميناء خلال 36 ساعة.",
+    occurredAt: "08:56",
+    status: "ACKNOWLEDGED",
+    impactMad: 24800000,
+  },
+  {
+    id: "alert-honeypot-scan",
+    severity: "CRITICAL",
+    category: "SECURITY",
+    title: "Tentative d'accès bloquée",
+    titleAr: "تم حظر محاولة وصول",
+    description:
+      "Une requête non autorisée vers le honeypot a été bloquée et journalisée.",
+    descriptionAr:
+      "تم حظر وتسجيل طلب غير مصرح به إلى مسار honeypot.",
+    occurredAt: "08:31",
+    status: "ACKNOWLEDGED",
+    actionLabel: "Consulter le journal d'audit",
+    actionLabelAr: "عرض سجل التدقيق",
   },
 ];

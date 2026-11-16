@@ -567,3 +567,5 @@ export const DashboardMaps: React.FC<MapsProps> = ({ isPrivacyMode = false }) =>
   </div>
   );
 };
+
+export const Maps = DashboardMaps;
