@@ -1,0 +1,465 @@
+"use client";
+
+import React, { useState } from "react";
+import { motion, AnimatePresence } from "framer-motion";
+import {
+  TrendingUp,
+  TrendingDown,
+  Coins,
+  Wallet,
+  Receipt,
+  RotateCcw,
+  Ship,
+  Banknote,
+  ShoppingBag,
+  RefreshCw,
+  Zap,
+  Users,
+  X,
+  ArrowUpRight,
+  ChevronRight,
+  ShieldAlert,
+} from "lucide-react";
+import {
+  ResponsiveContainer,
+  AreaChart,
+  Area,
+  Tooltip,
+} from "recharts";
+import { DASHBOARD_KPIS, type KpiStat } from "./MockData";
+
+export interface KpiGridProps {
+  isPrivacyMode?: boolean;
+}
+
+// Map each KPI id to an appropriate Lucide icon
+function getKpiIcon(id: string) {
+  switch (id) {
+    case "gross-revenue":
+      return Coins;
+    case "net-profit":
+      return Wallet;
+    case "operating-expenses":
+      return Receipt;
+    case "return-rate":
+      return RotateCcw;
+    case "active-containers":
+      return Ship;
+    case "cod-collected":
+      return Banknote;
+    case "avg-order-value":
+      return ShoppingBag;
+    case "inventory-turnover":
+      return RefreshCw;
+    case "customs-velocity":
+      return Zap;
+    case "customer-ltv":
+      return Users;
+    default:
+      return TrendingUp;
+  }
+}
+
+// Mini Circular Goal Progress Ring
+const GoalRing = ({ percent, color }: { percent: number; color: string }) => {
+  const radius = 14;
+  const circumference = 2 * Math.PI * radius;
+  const strokeDashoffset = circumference - (Math.min(percent, 100) / 100) * circumference;
+
+  return (
+    <div className="relative flex items-center justify-center h-9 w-9 shrink-0">
+      <svg className="w-9 h-9 transform -rotate-90" viewBox="0 0 36 36">
+        <circle
+          cx="18"
+          cy="18"
+          r={radius}
+          className="stroke-[#384358]/60"
+          strokeWidth="3"
+          fill="transparent"
+        />
+        <circle
+          cx="18"
+          cy="18"
+          r={radius}
+          stroke={color}
+          strokeWidth="3"
+          strokeDasharray={circumference}
+          strokeDashoffset={strokeDashoffset}
+          strokeLinecap="round"
+          fill="transparent"
+          className="transition-all duration-1000 ease-out"
+        />
+      </svg>
+      <span className="absolute text-[9px] font-mono font-bold text-slate-300">
+        {Math.round(percent)}%
+      </span>
+    </div>
+  );
+};
+
+const emptySubscribe = () => () => {};
+
+export const KpiGrid: React.FC<KpiGridProps> = ({ isPrivacyMode = false }) => {
+  const [selectedKpi, setSelectedKpi] = useState<KpiStat | null>(null);
+  const isMounted = React.useSyncExternalStore(
+    emptySubscribe,
+    () => true,
+    () => false
+  );
+
+  return (
+    <section className="w-full space-y-4">
+      {/* KPI Section Sub-header */}
+      <div className="flex items-center justify-between px-1">
+        <div className="flex items-center gap-2">
+          <div className="h-2 w-2 rounded-full bg-[#FFA586] animate-pulse" />
+          <h2 className="text-sm font-bold tracking-wider text-slate-200 uppercase font-mono">
+            Indicateurs Stratégiques • المؤشرات الحيوية
+          </h2>
+        </div>
+        <div className="text-[11px] font-mono text-slate-400">
+          Mise à jour en temps réel: <span className="text-[#FFA586]">3s</span>
+        </div>
+      </div>
+
+      {/* Responsive Grid: 1 col on mobile, 2 cols on tablet, 5 cols on large screens */}
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
+        {DASHBOARD_KPIS.map((kpi, index) => {
+          const Icon = getKpiIcon(kpi.id);
+          const isRed = kpi.accentColor === "red";
+          const isPeach = kpi.accentColor === "peach";
+          const isEmerald = kpi.accentColor === "emerald";
+
+          const primaryColor = isRed
+            ? "#B51A2B"
+            : isPeach
+            ? "#FFA586"
+            : isEmerald
+            ? "#10B981"
+            : "#38BDF8";
+
+          return (
+            <motion.div
+              key={kpi.id}
+              initial={{ opacity: 0, y: 15 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: index * 0.04, duration: 0.3 }}
+              whileHover={{ y: -4, transition: { duration: 0.15 } }}
+              onClick={() => setSelectedKpi(kpi)}
+              className="group relative flex flex-col justify-between overflow-hidden rounded-3xl bg-[#242F49]/80 backdrop-blur-xl border border-[#384358] hover:border-[#FFA586]/60 p-4 sm:p-5 shadow-xl hover:shadow-[#B51A2B]/10 cursor-pointer transition-all duration-300"
+            >
+              {/* Subtle top ambient glow */}
+              <div
+                className="absolute -top-12 -right-12 h-24 w-24 rounded-full blur-2xl opacity-20 group-hover:opacity-40 transition-opacity pointer-events-none"
+                style={{ backgroundColor: primaryColor }}
+              />
+
+              {/* CARD HEADER: ICON + TITLE + GOAL RING */}
+              <div className="space-y-3">
+                <div className="flex items-start justify-between gap-2">
+                  <div className="flex items-center gap-2.5">
+                    <div
+                      className="flex items-center justify-center h-10 w-10 rounded-2xl border transition-colors shadow-inner"
+                      style={{
+                        backgroundColor: `${primaryColor}18`,
+                        borderColor: `${primaryColor}40`,
+                        color: primaryColor,
+                      }}
+                    >
+                      <Icon className="h-5 w-5" />
+                    </div>
+                    <div>
+                      {/* Arabic Primary Title */}
+                      <p className="text-xs font-bold text-white tracking-wide text-right" dir="rtl">
+                        {kpi.titleAr}
+                      </p>
+                      {/* French Subtitle */}
+                      <p className="text-[11px] font-medium text-slate-400 line-clamp-1">
+                        {kpi.title}
+                      </p>
+                    </div>
+                  </div>
+
+                  {/* Goal Completion Progress */}
+                  <GoalRing percent={kpi.goalPercent} color={primaryColor} />
+                </div>
+
+                {/* MAIN NUMERICAL VALUE WITH LIVE 3-SECOND PULSE */}
+                <div className="pt-1">
+                  <div className="flex items-baseline gap-1.5">
+                    <motion.span
+                      animate={{
+                        scale: [1, 1.025, 1],
+                      }}
+                      transition={{
+                        duration: 1.2,
+                        repeat: Infinity,
+                        repeatDelay: 3,
+                        ease: "easeInOut",
+                      }}
+                      className={`text-2xl sm:text-[26px] font-black font-mono tracking-tight text-white tabular-nums ${
+                        isPrivacyMode && kpi.isMonetary ? "blur-md select-none" : ""
+                      }`}
+                    >
+                      {kpi.value}
+                    </motion.span>
+                    <span className="text-xs font-mono font-semibold text-[#FFA586]">
+                      {kpi.currency}
+                    </span>
+                  </div>
+
+                  {/* Trend Indicator & Timeframe */}
+                  <div className="flex items-center justify-between gap-2 mt-1.5 text-[11px]">
+                    <div
+                      className={`flex items-center gap-1 font-mono font-semibold px-2 py-0.5 rounded-lg ${
+                        kpi.isPositive
+                          ? "bg-emerald-500/15 text-emerald-400 border border-emerald-500/30"
+                          : "bg-[#B51A2B]/20 text-[#FFA586] border border-[#B51A2B]/40"
+                      }`}
+                    >
+                      {kpi.isPositive ? (
+                        <TrendingUp className="h-3 w-3" />
+                      ) : (
+                        <TrendingDown className="h-3 w-3" />
+                      )}
+                      <span>
+                        {kpi.changePercent > 0 ? `+${kpi.changePercent}` : kpi.changePercent}%
+                      </span>
+                    </div>
+
+                    <span className="text-slate-400 truncate text-[10px]">
+                      {kpi.timeframe}
+                    </span>
+                  </div>
+                </div>
+              </div>
+
+              {/* CARD FOOTER: RECHARTS SPARKLINE */}
+              <div className="mt-3 -mx-2 -mb-2 pt-1 border-t border-[#384358]/40">
+                <div className="h-10 w-full">
+                  {isMounted ? (
+                    <ResponsiveContainer width="100%" height="100%">
+                      <AreaChart
+                        data={kpi.sparkline}
+                        margin={{ top: 2, right: 2, left: 2, bottom: 0 }}
+                      >
+                        <defs>
+                          <linearGradient id={`grad-${kpi.id}`} x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="0%" stopColor={primaryColor} stopOpacity={0.45} />
+                            <stop offset="100%" stopColor={primaryColor} stopOpacity={0.0} />
+                          </linearGradient>
+                        </defs>
+                        <Tooltip
+                          content={({ active, payload }) => {
+                            if (active && payload && payload.length) {
+                              const point = payload[0].payload as { period: string; value: number };
+                              return (
+                                <div className="rounded-lg bg-[#1B1E2F] border border-[#384358] px-2 py-1 text-[10px] font-mono text-white shadow-xl">
+                                  <span className="text-slate-400">{point.period}: </span>
+                                  <span className="font-bold text-[#FFA586]">
+                                    {isPrivacyMode && kpi.isMonetary
+                                      ? "••••••"
+                                      : point.value.toLocaleString()}
+                                  </span>
+                                </div>
+                              );
+                            }
+                            return null;
+                          }}
+                        />
+                        <Area
+                          type="monotone"
+                          dataKey="value"
+                          stroke={primaryColor}
+                          strokeWidth={2}
+                          fillOpacity={1}
+                          fill={`url(#grad-${kpi.id})`}
+                          isAnimationActive={true}
+                        />
+                      </AreaChart>
+                    </ResponsiveContainer>
+                  ) : (
+                    <div className="h-full w-full bg-[#1B1E2F]/40 animate-pulse rounded-lg" />
+                  )}
+                </div>
+              </div>
+            </motion.div>
+          );
+        })}
+      </div>
+
+      {/* DRILL-DOWN MODAL */}
+      <AnimatePresence>
+        {selectedKpi && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6">
+            {/* Backdrop */}
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              onClick={() => setSelectedKpi(null)}
+              className="absolute inset-0 bg-[#0A0C16]/80 backdrop-blur-md cursor-pointer"
+            />
+
+            {/* Modal Box */}
+            <motion.div
+              initial={{ opacity: 0, scale: 0.94, y: 15 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.94, y: 15 }}
+              transition={{ type: "spring", damping: 25, stiffness: 350 }}
+              className="relative w-full max-w-2xl overflow-hidden rounded-3xl bg-[#242F49] border border-[#384358] shadow-2xl z-10"
+            >
+              {/* Top Accent Line */}
+              <div className="h-1 w-full bg-gradient-to-r from-[#B51A2B] via-[#FFA586] to-[#38BDF8]" />
+
+              <div className="p-6 sm:p-7 space-y-6">
+                {/* Header */}
+                <div className="flex items-start justify-between gap-4">
+                  <div>
+                    <div className="flex items-center gap-2">
+                      <span className="text-xs font-mono font-semibold text-[#FFA586] uppercase tracking-wider px-2 py-0.5 rounded-md bg-[#FFA586]/10 border border-[#FFA586]/20">
+                        {selectedKpi.category}
+                      </span>
+                      <h3 className="text-lg font-bold text-white">
+                        {selectedKpi.title}
+                      </h3>
+                    </div>
+                    <p className="text-sm font-bold text-slate-300 mt-1" dir="rtl">
+                      {selectedKpi.titleAr}
+                    </p>
+                  </div>
+
+                  <button
+                    onClick={() => setSelectedKpi(null)}
+                    className="flex items-center justify-center h-9 w-9 rounded-2xl bg-[#1B1E2F] border border-[#384358] text-slate-400 hover:text-white hover:border-[#FFA586]/60 transition-colors cursor-pointer"
+                  >
+                    <X className="h-4 w-4" />
+                  </button>
+                </div>
+
+                {/* Main Highlight Row */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 p-4 rounded-2xl bg-[#1B1E2F]/90 border border-[#384358]">
+                  <div>
+                    <span className="text-[11px] font-mono text-slate-400 uppercase">
+                      Valeur Actuelle (Novembre 2026)
+                    </span>
+                    <div className="flex items-baseline gap-2 mt-1">
+                      <span
+                        className={`text-3xl font-black font-mono text-white tabular-nums ${
+                          isPrivacyMode && selectedKpi.isMonetary ? "blur-md select-none" : ""
+                        }`}
+                      >
+                        {selectedKpi.value}
+                      </span>
+                      <span className="text-sm font-mono text-[#FFA586]">
+                        {selectedKpi.currency}
+                      </span>
+                    </div>
+                  </div>
+
+                  <div className="flex flex-col justify-center">
+                    <span className="text-[11px] font-mono text-slate-400 uppercase">
+                      Taux de Réalisation Objectif
+                    </span>
+                    <div className="flex items-center gap-3 mt-1.5">
+                      <div className="flex-1 h-3 rounded-full bg-[#242F49] overflow-hidden border border-[#384358]">
+                        <div
+                          className="h-full bg-gradient-to-r from-[#B51A2B] to-[#FFA586] transition-all duration-500"
+                          style={{ width: `${Math.min(selectedKpi.goalPercent, 100)}%` }}
+                        />
+                      </div>
+                      <span className="text-sm font-mono font-bold text-[#FFA586]">
+                        {selectedKpi.goalPercent}%
+                      </span>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Summary & Analysis */}
+                <div className="space-y-2">
+                  <h4 className="text-xs font-mono font-bold text-slate-300 uppercase tracking-wider flex items-center gap-2">
+                    <ShieldAlert className="h-3.5 w-3.5 text-[#FFA586]" />
+                    <span>Analyse Décisionnelle & Impact Opérationnel</span>
+                  </h4>
+                  <p className="text-xs text-slate-300 leading-relaxed bg-[#1B1E2F]/50 p-3.5 rounded-xl border border-[#384358]/50">
+                    {selectedKpi.drilldown.summary}
+                  </p>
+                </div>
+
+                {/* Sub-metrics Grid */}
+                <div className="space-y-2">
+                  <h4 className="text-xs font-mono font-bold text-slate-300 uppercase tracking-wider">
+                    Décomposition par Segment
+                  </h4>
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    {selectedKpi.drilldown.subMetrics.map((sub, i) => (
+                      <div
+                        key={i}
+                        className="p-3 rounded-xl bg-[#1B1E2F]/80 border border-[#384358] space-y-1"
+                      >
+                        <p className="text-[10px] text-slate-400 font-medium truncate">
+                          {sub.label}
+                        </p>
+                        <p className="text-xs font-bold text-white font-mono" dir="rtl">
+                          {sub.labelAr}
+                        </p>
+                        <p
+                          className={`text-sm font-mono font-bold text-[#FFA586] pt-1 ${
+                            isPrivacyMode && selectedKpi.isMonetary ? "blur-sm select-none" : ""
+                          }`}
+                        >
+                          {sub.value}
+                        </p>
+                        <span className="inline-block text-[10px] font-mono font-medium text-emerald-400">
+                          {sub.change}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Breakdown List */}
+                <div className="space-y-2">
+                  <h4 className="text-xs font-mono font-bold text-slate-300 uppercase tracking-wider">
+                    Répartition par Pôle Géographique / Ligne
+                  </h4>
+                  <div className="space-y-2">
+                    {selectedKpi.drilldown.breakdownChart.map((item, i) => (
+                      <div
+                        key={i}
+                        className="flex items-center justify-between p-2.5 rounded-xl bg-[#1B1E2F]/60 border border-[#384358]/60 text-xs"
+                      >
+                        <span className="font-medium text-slate-300 flex items-center gap-2">
+                          <ChevronRight className="h-3 w-3 text-[#FFA586]" />
+                          {item.name}
+                        </span>
+                        <span
+                          className={`font-mono font-bold text-white ${
+                            isPrivacyMode && selectedKpi.isMonetary ? "blur-sm select-none" : ""
+                          }`}
+                        >
+                          {item.amount.toLocaleString()} {selectedKpi.currency}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Footer Action */}
+                <div className="pt-2 flex justify-end">
+                  <button
+                    onClick={() => setSelectedKpi(null)}
+                    className="flex items-center gap-2 px-5 py-2.5 rounded-2xl bg-gradient-to-r from-[#B51A2B] to-[#FFA586] text-white text-xs font-bold shadow-lg shadow-[#B51A2B]/25 hover:opacity-95 transition-opacity cursor-pointer"
+                  >
+                    <span>Fermer le Rapport Détaillé</span>
+                    <ArrowUpRight className="h-3.5 w-3.5" />
+                  </button>
+                </div>
+              </div>
+            </motion.div>
+          </div>
+        )}
+      </AnimatePresence>
+    </section>
+  );
+};
