@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useMemo } from "react";
+import React, { useState, useMemo, useCallback } from "react";
 import {
   useReactTable,
   getCoreRowModel,
@@ -15,6 +15,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import {
   Search,
   Phone,
+  MessageCircle,
   MapPin,
   ArrowUpDown,
   ArrowUp,
@@ -26,11 +27,17 @@ import {
   CheckCircle2,
   ChevronDown,
   Truck,
+  Clock,
+  AlertCircle,
+  UserCheck,
+  X,
+  User,
+  Zap,
 } from "lucide-react";
-import type { Order, MoroccanOrderStatus } from "@/types/orders";
+import type { Order, MoroccanOrderStatus, MoroccanPaymentStatus } from "@/types/orders";
 
 // ============================================================================
-// RICH MOCK DATA (With Risk Scores, Return Rates & Duplicate Phones)
+// RICH REAL-WORLD MOROCCAN COD MOCK DATA (10 Orders)
 // ============================================================================
 
 export const MOCK_ORDERS: Order[] = [
@@ -45,6 +52,10 @@ export const MOCK_ORDERS: Order[] = [
     status: "Livré",
     carrier: "Amana Express",
     trackingNumber: "AMN-ZG-89102",
+    livreurName: "Yassine Tazi",
+    livreurPhone: "0612345678",
+    paymentStatus: "Encaissé",
+    eta: "16 Nov",
     customerRiskScore: 96,
     returnRate: 4.2,
     risk: {
@@ -85,6 +96,10 @@ export const MOCK_ORDERS: Order[] = [
     status: "Payé",
     carrier: "Ozon Express",
     trackingNumber: "OZN-RAK-44120",
+    livreurName: "Mehdi Zniber",
+    livreurPhone: "0677889900",
+    paymentStatus: "En cours de versement",
+    eta: "16 Nov",
     customerRiskScore: 82,
     returnRate: 14.5,
     risk: {
@@ -124,6 +139,10 @@ export const MOCK_ORDERS: Order[] = [
     status: "En Cours",
     carrier: "Mlahfna Fleet",
     trackingNumber: "MLH-CAS-0081",
+    livreurName: "Amine Chraibi",
+    livreurPhone: "0662334455",
+    paymentStatus: "En cours de versement",
+    eta: "17 Nov",
     customerRiskScore: 28,
     returnRate: 38.0,
     risk: {
@@ -159,6 +178,10 @@ export const MOCK_ORDERS: Order[] = [
     date: "16 Nov 2026, 14:40",
     status: "En Cours",
     carrier: "Amana Express",
+    livreurName: "Yassine Tazi",
+    livreurPhone: "0612345678",
+    paymentStatus: "En cours de versement",
+    eta: "17 Nov",
     customerRiskScore: 96,
     returnRate: 4.2,
     risk: {
@@ -195,6 +218,10 @@ export const MOCK_ORDERS: Order[] = [
     date: "16 Nov 2026, 14:10",
     status: "En Cours",
     carrier: "Ozon Express",
+    livreurName: "Mehdi Zniber",
+    livreurPhone: "0677889900",
+    paymentStatus: "En cours de versement",
+    eta: "17 Nov",
     customerRiskScore: 82,
     returnRate: 14.5,
     risk: {
@@ -230,6 +257,10 @@ export const MOCK_ORDERS: Order[] = [
     status: "Ramassé",
     carrier: "Ozon Express",
     trackingNumber: "OZN-LAY-9912",
+    livreurName: "Brahim Oumghar",
+    livreurPhone: "0665123490",
+    paymentStatus: "En cours de versement",
+    eta: "18 Nov",
     customerRiskScore: 99,
     returnRate: 0.0,
     risk: {
@@ -263,7 +294,12 @@ export const MOCK_ORDERS: Order[] = [
     price: 640,
     date: "16 Nov 2026, 10:50",
     status: "Reporté",
+    motif: "Adresse erronée / Client injoignable",
     carrier: "Speedaf Express",
+    livreurName: "Hamza Berrada",
+    livreurPhone: "0655223344",
+    paymentStatus: "En cours de versement",
+    eta: "19 Nov",
     customerRiskScore: 31,
     returnRate: 35.0,
     risk: {
@@ -298,6 +334,10 @@ export const MOCK_ORDERS: Order[] = [
     date: "16 Nov 2026, 09:30",
     status: "Payé",
     carrier: "ONCF Express",
+    livreurName: "Tariq Naciri",
+    livreurPhone: "0671112233",
+    paymentStatus: "Encaissé",
+    eta: "16 Nov",
     customerRiskScore: 94,
     returnRate: 5.5,
     risk: {
@@ -320,6 +360,84 @@ export const MOCK_ORDERS: Order[] = [
       { id: "i1", name: "Lot 10 Mlahfas Al-Mehjer", sku: "MLH-MHJ-LOT10", quantity: 10, unitPriceMad: 320, totalPriceMad: 3200 },
     ],
   },
+  {
+    id: "#11263497",
+    customerName: "Driss Al-Ghaouti",
+    phone: "0611223344",
+    city: "Agadir",
+    addressDetails: "Hay Dakhla, Rue 8, N° 15",
+    price: 520,
+    date: "15 Nov 2026, 16:15",
+    status: "Retourné",
+    motif: "Refus à la livraison / Injoignable",
+    carrier: "Speedaf Express",
+    livreurName: "Omar Ait Taleb",
+    livreurPhone: "0644332211",
+    paymentStatus: "Impayé",
+    eta: "Retour Hub",
+    customerRiskScore: 18,
+    returnRate: 60.0,
+    risk: {
+      level: "HIGH_RISK",
+      scorePercent: 18,
+      badgeText: "Client Faux Numéro (60% Retour)",
+      previousOrdersCount: 5,
+      successfulDeliveriesCount: 1,
+      returnsCount: 3,
+    },
+    financials: {
+      codAmount: 520,
+      shippingFee: 35,
+      cogs: 180,
+      netProfit: -35, // Shipping lost
+    },
+    timeline: [
+      { id: "t1", title: "Retour enregistré", description: "Colis en retour vers hub Casablanca", timestamp: "16 Nov 2026, 09:00", status: "completed" },
+    ],
+    notes: [],
+    items: [
+      { id: "i1", name: "Mlahfa Sahraouia Mousseline", sku: "MLH-MSS-70", quantity: 1, unitPriceMad: 520, totalPriceMad: 520 },
+    ],
+  },
+  {
+    id: "#11263498",
+    customerName: "Amina Cherkaoui",
+    phone: "0655889911",
+    city: "Rabat",
+    addressDetails: "Agdal, Avenue Fal Ould Oumeir, N° 82",
+    price: 980,
+    date: "16 Nov 2026, 08:20",
+    status: "Injoignable",
+    motif: "3 Tentatives sans réponse (WhatsApp envoyé)",
+    carrier: "Mlahfna Fleet",
+    livreurName: "Zouhair Kabbaj",
+    livreurPhone: "0619988776",
+    paymentStatus: "Impayé",
+    eta: "17 Nov",
+    customerRiskScore: 65,
+    returnRate: 20.0,
+    risk: {
+      level: "MODERATE",
+      scorePercent: 65,
+      badgeText: "Client Occasionnel",
+      previousOrdersCount: 3,
+      successfulDeliveriesCount: 2,
+      returnsCount: 1,
+    },
+    financials: {
+      codAmount: 980,
+      shippingFee: 25,
+      cogs: 320,
+      netProfit: 635,
+    },
+    timeline: [
+      { id: "t1", title: "Appel sans réponse", description: "Tentative de confirmation N° 2", timestamp: "16 Nov 2026, 11:00", status: "current" },
+    ],
+    notes: [],
+    items: [
+      { id: "i1", name: "Kandora Soie de Fès Broderie Or", sku: "KND-SOI-450", quantity: 1, unitPriceMad: 980, totalPriceMad: 980 },
+    ],
+  },
 ];
 
 // Available Moroccan order statuses for inline quick change
@@ -335,16 +453,38 @@ export const AVAILABLE_STATUSES: MoroccanOrderStatus[] = [
   "Annulé",
 ];
 
+// Available Fleet Livreurs for fast assignment modal
+export const AVAILABLE_LIVREURS = [
+  { name: "Yassine Tazi", phone: "0612345678", zone: "Casablanca-Sud / Zagora", vehicle: "Fourgonnette" },
+  { name: "Amine Chraibi", phone: "0662334455", zone: "Casablanca-Nord / Maârif", vehicle: "Moto Express" },
+  { name: "Mehdi Zniber", phone: "0677889900", zone: "Marrakech / Guéliz", vehicle: "Fourgonnette" },
+  { name: "Brahim Oumghar", phone: "0665123490", zone: "Laâyoune & Sahara Hub", vehicle: "4x4 Tout-Terrain" },
+  { name: "Hamza Berrada", phone: "0655223344", zone: "Tanger / Malabata", vehicle: "Moto Express" },
+  { name: "Tariq Naciri", phone: "0671112233", zone: "Fès / Bensouda", vehicle: "Fourgonnette" },
+  { name: "Zouhair Kabbaj", phone: "0619988776", zone: "Rabat / Agdal", vehicle: "Moto Express" },
+  { name: "Omar Ait Taleb", phone: "0644332211", zone: "Agadir / Souss", vehicle: "Fourgonnette" },
+];
+
+export type OrderFilterPill =
+  | "Tous"
+  | "À confirmer"
+  | "En cours"
+  | "Livré"
+  | "Reporté"
+  | "Retourné"
+  | "Impayé";
+
 // ============================================================================
 // STATUS BADGE WITH INLINE DROPDOWN
 // ============================================================================
 
 interface InlineStatusBadgeProps {
   status: MoroccanOrderStatus;
+  motif?: string;
   onSelectStatus: (newStatus: MoroccanOrderStatus) => void;
 }
 
-function InlineStatusBadge({ status, onSelectStatus }: InlineStatusBadgeProps) {
+function InlineStatusBadge({ status, motif, onSelectStatus }: InlineStatusBadgeProps) {
   const [isOpen, setIsOpen] = useState(false);
 
   const getBadgeStyle = (st: MoroccanOrderStatus) => {
@@ -370,71 +510,117 @@ function InlineStatusBadge({ status, onSelectStatus }: InlineStatusBadgeProps) {
     }
   };
 
+  const hasMotif = Boolean(
+    motif && (status === "Reporté" || status === "Retourné" || status === "Refusé" || status === "Injoignable")
+  );
+
   return (
-    <div className="relative inline-block text-left" onClick={(e) => e.stopPropagation()}>
-      <button
-        type="button"
-        onClick={() => setIsOpen(!isOpen)}
-        className={`flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-mono font-semibold transition-all ${getBadgeStyle(
-          status
-        )}`}
-      >
-        <span className="h-1.5 w-1.5 rounded-full bg-current" />
-        <span>{status}</span>
-        <ChevronDown className="h-3 w-3 opacity-70" />
-      </button>
+    <div className="space-y-1" onClick={(e) => e.stopPropagation()}>
+      <div className="relative inline-block text-left">
+        <button
+          type="button"
+          onClick={() => setIsOpen(!isOpen)}
+          className={`flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-mono font-semibold transition-all ${getBadgeStyle(
+            status
+          )}`}
+        >
+          <span className="h-1.5 w-1.5 rounded-full bg-current" />
+          <span>{status}</span>
+          <ChevronDown className="h-3 w-3 opacity-70" />
+        </button>
 
-      {/* Popover Dropdown */}
-      <AnimatePresence>
-        {isOpen && (
-          <>
-            {/* Backdrop click dismiss */}
-            <div
-              className="fixed inset-0 z-40"
-              onClick={() => setIsOpen(false)}
-            />
+        {/* Popover Dropdown */}
+        <AnimatePresence>
+          {isOpen && (
+            <>
+              <div
+                className="fixed inset-0 z-40"
+                onClick={() => setIsOpen(false)}
+              />
+              <motion.div
+                initial={{ opacity: 0, scale: 0.95, y: -4 }}
+                animate={{ opacity: 1, scale: 1, y: 0 }}
+                exit={{ opacity: 0, scale: 0.95, y: -4 }}
+                transition={{ duration: 0.15 }}
+                className="absolute left-0 z-50 mt-1.5 w-44 overflow-hidden rounded-2xl border border-[#384358] bg-[#1E2538] p-1.5 shadow-2xl backdrop-blur-xl"
+              >
+                <div className="px-2 py-1 text-[10px] font-mono uppercase tracking-wider text-slate-400 border-b border-slate-700/60 mb-1">
+                  Modifier Statut
+                </div>
+                <div className="space-y-0.5">
+                  {AVAILABLE_STATUSES.map((st) => (
+                    <button
+                      key={st}
+                      type="button"
+                      onClick={() => {
+                        onSelectStatus(st);
+                        setIsOpen(false);
+                      }}
+                      className={`flex w-full items-center justify-between rounded-xl px-2.5 py-1.5 text-left text-xs font-mono transition-all ${
+                        st === status
+                          ? "bg-[#FFA586]/20 text-[#FFA586] font-bold"
+                          : "text-slate-300 hover:bg-white/5 hover:text-white"
+                      }`}
+                    >
+                      <span>{st}</span>
+                      {st === status && <CheckCircle2 className="h-3 w-3 text-[#FFA586]" />}
+                    </button>
+                  ))}
+                </div>
+              </motion.div>
+            </>
+          )}
+        </AnimatePresence>
+      </div>
 
-            <motion.div
-              initial={{ opacity: 0, scale: 0.95, y: -4 }}
-              animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.95, y: -4 }}
-              transition={{ duration: 0.15 }}
-              className="absolute left-0 z-50 mt-1.5 w-44 overflow-hidden rounded-2xl border border-[#384358] bg-[#1E2538] p-1.5 shadow-2xl backdrop-blur-xl"
-            >
-              <div className="px-2 py-1 text-[10px] font-mono uppercase tracking-wider text-slate-400 border-b border-slate-700/60 mb-1">
-                Modifier Statut
-              </div>
-              <div className="space-y-0.5">
-                {AVAILABLE_STATUSES.map((st) => (
-                  <button
-                    key={st}
-                    type="button"
-                    onClick={() => {
-                      onSelectStatus(st);
-                      setIsOpen(false);
-                    }}
-                    className={`flex w-full items-center justify-between rounded-xl px-2.5 py-1.5 text-left text-xs font-mono transition-all ${
-                      st === status
-                        ? "bg-[#FFA586]/20 text-[#FFA586] font-bold"
-                        : "text-slate-300 hover:bg-white/5 hover:text-white"
-                    }`}
-                  >
-                    <span>{st}</span>
-                    {st === status && <CheckCircle2 className="h-3 w-3 text-[#FFA586]" />}
-                  </button>
-                ))}
-              </div>
-            </motion.div>
-          </>
-        )}
-      </AnimatePresence>
+      {/* Motif Display for Delayed/Returned Orders */}
+      {hasMotif && (
+        <div className="flex items-center gap-1 text-[10px] text-amber-400/90 font-mono max-w-[190px] truncate" title={motif}>
+          <AlertCircle className="h-2.5 w-2.5 shrink-0 text-amber-400" />
+          <span className="truncate">Motif: {motif}</span>
+        </div>
+      )}
     </div>
   );
 }
 
-// ============================================================================
+// ==========================================
+// PAYMENT STATUS BADGE (Encaissé / En cours / Impayé)
+// ==========================================
+
+function PaymentStatusBadge({ status }: { status?: MoroccanPaymentStatus }) {
+  if (!status) return null;
+
+  switch (status) {
+    case "Encaissé":
+      return (
+        <span className="inline-flex items-center gap-1 rounded-md border border-emerald-500/40 bg-emerald-500/15 px-1.5 py-0.5 text-[10px] font-mono font-bold text-emerald-300">
+          <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
+          <span>Encaissé</span>
+        </span>
+      );
+    case "En cours de versement":
+      return (
+        <span className="inline-flex items-center gap-1 rounded-md border border-amber-500/40 bg-amber-500/15 px-1.5 py-0.5 text-[10px] font-mono font-bold text-amber-300">
+          <span className="h-1.5 w-1.5 rounded-full bg-amber-400" />
+          <span>En cours de versement</span>
+        </span>
+      );
+    case "Impayé":
+      return (
+        <span className="inline-flex items-center gap-1 rounded-md border border-rose-500/40 bg-rose-500/15 px-1.5 py-0.5 text-[10px] font-mono font-bold text-rose-300">
+          <span className="h-1.5 w-1.5 rounded-full bg-rose-400" />
+          <span>Impayé</span>
+        </span>
+      );
+    default:
+      return null;
+  }
+}
+
+// ==========================================
 // AI RISK SHIELD DOT COMPONENT
-// ============================================================================
+// ==========================================
 
 interface AiRiskShieldProps {
   returnRate?: number;
@@ -445,7 +631,6 @@ interface AiRiskShieldProps {
 export function AiRiskShield({ returnRate = 0, riskScore = 95, returnsCount = 0 }: AiRiskShieldProps) {
   const [showTooltip, setShowTooltip] = useState(false);
 
-  // Thresholds: Green <10%, Yellow 10-30%, Red >30%
   const isHighRisk = returnRate > 30;
   const isAverage = returnRate >= 10 && returnRate <= 30;
 
@@ -472,7 +657,6 @@ export function AiRiskShield({ returnRate = 0, riskScore = 95, returnsCount = 0 
         className={`h-2.5 w-2.5 rounded-full shadow-sm cursor-help transition-transform hover:scale-125 ${dotColor}`}
       />
 
-      {/* Tooltip */}
       <AnimatePresence>
         {showTooltip && (
           <motion.div
@@ -491,13 +675,14 @@ export function AiRiskShield({ returnRate = 0, riskScore = 95, returnsCount = 0 
 }
 
 // ============================================================================
-// MAIN ORDERS TABLE (TanStack Table Implementation)
+// MAIN ORDERS TABLE COMPONENT
 // ============================================================================
 
 export interface OrdersTableProps {
   orders?: Order[];
   onSelectOrder?: (order: Order) => void;
   onUpdateStatus?: (orderId: string, newStatus: MoroccanOrderStatus) => void;
+  onUpdateLivreur?: (orderId: string, livreurName: string, livreurPhone: string) => void;
   onMergeOrders?: (primaryId: string, duplicateId: string) => void;
   duplicatePhoneMap?: Record<string, string[]>;
   selectedOrderId?: string;
@@ -507,25 +692,111 @@ export function OrdersTable({
   orders = MOCK_ORDERS,
   onSelectOrder,
   onUpdateStatus,
+  onUpdateLivreur,
   onMergeOrders,
   duplicatePhoneMap = {},
   selectedOrderId,
 }: OrdersTableProps) {
   const [sorting, setSorting] = useState<SortingState>([{ id: "date", desc: true }]);
   const [globalFilter, setGlobalFilter] = useState("");
+  const [activeFilterPill, setActiveFilterPill] = useState<OrderFilterPill>("Tous");
+
+  // Livreur Modal State
+  const [assigningOrder, setAssigningOrder] = useState<Order | null>(null);
+
+  // Filter Orders based on Pill
+  const filteredOrders = useMemo(() => {
+    switch (activeFilterPill) {
+      case "À confirmer":
+        return orders.filter(
+          (o) => o.status === "En Cours" || o.status === "Injoignable" || o.status === "Boite Vocal"
+        );
+      case "En cours":
+        return orders.filter(
+          (o) => o.status === "Ramassé" || o.status === "En Cours"
+        );
+      case "Livré":
+        return orders.filter(
+          (o) => o.status === "Livré" || o.status === "Payé"
+        );
+      case "Reporté":
+        return orders.filter(
+          (o) => o.status === "Reporté" || o.status === "Reporté aujourd'hui"
+        );
+      case "Retourné":
+        return orders.filter(
+          (o) => o.status === "Retourné" || o.status === "Refusé" || o.status === "Annulé"
+        );
+      case "Impayé":
+        return orders.filter((o) => o.paymentStatus === "Impayé");
+      case "Tous":
+      default:
+        return orders;
+    }
+  }, [orders, activeFilterPill]);
+
+  // Quick Action Handlers
+  const handleOpenWhatsApp = useCallback((phone: string, e: React.MouseEvent) => {
+    e.stopPropagation();
+    const cleanPhone = phone.replace(/\D/g, "");
+    const intlPhone = cleanPhone.startsWith("0") ? `212${cleanPhone.slice(1)}` : cleanPhone;
+    window.open(`https://wa.me/${intlPhone}`, "_blank");
+  }, []);
+
+  const handleCallPhone = useCallback((phone: string, e: React.MouseEvent) => {
+    e.stopPropagation();
+    window.location.href = `tel:${phone}`;
+  }, []);
+
+  const handleFastConfirm = useCallback((order: Order, e: React.MouseEvent) => {
+    e.stopPropagation();
+    if (order.status !== "Livré" && order.status !== "Payé") {
+      onUpdateStatus?.(order.id, "Livré");
+    } else {
+      onUpdateStatus?.(order.id, "En Cours");
+    }
+  }, [onUpdateStatus]);
 
   // TanStack Columns Definition
   const columns = useMemo<ColumnDef<Order, unknown>[]>(
     () => [
+      // 1. QUICK ACTIONS (Far Left)
       {
-        accessorKey: "id",
-        header: "Réf. Commande",
-        cell: (info) => (
-          <div className="font-mono text-xs font-bold text-white tracking-wide">
-            {String(info.getValue() ?? "")}
-          </div>
-        ),
+        id: "quickActions",
+        header: "Actions",
+        cell: ({ row }) => {
+          const order = row.original;
+          return (
+            <div className="flex items-center gap-1.5" onClick={(e) => e.stopPropagation()}>
+              <button
+                type="button"
+                onClick={(e) => handleOpenWhatsApp(order.phone, e)}
+                title="WhatsApp Client"
+                className="flex h-7 w-7 items-center justify-center rounded-lg bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 hover:bg-emerald-500/30 hover:scale-105 transition-all"
+              >
+                <MessageCircle className="h-3.5 w-3.5" />
+              </button>
+              <button
+                type="button"
+                onClick={(e) => handleCallPhone(order.phone, e)}
+                title="Appeler Client"
+                className="flex h-7 w-7 items-center justify-center rounded-lg bg-sky-500/15 border border-sky-500/30 text-sky-400 hover:bg-sky-500/30 hover:scale-105 transition-all"
+              >
+                <Phone className="h-3.5 w-3.5" />
+              </button>
+              <button
+                type="button"
+                onClick={(e) => handleFastConfirm(order, e)}
+                title="Validation Rapide / Statut"
+                className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#FFA586]/15 border border-[#FFA586]/30 text-[#FFA586] hover:bg-[#FFA586]/30 hover:scale-105 transition-all"
+              >
+                <Zap className="h-3.5 w-3.5" />
+              </button>
+            </div>
+          );
+        },
       },
+      // 2. CLIENT & AI RISK
       {
         accessorKey: "customerName",
         header: "Client & Risque AI",
@@ -536,7 +807,7 @@ export function OrdersTable({
           const otherDuplicateId = duplicates.find((id) => id !== order.id);
 
           return (
-            <div className="space-y-1 min-w-[200px]">
+            <div className="space-y-1 min-w-[190px]">
               <div className="flex items-center gap-2">
                 <AiRiskShield
                   returnRate={order.returnRate ?? order.risk.returnsCount * 10}
@@ -555,7 +826,6 @@ export function OrdersTable({
                   {order.phone}
                 </span>
 
-                {/* Smart Merge Alert Badge */}
                 {hasDuplicate && otherDuplicateId && onMergeOrders && (
                   <button
                     type="button"
@@ -575,54 +845,134 @@ export function OrdersTable({
           );
         },
       },
+      // 3. CARRIER & LIVREUR (NEW)
+      {
+        id: "carrierAndLivreur",
+        header: "Transporteur & Livreur",
+        cell: ({ row }) => {
+          const order = row.original;
+          return (
+            <div className="space-y-1 min-w-[170px]">
+              {/* Carrier Name on top */}
+              <div className="flex items-center gap-1.5 text-xs font-semibold text-slate-200">
+                <Truck className="h-3.5 w-3.5 text-[#FFA586] shrink-0" />
+                <span>{order.carrier}</span>
+              </div>
+
+              {/* Livreur Name + Phone below (Clickable to change) */}
+              {order.livreurName ? (
+                <div className="flex items-center gap-1.5 text-[11px] font-mono text-slate-400">
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setAssigningOrder(order);
+                    }}
+                    className="hover:text-[#FFA586] hover:underline transition-colors flex items-center gap-1 text-slate-300 text-left"
+                    title="Cliquer pour réassigner le livreur"
+                  >
+                    <User className="h-2.5 w-2.5 text-slate-400" />
+                    <span>{order.livreurName}</span>
+                  </button>
+
+                  {/* Tiny Quick Contact Icons for Livreur */}
+                  {order.livreurPhone && (
+                    <div className="flex items-center gap-1 ml-1" onClick={(e) => e.stopPropagation()}>
+                      <button
+                        type="button"
+                        onClick={(e) => handleOpenWhatsApp(order.livreurPhone!, e)}
+                        title="WhatsApp Livreur"
+                        className="text-emerald-400 hover:text-emerald-300 transition-colors"
+                      >
+                        <MessageCircle className="h-2.5 w-2.5" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={(e) => handleCallPhone(order.livreurPhone!, e)}
+                        title="Appeler Livreur"
+                        className="text-sky-400 hover:text-sky-300 transition-colors"
+                      >
+                        <Phone className="h-2.5 w-2.5" />
+                      </button>
+                    </div>
+                  )}
+                </div>
+              ) : (
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setAssigningOrder(order);
+                  }}
+                  className="text-[10px] text-amber-400/90 hover:underline flex items-center gap-1"
+                >
+                  <UserCheck className="h-3 w-3" />
+                  <span>Assigner un livreur</span>
+                </button>
+              )}
+            </div>
+          );
+        },
+      },
+      // 4. DESTINATION
       {
         accessorKey: "city",
         header: "Destination",
         cell: ({ row }) => (
           <div className="flex items-center gap-1.5 text-xs text-slate-300">
             <MapPin className="h-3.5 w-3.5 text-[#FFA586] shrink-0" />
-            <span>{row.original.city}</span>
+            <span className="font-medium">{row.original.city}</span>
           </div>
         ),
       },
+      // 5. COD & PAYMENT STATUS (NEW)
       {
         accessorKey: "price",
-        header: "Montant COD",
-        cell: (info) => (
-          <div className="font-mono text-xs font-black text-[#FFA586] tabular-nums">
-            {Number(info.getValue() ?? 0).toLocaleString("fr-FR")} MAD
-          </div>
-        ),
+        header: "COD & Paiement",
+        cell: ({ row }) => {
+          const order = row.original;
+          return (
+            <div className="space-y-1 min-w-[130px]">
+              <div className="font-mono text-xs font-black text-[#FFA586] tabular-nums">
+                {order.price.toLocaleString("fr-FR")} MAD
+              </div>
+              <PaymentStatusBadge status={order.paymentStatus} />
+            </div>
+          );
+        },
       },
+      // 6. STATUS & MOTIF (NEW)
       {
         accessorKey: "status",
-        header: "Statut (Inline Edit)",
+        header: "Statut & Motif",
         cell: ({ row }) => (
           <InlineStatusBadge
             status={row.original.status}
+            motif={row.original.motif}
             onSelectStatus={(newSt) => onUpdateStatus?.(row.original.id, newSt)}
           />
         ),
       },
-      {
-        accessorKey: "carrier",
-        header: "Transporteur",
-        cell: ({ row }) => (
-          <div className="flex items-center gap-1.5 text-[11px] font-mono text-slate-400">
-            <Truck className="h-3.5 w-3.5 text-slate-500" />
-            <span>{row.original.carrier}</span>
-          </div>
-        ),
-      },
+      // 7. DATE & ETA (NEW)
       {
         accessorKey: "date",
-        header: "Date Saisie",
-        cell: (info) => (
-          <div className="text-[11px] font-mono text-slate-400">
-            {String(info.getValue() ?? "")}
-          </div>
-        ),
+        header: "Date & ETA",
+        cell: ({ row }) => {
+          const order = row.original;
+          return (
+            <div className="space-y-0.5 text-[11px] font-mono text-slate-400 min-w-[120px]">
+              <div>{order.date}</div>
+              {order.eta && (
+                <div className="flex items-center gap-1 text-[10px] text-sky-400 font-semibold">
+                  <Clock className="h-2.5 w-2.5 text-sky-400" />
+                  <span>ETA: {order.eta}</span>
+                </div>
+              )}
+            </div>
+          );
+        },
       },
+      // 8. 360 DETAILS ACTION
       {
         id: "actions",
         header: "",
@@ -633,17 +983,25 @@ export function OrdersTable({
             className="flex items-center gap-1 rounded-xl border border-slate-700 bg-slate-800/80 px-2.5 py-1 text-xs font-semibold text-slate-300 hover:border-[#FFA586]/60 hover:text-white transition-all"
           >
             <Eye className="h-3.5 w-3.5" />
-            <span className="hidden sm:inline">Détails 360</span>
+            <span className="hidden sm:inline">360°</span>
           </button>
         ),
       },
     ],
-    [duplicatePhoneMap, onMergeOrders, onSelectOrder, onUpdateStatus]
+    [
+      duplicatePhoneMap,
+      handleCallPhone,
+      handleFastConfirm,
+      handleOpenWhatsApp,
+      onMergeOrders,
+      onSelectOrder,
+      onUpdateStatus,
+    ]
   );
 
   // TanStack Table Instance
   const table = useReactTable({
-    data: orders,
+    data: filteredOrders,
     columns,
     state: {
       sorting,
@@ -662,15 +1020,88 @@ export function OrdersTable({
     },
   });
 
+  // Assign Livreur Handler
+  const handleAssignLivreur = (livreur: typeof AVAILABLE_LIVREURS[0]) => {
+    if (!assigningOrder) return;
+    onUpdateLivreur?.(assigningOrder.id, livreur.name, livreur.phone);
+    setAssigningOrder(null);
+  };
+
+  const filterPills: { id: OrderFilterPill; label: string; count: number }[] = [
+    { id: "Tous", label: "Tous", count: orders.length },
+    {
+      id: "À confirmer",
+      label: "À confirmer",
+      count: orders.filter((o) => o.status === "En Cours" || o.status === "Injoignable" || o.status === "Boite Vocal").length,
+    },
+    {
+      id: "En cours",
+      label: "En cours",
+      count: orders.filter((o) => o.status === "Ramassé" || o.status === "En Cours").length,
+    },
+    {
+      id: "Livré",
+      label: "Livré",
+      count: orders.filter((o) => o.status === "Livré" || o.status === "Payé").length,
+    },
+    {
+      id: "Reporté",
+      label: "Reporté",
+      count: orders.filter((o) => o.status === "Reporté" || o.status === "Reporté aujourd'hui").length,
+    },
+    {
+      id: "Retourné",
+      label: "Retourné",
+      count: orders.filter((o) => o.status === "Retourné" || o.status === "Refusé" || o.status === "Annulé").length,
+    },
+    {
+      id: "Impayé",
+      label: "Impayé",
+      count: orders.filter((o) => o.paymentStatus === "Impayé").length,
+    },
+  ];
+
   return (
     <div className="space-y-4">
-      {/* Table Top Controls (Search & Quick stats) */}
+      {/* ==================================================================== */}
+      {/* QUICK FILTERS BAR (Obsidian Glassmorphism Pills)                      */}
+      {/* ==================================================================== */}
+      <div className="flex flex-wrap items-center gap-2 p-1.5 rounded-2xl bg-[#242F49]/60 border border-[#384358] backdrop-blur-xl">
+        {filterPills.map((pill) => {
+          const isActive = activeFilterPill === pill.id;
+          return (
+            <button
+              key={pill.id}
+              type="button"
+              onClick={() => setActiveFilterPill(pill.id)}
+              className={`flex items-center gap-2 rounded-xl px-3.5 py-1.5 text-xs font-mono font-semibold transition-all ${
+                isActive
+                  ? "bg-[#FFA586] text-[#1B1E2F] shadow-lg shadow-[#FFA586]/25 font-bold"
+                  : "text-slate-300 hover:bg-white/5 hover:text-white"
+              }`}
+            >
+              <span>{pill.label}</span>
+              <span
+                className={`rounded-full px-1.5 py-0.2 text-[10px] ${
+                  isActive
+                    ? "bg-[#1B1E2F]/20 text-[#1B1E2F] font-bold"
+                    : "bg-[#1B1E2F] text-slate-400"
+                }`}
+              >
+                {pill.count}
+              </span>
+            </button>
+          );
+        })}
+      </div>
+
+      {/* Table Top Search & Row Count Controls */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="relative flex-1 max-w-sm">
           <Search className="absolute left-3 top-2.5 h-4 w-4 text-slate-500" />
           <input
             type="text"
-            placeholder="Rechercher par client, téléphone, ville..."
+            placeholder="Rechercher par client, livreur, ville..."
             value={globalFilter ?? ""}
             onChange={(e) => setGlobalFilter(e.target.value)}
             className="w-full rounded-2xl border border-[#384358] bg-[#1B1E2F] py-2 pl-9 pr-3 text-xs text-white placeholder-slate-500 focus:border-[#FFA586] focus:outline-none focus:ring-1 focus:ring-[#FFA586]"
@@ -684,15 +1115,16 @@ export function OrdersTable({
         </div>
       </div>
 
-      {/* Main Glassmorphism Table Container */}
+      {/* Main Glassmorphism Table Container with STICKY HEADER */}
       <div className="overflow-hidden rounded-3xl border border-[#384358] bg-[#242F49]/80 shadow-2xl backdrop-blur-xl">
-        <div className="overflow-x-auto">
+        <div className="overflow-x-auto max-h-[620px] scrollbar-thin scrollbar-thumb-slate-700">
           <table className="w-full text-left border-collapse">
-            <thead>
+            {/* Sticky Table Header */}
+            <thead className="sticky top-0 z-20 bg-[#1E2538]/95 backdrop-blur-md shadow-md">
               {table.getHeaderGroups().map((headerGroup) => (
                 <tr
                   key={headerGroup.id}
-                  className="border-b border-[#384358]/80 bg-[#1E2538]/90 text-[11px] font-mono uppercase tracking-wider text-slate-400"
+                  className="border-b border-[#384358]/80 text-[11px] font-mono uppercase tracking-wider text-slate-400"
                 >
                   {headerGroup.headers.map((header) => {
                     const canSort = header.column.getCanSort();
@@ -727,30 +1159,38 @@ export function OrdersTable({
               ))}
             </thead>
 
+            {/* Table Body with Framer Motion AnimatePresence Rows */}
             <tbody className="divide-y divide-[#384358]/50">
-              {table.getRowModel().rows.length === 0 ? (
-                <tr>
-                  <td colSpan={columns.length} className="py-12 text-center text-xs text-slate-400">
-                    Aucune commande trouvée pour ces critères.
-                  </td>
-                </tr>
-              ) : (
-                table.getRowModel().rows.map((row) => (
-                  <tr
-                    key={row.id}
-                    onClick={() => onSelectOrder?.(row.original)}
-                    className={`cursor-pointer transition-colors duration-150 hover:bg-white/[0.04] ${
-                      selectedOrderId === row.original.id ? "bg-white/[0.06] border-l-2 border-[#FFA586]" : ""
-                    }`}
-                  >
-                    {row.getVisibleCells().map((cell) => (
-                      <td key={cell.id} className="px-4 py-3.5 align-middle">
-                        {flexRender(cell.column.columnDef.cell, cell.getContext())}
-                      </td>
-                    ))}
+              <AnimatePresence mode="popLayout">
+                {table.getRowModel().rows.length === 0 ? (
+                  <tr>
+                    <td colSpan={columns.length} className="py-12 text-center text-xs text-slate-400">
+                      Aucune commande trouvée pour ces critères.
+                    </td>
                   </tr>
-                ))
-              )}
+                ) : (
+                  table.getRowModel().rows.map((row) => (
+                    <motion.tr
+                      key={row.original.id}
+                      layout
+                      initial={{ opacity: 0, y: 8 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, scale: 0.98 }}
+                      transition={{ duration: 0.2 }}
+                      onClick={() => onSelectOrder?.(row.original)}
+                      className={`cursor-pointer transition-colors duration-150 hover:bg-white/[0.04] ${
+                        selectedOrderId === row.original.id ? "bg-white/[0.06] border-l-2 border-[#FFA586]" : ""
+                      }`}
+                    >
+                      {row.getVisibleCells().map((cell) => (
+                        <td key={cell.id} className="px-4 py-3.5 align-middle">
+                          {flexRender(cell.column.columnDef.cell, cell.getContext())}
+                        </td>
+                      ))}
+                    </motion.tr>
+                  ))
+                )}
+              </AnimatePresence>
             </tbody>
           </table>
         </div>
@@ -783,6 +1223,64 @@ export function OrdersTable({
           </div>
         </div>
       </div>
+
+      {/* ==================================================================== */}
+      {/* SMART LIVREUR ASSIGNMENT MODAL                                       */}
+      {/* ==================================================================== */}
+      <AnimatePresence>
+        {assigningOrder && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm">
+            <motion.div
+              initial={{ opacity: 0, scale: 0.95, y: 15 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.95, y: 15 }}
+              className="w-full max-w-md rounded-3xl border border-[#384358] bg-[#242F49] p-6 shadow-2xl"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className="flex items-center justify-between pb-4 border-b border-[#384358]">
+                <div className="flex items-center gap-2">
+                  <UserCheck className="h-5 w-5 text-[#FFA586]" />
+                  <h3 className="font-bold text-white text-base">Assigner un Livreur</h3>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setAssigningOrder(null)}
+                  className="rounded-lg p-1 text-slate-400 hover:bg-white/10 hover:text-white"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              </div>
+
+              <div className="py-3 text-xs text-slate-300">
+                Commande <span className="font-mono font-bold text-[#FFA586]">{assigningOrder.id}</span> • {assigningOrder.city} ({assigningOrder.customerName})
+              </div>
+
+              <div className="space-y-2 max-h-72 overflow-y-auto pr-1">
+                {AVAILABLE_LIVREURS.map((livreur) => (
+                  <button
+                    key={livreur.phone}
+                    type="button"
+                    onClick={() => handleAssignLivreur(livreur)}
+                    className="flex w-full items-center justify-between p-3 rounded-2xl border border-[#384358] bg-[#1E2538] hover:border-[#FFA586] hover:bg-[#FFA586]/10 transition-all text-left group"
+                  >
+                    <div>
+                      <div className="font-semibold text-white text-xs group-hover:text-[#FFA586] transition-colors">
+                        {livreur.name}
+                      </div>
+                      <div className="text-[11px] font-mono text-slate-400">
+                        {livreur.phone} • {livreur.zone}
+                      </div>
+                    </div>
+                    <span className="text-[10px] px-2 py-0.5 rounded-lg bg-slate-800 text-slate-300 font-mono">
+                      {livreur.vehicle}
+                    </span>
+                  </button>
+                ))}
+              </div>
+            </motion.div>
+          </div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }

@@ -82,6 +82,38 @@ export default function UnifiedOrderHubPage() {
     showToast(`Commande ${orderId} passée à l'état "${newStatus}"`);
   };
 
+  // Handle Livreur Assignment Update
+  const handleUpdateLivreur = (orderId: string, livreurName: string, livreurPhone: string) => {
+    setOrders((prev) =>
+      prev.map((o) => {
+        if (o.id === orderId) {
+          const updatedTimeline = [
+            ...o.timeline,
+            {
+              id: `tl-livreur-${Date.now()}`,
+              title: `Livreur assigné : ${livreurName}`,
+              description: `Attribution au livreur ${livreurName} (${livreurPhone})`,
+              timestamp: new Date().toLocaleTimeString("fr-FR", {
+                hour: "2-digit",
+                minute: "2-digit",
+              }),
+              status: "completed" as const,
+            },
+          ];
+          return {
+            ...o,
+            livreurName,
+            livreurPhone,
+            timeline: updatedTimeline,
+          };
+        }
+        return o;
+      })
+    );
+
+    showToast(`Livreur ${livreurName} assigné à la commande ${orderId}`);
+  };
+
   // Handle Smart Merge of Duplicate Phone Orders
   const handleMergeOrders = (primaryId: string, duplicateId: string) => {
     const primary = orders.find((o) => o.id === primaryId);
@@ -356,6 +388,7 @@ export default function UnifiedOrderHubPage() {
                 orders={orders}
                 onSelectOrder={handleSelectOrder}
                 onUpdateStatus={handleUpdateStatus}
+                onUpdateLivreur={handleUpdateLivreur}
                 onMergeOrders={handleMergeOrders}
                 duplicatePhoneMap={duplicatePhoneMap}
               />

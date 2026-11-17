@@ -12,6 +12,11 @@ export type MoroccanOrderStatus =
   | "Ramassé"
   | "Zone Non-couverte";
 
+export type MoroccanPaymentStatus =
+  | "Encaissé"
+  | "En cours de versement"
+  | "Impayé";
+
 export interface OrderItem {
   id: string;
   name: string;
@@ -75,4 +80,10 @@ export interface Order {
   timeline: OrderTimelineStep[];
   notes: OrderNote[];
   items?: OrderItem[];
+  // Logistics & COD Expansion Fields
+  livreurName?: string;
+  livreurPhone?: string;
+  paymentStatus?: MoroccanPaymentStatus;
+  motif?: string;
+  eta?: string;
 }
