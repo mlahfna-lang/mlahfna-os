@@ -19,7 +19,7 @@ import {
   type BrandKey,
   type SocialChannel,
   type BrandRouterResponse,
-} from "@/lib/ai/brand-agent-router";
+} from "@/lib/ai/brand-agent-registry";
 
 const CHANNEL_LIST: Array<{
   id: SocialChannel;
