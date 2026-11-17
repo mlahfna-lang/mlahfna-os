@@ -139,24 +139,14 @@ const MOCK_LIVE_ORDERS: LiveOrder[] = [
 
 const CORE_DASHBOARD_SUMMARY = [
   {
-    id: "total-revenue",
-    label: "Chiffre d'Affaires Total",
-    sublabel: "Revenu consolidé (7 marques)",
-    value: 1482500,
+    id: "daily-revenue",
+    label: "Revenu du Jour",
+    sublabel: "Chiffre d'affaires consolidé (7 marques)",
+    value: 148250,
     suffix: " MAD",
     trend: "+18.4%",
     icon: Coins,
     highlight: true,
-  },
-  {
-    id: "daily-orders",
-    label: "Commandes du Jour",
-    sublabel: "COD E-Com + B2B",
-    value: 342,
-    suffix: "",
-    trend: "+24 vs hier",
-    icon: ShoppingBag,
-    highlight: false,
   },
   {
     id: "confirmation-rate",
@@ -178,6 +168,16 @@ const CORE_DASHBOARD_SUMMARY = [
     decimals: 1,
     trend: "+1.9%",
     icon: PackageCheck,
+    highlight: false,
+  },
+  {
+    id: "shipping-costs",
+    label: "Coûts de Livraison",
+    sublabel: "Frais transporteurs & retours",
+    value: 12450,
+    suffix: " MAD",
+    trend: "-4.1%",
+    icon: Truck,
     highlight: false,
   },
 ];
@@ -224,7 +224,7 @@ const LiveActivityFeed: React.FC<{ isPrivacyMode?: boolean }> = ({
               key={ord.id}
               whileHover={{ x: 3 }}
               className={`group p-3 sm:p-3.5 rounded-xl border border-white/10 hover:border-[#EF4444]/50 transition-all duration-200 space-y-1.5 ${
-                idx % 2 === 0 ? "bg-[#0F1115]/80" : "bg-white/[0.02]"
+                idx % 2 === 0 ? "bg-[#121418]/80" : "bg-white/[0.02]"
               }`}
             >
               <div className="flex items-center justify-between gap-2 text-xs">
@@ -305,7 +305,7 @@ export default function CommandCenterDashboardPage() {
   const [selectedOrder, setSelectedOrder] = useState<Order | null>(null);
 
   return (
-    <div className="min-h-screen w-full bg-[#0F1115] text-white p-4 sm:p-6 lg:p-8 space-y-6 sm:space-y-7 relative overflow-x-hidden selection:bg-[#EF4444] selection:text-white">
+    <div className="min-h-screen w-full bg-[#121418] text-white p-4 sm:p-6 lg:p-8 space-y-6 sm:space-y-7 relative overflow-x-hidden selection:bg-[#EF4444] selection:text-white">
       <div className="fixed top-0 left-1/4 w-[520px] h-[520px] bg-[#EF4444]/10 rounded-full blur-[160px] pointer-events-none -z-10" />
       <div className="fixed bottom-1/4 right-1/4 w-[520px] h-[520px] bg-[#EF4444]/5 rounded-full blur-[180px] pointer-events-none -z-10" />
 

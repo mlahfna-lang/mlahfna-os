@@ -395,7 +395,7 @@ export function NewOrderModal({ isOpen, onClose, onOrderCreated }: NewOrderModal
           </div>
 
           {/* Financial Summary Pill Box */}
-          <div className="p-4 rounded-2xl bg-[#0F1115] border border-white/15 flex items-center justify-between font-mono">
+          <div className="p-4 rounded-2xl bg-[#121418] border border-white/15 flex items-center justify-between font-mono">
             <div>
               <span className="text-[10px] text-slate-400 block uppercase">Montant COD Total</span>
               <span className="text-xl font-black text-[#EF4444]">

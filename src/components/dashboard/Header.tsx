@@ -152,7 +152,7 @@ export const DashboardHeader: React.FC<DashboardHeaderProps> = ({
         {/* GLOBAL FILTERS: DATE, BRAND, BRANCH */}
         <div className="flex flex-wrap items-center gap-2 sm:gap-3">
           {/* Date Selector */}
-          <div className="relative flex items-center rounded-2xl bg-[#0F1115]/90 border border-white/15 hover:border-[#EF4444]/50 transition-colors px-3 py-2 text-xs text-slate-200">
+          <div className="relative flex items-center rounded-2xl bg-[#121418]/90 border border-white/15 hover:border-[#EF4444]/50 transition-colors px-3 py-2 text-xs text-slate-200">
             <Calendar className="h-3.5 w-3.5 text-[#EF4444] mr-2 shrink-0" />
             <select
               value={activeDate}
@@ -160,7 +160,7 @@ export const DashboardHeader: React.FC<DashboardHeaderProps> = ({
               className="bg-transparent text-xs text-slate-200 focus:outline-none cursor-pointer pr-3 appearance-none font-medium"
             >
               {DATE_OPTIONS.map((opt) => (
-                <option key={opt.id} value={opt.id} className="bg-[#0F1115] text-slate-200">
+                <option key={opt.id} value={opt.id} className="bg-[#121418] text-slate-200">
                   {opt.label}
                 </option>
               ))}
@@ -169,7 +169,7 @@ export const DashboardHeader: React.FC<DashboardHeaderProps> = ({
           </div>
 
           {/* Brand Filter */}
-          <div className="relative flex items-center rounded-2xl bg-[#0F1115]/90 border border-white/15 hover:border-[#EF4444]/50 transition-colors px-3 py-2 text-xs text-slate-200">
+          <div className="relative flex items-center rounded-2xl bg-[#121418]/90 border border-white/15 hover:border-[#EF4444]/50 transition-colors px-3 py-2 text-xs text-slate-200">
             <Building2 className="h-3.5 w-3.5 text-[#EF4444] mr-2 shrink-0" />
             <select
               value={activeBrand}
@@ -177,7 +177,7 @@ export const DashboardHeader: React.FC<DashboardHeaderProps> = ({
               className="bg-transparent text-xs text-slate-200 focus:outline-none cursor-pointer pr-3 appearance-none font-medium"
             >
               {BRAND_OPTIONS.map((opt) => (
-                <option key={opt.id} value={opt.id} className="bg-[#0F1115] text-slate-200">
+                <option key={opt.id} value={opt.id} className="bg-[#121418] text-slate-200">
                   {opt.label}
                 </option>
               ))}
@@ -186,7 +186,7 @@ export const DashboardHeader: React.FC<DashboardHeaderProps> = ({
           </div>
 
           {/* Branch / Hub Filter */}
-          <div className="relative flex items-center rounded-2xl bg-[#0F1115]/90 border border-white/15 hover:border-[#EF4444]/50 transition-colors px-3 py-2 text-xs text-slate-200">
+          <div className="relative flex items-center rounded-2xl bg-[#121418]/90 border border-white/15 hover:border-[#EF4444]/50 transition-colors px-3 py-2 text-xs text-slate-200">
             <MapPin className="h-3.5 w-3.5 text-[#EF4444] mr-2 shrink-0" />
             <select
               value={activeBranch}
@@ -194,7 +194,7 @@ export const DashboardHeader: React.FC<DashboardHeaderProps> = ({
               className="bg-transparent text-xs text-slate-200 focus:outline-none cursor-pointer pr-3 appearance-none font-medium"
             >
               {BRANCH_OPTIONS.map((opt) => (
-                <option key={opt.id} value={opt.id} className="bg-[#0F1115] text-slate-200">
+                <option key={opt.id} value={opt.id} className="bg-[#121418] text-slate-200">
                   {opt.label}
                 </option>
               ))}
@@ -213,7 +213,7 @@ export const DashboardHeader: React.FC<DashboardHeaderProps> = ({
             className={`relative flex items-center gap-2 px-3 py-2 rounded-2xl border text-xs font-semibold transition-all duration-200 cursor-pointer ${
               isPrivate
                 ? "bg-[#DC2626]/25 border-[#DC2626] text-[#EF4444] shadow-lg shadow-[#DC2626]/20"
-                : "bg-[#0F1115]/90 border-white/15 text-slate-300 hover:text-white hover:border-slate-500"
+                : "bg-[#121418]/90 border-white/15 text-slate-300 hover:text-white hover:border-slate-500"
             }`}
           >
             {isPrivate ? (
@@ -242,7 +242,7 @@ export const DashboardHeader: React.FC<DashboardHeaderProps> = ({
             className={`relative flex items-center justify-center h-10 w-10 rounded-2xl border transition-all duration-200 cursor-pointer ${
               listening
                 ? "bg-gradient-to-br from-[#DC2626] to-[#EF4444] border-[#EF4444] text-white shadow-lg shadow-[#EF4444]/30"
-                : "bg-[#0F1115]/90 border-white/15 text-slate-300 hover:text-white hover:border-[#EF4444]/60"
+                : "bg-[#121418]/90 border-white/15 text-slate-300 hover:text-white hover:border-[#EF4444]/60"
             }`}
           >
             {listening ? (
@@ -258,7 +258,7 @@ export const DashboardHeader: React.FC<DashboardHeaderProps> = ({
           {/* User Profile Glassmorphism Badge */}
           <div className="flex items-center gap-3 pl-2 sm:pl-3 border-l border-white/15/80">
             <div className="relative">
-              <div className="flex items-center justify-center h-10 w-10 rounded-2xl bg-gradient-to-br from-[#121418] to-[#0F1115] border border-[#EF4444]/40 text-[#EF4444] font-bold text-xs shadow-md">
+              <div className="flex items-center justify-center h-10 w-10 rounded-2xl bg-gradient-to-br from-[#121418] to-[#121418] border border-[#EF4444]/40 text-[#EF4444] font-bold text-xs shadow-md">
                 MH
               </div>
               <span className="absolute bottom-0 right-0 h-2.5 w-2.5 rounded-full bg-emerald-500 ring-2 ring-[#121418]" />

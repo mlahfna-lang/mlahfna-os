@@ -94,7 +94,7 @@ export default function CustomersDirectoryPage() {
   const totalRevenueMAD = customers.reduce((sum, c) => sum + Number(c.totalSpentMAD), 0);
 
   return (
-    <div className="min-h-screen bg-[#0F1115] p-4 sm:p-6 lg:p-8 text-white space-y-6">
+    <div className="min-h-screen bg-[#121418] p-4 sm:p-6 lg:p-8 text-white space-y-6">
       <div className="mx-auto max-w-7xl space-y-6">
         {/* Header */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -206,7 +206,7 @@ export default function CustomersDirectoryPage() {
               placeholder="Nom, téléphone, ville, ICE..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="w-full pl-9 pr-3 py-2 rounded-xl bg-[#0F1115] border border-white/15 text-xs text-white placeholder-slate-500 focus:border-[#EF4444] focus:outline-none"
+              className="w-full pl-9 pr-3 py-2 rounded-xl bg-[#121418] border border-white/15 text-xs text-white placeholder-slate-500 focus:border-[#EF4444] focus:outline-none"
             />
           </form>
         </div>

@@ -91,7 +91,7 @@ export default async function PublicTrackingPage({ params }: TrackingPageProps) 
   )}`;
 
   return (
-    <main className="min-h-screen bg-[#0F1115] text-slate-100 p-4 sm:p-6 lg:p-10 flex flex-col items-center justify-center font-sans">
+    <main className="min-h-screen bg-[#121418] text-slate-100 p-4 sm:p-6 lg:p-10 flex flex-col items-center justify-center font-sans">
       {/* Background Gradients */}
       <div className="pointer-events-none fixed inset-0 overflow-hidden z-0">
         <div className="absolute -top-32 left-1/4 w-96 h-96 rounded-full bg-[#EF4444]/10 blur-[130px]" />
@@ -200,7 +200,7 @@ export default async function PublicTrackingPage({ params }: TrackingPageProps) 
 
           {/* Delivery & Destination Details */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-4 border-t border-white/15 text-xs">
-            <div className="p-3.5 rounded-2xl bg-[#0F1115] border border-white/15 space-y-1.5">
+            <div className="p-3.5 rounded-2xl bg-[#121418] border border-white/15 space-y-1.5">
               <span className="text-[10px] font-mono uppercase text-slate-400 block font-bold">
                 Destinataire
               </span>

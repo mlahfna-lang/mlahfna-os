@@ -254,7 +254,7 @@ export const KpiGrid: React.FC<KpiGridProps> = ({ isPrivacyMode = false }) => {
                             if (active && payload && payload.length) {
                               const point = payload[0].payload as { period: string; value: number };
                               return (
-                                <div className="rounded-lg bg-[#0F1115] border border-white/15 px-2 py-1 text-[10px] font-mono text-white shadow-xl">
+                                <div className="rounded-lg bg-[#121418] border border-white/15 px-2 py-1 text-[10px] font-mono text-white shadow-xl">
                                   <span className="text-slate-400">{point.period}: </span>
                                   <span className="font-bold text-[#EF4444]">
                                     {isPrivacyMode && kpi.isMonetary
@@ -279,7 +279,7 @@ export const KpiGrid: React.FC<KpiGridProps> = ({ isPrivacyMode = false }) => {
                       </AreaChart>
                     </ResponsiveContainer>
                   ) : (
-                    <div className="h-full w-full bg-[#0F1115]/40 animate-pulse rounded-lg" />
+                    <div className="h-full w-full bg-[#121418]/40 animate-pulse rounded-lg" />
                   )}
                 </div>
               </div>
@@ -331,14 +331,14 @@ export const KpiGrid: React.FC<KpiGridProps> = ({ isPrivacyMode = false }) => {
 
                   <button
                     onClick={() => setSelectedKpi(null)}
-                    className="flex items-center justify-center h-9 w-9 rounded-2xl bg-[#0F1115] border border-white/15 text-slate-400 hover:text-white hover:border-[#EF4444]/60 transition-colors cursor-pointer"
+                    className="flex items-center justify-center h-9 w-9 rounded-2xl bg-[#121418] border border-white/15 text-slate-400 hover:text-white hover:border-[#EF4444]/60 transition-colors cursor-pointer"
                   >
                     <X className="h-4 w-4" />
                   </button>
                 </div>
 
                 {/* Main Highlight Row */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 p-4 rounded-2xl bg-[#0F1115]/90 border border-white/15">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 p-4 rounded-2xl bg-[#121418]/90 border border-white/15">
                   <div>
                     <span className="text-[11px] font-mono text-slate-400 uppercase">
                       Valeur Actuelle (Novembre 2026)
@@ -381,7 +381,7 @@ export const KpiGrid: React.FC<KpiGridProps> = ({ isPrivacyMode = false }) => {
                     <ShieldAlert className="h-3.5 w-3.5 text-[#EF4444]" />
                     <span>Analyse Décisionnelle & Impact Opérationnel</span>
                   </h4>
-                  <p className="text-xs text-slate-300 leading-relaxed bg-[#0F1115]/50 p-3.5 rounded-xl border border-white/15/50">
+                  <p className="text-xs text-slate-300 leading-relaxed bg-[#121418]/50 p-3.5 rounded-xl border border-white/15/50">
                     {selectedKpi.drilldown.summary}
                   </p>
                 </div>
@@ -395,7 +395,7 @@ export const KpiGrid: React.FC<KpiGridProps> = ({ isPrivacyMode = false }) => {
                     {selectedKpi.drilldown.subMetrics.map((sub, i) => (
                       <div
                         key={i}
-                        className="p-3 rounded-xl bg-[#0F1115]/80 border border-white/15 space-y-1"
+                        className="p-3 rounded-xl bg-[#121418]/80 border border-white/15 space-y-1"
                       >
                         <p className="text-[10px] text-slate-400 font-medium truncate">
                           {sub.label}
@@ -427,7 +427,7 @@ export const KpiGrid: React.FC<KpiGridProps> = ({ isPrivacyMode = false }) => {
                     {selectedKpi.drilldown.breakdownChart.map((item, i) => (
                       <div
                         key={i}
-                        className="flex items-center justify-between p-2.5 rounded-xl bg-[#0F1115]/60 border border-white/15/60 text-xs"
+                        className="flex items-center justify-between p-2.5 rounded-xl bg-[#121418]/60 border border-white/15/60 text-xs"
                       >
                         <span className="font-medium text-slate-300 flex items-center gap-2">
                           <ChevronRight className="h-3 w-3 text-[#EF4444]" />

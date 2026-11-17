@@ -345,7 +345,7 @@ export default function UnifiedOrderHubPage() {
   }, [orders]);
 
   return (
-    <div className="min-h-screen bg-[#0F1115] p-4 lg:p-8 text-white space-y-6">
+    <div className="min-h-screen bg-[#121418] p-4 lg:p-8 text-white space-y-6">
       {/* Toast Notification */}
       <AnimatePresence>
         {toastMessage && (
@@ -372,7 +372,7 @@ export default function UnifiedOrderHubPage() {
               animate={{ y: 0, opacity: 1 }}
               exit={{ y: -25, opacity: 0 }}
               transition={{ duration: 0.35, ease: "easeOut" }}
-              className="flex items-center justify-between gap-4 rounded-2xl border border-emerald-500/30 bg-gradient-to-r from-emerald-500/15 via-[#121418]/90 to-[#0F1115] p-3.5 px-5 shadow-xl backdrop-blur-xl"
+              className="flex items-center justify-between gap-4 rounded-2xl border border-emerald-500/30 bg-gradient-to-r from-emerald-500/15 via-[#121418]/90 to-[#121418] p-3.5 px-5 shadow-xl backdrop-blur-xl"
             >
               <div className="flex items-center gap-3 text-xs">
                 <PulsingStatusDot color="emerald" size="sm" />

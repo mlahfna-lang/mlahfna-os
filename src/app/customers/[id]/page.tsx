@@ -42,7 +42,7 @@ export default async function CustomerDetailPage({ params }: CustomerDetailPageP
   const whatsappUrl = `https://wa.me/${customer.phone.replace(/\D/g, "")}`;
 
   return (
-    <div className="min-h-screen bg-[#0F1115] p-4 sm:p-6 lg:p-8 text-white space-y-6">
+    <div className="min-h-screen bg-[#121418] p-4 sm:p-6 lg:p-8 text-white space-y-6">
       <div className="mx-auto max-w-5xl space-y-6">
         {/* Breadcrumb / Back button */}
         <div className="flex items-center justify-between">

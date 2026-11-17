@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
 @theme {
-  --color-canvas: #0F1115;
+  --color-canvas: #121418;
   --color-surface: #121418;
   --color-surface-hover: #1A1D24;
   --color-glass: rgba(18, 20, 24, 0.8);
@@ -19,7 +19,7 @@
 }
 
 :root {
-  --bg-canvas: #0F1115;
+  --bg-canvas: #121418;
   --bg-surface: #121418;
   --bg-glass: rgba(18, 20, 24, 0.8);
   --accent-primary: #EF4444;
@@ -35,7 +35,7 @@
   }
 
   body {
-    background-color: #0F1115;
+    background-color: #121418;
     color: #FFFFFF;
     font-family: var(--font-sans), system-ui, sans-serif;
     min-height: 100vh;

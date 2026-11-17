@@ -182,7 +182,7 @@ function OrderDrawerContent({
       {/* ============================================================ */}
       {/* 5-TAB NAVIGATION BAR                                         */}
       {/* ============================================================ */}
-      <div className="flex items-center gap-1.5 px-4 py-2 bg-[#0F1115] border-b border-white/15 overflow-x-auto text-xs font-mono shrink-0">
+      <div className="flex items-center gap-1.5 px-4 py-2 bg-[#121418] border-b border-white/15 overflow-x-auto text-xs font-mono shrink-0">
         {[
           { id: "APERÇU", label: "1. Aperçu & Articles" },
           { id: "QR_CODE", label: "2. QR Code & Suivi" },

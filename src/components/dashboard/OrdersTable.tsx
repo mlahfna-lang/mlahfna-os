@@ -909,8 +909,11 @@ export function OrdersTable({
                 </button>
               </div>
 
-              {/* Brand Badge + SKU Reservation status */}
+              {/* Order ID + Brand Badge + SKU Reservation status */}
               <div className="flex items-center gap-1.5 flex-wrap">
+                <span className="font-mono text-[11px] font-bold text-[#EF4444]">
+                  {order.id}
+                </span>
                 <span className="px-1.5 py-0.5 rounded text-[9px] font-mono font-bold bg-[#EF4444]/15 border border-[#EF4444]/30 text-[#EF4444]">
                   {order.brand || "MLAHFNA"}
                 </span>
@@ -1035,7 +1038,7 @@ export function OrdersTable({
           const order = row.original;
           return (
             <div className="space-y-1 min-w-[130px]">
-              <div className="font-mono text-xs font-black text-[#EF4444] tabular-nums">
+              <div dir="ltr" className="font-mono text-xs font-bold text-white tabular-nums">
                 {order.price.toLocaleString("fr-FR")} MAD
               </div>
               <PaymentStatusBadge status={order.paymentStatus} />
