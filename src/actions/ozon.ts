@@ -40,7 +40,7 @@ export async function dispatchOzonParcelAction(
           const batch = await tx.fifoBatch.findFirst({
             where: {
               remainingQty: { gte: item.qty },
-              variant: { sku: item.sku },
+              sku: item.sku,
             },
             orderBy: { receivedAt: "asc" },
             select: { id: true },
