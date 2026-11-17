@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Headphones, ShieldCheck, Bot } from "lucide-react";
 import { PillarModuleView } from "@/components/pillars/PillarModuleView";
 import { BrandAiRouterHub } from "@/components/ai/BrandAiRouterHub";
+import { OmnichannelLiveControlCenter } from "@/components/omnichannel/OmnichannelLiveControlCenter";
 import { OMNICHANNEL_HELPDESK_DATA } from "@/lib/pillars-data";
 import {
   BrandSocialIcon,
@@ -149,7 +150,10 @@ export default async function OmnichannelPage({
         </div>
       </div>
 
-      {/* Omnichannel AI Agent Hub & 6-Field Lead Capture */}
+      {/* Flagship Split-Screen Live Control Center & Manual Override */}
+      <OmnichannelLiveControlCenter initialChannel={initialChannel} />
+
+      {/* Omnichannel AI Agent Hub & Simulator */}
       <BrandAiRouterHub initialChannel={initialChannel} />
 
       {/* Support Tickets & SLA Resolution View */}
