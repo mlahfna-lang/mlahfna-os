@@ -24,6 +24,8 @@ import { PredictiveStock } from "@/components/dashboard/PredictiveStock";
 import { MoroccanLogisticsMap } from "@/components/dashboard/MoroccanLogisticsMap";
 import { WmsBarcodeScannerPanel } from "@/components/dashboard/WmsBarcodeScannerPanel";
 import { MultiBrandPnlPanel } from "@/components/dashboard/MultiBrandPnlPanel";
+import { OrderPipelineControlBar } from "@/components/dashboard/OrderPipelineControlBar";
+import { IntegrationsHealthPulsePanel } from "@/components/dashboard/IntegrationsHealthPulsePanel";
 import { AnimatedNumber } from "@/components/ui/MotionPrimitives";
 import type { Order } from "@/types/orders";
 
@@ -310,6 +312,11 @@ export default function CommandCenterDashboardPage() {
         isVoiceActive={isVoiceActive}
       />
 
+      {/* MODULE 1: UNIFIED SEARCH, DYNAMIC PIPELINE FUNNEL & QUICK ACTION BAR */}
+      <section className="w-full">
+        <OrderPipelineControlBar />
+      </section>
+
       {/* CORE EXECUTIVE 4-KPI SUMMARY CARDS */}
       <section className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
         {CORE_DASHBOARD_SUMMARY.map((kpi) => {
@@ -390,6 +397,11 @@ export default function CommandCenterDashboardPage() {
       {/* MODULE C: MULTI-BRAND P&L & TEAM PERFORMANCE */}
       <section className="w-full">
         <MultiBrandPnlPanel />
+      </section>
+
+      {/* MODULE 4: LIVE API & WEBHOOKS HEALTH PULSE + MAKER-CHECKER */}
+      <section className="w-full">
+        <IntegrationsHealthPulsePanel />
       </section>
 
       {/* PREDICTIVE INVENTORY ENGINE */}
