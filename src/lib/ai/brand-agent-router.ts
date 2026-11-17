@@ -3,6 +3,7 @@ import { prisma } from "@/lib/prisma";
 import { getOzonParcelInfo } from "@/lib/ozon/client";
 import {
   BRAND_AGENT_REGISTRY,
+  LEAD_CAPTURE_FIELDS,
   type BrandAgentProfile,
   type BrandKey,
   type BrandRouterResponse,
@@ -25,7 +26,7 @@ export function buildBrandAgentSystemPrompt(brand: BrandKey): string {
     `Tone: Warm, polite, persuasive Moroccan Darija (${profile.persona.dialect}) with appropriate emojis (✨, 🚚, 📦).`,
     `Catalog & Pricing: ${profile.persona.pricingSummary}.`,
     `Shipping Policy: ${profile.persona.shippingPolicy}.`,
-    `Lead Capture: Always collect all 6 fields meticulously: 1. Full Name (الاسم الكامل), 2. City (المدينة), 3. Exact Address & drop-off point (العنوان الدقيق وتحديد المكان فين بغى يشد الطلبية), 4. Active Phone (رقم الهاتف), 5. Preferred Delivery Date (النهار اللي بغى توصلو فيه الكوموند), 6. Preferred Delivery Time Slot (الوقت المناسب للتوصيل: صباحاً، مساءً، أو توقيت محدد). Then confirm with the client, notify وداد بلساوي - ${profile.persona.suiviSupervisor}, and push to the CRM database.`,
+    `Lead Capture: Once the customer selects a product, collect all 6 fields in this order: 1. Full Name (الاسم الكامل), 2. Active Phone (رقم الهاتف), 3. City (المدينة), 4. Exact Address & drop-off point (العنوان الدقيق وتحديد المكان فين بغى يشد الطلبية), 5. Preferred Delivery Date (النهار اللي بغى توصلو فيه الكوموند), 6. Preferred Delivery Time Slot (صباحاً، مساءً، أو توقيت محدد). Only confirm if every item is in stock. Then confirm the order summary with the client, notify وداد بلساوي - ${profile.persona.suiviSupervisor}, and push the order to the CRM via POST /api/ai-agent/orders.`,
   ].join("\n");
 }
 
@@ -125,7 +126,7 @@ export async function routeBrandAiMessage(
   }
 
   const leadPromptDarija =
-    "باش نأكدوا الكوموند ديالك ونسجلوها فـ CRM، عطينا عفاك: 1) الاسم الكامل، 2) المدينة، 3) العنوان الدقيق والمكان فين بغيتي تشد الطلبية، 4) رقم الهاتف، 5) النهار اللي بغيتي توصل فيه الكوموند، 6) والوقت المناسب للتوصيل (صباحاً، مساءً، أو توقيت محدد) 📦🚚";
+    "باش نأكدوا الكوموند ديالك ونسجلوها فـ CRM، عطينا عفاك: 1) الاسم الكامل، 2) رقم الهاتف، 3) المدينة، 4) العنوان الدقيق والمكان فين بغيتي تشد الطلبية، 5) النهار اللي بغيتي توصل فيه الكوموند، 6) والوقت المناسب للتوصيل (صباحاً، مساءً، أو توقيت محدد) 📦🚚";
 
   // Construct warm Moroccan Darija reply strictly isolated to the resolved brand
   let replyText = "";
@@ -158,14 +159,7 @@ export async function routeBrandAiMessage(
     replyText,
     ...(commentAutoReply ? { commentAutoReply } : {}),
     ...(dmFollowUp ? { dmFollowUp } : {}),
-    leadCaptureChecklist: [
-      "1. الاسم الكامل (Full Name)",
-      "2. المدينة (City)",
-      "3. العنوان الدقيق ومكان الاستلام (Exact Address)",
-      "4. رقم الهاتف (Active Phone)",
-      "5. نهار التوصيل المفضل (Preferred Delivery Date)",
-      "6. الوقت المناسب للتوصيل (صباحاً / مساءً / توقيت محدد)",
-    ],
+    leadCaptureChecklist: [...LEAD_CAPTURE_FIELDS],
     suiviNotificationTarget: `وداد بلساوي - ${profile.persona.suiviSupervisor}`,
     liveData: {
       rollsInStock,

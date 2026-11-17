@@ -20,6 +20,7 @@ import {
   type SocialChannel,
   type BrandRouterResponse,
 } from "@/lib/ai/brand-agent-registry";
+import { AiOrderCaptureForm } from "@/components/ai/AiOrderCaptureForm";
 
 const CHANNEL_LIST: Array<{
   id: SocialChannel;
@@ -292,6 +293,9 @@ export function BrandAiRouterHub() {
           )}
         </form>
       </div>
+
+      {/* Direct Order Finalization & CRM Push (6-Field Lead Capture) */}
+      <AiOrderCaptureForm brand={selectedBrand} />
     </div>
   );
 }

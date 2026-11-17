@@ -28,6 +28,79 @@ export interface BrandAgentProfile {
   defaultRollsAvailable: number;
 }
 
+export interface BrandCatalogItem {
+  sku: string;
+  name: string;
+  retailPriceMAD: number;
+  /** Applied when qty >= WHOLESALE_MIN_PIECES (merchant/tailor tier). */
+  wholesalePriceMAD?: number;
+}
+
+/** Merchant/Tailor wholesale threshold (pieces). */
+export const WHOLESALE_MIN_PIECES = 10;
+
+/**
+ * Orderable SKUs per brand. Only brands with confirmed prices are listed;
+ * DÔU (LED lighting) has no published price list yet, so it is quote-only.
+ */
+export const BRAND_CATALOG_ITEMS: Partial<Record<BrandKey, BrandCatalogItem[]>> = {
+  MLAHFNA: [
+    { sku: "MLH-MHJ-450", name: "تركي المهجر (4.50م × 1.50م)", retailPriceMAD: 75, wholesalePriceMAD: 70 },
+    { sku: "MLH-SQL-450", name: "تركي صقلي (4.50م × 1.50م)", retailPriceMAD: 75 },
+    { sku: "MLH-TRK-3D", name: "تركي 3D (4.50م × 1.50م)", retailPriceMAD: 70, wholesalePriceMAD: 65 },
+    { sku: "MLH-GHZ-50", name: "الغليظ Ghaz Ghlid (4.50م × 1.50م)", retailPriceMAD: 50 },
+    { sku: "MLH-JQD-5PK", name: "Jacquard Sweater 5-Pack (L-XXL)", retailPriceMAD: 200 },
+  ],
+  MUQAM: [
+    { sku: "MQM-SLH-550", name: "سلهم خليجي فاخر (بدون قبّ)", retailPriceMAD: 550 },
+    { sku: "MQM-DJL-550", name: "جلابة عصرية فاخرة", retailPriceMAD: 550 },
+  ],
+};
+
+/** Shipping fee per brand. MUQAM prices already include home delivery. */
+export function getBrandShippingFeeMAD(brand: BrandKey): number {
+  return brand === "MUQAM" ? 0 : 50;
+}
+
+/** The 6 order-finalization fields, in collection order. */
+export const LEAD_CAPTURE_FIELDS = [
+  "1. الاسم الكامل (Full Name)",
+  "2. رقم الهاتف (Active Phone)",
+  "3. المدينة (City)",
+  "4. العنوان الدقيق ومكان الاستلام (Exact Address)",
+  "5. نهار التوصيل المفضل (Preferred Delivery Date)",
+  "6. الوقت المناسب للتوصيل (صباحاً / مساءً / توقيت محدد)",
+] as const;
+
+export const TIME_SLOTS = ["MATIN", "APRES_MIDI", "SOIR", "PRECIS"] as const;
+export type DeliveryTimeSlot = (typeof TIME_SLOTS)[number];
+
+export const TIME_SLOT_LABELS: Record<DeliveryTimeSlot, string> = {
+  MATIN: "صباحاً (9h-12h)",
+  APRES_MIDI: "بعد الزوال (14h-17h)",
+  SOIR: "مساءً (17h-20h)",
+  PRECIS: "توقيت محدد",
+};
+
+export interface AiOrderCaptureResult {
+  orderNumber: string;
+  trackingCode: string;
+  brand: BrandKey;
+  customerName: string;
+  phone: string;
+  city: string;
+  address: string;
+  deliveryDate: string;
+  timeSlotLabel: string;
+  items: Array<{ sku: string; name: string; qty: number; unitPriceMAD: number }>;
+  subtotalMAD: number;
+  shippingFeeMAD: number;
+  codAmountMAD: number;
+  suiviAssignee: string;
+  suiviAssigned: boolean;
+  confirmationText: string;
+}
+
 export interface BrandRouterResponse {
   routedBrand: BrandKey;
   agentName: string;
