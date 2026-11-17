@@ -33,9 +33,15 @@ const CHANNEL_LIST: Array<{
   { id: "TIKTOK", labelAr: "تيك توك", icon: Video },
 ];
 
-export function BrandAiRouterHub() {
-  const [selectedChannel, setSelectedChannel] = useState<SocialChannel>("WHATSAPP");
-  const [selectedBrand, setSelectedBrand] = useState<BrandKey>("MLAHFNA");
+export function BrandAiRouterHub({
+  initialChannel = "WHATSAPP",
+  initialBrand = "MLAHFNA",
+}: {
+  initialChannel?: SocialChannel;
+  initialBrand?: BrandKey;
+} = {}) {
+  const [selectedChannel, setSelectedChannel] = useState<SocialChannel>(initialChannel);
+  const [selectedBrand, setSelectedBrand] = useState<BrandKey>(initialBrand);
   const [isPublicComment, setIsPublicComment] = useState(false);
   const [messageInput, setMessageInput] = useState(
     "السلام عليكم، بشحال ملحفة تركي المهجر وتتبع الشحنة OZN-MLH-849201"
@@ -295,7 +301,7 @@ export function BrandAiRouterHub() {
       </div>
 
       {/* Direct Order Finalization & CRM Push (6-Field Lead Capture) */}
-      <AiOrderCaptureForm brand={selectedBrand} />
+      <AiOrderCaptureForm brand={selectedBrand} channel={selectedChannel} />
     </div>
   );
 }

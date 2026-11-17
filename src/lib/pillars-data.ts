@@ -666,15 +666,15 @@ export const ADTECH_MEDIA_BUYING_DATA: CorePillarConfig = {
 // 14. OMNICHANNEL HELPDESK
 // ============================================================================
 export const OMNICHANNEL_HELPDESK_DATA: CorePillarConfig = {
-  id: "omnichannel-helpdesk",
+  id: "customer-service-pos",
   slug: "omnichannel",
   pillarNumber: 14,
   category: "COMMERCE_RETAIL",
-  title: "Omnichannel Helpdesk & Customer Experience",
-  titleAr: "مركز خدمة العملاء الموحد وتجربة المستخدم",
-  badge: "WhatsApp Support SLA < 2 min",
-  description: "Unified WhatsApp, Instagram Direct, and phone support tickets, rapid dispute resolution, and automated Darija quick replies.",
-  descriptionAr: "إدارة تذاكر الدعم الفني عبر واتساب وإنستغرام، حل الشكاوى بسرعة والردود التلقائية بالدارجة المغربية.",
+  title: "Unified Omnichannel Customer Service & Sales Points",
+  titleAr: "خدمة العملاء ونقاط البيع الموحدة (Omnichannel & POS)",
+  badge: "WhatsApp, IG, FB & TikTok SLA < 2 min",
+  description: "Unified WhatsApp, Instagram Direct, Facebook Messenger, TikTok Shop, and in-store POS inquiries, rapid dispute resolution, and automated Darija AI responses.",
+  descriptionAr: "خدمة عملاء ونقاط بيع موحدة عبر واتساب، إنستغرام، فيسبوك ماسنجر، تيك توك شوب، ونقاط البيع الحضورية، مع الرد الآلي وتجميع بيانات الطلبيات بالدارجة المغربية.",
   icon: "Headphones",
   metrics: [
     { label: "Active WhatsApp Tickets", labelAr: "تذاكر واتساب المفتوحة", value: "24 Tickets", change: "SLA Résolution 8 min", trend: "down", isPositive: true, accent: "emerald" },

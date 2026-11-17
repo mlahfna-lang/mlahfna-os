@@ -17,7 +17,6 @@ import {
   Factory,
   Package,
   ShoppingBag,
-  Store,
   Building2,
   Headphones,
   Sparkles,
@@ -180,10 +179,19 @@ export const NAVIGATION_PILLARS: readonly NavGroup[] = [
     ],
   },
   {
-    id: "multi-branch-pos",
-    href: "/pos",
-    icon: Store,
-    label: { ar: "شبكة الفروع ونقاط البيع", fr: "Réseau Boutiques POS" },
+    id: "customer-service-pos",
+    href: "/omnichannel",
+    aliases: ["/ai-agents", "/pos"],
+    icon: Headphones,
+    label: { ar: "خدمة العملاء ونقاط البيع", fr: "Service Client & Points de Vente" },
+    children: [
+      { id: "channel-whatsapp", href: "/omnichannel?channel=WHATSAPP", label: { ar: "واتساب (WhatsApp Business AI)", fr: "WhatsApp Business AI" } },
+      { id: "channel-instagram", href: "/omnichannel?channel=INSTAGRAM", label: { ar: "إنستغرام (Instagram Direct & DMs)", fr: "Instagram Direct & DMs" } },
+      { id: "channel-facebook", href: "/omnichannel?channel=FACEBOOK", label: { ar: "فيسبوك ماسنجر (Facebook Messenger)", fr: "Facebook Messenger" } },
+      { id: "channel-tiktok", href: "/omnichannel?channel=TIKTOK", label: { ar: "تيك توك شوب والرسائل (TikTok Shop)", fr: "TikTok Shop & Messages" } },
+      { id: "pos-network", href: "/pos", label: { ar: "شبكة الفروع ونقاط البيع (POS)", fr: "Réseau Boutiques & POS" } },
+      { id: "brand-ai-agents", href: "/ai-agents", label: { ar: "موزع البراندات ومحرك الـ AI", fr: "Routeur AI Multi-Marques" } },
+    ],
   },
   {
     id: "b2b-wholesale",
@@ -193,16 +201,6 @@ export const NAVIGATION_PILLARS: readonly NavGroup[] = [
     children: [
       { id: "wholesale-crm", href: "/wholesale", label: { ar: "شبكة الشركاء B2B", fr: "Grossistes & CRM" } },
       { id: "b2b-portal", href: "/portal", label: { ar: "بوابة الطلبيات بالجملة", fr: "Portail Client Gros" } },
-    ],
-  },
-  {
-    id: "omnichannel-helpdesk",
-    href: "/omnichannel",
-    icon: Headphones,
-    label: { ar: "خدمة العملاء واتساب", fr: "Helpdesk WhatsApp" },
-    children: [
-      { id: "omnichannel-chat", href: "/omnichannel", label: { ar: "شات واتساب الموحد", fr: "Chat WhatsApp Omnicanal" } },
-      { id: "call-center-crm", href: "/crm", label: { ar: "مركز الاتصال الذكي CRM", fr: "Call Center & Dialer AI" } },
     ],
   },
   {

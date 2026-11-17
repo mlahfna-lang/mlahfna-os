@@ -86,6 +86,7 @@ export interface AiOrderCaptureResult {
   orderNumber: string;
   trackingCode: string;
   brand: BrandKey;
+  channel?: SocialChannel | "POS";
   customerName: string;
   phone: string;
   city: string;

@@ -13,11 +13,13 @@ import {
 } from "./brand-agent-registry";
 
 const BRAND_KEYS = ["MLAHFNA", "MUQAM", "SABR", "LE_REEM", "ARZI", "DOU", "CERVID"] as const;
+const CHANNELS = ["WHATSAPP", "INSTAGRAM", "FACEBOOK", "TIKTOK", "POS"] as const;
 
 /** The 6 mandatory order-finalization fields + selected items. */
 export const aiOrderCaptureSchema = z
   .object({
     brand: z.enum(BRAND_KEYS),
+    channel: z.enum(CHANNELS).optional().default("WHATSAPP"),
     fullName: z.string().trim().min(3, "الاسم الكامل مطلوب"),
     phone: z
       .string()
@@ -132,7 +134,8 @@ export async function captureAiOrder(input: AiOrderCaptureInput): Promise<AiOrde
     }
 
     // 3) Upsert customer (phone is the identity key).
-    const deliveryNote = `استلام: ${input.address} | نهار التوصيل: ${input.deliveryDate} | الوقت: ${timeSlotLabel}${input.note ? ` | ملاحظة: ${input.note}` : ""}`;
+    const channelOrigin = input.channel ?? "WHATSAPP";
+    const deliveryNote = `[قناة البيع: ${channelOrigin}] استلام: ${input.address} | نهار التوصيل: ${input.deliveryDate} | الوقت: ${timeSlotLabel}${input.note ? ` | ملاحظة: ${input.note}` : ""}`;
     const existing = await tx.customer.findFirst({
       where: { phone },
       select: { id: true, riskTier: true, preferredBrands: true },
@@ -189,7 +192,7 @@ export async function captureAiOrder(input: AiOrderCaptureInput): Promise<AiOrde
         orderNumber: `CMD-${ymd}-${randomDigits(4)}`,
         trackingCode: `MLH-${randomDigits(6)}`,
         brand,
-        channel: "WHATSAPP_AI",
+        channel: channelOrigin === "POS" ? "POS_SHOP" : "WHATSAPP_AI",
         customerId: customer.id,
         stockLocationId: location.id,
         status: "A_CONFIRMER",
@@ -224,6 +227,7 @@ export async function captureAiOrder(input: AiOrderCaptureInput): Promise<AiOrde
     orderNumber: result.order.orderNumber,
     trackingCode: result.order.trackingCode,
     brand,
+    channel: input.channel ?? "WHATSAPP",
     customerName: input.fullName,
     phone,
     city: input.city,
@@ -237,7 +241,7 @@ export async function captureAiOrder(input: AiOrderCaptureInput): Promise<AiOrde
     suiviAssignee: profile.persona.suiviSupervisor,
     suiviAssigned: result.suiviAssigned,
     confirmationText:
-      `تبارك الله عليك ${input.fullName} ✨ تسجلات الطلبية ديالك رقم ${result.order.orderNumber} فـ ${brand}: ${itemsText}. ` +
+      `تبارك الله عليك ${input.fullName} ✨ تسجلات الطلبية ديالك رقم ${result.order.orderNumber} عبر [${input.channel ?? "WHATSAPP"}] فـ ${brand}: ${itemsText}. ` +
       `المجموع: ${codAmountMAD} DH (${shippingText})، الأداء عند الاستلام 📦. ` +
       `التوصيل لـ ${input.city} - ${input.address}، نهار ${input.deliveryDate} ${timeSlotLabel} 🚚. ` +
       `وداد بلساوي غادي تتابع معاك الطلبية حتى توصلك. شكراً على ثقتك!`,
