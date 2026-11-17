@@ -20,7 +20,11 @@ const ShellContext = React.createContext<{
 export function AppShell({ children, user }: AppShellProps) {
   const parent = React.useContext(ShellContext);
   if (parent) return <NestedShell user={user}>{children}</NestedShell>;
-  return <RootShell user={user}>{children}</RootShell>;
+  return (
+    <React.Suspense fallback={<div className="min-h-screen bg-[#08080a]" />}>
+      <RootShell user={user}>{children}</RootShell>
+    </React.Suspense>
+  );
 }
 
 function NestedShell({ children, user }: AppShellProps) {

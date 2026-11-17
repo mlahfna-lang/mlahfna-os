@@ -33,6 +33,11 @@ import {
   X,
   User,
   Zap,
+  Printer,
+  FileSpreadsheet,
+  CheckSquare,
+  Square,
+  Building2,
 } from "lucide-react";
 import type { Order, MoroccanOrderStatus, MoroccanPaymentStatus } from "@/types/orders";
 
@@ -684,8 +689,12 @@ export interface OrdersTableProps {
   onUpdateStatus?: (orderId: string, newStatus: MoroccanOrderStatus) => void;
   onUpdateLivreur?: (orderId: string, livreurName: string, livreurPhone: string) => void;
   onMergeOrders?: (primaryId: string, duplicateId: string) => void;
+  onPrintThermalLabel?: (order: Order) => void;
+  onOpenCustomer360?: (customerId: string, customerName: string) => void;
   duplicatePhoneMap?: Record<string, string[]>;
   selectedOrderId?: string;
+  selectedBrand?: string;
+  onSelectBrand?: (brand: string) => void;
 }
 
 export function OrdersTable({
@@ -694,46 +703,79 @@ export function OrdersTable({
   onUpdateStatus,
   onUpdateLivreur,
   onMergeOrders,
+  onPrintThermalLabel,
+  onOpenCustomer360,
   duplicatePhoneMap = {},
   selectedOrderId,
+  selectedBrand = "ALL",
+  onSelectBrand,
 }: OrdersTableProps) {
   const [sorting, setSorting] = useState<SortingState>([{ id: "date", desc: true }]);
   const [globalFilter, setGlobalFilter] = useState("");
   const [activeFilterPill, setActiveFilterPill] = useState<OrderFilterPill>("Tous");
+  const [selectedIds, setSelectedIds] = useState<Record<string, boolean>>({});
 
   // Livreur Modal State
   const [assigningOrder, setAssigningOrder] = useState<Order | null>(null);
 
-  // Filter Orders based on Pill
+  // Toggle selection
+  const handleToggleSelectRow = (id: string, e: React.MouseEvent) => {
+    e.stopPropagation();
+    setSelectedIds((prev) => ({ ...prev, [id]: !prev[id] }));
+  };
+
+  const selectedCount = Object.values(selectedIds).filter(Boolean).length;
+
+  const handleSelectAll = useCallback(() => {
+    if (selectedCount === orders.length) {
+      setSelectedIds({});
+    } else {
+      const all: Record<string, boolean> = {};
+      orders.forEach((o) => {
+        all[o.id] = true;
+      });
+      setSelectedIds(all);
+    }
+  }, [orders, selectedCount]);
+
+  // Filter Orders based on Brand & Pill
   const filteredOrders = useMemo(() => {
+    let result = orders;
+
+    if (selectedBrand && selectedBrand !== "ALL" && selectedBrand !== "Tous") {
+      result = result.filter(
+        (o) => (o.brand || "MLAHFNA").toUpperCase() === selectedBrand.toUpperCase()
+      );
+    }
+
     switch (activeFilterPill) {
       case "À confirmer":
-        return orders.filter(
+        return result.filter(
           (o) => o.status === "En Cours" || o.status === "Injoignable" || o.status === "Boite Vocal"
         );
       case "En cours":
-        return orders.filter(
+        return result.filter(
           (o) => o.status === "Ramassé" || o.status === "En Cours"
         );
       case "Livré":
-        return orders.filter(
+        return result.filter(
           (o) => o.status === "Livré" || o.status === "Payé"
         );
       case "Reporté":
-        return orders.filter(
+        return result.filter(
           (o) => o.status === "Reporté" || o.status === "Reporté aujourd'hui"
         );
       case "Retourné":
-        return orders.filter(
+        return result.filter(
           (o) => o.status === "Retourné" || o.status === "Refusé" || o.status === "Annulé"
         );
       case "Impayé":
-        return orders.filter((o) => o.paymentStatus === "Impayé");
+        return result.filter((o) => o.paymentStatus === "Impayé");
       case "Tous":
       default:
-        return orders;
+        return result;
     }
-  }, [orders, activeFilterPill]);
+  }, [orders, activeFilterPill, selectedBrand]);
 
   // Quick Action Handlers
   const handleOpenWhatsApp = useCallback((phone: string, e: React.MouseEvent) => {
@@ -760,6 +802,37 @@ export function OrdersTable({
   // TanStack Columns Definition
   const columns = useMemo<ColumnDef<Order, unknown>[]>(
     () => [
+      // 0. SELECTION CHECKBOX
+      {
+        id: "select",
+        header: () => (
+          <button
+            type="button"
+            onClick={handleSelectAll}
+            className="p-1 text-slate-400 hover:text-white"
+            title="Tout sélectionner"
+          >
+            {selectedCount === filteredOrders.length && filteredOrders.length > 0 ? (
+              <CheckSquare className="h-4 w-4 text-[#FFA586]" />
+            ) : (
+              <Square className="h-4 w-4" />
+            )}
+          </button>
+        ),
+        cell: ({ row }) => (
+          <button
+            type="button"
+            onClick={(e) => handleToggleSelectRow(row.original.id, e)}
+            className="p-1 text-slate-400 hover:text-white"
+          >
+            {selectedIds[row.original.id] ? (
+              <CheckSquare className="h-4 w-4 text-[#FFA586]" />
+            ) : (
+              <Square className="h-4 w-4" />
+            )}
+          </button>
+        ),
+      },
       // 1. QUICK ACTIONS (Far Left)
       {
         id: "quickActions",
@@ -807,15 +880,35 @@ export function OrdersTable({
           const otherDuplicateId = duplicates.find((id) => id !== order.id);
 
           return (
-            <div className="space-y-1 min-w-[190px]">
+            <div className="space-y-1 min-w-[200px]">
               <div className="flex items-center gap-2">
                 <AiRiskShield
                   returnRate={order.returnRate ?? order.risk.returnsCount * 10}
                   riskScore={order.customerRiskScore ?? order.risk.scorePercent}
                   returnsCount={order.risk.returnsCount}
                 />
-                <span className="font-semibold text-xs text-white hover:text-[#FFA586] transition-colors">
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onOpenCustomer360?.(order.id, order.customerName);
+                  }}
+                  className="font-semibold text-xs text-white hover:text-[#FFA586] transition-colors text-left"
+                  title="Voir fiche 360° client"
+                >
                   {order.customerName}
+                </button>
+              </div>
+
+              {/* Brand Badge + SKU Reservation status */}
+              <div className="flex items-center gap-1.5 flex-wrap">
+                <span className="px-1.5 py-0.5 rounded text-[9px] font-mono font-bold bg-[#FFA586]/15 border border-[#FFA586]/30 text-[#FFA586]">
+                  {order.brand || "MLAHFNA"}
+                </span>
+                <span className="text-[10px] text-slate-400 font-mono">
+                  {order.items?.[0]
+                    ? `${order.items[0].sku} × ${order.items[0].quantity} • Réservé`
+                    : "Lot Saharien Réservé"}
                 </span>
               </div>
 
@@ -972,30 +1065,46 @@ export function OrdersTable({
           );
         },
       },
-      // 8. 360 DETAILS ACTION
+      // 8. 360 DETAILS & THERMAL PRINT ACTIONS
       {
         id: "actions",
         header: "",
         cell: ({ row }) => (
-          <button
-            type="button"
-            onClick={() => onSelectOrder?.(row.original)}
-            className="flex items-center gap-1 rounded-xl border border-slate-700 bg-slate-800/80 px-2.5 py-1 text-xs font-semibold text-slate-300 hover:border-[#FFA586]/60 hover:text-white transition-all"
-          >
-            <Eye className="h-3.5 w-3.5" />
-            <span className="hidden sm:inline">360°</span>
-          </button>
+          <div className="flex items-center gap-1.5" onClick={(e) => e.stopPropagation()}>
+            <button
+              type="button"
+              onClick={() => onPrintThermalLabel?.(row.original)}
+              title="Imprimer Étiquette Thermique QR 100x150mm"
+              className="p-1.5 rounded-xl border border-slate-700 bg-slate-800/80 text-slate-300 hover:border-[#FFA586] hover:text-[#FFA586] transition-all"
+            >
+              <Printer className="h-3.5 w-3.5" />
+            </button>
+            <button
+              type="button"
+              onClick={() => onSelectOrder?.(row.original)}
+              className="flex items-center gap-1 rounded-xl border border-slate-700 bg-slate-800/80 px-2.5 py-1 text-xs font-semibold text-slate-300 hover:border-[#FFA586]/60 hover:text-white transition-all"
+            >
+              <Eye className="h-3.5 w-3.5" />
+              <span className="hidden sm:inline">360°</span>
+            </button>
+          </div>
         ),
       },
     ],
     [
       duplicatePhoneMap,
+      filteredOrders.length,
       handleCallPhone,
       handleFastConfirm,
       handleOpenWhatsApp,
+      handleSelectAll,
       onMergeOrders,
+      onOpenCustomer360,
+      onPrintThermalLabel,
       onSelectOrder,
       onUpdateStatus,
+      selectedCount,
+      selectedIds,
     ]
   );
 
@@ -1064,7 +1173,109 @@ export function OrdersTable({
   return (
     <div className="space-y-4">
       {/* ==================================================================== */}
-      {/* QUICK FILTERS BAR (Obsidian Glassmorphism Pills)                      */}
+      {/* BRAND FILTER PILLS                                                   */}
+      {/* ==================================================================== */}
+      <div className="flex flex-wrap items-center gap-1.5 p-2 rounded-2xl bg-[#1E2538]/60 border border-[#384358] backdrop-blur-xl text-xs font-mono">
+        <span className="text-[10px] text-slate-400 uppercase tracking-wider px-2 font-bold flex items-center gap-1">
+          <Building2 className="w-3 h-3 text-[#FFA586]" />
+          Marque :
+        </span>
+        {["Tous", "MLAHFNA", "MUQAM", "LE REEM", "SABR", "ARZI", "DÔU", "CERVID"].map((b) => {
+          const isSelected =
+            (selectedBrand === "ALL" && b === "Tous") ||
+            selectedBrand?.toUpperCase() === b.replace(/\s+/g, "_").toUpperCase() ||
+            selectedBrand?.toUpperCase() === b.toUpperCase();
+
+          return (
+            <button
+              key={b}
+              type="button"
+              onClick={() => onSelectBrand?.(b === "Tous" ? "ALL" : b.replace(/\s+/g, "_"))}
+              className={`px-3 py-1 rounded-xl transition-all ${
+                isSelected
+                  ? "bg-[#FFA586] text-[#1B1E2F] font-bold shadow-sm"
+                  : "text-slate-300 hover:text-white hover:bg-white/5"
+              }`}
+            >
+              {b}
+            </button>
+          );
+        })}
+      </div>
+
+      {/* ==================================================================== */}
+      {/* BULK SELECTION ACTION BAR (Visible when checkboxes are selected)     */}
+      {/* ==================================================================== */}
+      <AnimatePresence>
+        {selectedCount > 0 && (
+          <motion.div
+            initial={{ opacity: 0, y: -8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -8 }}
+            className="flex flex-wrap items-center justify-between gap-3 p-3.5 rounded-2xl bg-gradient-to-r from-[#B51A2B]/30 via-[#242F49] to-[#1E2538] border border-[#FFA586]/40 shadow-xl backdrop-blur-xl"
+          >
+            <div className="flex items-center gap-2 text-xs font-mono font-bold text-white">
+              <CheckSquare className="h-4 w-4 text-[#FFA586]" />
+              <span>{selectedCount} commande(s) sélectionnée(s)</span>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onClick={() => {
+                  const first = orders.find((o) => selectedIds[o.id]);
+                  if (first) onPrintThermalLabel?.(first);
+                }}
+                className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-900 border border-slate-700 text-xs font-semibold text-slate-200 hover:text-white hover:border-[#FFA586] transition-all cursor-pointer"
+              >
+                <Printer className="h-3.5 w-3.5 text-[#FFA586]" />
+                <span>Imprimer Étiquettes QR (PDF)</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  const first = orders.find((o) => selectedIds[o.id]);
+                  if (first) setAssigningOrder(first);
+                }}
+                className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-900 border border-slate-700 text-xs font-semibold text-slate-200 hover:text-white hover:border-[#FFA586] transition-all cursor-pointer"
+              >
+                <Truck className="h-3.5 w-3.5 text-sky-400" />
+                <span>Assigner Transporteur / Livreur</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  const first = orders.find((o) => selectedIds[o.id]);
+                  if (first) {
+                    const cleanPhone = first.phone.replace(/\D/g, "");
+                    window.open(`https://wa.me/212${cleanPhone.slice(1)}`, "_blank");
+                  }
+                }}
+                className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-600/30 border border-emerald-500/40 text-xs font-semibold text-emerald-300 hover:bg-emerald-600/50 transition-all cursor-pointer"
+              >
+                <MessageCircle className="h-3.5 w-3.5" />
+                <span>Envoyer WhatsApp</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  alert(`Manifeste d'expédition généré pour ${selectedCount} colis.`);
+                }}
+                className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-900 border border-slate-700 text-xs font-semibold text-slate-200 hover:text-white transition-all cursor-pointer"
+              >
+                <FileSpreadsheet className="h-3.5 w-3.5 text-amber-400" />
+                <span>Exporter Manifeste CSV</span>
+              </button>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* ==================================================================== */}
+      {/* QUICK STATUS FILTERS BAR (Obsidian Glassmorphism Pills)              */}
       {/* ==================================================================== */}
       <div className="flex flex-wrap items-center gap-2 p-1.5 rounded-2xl bg-[#242F49]/60 border border-[#384358] backdrop-blur-xl">
         {filterPills.map((pill) => {

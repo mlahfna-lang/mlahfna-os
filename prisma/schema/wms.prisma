@@ -1,0 +1,84 @@
+// ============================================================================
+// DOMAIN: INVENTORY & WMS (prisma/schema/wms.prisma)
+// Multi-Branch Stock, Stock Movement Ledger, Quarantine Auditing
+// ============================================================================
+
+enum StockMovementType {
+  RESERVE
+  RELEASE
+  DEDUCT_SALE
+  DEDUCT_PACKAGING
+  QUARANTINE_IN
+  RESTOCK_INTACT
+  WRITE_OFF_DAMAGED
+}
+
+enum QuarantineCondition {
+  PENDING
+  INTACT
+  DAMAGED
+  CARRIER_LOST
+}
+
+model StockLocation {
+  id             String          @id @default(cuid())
+  code           String          @unique // e.g. "WH-LAY-01", "WH-CAS-01", "STORE-RAK"
+  name           String
+  city           String
+  address        String?
+  isPrimary      Boolean         @default(false)
+  isActive       Boolean         @default(true)
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
+
+  orders         Order[]
+  stockMovements StockMovement[]
+
+  @@index([code])
+  @@index([city])
+  @@index([isActive])
+}
+
+model StockMovement {
+  id              String            @id @default(cuid())
+  variantId       String?
+  sku             String?
+  stockLocationId String
+  orderId         String?
+  type            StockMovementType
+  qtyDelta        Int
+  performedById   String?
+  note            String?
+  createdAt       DateTime          @default(now())
+
+  stockLocation   StockLocation     @relation(fields: [stockLocationId], references: [id])
+  order           Order?            @relation(fields: [orderId], references: [id], onDelete: SetNull)
+
+  @@index([stockLocationId])
+  @@index([orderId])
+  @@index([type])
+  @@index([sku])
+  @@index([createdAt])
+}
+
+model QuarantineAudit {
+  id           String              @id @default(cuid())
+  orderId      String
+  orderItemId  String?
+  variantId    String?
+  sku          String?
+  qty          Int
+  condition    QuarantineCondition @default(PENDING)
+  inspectedById String?
+  notes        String?
+  resolvedAt   DateTime?
+  createdAt    DateTime            @default(now())
+
+  order        Order               @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  orderItem    OrderItem?          @relation(fields: [orderItemId], references: [id], onDelete: SetNull)
+
+  @@index([orderId])
+  @@index([condition])
+  @@index([sku])
+  @@index([createdAt])
+}

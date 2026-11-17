@@ -20,7 +20,7 @@ export default function RootLayout({
   return (
     <html lang="ar" dir="rtl" className="dark h-full antialiased">
       <body className={`${inter.className} min-h-full bg-[#08080a] text-white`}>
-        <Suspense fallback={<AppShell>{children}</AppShell>}>
+        <Suspense fallback={<div className="min-h-screen bg-[#08080a]" />}>
           <AuthenticatedAppShell>{children}</AuthenticatedAppShell>
         </Suspense>
       </body>

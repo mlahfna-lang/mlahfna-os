@@ -185,8 +185,8 @@ export async function checkCreditLimit(
         success: true,
         data: {
           customerId: customer.id,
-          customerCode: customer.customerCode,
-          companyName: customer.companyName,
+          customerCode: customer.customerCode || customer.id,
+          companyName: customer.companyName || customer.fullName,
           creditLimit: customer.creditLimit,
           currentDebt: customer.currentDebt,
           availableCredit,
@@ -338,7 +338,7 @@ export async function createInstallmentPlan(
             details: {
               planCode,
               customerCode: customer.customerCode,
-              customerName: customer.companyName,
+              customerName: customer.companyName || customer.fullName || "Client B2B",
               totalAmountMad: parsed.data.totalAmount,
               monthsCount: parsed.data.months,
               monthlyPaymentMad,
@@ -650,7 +650,7 @@ export async function submitB2bBulkOrderAction(
           data: {
             orderNumber,
             channel: "B2B_PORTAL",
-            customerName: customer.companyName,
+            customerName: customer.companyName || customer.fullName || "Client B2B",
             customerPhone: customer.phone,
             branchCode: "HQ-B2B-WHOLESALE",
             itemsSummary: `${totalUnits} pcs (${parsed.data.items.map((i) => `${i.name} x${i.quantity}`).join(", ")})`,
@@ -796,9 +796,9 @@ export async function getB2BCustomersWithInstallmentsAction(): Promise<
 
         return {
           id: c.id,
-          customerCode: c.customerCode,
-          companyName: c.companyName,
-          contactName: c.contactName,
+          customerCode: c.customerCode || c.id,
+          companyName: c.companyName || c.fullName,
+          contactName: c.contactName || c.fullName,
           phone: c.phone,
           city: c.city,
           ice: c.ice,

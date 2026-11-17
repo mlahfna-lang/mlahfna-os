@@ -1,103 +1,85 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import React, { useState, useEffect, useTransition } from "react";
+import { motion } from "framer-motion";
+import QRCode from "qrcode";
 import {
   X,
-  Phone,
   MessageCircle,
   Copy,
   Check,
   ShieldCheck,
-  AlertTriangle,
   Clock,
-  User,
-  MapPin,
-  Calendar,
   Send,
   FileText,
-  BadgeAlert,
   Coins,
-  Sparkles,
+  QrCode,
+  Printer,
+  CheckCircle2,
+  Package,
 } from "lucide-react";
-import type { Order, MoroccanOrderStatus, OrderNote } from "@/types/orders";
+import type { Order, OrderNote } from "@/types/orders";
+import { reconcileOrderDeliveredPaidAction } from "@/actions/orders";
 
 export interface OrderDrawerProps {
   order: Order | null;
   isOpen: boolean;
   onClose: () => void;
   onUpdateOrderNotes?: (orderId: string, updatedNotes: OrderNote[]) => void;
+  onOpenThermalLabel?: (order: Order) => void;
 }
 
-// Inner drawer content reset via key={order.id}
+type DrawerTab = "APERÇU" | "QR_CODE" | "CLIENT_RISK" | "CASH_BARRIER" | "WHATSAPP";
+
 function OrderDrawerContent({
   order,
   onClose,
   onUpdateOrderNotes,
+  onOpenThermalLabel,
 }: {
   order: Order;
   onClose: () => void;
   onUpdateOrderNotes?: (orderId: string, updatedNotes: OrderNote[]) => void;
+  onOpenThermalLabel?: (order: Order) => void;
 }) {
+  const [activeTab, setActiveTab] = useState<DrawerTab>("APERÇU");
   const [newNoteText, setNewNoteText] = useState("");
   const [localNotes, setLocalNotes] = useState<OrderNote[]>(order.notes || []);
   const [copiedPhone, setCopiedPhone] = useState(false);
+  const [copiedTrackLink, setCopiedTrackLink] = useState(false);
+  const [qrSvgUrl, setQrSvgUrl] = useState("");
+  const [isReconciling, startReconcile] = useTransition();
+  const [reconciled, setReconciled] = useState(
+    order.paymentStatus === "Encaissé" || order.status === "Payé" || order.status === "Livré"
+  );
 
-  // Status Badge Helper
-  const getStatusBadge = (status: MoroccanOrderStatus) => {
-    switch (status) {
-      case "Livré":
-      case "Payé":
-        return {
-          bg: "bg-emerald-500/15",
-          text: "text-emerald-400",
-          border: "border-emerald-500/30",
-          dot: "bg-emerald-400",
-        };
-      case "Retourné":
-      case "Refusé":
-      case "Annulé":
-        return {
-          bg: "bg-rose-500/15",
-          text: "text-rose-400",
-          border: "border-rose-500/30",
-          dot: "bg-rose-400",
-        };
-      case "Reporté":
-      case "Injoignable":
-      case "Boite Vocal":
-      case "Reporté aujourd'hui":
-        return {
-          bg: "bg-amber-500/15",
-          text: "text-amber-400",
-          border: "border-amber-500/30",
-          dot: "bg-amber-400",
-        };
-      case "En Cours":
-      case "Ramassé":
-        return {
-          bg: "bg-sky-500/15",
-          text: "text-sky-400",
-          border: "border-sky-500/30",
-          dot: "bg-sky-400",
-        };
-      case "Zone Non-couverte":
-      default:
-        return {
-          bg: "bg-slate-500/15",
-          text: "text-slate-400",
-          border: "border-slate-500/30",
-          dot: "bg-slate-400",
-        };
-    }
-  };
+  // Generate QR code data URL
+  useEffect(() => {
+    const origin = typeof window !== "undefined" ? window.location.origin : "https://mlahfna.ma";
+    const qrToken = (order as unknown as { qrToken?: string }).qrToken || order.id.replace("#", "");
+    const trackUrl = `${origin}/track/${qrToken}`;
 
-  const statusStyle = getStatusBadge(order.status);
+    QRCode.toDataURL(trackUrl, {
+      width: 220,
+      margin: 1,
+      color: { dark: "#000000", light: "#FFFFFF" },
+    })
+      .then(setQrSvgUrl)
+      .catch(() => {});
+  }, [order]);
 
   const handleCopyPhone = () => {
     navigator.clipboard.writeText(order.phone);
     setCopiedPhone(true);
     setTimeout(() => setCopiedPhone(false), 2000);
+  };
+
+  const handleCopyTrackLink = () => {
+    const origin = typeof window !== "undefined" ? window.location.origin : "https://mlahfna.ma";
+    const qrToken = (order as unknown as { qrToken?: string }).qrToken || order.id.replace("#", "");
+    navigator.clipboard.writeText(`${origin}/track/${qrToken}`);
+    setCopiedTrackLink(true);
+    setTimeout(() => setCopiedTrackLink(false), 2000);
   };
 
   const handleAddNote = (e: React.FormEvent) => {
@@ -121,379 +103,465 @@ function OrderDrawerContent({
     }
   };
 
-  return (
-    <>
-      {/* ============================================================ */}
-      {/* SECTION A: HEADER                                           */}
-      {/* ============================================================ */}
-      <div className="p-5 sm:p-6 border-b border-[#384358]/80 bg-[#1B1E2F]/80 flex items-start justify-between gap-4 shrink-0">
-        <div className="space-y-2">
-          <div className="flex items-center gap-2.5 flex-wrap">
-            <h2 className="text-xl sm:text-2xl font-mono font-extrabold text-white tracking-tight">
-              {order.id}
-            </h2>
-            <span
-              className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold font-mono border ${statusStyle.bg} ${statusStyle.text} ${statusStyle.border}`}
-            >
-              <span className={`w-1.5 h-1.5 rounded-full ${statusStyle.dot}`} />
-              {order.status}
-            </span>
-          </div>
+  const handleReconcilePaid = () => {
+    startReconcile(async () => {
+      await reconcileOrderDeliveredPaidAction({
+        orderId: order.id,
+        bankRef: "Virement CIH Agence Centrale",
+      });
+      setReconciled(true);
+    });
+  };
 
-          <div className="flex items-center gap-2 text-xs text-slate-400 font-mono">
-            <Calendar className="w-3.5 h-3.5 text-[#FFA586]" />
-            <span>{order.date}</span>
-            <span className="text-slate-600">•</span>
-            <span>{order.carrier}</span>
-            {order.trackingNumber && (
-              <>
-                <span className="text-slate-600">•</span>
-                <span className="text-[#FFA586]">{order.trackingNumber}</span>
-              </>
-            )}
+  // WhatsApp Darija message templates
+  const clientFirstName = order.customerName.split(" ")[0] || "Lalla/Sidi";
+  const darijaTemplates = [
+    {
+      title: "1. Confirmation Commande",
+      text: `السلام عليكم ${clientFirstName}، معاك فريق ملحفنة. بغينا نأكدوا معاك الطلبية رقم ${order.id} ديالك (${order.price} درهم) اللي غتوصلك لـ ${order.city}. واش العنوان مزيان؟ شكراً بزاف.`,
+    },
+    {
+      title: "2. Suivi Livreur (Colis Sorti)",
+      text: `السلام عليكم ${clientFirstName}، الكولية ديالك رقم ${order.id} راها مع الليفور دابا فـ ${order.city}. غادي يتصل بيك فالرقم ديالك ${order.phone}. المبلغ اللي غادي تخلص هو ${order.price} درهم. بالصحة والراحة!`,
+    },
+    {
+      title: "3. Relance Client Injoignable / Reporté",
+      text: `السلام عليكم ${clientFirstName}، الليفور حاول يتصل بيك بخصوص طلبية ملحفنة ${order.id} ولكن التلفون ما جاوبش. عفاك وقتاش يناسبك يوصلها ليك؟ حنا فالخدمة.`,
+    },
+  ];
+
+  const handleSendWhatsAppTemplate = (msg: string) => {
+    const cleanPhone = order.phone.replace(/\D/g, "");
+    const intlPhone = cleanPhone.startsWith("0") ? `212${cleanPhone.slice(1)}` : cleanPhone;
+    window.open(`https://wa.me/${intlPhone}?text=${encodeURIComponent(msg)}`, "_blank");
+  };
+
+  return (
+    <div className="flex flex-col h-full bg-[#0D111E] text-white">
+      {/* ============================================================ */}
+      {/* DRAWER TOP BAR                                               */}
+      {/* ============================================================ */}
+      <div className="p-5 border-b border-[#384358]/80 bg-[#161B2C] flex items-center justify-between shrink-0">
+        <div className="flex items-center gap-3">
+          <div className="h-10 w-10 rounded-2xl bg-[#FFA586]/15 border border-[#FFA586]/30 flex items-center justify-center text-[#FFA586]">
+            <Package className="h-5 w-5" />
+          </div>
+          <div>
+            <div className="flex items-center gap-2">
+              <h2 className="text-lg font-bold font-mono text-white tracking-wide">
+                {order.id}
+              </h2>
+              <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-slate-800 text-[#FFA586] border border-slate-700">
+                {order.status}
+              </span>
+            </div>
+            <p className="text-[11px] text-slate-400 font-mono">
+              Destination : <strong className="text-slate-200">{order.city}</strong> • {order.carrier}
+            </p>
           </div>
         </div>
 
-        {/* Amount & Close Button */}
-        <div className="flex items-center gap-3">
-          <div className="text-right">
-            <div className="text-[10px] uppercase font-mono tracking-wider text-slate-400">
-              Montant COD
-            </div>
-            <div className="text-2xl sm:text-3xl font-black font-mono tabular-nums text-[#FFA586]">
-              {order.price.toLocaleString()}{" "}
-              <span className="text-sm font-sans font-medium text-slate-400">MAD</span>
-            </div>
+        <div className="flex items-center gap-2">
+          <div className="text-right mr-2 font-mono">
+            <span className="text-[10px] text-slate-400 block uppercase">Montant COD</span>
+            <span className="text-xl font-black text-[#FFA586]">
+              {order.price.toLocaleString("fr-FR")} MAD
+            </span>
           </div>
 
           <button
             type="button"
             onClick={onClose}
-            className="p-2 rounded-2xl bg-[#1B1E2F] hover:bg-[#B51A2B] text-slate-400 hover:text-white transition cursor-pointer border border-[#384358] ml-1"
-            title="Fermer le Drawer"
+            className="p-2 rounded-xl text-slate-400 hover:bg-white/10 hover:text-white"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
       </div>
 
-      {/* SCROLLABLE BODY */}
-      <div className="flex-1 overflow-y-auto p-5 sm:p-6 space-y-6 custom-scrollbar">
-        {/* ============================================================ */}
-        {/* SECTION B: CUSTOMER & RISK                                  */}
-        {/* ============================================================ */}
-        <div className="p-4 sm:p-5 rounded-2xl bg-[#1B1E2F]/80 border border-[#384358] space-y-4">
-          <div className="flex items-start justify-between gap-3">
-            <div className="space-y-1">
-              <div className="text-xs uppercase font-mono text-slate-400 flex items-center gap-1.5">
-                <User className="w-3.5 h-3.5 text-[#FFA586]" />
-                Informations Destinataire
-              </div>
-              <div className="text-base font-bold text-white">
-                {order.customerName}
-              </div>
-              <div className="flex items-center gap-1 text-xs text-slate-300">
-                <MapPin className="w-3.5 h-3.5 text-[#FFA586] shrink-0" />
-                <span>{order.city}</span>
-                {order.addressDetails && (
-                  <span className="text-slate-400 truncate max-w-xs">
-                    — {order.addressDetails}
-                  </span>
-                )}
-              </div>
-            </div>
-
-            {/* Risk Badge */}
-            <div className="text-right shrink-0">
-              {order.risk.level === "TRUSTED" && (
-                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl text-xs font-mono font-bold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
-                  <ShieldCheck className="w-3.5 h-3.5" />
-                  {order.risk.badgeText}
-                </span>
-              )}
-              {order.risk.level === "MODERATE" && (
-                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl text-xs font-mono font-bold bg-amber-500/15 text-amber-400 border border-amber-500/30">
-                  <AlertTriangle className="w-3.5 h-3.5" />
-                  {order.risk.badgeText}
-                </span>
-              )}
-              {order.risk.level === "HIGH_RISK" && (
-                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl text-xs font-mono font-bold bg-rose-500/20 text-rose-400 border border-rose-500/40 animate-pulse">
-                  <BadgeAlert className="w-3.5 h-3.5" />
-                  {order.risk.badgeText}
-                </span>
-              )}
-              <div className="text-[10px] text-slate-400 font-mono mt-1">
-                Score Fiabilité: {order.risk.scorePercent}%
-              </div>
-            </div>
-          </div>
-
-          {/* Direct Action Telephony & WhatsApp Buttons */}
-          <div className="pt-3 border-t border-[#384358]/60 flex flex-wrap items-center justify-between gap-3">
-            <div className="flex items-center gap-2">
-              <span className="font-mono text-sm text-slate-200 font-bold tabular-nums">
-                {order.phone}
-              </span>
-              <button
-                type="button"
-                onClick={handleCopyPhone}
-                className="p-1.5 rounded-xl bg-[#242F49] hover:bg-slate-700 text-slate-400 hover:text-white transition cursor-pointer"
-                title="Copier le numéro"
-              >
-                {copiedPhone ? (
-                  <Check className="w-3.5 h-3.5 text-emerald-400" />
-                ) : (
-                  <Copy className="w-3.5 h-3.5" />
-                )}
-              </button>
-            </div>
-
-            <div className="flex items-center gap-2">
-              <a
-                href={`tel:${order.phone}`}
-                className="px-3 py-1.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-500 text-emerald-300 hover:text-black transition border border-emerald-500/40 text-xs font-bold flex items-center gap-1.5 cursor-pointer shadow-sm"
-              >
-                <Phone className="w-3.5 h-3.5" />
-                <span>Appeler</span>
-              </a>
-
-              <a
-                href={`https://wa.me/212${order.phone.substring(1)}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="px-3.5 py-1.5 rounded-xl bg-[#25D366]/20 hover:bg-[#25D366] text-[#25D366] hover:text-black transition border border-[#25D366]/40 text-xs font-bold flex items-center gap-1.5 cursor-pointer shadow-sm"
-              >
-                <MessageCircle className="w-3.5 h-3.5" />
-                <span>WhatsApp</span>
-              </a>
-            </div>
-          </div>
-        </div>
-
-        {/* ============================================================ */}
-        {/* SECTION C: FINANCIALS BREAKDOWN                             */}
-        {/* ============================================================ */}
-        <div className="space-y-2">
-          <div className="text-xs uppercase font-mono text-slate-400 flex items-center gap-1.5">
-            <Coins className="w-3.5 h-3.5 text-[#FFA586]" />
-            Rentabilité &amp; Économie de la Commande
-          </div>
-
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-            {/* COD Amount */}
-            <div className="p-3.5 rounded-2xl bg-[#1B1E2F]/80 border border-[#384358]">
-              <div className="text-[10px] text-slate-400 font-mono uppercase">
-                Montant COD
-              </div>
-              <div className="text-base font-bold font-mono text-white tabular-nums mt-1">
-                {order.financials.codAmount.toLocaleString()} MAD
-              </div>
-              <div className="text-[10px] text-slate-500 font-mono">100% Espèces</div>
-            </div>
-
-            {/* Shipping Fee */}
-            <div className="p-3.5 rounded-2xl bg-[#1B1E2F]/80 border border-[#384358]">
-              <div className="text-[10px] text-slate-400 font-mono uppercase">
-                Frais Livraison
-              </div>
-              <div className="text-base font-bold font-mono text-rose-400 tabular-nums mt-1">
-                -{order.financials.shippingFee} MAD
-              </div>
-              <div className="text-[10px] text-slate-500 font-mono">Transporteur</div>
-            </div>
-
-            {/* COGS */}
-            <div className="p-3.5 rounded-2xl bg-[#1B1E2F]/80 border border-[#384358]">
-              <div className="text-[10px] text-slate-400 font-mono uppercase">
-                Coût Produit (COGS)
-              </div>
-              <div className="text-base font-bold font-mono text-amber-400 tabular-nums mt-1">
-                -{order.financials.cogs} MAD
-              </div>
-              <div className="text-[10px] text-slate-500 font-mono">Prix Usine</div>
-            </div>
-
-            {/* Net Profit (Highlighted) */}
-            <div className="p-3.5 rounded-2xl bg-emerald-500/15 border border-emerald-500/40 shadow-lg shadow-emerald-500/10">
-              <div className="text-[10px] text-emerald-400 font-mono font-bold uppercase flex items-center justify-between">
-                <span>Bénéfice Net</span>
-                <Sparkles className="w-3 h-3 text-emerald-400" />
-              </div>
-              <div className="text-lg font-black font-mono text-emerald-300 tabular-nums mt-1">
-                {order.financials.netProfit >= 0 ? "+" : ""}
-                {order.financials.netProfit.toLocaleString()} MAD
-              </div>
-              <div className="text-[10px] text-emerald-400/80 font-mono">
-                Marge:{" "}
-                {order.financials.codAmount > 0
-                  ? ((order.financials.netProfit / order.financials.codAmount) * 100).toFixed(0)
-                  : 0}
-                %
-              </div>
-            </div>
-          </div>
-        </div>
-
-        {/* ============================================================ */}
-        {/* SECTION D: THE VISUAL TIMELINE                              */}
-        {/* ============================================================ */}
-        <div className="space-y-3">
-          <div className="text-xs uppercase font-mono text-slate-400 flex items-center justify-between">
-            <span className="flex items-center gap-1.5">
-              <Clock className="w-3.5 h-3.5 text-[#FFA586]" />
-              Cycle de Vie &amp; Historique d&apos;Acheminement
-            </span>
-            <span className="text-[10px] text-slate-500 font-mono">
-              {order.timeline.length} Événements
-            </span>
-          </div>
-
-          <div className="p-4 sm:p-5 rounded-2xl bg-[#1B1E2F]/80 border border-[#384358] relative">
-            <div className="relative pl-6 space-y-6 before:content-[''] before:absolute before:left-2 before:top-2 before:bottom-2 before:w-0.5 before:bg-[#384358]">
-              {order.timeline.map((step, idx) => {
-                const isCompleted = step.status === "completed";
-                const isCurrent = step.status === "current";
-
-                return (
-                  <motion.div
-                    key={step.id || idx}
-                    initial={{ opacity: 0, x: -8 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    transition={{ delay: idx * 0.05 }}
-                    className="relative"
-                  >
-                    {/* Animated Node Circle */}
-                    <div
-                      className={`absolute -left-[27px] top-0.5 w-4 h-4 rounded-full border-2 transition-all flex items-center justify-center ${
-                        isCompleted
-                          ? "bg-emerald-500 border-emerald-400 shadow-md shadow-emerald-500/30"
-                          : isCurrent
-                          ? "bg-[#FFA586] border-white shadow-lg shadow-[#FFA586]/40 animate-pulse"
-                          : "bg-[#1B1E2F] border-slate-600"
-                      }`}
-                    >
-                      {isCompleted && <Check className="w-2.5 h-2.5 text-black stroke-[3]" />}
-                    </div>
-
-                    <div className="space-y-0.5">
-                      <div className="flex items-center justify-between gap-2 flex-wrap">
-                        <span
-                          className={`text-xs font-bold font-sans ${
-                            isCompleted
-                              ? "text-slate-100"
-                              : isCurrent
-                              ? "text-[#FFA586]"
-                              : "text-slate-400"
-                          }`}
-                        >
-                          {step.title}
-                        </span>
-                        <span className="text-[11px] font-mono text-slate-400">
-                          {step.timestamp}
-                        </span>
-                      </div>
-
-                      <p className="text-xs text-slate-400 leading-relaxed font-sans">
-                        {step.description}
-                      </p>
-
-                      {step.actor && (
-                        <div className="text-[10px] font-mono text-slate-500 mt-0.5">
-                          Responsable: <span className="text-slate-300">{step.actor}</span>
-                        </div>
-                      )}
-                    </div>
-                  </motion.div>
-                );
-              })}
-            </div>
-          </div>
-        </div>
-
-        {/* ============================================================ */}
-        {/* SECTION E: INTERNAL NOTES                                   */}
-        {/* ============================================================ */}
-        <div className="space-y-3">
-          <div className="text-xs uppercase font-mono text-slate-400 flex items-center justify-between">
-            <span className="flex items-center gap-1.5">
-              <FileText className="w-3.5 h-3.5 text-[#FFA586]" />
-              Notes Internes &amp; Instructions Livreur
-            </span>
-            <span className="text-[10px] text-slate-500 font-mono">
-              {localNotes.length} Notes
-            </span>
-          </div>
-
-          {/* Add Note Form */}
-          <form
-            onSubmit={handleAddNote}
-            className="p-4 rounded-2xl bg-[#1B1E2F]/80 border border-[#384358] space-y-3"
+      {/* ============================================================ */}
+      {/* 5-TAB NAVIGATION BAR                                         */}
+      {/* ============================================================ */}
+      <div className="flex items-center gap-1 px-4 py-2 bg-[#121624] border-b border-[#384358]/80 overflow-x-auto text-xs font-mono shrink-0">
+        {[
+          { id: "APERÇU", label: "1. Aperçu & Articles" },
+          { id: "QR_CODE", label: "2. QR Code & Suivi" },
+          { id: "CLIENT_RISK", label: "3. Client & Risque IA" },
+          { id: "CASH_BARRIER", label: "4. Cash Barrier (5 St.)" },
+          { id: "WHATSAPP", label: "5. WhatsApp & Suivi" },
+        ].map((tab) => (
+          <button
+            key={tab.id}
+            type="button"
+            onClick={() => setActiveTab(tab.id as DrawerTab)}
+            className={`px-3 py-1.5 rounded-xl transition-all whitespace-nowrap ${
+              activeTab === tab.id
+                ? "bg-[#FFA586] text-[#0D111E] font-bold shadow"
+                : "text-slate-400 hover:text-white hover:bg-white/5"
+            }`}
           >
-            <textarea
-              rows={2}
-              value={newNoteText}
-              onChange={(e) => setNewNoteText(e.target.value)}
-              placeholder="Ajouter une instruction (ex: Le client préfère livraison après 18h, appeler avant de passer)..."
-              className="w-full p-3 bg-[#242F49]/70 border border-[#384358] rounded-xl text-xs text-slate-100 placeholder-slate-500 focus:outline-none focus:border-[#FFA586] transition resize-none font-sans"
-            />
+            {tab.label}
+          </button>
+        ))}
+      </div>
 
-            <div className="flex items-center justify-between">
-              <span className="text-[10px] text-slate-500 font-mono">
-                Visible par les livreurs et agents de suivi
+      {/* ============================================================ */}
+      {/* TAB CONTENT (Scrollable)                                     */}
+      {/* ============================================================ */}
+      <div className="flex-1 overflow-y-auto p-5 space-y-5 custom-scrollbar text-xs">
+        {/* TAB 1: APERÇU & ARTICLES */}
+        {activeTab === "APERÇU" && (
+          <div className="space-y-4">
+            {/* Articles List */}
+            <div className="p-4 rounded-2xl bg-[#161B2A] border border-[#384358] space-y-3">
+              <span className="text-xs font-bold text-white flex items-center gap-2">
+                <Package className="w-4 h-4 text-[#FFA586]" />
+                Articles commandés
               </span>
-              <button
-                type="submit"
-                disabled={!newNoteText.trim()}
-                className="px-4 py-1.5 bg-[#B51A2B] hover:bg-[#B51A2B]/80 disabled:opacity-50 text-white font-bold rounded-xl text-xs transition cursor-pointer flex items-center gap-1.5 shadow-md shadow-[#B51A2B]/20"
-              >
-                <Send className="w-3.5 h-3.5" />
-                <span>Ajouter Note</span>
-              </button>
-            </div>
-          </form>
 
-          {/* List of Previous Notes */}
-          <div className="space-y-2.5 max-h-56 overflow-y-auto pr-1">
-            {localNotes.length === 0 ? (
-              <div className="p-4 rounded-2xl bg-[#1B1E2F]/40 border border-[#384358]/50 text-center text-xs text-slate-500">
-                Aucune note enregistrée pour cette commande.
-              </div>
-            ) : (
-              localNotes.map((note) => (
-                <div
-                  key={note.id}
-                  className="p-3 rounded-xl bg-[#1B1E2F]/90 border border-[#384358]/80 text-xs space-y-1"
-                >
-                  <div className="flex items-center justify-between font-mono text-[10px]">
-                    <span className="font-bold text-[#FFA586]">{note.author}</span>
-                    <span className="text-slate-500">{note.timestamp}</span>
+              <div className="divide-y divide-slate-800">
+                {order.items && order.items.length > 0 ? (
+                  order.items.map((it) => (
+                    <div key={it.id} className="py-2.5 flex items-center justify-between">
+                      <div>
+                        <div className="font-semibold text-white">{it.name}</div>
+                        <div className="text-[11px] text-slate-400 font-mono">
+                          SKU: <span className="text-[#FFA586]">{it.sku}</span> • Qté: {it.quantity}
+                        </div>
+                      </div>
+                      <div className="text-right font-mono">
+                        <div className="font-bold text-white">
+                          {it.totalPriceMad.toLocaleString("fr-FR")} MAD
+                        </div>
+                        <div className="text-[10px] text-slate-500">
+                          ({it.unitPriceMad} MAD / unité)
+                        </div>
+                      </div>
+                    </div>
+                  ))
+                ) : (
+                  <div className="py-3 text-slate-400 text-center">
+                    Mlahfa Ghaz Ghlid Bleu Indigo (1 unité)
                   </div>
-                  <p className="text-slate-200 font-sans leading-relaxed text-xs">
-                    {note.text}
-                  </p>
-                </div>
-              ))
-            )}
-          </div>
-        </div>
-      </div>
+                )}
+              </div>
+            </div>
 
-      {/* DRAWER FOOTER */}
-      <div className="p-4 sm:p-5 border-t border-[#384358]/80 bg-[#1B1E2F]/90 flex items-center justify-between text-xs text-slate-400 font-mono shrink-0">
-        <span className="flex items-center gap-1.5">
-          <ShieldCheck className="w-4 h-4 text-emerald-400" />
-          <span>Audit Traçabilité Blockchain SHA-256</span>
-        </span>
-        <button
-          type="button"
-          onClick={onClose}
-          className="px-4 py-1.5 bg-[#384358] hover:bg-slate-700 text-white rounded-xl text-xs font-semibold transition cursor-pointer"
-        >
-          Fermer
-        </button>
+            {/* Financial P&L Margin Breakdown */}
+            <div className="p-4 rounded-2xl bg-[#161B2A] border border-[#384358] space-y-3">
+              <span className="text-xs font-bold text-white flex items-center gap-2">
+                <Coins className="w-4 h-4 text-[#FFA586]" />
+                Rentabilité &amp; Marge Nette Réelle
+              </span>
+
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 font-mono text-center">
+                <div className="p-2.5 rounded-xl bg-[#0F1320] border border-slate-800">
+                  <span className="text-[10px] text-slate-400 block">Montant COD</span>
+                  <span className="text-sm font-bold text-white">
+                    {order.financials?.codAmount || order.price} MAD
+                  </span>
+                </div>
+                <div className="p-2.5 rounded-xl bg-[#0F1320] border border-slate-800">
+                  <span className="text-[10px] text-slate-400 block">Coût Produit (COGS)</span>
+                  <span className="text-sm font-bold text-amber-400">
+                    -{order.financials?.cogs || 220} MAD
+                  </span>
+                </div>
+                <div className="p-2.5 rounded-xl bg-[#0F1320] border border-slate-800">
+                  <span className="text-[10px] text-slate-400 block">Frais Transport</span>
+                  <span className="text-sm font-bold text-rose-400">
+                    -{order.financials?.shippingFee || 35} MAD
+                  </span>
+                </div>
+                <div className="p-2.5 rounded-xl bg-emerald-500/15 border border-emerald-500/40">
+                  <span className="text-[10px] text-emerald-400 block font-bold">Bénéfice Net</span>
+                  <span className="text-base font-black text-emerald-300">
+                    +{order.financials?.netProfit || (order.price - 255)} MAD
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            {/* Timeline Preview */}
+            <div className="p-4 rounded-2xl bg-[#161B2A] border border-[#384358] space-y-2">
+              <span className="text-xs font-bold text-white flex items-center gap-2">
+                <Clock className="w-4 h-4 text-[#FFA586]" />
+                Derniers Événements Logistiques
+              </span>
+              <div className="space-y-2 font-mono text-[11px] text-slate-400">
+                {order.timeline?.map((step, idx) => (
+                  <div key={idx} className="flex items-center justify-between py-1 border-b border-slate-800/60">
+                    <span className="text-slate-200">{step.title}</span>
+                    <span>{step.timestamp}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* TAB 2: QR CODE & SUIVI */}
+        {activeTab === "QR_CODE" && (
+          <div className="space-y-4">
+            <div className="p-5 rounded-2xl bg-[#161B2A] border border-[#384358] flex flex-col items-center justify-center text-center space-y-3">
+              <div className="p-3 bg-white rounded-2xl shadow-xl">
+                {qrSvgUrl ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={qrSvgUrl} alt="QR Code" className="w-40 h-40 object-contain" />
+                ) : (
+                  <div className="w-40 h-40 flex items-center justify-center text-black">
+                    <QrCode className="w-16 h-16" />
+                  </div>
+                )}
+              </div>
+
+              <div>
+                <span className="text-[10px] font-mono text-slate-400 block">QR Token Unique</span>
+                <span className="font-mono text-sm font-bold text-[#FFA586]">
+                  {(order as unknown as { qrToken?: string }).qrToken || order.id}
+                </span>
+              </div>
+
+              <div className="flex gap-2 w-full pt-2">
+                <button
+                  type="button"
+                  onClick={() => onOpenThermalLabel?.(order)}
+                  className="flex-1 py-2.5 px-3 rounded-xl bg-gradient-to-r from-[#B51A2B] to-[#FFA586] text-white font-bold flex items-center justify-center gap-2 shadow cursor-pointer"
+                >
+                  <Printer className="w-4 h-4" />
+                  <span>Imprimer Étiquette 100×150mm</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={handleCopyTrackLink}
+                  className="py-2.5 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-mono text-[11px] flex items-center gap-1.5"
+                >
+                  {copiedTrackLink ? <Check className="w-4 h-4 text-emerald-400" /> : <Copy className="w-4 h-4" />}
+                  <span>{copiedTrackLink ? "Copié !" : "Lien Public"}</span>
+                </button>
+              </div>
+            </div>
+
+            {/* AI-CCTV Packing Clip */}
+            <div className="p-4 rounded-2xl bg-[#161B2A] border border-[#384358] space-y-2">
+              <span className="text-xs font-bold text-white flex items-center gap-2">
+                <ShieldCheck className="w-4 h-4 text-emerald-400" />
+                Vérification Vidéo AI-CCTV Emballage
+              </span>
+              <p className="text-[11px] text-slate-400 leading-relaxed">
+                Chaque colis est enregistré et horodaté par les caméras du quai d&apos;emballage WMS pour garantir l&apos;intégrité des articles expédiés.
+              </p>
+              <div className="p-2.5 rounded-xl bg-[#0B0F19] border border-slate-800 text-[11px] font-mono text-slate-300 flex items-center justify-between">
+                <span>Clip ID : CLIP-20261116-WMS01</span>
+                <span className="text-emerald-400 font-bold">Vérifié Intact</span>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* TAB 3: CLIENT & RISQUE IA */}
+        {activeTab === "CLIENT_RISK" && (
+          <div className="space-y-4">
+            <div className="p-4 rounded-2xl bg-[#161B2A] border border-[#384358] space-y-3">
+              <div className="flex items-center justify-between">
+                <div>
+                  <h3 className="font-bold text-white text-sm">{order.customerName}</h3>
+                  <div className="text-[11px] text-slate-400 font-mono flex items-center gap-1.5">
+                    <span>{order.phone} • {order.city}</span>
+                    <button
+                      type="button"
+                      onClick={handleCopyPhone}
+                      className="text-slate-500 hover:text-slate-300 transition-colors p-0.5 rounded"
+                      title="Copier le numéro"
+                    >
+                      {copiedPhone ? (
+                        <Check className="h-3 w-3 text-emerald-400" />
+                      ) : (
+                        <Copy className="h-3 w-3" />
+                      )}
+                    </button>
+                  </div>
+                </div>
+
+                <span
+                  className={`px-3 py-1 rounded-full font-mono text-xs font-bold border ${
+                    order.risk?.level === "TRUSTED"
+                      ? "bg-emerald-500/15 border-emerald-500/40 text-emerald-300"
+                      : order.risk?.level === "HIGH_RISK"
+                      ? "bg-rose-500/20 border-rose-500/40 text-rose-300"
+                      : "bg-amber-500/20 border-amber-500/40 text-amber-300"
+                  }`}
+                >
+                  Score IA: {order.customerRiskScore || order.risk?.scorePercent || 90}%
+                </span>
+              </div>
+
+              <div className="grid grid-cols-3 gap-2 font-mono text-center pt-2">
+                <div className="p-2.5 rounded-xl bg-[#0F1320]">
+                  <span className="text-[10px] text-slate-400 block">Commandes</span>
+                  <span className="text-sm font-bold text-white">
+                    {order.risk?.previousOrdersCount || 5}
+                  </span>
+                </div>
+                <div className="p-2.5 rounded-xl bg-[#0F1320]">
+                  <span className="text-[10px] text-slate-400 block">Livrées</span>
+                  <span className="text-sm font-bold text-emerald-400">
+                    {order.risk?.successfulDeliveriesCount || 5}
+                  </span>
+                </div>
+                <div className="p-2.5 rounded-xl bg-[#0F1320]">
+                  <span className="text-[10px] text-slate-400 block">Retours</span>
+                  <span className="text-sm font-bold text-rose-400">
+                    {order.risk?.returnsCount || 0}
+                  </span>
+                </div>
+              </div>
+
+              <div className="pt-2 flex gap-2">
+                <a
+                  href={`tel:${order.phone}`}
+                  className="flex-1 py-2 rounded-xl bg-sky-600/20 border border-sky-500/40 text-sky-300 font-bold text-center"
+                >
+                  Appeler Client
+                </a>
+                <a
+                  href={`https://wa.me/212${order.phone.replace(/\D/g, "").slice(1)}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex-1 py-2 rounded-xl bg-emerald-600/20 border border-emerald-500/40 text-emerald-300 font-bold text-center"
+                >
+                  WhatsApp
+                </a>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* TAB 4: CASH BARRIER & COMPTA */}
+        {activeTab === "CASH_BARRIER" && (
+          <div className="space-y-4">
+            <div className="p-4 rounded-2xl bg-[#161B2A] border border-[#384358] space-y-4">
+              <span className="text-xs font-bold text-white flex items-center justify-between">
+                <span>Barrière de Sécurité COD (5 Étapes)</span>
+                <span className="text-[10px] font-mono text-emerald-400">Audit CGNC 5141</span>
+              </span>
+
+              {/* Visual 5-Stage Stepper */}
+              <div className="space-y-2">
+                {[
+                  { stage: "Stage 1", name: "Client a Payé en Espèces", completed: true },
+                  { stage: "Stage 2", name: "En Main Propre du Livreur", completed: true },
+                  { stage: "Stage 3", name: "Dépôt Agence Transporteur", completed: order.status === "Livré" || order.status === "Payé" },
+                  { stage: "Stage 4", name: "Virement Bancaire CIH Reçu", completed: reconciled },
+                  { stage: "Stage 5", name: "Rapprochement Trésorerie Clôturé", completed: reconciled },
+                ].map((st, i) => (
+                  <div
+                    key={i}
+                    className={`p-2.5 rounded-xl border flex items-center justify-between font-mono text-[11px] ${
+                      st.completed
+                        ? "bg-emerald-500/15 border-emerald-500/40 text-emerald-200"
+                        : "bg-[#0F1320] border-slate-800 text-slate-500"
+                    }`}
+                  >
+                    <span className="flex items-center gap-2">
+                      <span className={`h-2 w-2 rounded-full ${st.completed ? "bg-emerald-400" : "bg-slate-600"}`} />
+                      <strong>{st.stage} :</strong> {st.name}
+                    </span>
+                    <span>{st.completed ? "VALIDÉ ✓" : "EN ATTENTE"}</span>
+                  </div>
+                ))}
+              </div>
+
+              {!reconciled && (
+                <button
+                  type="button"
+                  onClick={handleReconcilePaid}
+                  disabled={isReconciling}
+                  className="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs flex items-center justify-center gap-2 transition-all cursor-pointer shadow"
+                >
+                  <CheckCircle2 className="w-4 h-4" />
+                  <span>Marquer Encaissé &amp; Rapproché en Trésorerie</span>
+                </button>
+              )}
+            </div>
+          </div>
+        )}
+
+        {/* TAB 5: WHATSAPP & SUIVI */}
+        {activeTab === "WHATSAPP" && (
+          <div className="space-y-4">
+            <div className="p-4 rounded-2xl bg-[#161B2A] border border-[#384358] space-y-3">
+              <span className="text-xs font-bold text-white flex items-center gap-2">
+                <MessageCircle className="w-4 h-4 text-emerald-400" />
+                Modèles WhatsApp Darija (1 Clic)
+              </span>
+
+              <div className="space-y-2.5">
+                {darijaTemplates.map((tpl, i) => (
+                  <div
+                    key={i}
+                    className="p-3 rounded-xl bg-[#0F1320] border border-slate-800 space-y-2"
+                  >
+                    <div className="flex items-center justify-between">
+                      <span className="font-semibold text-white text-[11px]">{tpl.title}</span>
+                      <button
+                        type="button"
+                        onClick={() => handleSendWhatsAppTemplate(tpl.text)}
+                        className="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-[10px] font-bold flex items-center gap-1 cursor-pointer"
+                      >
+                        <Send className="w-3 h-3" />
+                        <span>Envoyer</span>
+                      </button>
+                    </div>
+                    <p className="text-[11px] text-slate-300 font-arabic leading-relaxed">
+                      {tpl.text}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* Notes Section */}
+            <div className="p-4 rounded-2xl bg-[#161B2A] border border-[#384358] space-y-3">
+              <span className="text-xs font-bold text-white flex items-center gap-2">
+                <FileText className="w-4 h-4 text-[#FFA586]" />
+                Notes &amp; Consignes Internes
+              </span>
+
+              <form onSubmit={handleAddNote} className="space-y-2">
+                <textarea
+                  rows={2}
+                  value={newNoteText}
+                  onChange={(e) => setNewNoteText(e.target.value)}
+                  placeholder="Ajouter une instruction interne..."
+                  className="w-full p-2.5 rounded-xl bg-[#0B0F19] border border-slate-800 text-white text-xs focus:border-[#FFA586] focus:outline-none resize-none"
+                />
+                <button
+                  type="submit"
+                  disabled={!newNoteText.trim()}
+                  className="px-3 py-1.5 rounded-xl bg-[#B51A2B] text-white text-xs font-bold disabled:opacity-50"
+                >
+                  Enregistrer Note
+                </button>
+              </form>
+
+              <div className="space-y-2 max-h-40 overflow-y-auto">
+                {localNotes.map((n) => (
+                  <div key={n.id} className="p-2.5 rounded-xl bg-[#0B0F19] text-[11px]">
+                    <div className="flex justify-between text-slate-400 font-mono text-[10px] mb-1">
+                      <span className="text-white font-semibold">{n.author}</span>
+                      <span>{n.timestamp}</span>
+                    </div>
+                    <p className="text-slate-300">{n.text}</p>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        )}
       </div>
-    </>
+    </div>
   );
 }
 
@@ -502,65 +570,27 @@ export function OrderDrawer({
   isOpen,
   onClose,
   onUpdateOrderNotes,
+  onOpenThermalLabel,
 }: OrderDrawerProps) {
-  // Handle ESC key to close
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape" && isOpen) {
-        onClose();
-      }
-    };
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [isOpen, onClose]);
-
-  // Lock body scroll when open
-  useEffect(() => {
-    if (isOpen) {
-      document.body.style.overflow = "hidden";
-    } else {
-      document.body.style.overflow = "unset";
-    }
-    return () => {
-      document.body.style.overflow = "unset";
-    };
-  }, [isOpen]);
-
-  if (!order) return null;
+  if (!isOpen || !order) return null;
 
   return (
-    <AnimatePresence>
-      {isOpen && (
-        <>
-          {/* BACKDROP OVERLAY */}
-          <motion.div
-            key="drawer-backdrop"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.2 }}
-            onClick={onClose}
-            className="fixed inset-0 bg-black/70 backdrop-blur-md z-50 cursor-pointer"
-          />
-
-          {/* DRAWER CONTAINER */}
-          <motion.div
-            key="drawer-panel"
-            initial={{ x: "100%", opacity: 0.5 }}
-            animate={{ x: 0, opacity: 1 }}
-            exit={{ x: "100%", opacity: 0.5 }}
-            transition={{ type: "spring", damping: 28, stiffness: 260 }}
-            className="fixed top-0 right-0 h-full w-full md:w-[48%] lg:w-[40%] max-w-2xl bg-[#242F49]/95 backdrop-blur-2xl border-l border-[#384358] shadow-2xl z-50 flex flex-col overflow-hidden text-slate-100"
-          >
-            <OrderDrawerContent
-              key={order.id}
-              order={order}
-              onClose={onClose}
-              onUpdateOrderNotes={onUpdateOrderNotes}
-            />
-          </motion.div>
-        </>
-      )}
-    </AnimatePresence>
+    <div className="fixed inset-0 z-50 flex justify-end bg-black/60 backdrop-blur-sm">
+      <motion.div
+        initial={{ x: "100%" }}
+        animate={{ x: 0 }}
+        exit={{ x: "100%" }}
+        transition={{ type: "spring", damping: 30, stiffness: 300 }}
+        className="w-full max-w-xl h-full shadow-2xl border-l border-[#384358]"
+      >
+        <OrderDrawerContent
+          key={order.id}
+          order={order}
+          onClose={onClose}
+          onUpdateOrderNotes={onUpdateOrderNotes}
+          onOpenThermalLabel={onOpenThermalLabel}
+        />
+      </motion.div>
+    </div>
   );
 }

@@ -1,6 +1,7 @@
 "use client";
 
-import React, { useState, useMemo } from "react";
+import React, { useState, useMemo, useEffect, startTransition } from "react";
+import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   LayoutList,
@@ -9,20 +10,39 @@ import {
   RefreshCw,
   X,
   CheckCircle2,
-  Clock,
   Truck,
   DollarSign,
+  Scan,
+  Plus,
+  RotateCcw,
+  Users,
+  Coins,
+  Percent,
 } from "lucide-react";
 import { OrdersTable, MOCK_ORDERS } from "@/components/dashboard/OrdersTable";
 import { OrdersKanban } from "@/components/dashboard/OrdersKanban";
 import { OrderDrawer } from "@/components/dashboard/OrderDrawer";
+import { QrScannerModal } from "@/components/orders/QrScannerModal";
+import { ThermalLabelModal } from "@/components/orders/ThermalLabelModal";
+import { NewOrderModal } from "@/components/orders/NewOrderModal";
+import { QuarantineAuditModal } from "@/components/orders/QuarantineAuditModal";
 import type { Order, MoroccanOrderStatus } from "@/types/orders";
+import { getOrdersListAction, getOrdersKpiSummaryAction } from "@/actions/orders";
 
 export default function UnifiedOrderHubPage() {
   const [orders, setOrders] = useState<Order[]>(MOCK_ORDERS);
   const [viewMode, setViewMode] = useState<"TABLE" | "KANBAN">("TABLE");
   const [selectedOrder, setSelectedOrder] = useState<Order | null>(null);
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
+  const [selectedBrand, setSelectedBrand] = useState("ALL");
+
+  // Modals state
+  const [isScannerOpen, setIsScannerOpen] = useState(false);
+  const [isThermalLabelOpen, setIsThermalLabelOpen] = useState(false);
+  const [thermalOrder, setThermalOrder] = useState<Order | null>(null);
+  const [isNewOrderOpen, setIsNewOrderOpen] = useState(false);
+  const [isQuarantineOpen, setIsQuarantineOpen] = useState(false);
+  const [pendingQuarantineCount, setPendingQuarantineCount] = useState(1);
 
   // Live Sync Banner State
   const [showLiveBanner, setShowLiveBanner] = useState(true);
@@ -38,6 +58,110 @@ export default function UnifiedOrderHubPage() {
     setTimeout(() => setToastMessage(null), 4000);
   };
 
+  // Load live DB orders & KPIs
+  const refreshLiveOrders = async () => {
+    try {
+      const [ordersRes, kpiRes] = await Promise.all([
+        getOrdersListAction({ limit: 50 }),
+        getOrdersKpiSummaryAction(),
+      ]);
+
+      if (kpiRes.success && kpiRes.data) {
+        setPendingQuarantineCount(kpiRes.data.pendingQuarantineCount || 1);
+      }
+
+      if (ordersRes.success && ordersRes.data && ordersRes.data.length > 0) {
+        // Map database orders to table structure while preserving UI mock compatibility
+        const mappedOrders: Order[] = ordersRes.data.map((dbOrder) => ({
+          id: dbOrder.orderNumber,
+          customerName: dbOrder.customer.fullName || "Client Particulier",
+          phone: dbOrder.customer.phone,
+          city: dbOrder.customer.city,
+          addressDetails: dbOrder.customer.address,
+          price: dbOrder.codAmountMAD,
+          date: new Date(dbOrder.createdAt).toLocaleDateString("fr-FR", {
+            day: "2-digit",
+            month: "short",
+            year: "numeric",
+            hour: "2-digit",
+            minute: "2-digit",
+          }),
+          status: dbOrder.status as MoroccanOrderStatus,
+          carrier: dbOrder.carrier.replace("_", " "),
+          trackingNumber: dbOrder.trackingCode,
+          brand: dbOrder.brand,
+          qrToken: dbOrder.qrToken,
+          livreurName: dbOrder.driverName || undefined,
+          livreurPhone: dbOrder.driverPhone || undefined,
+          paymentStatus:
+            dbOrder.paymentStatus === "ENCAISSE"
+              ? "Encaissé"
+              : dbOrder.paymentStatus === "EN_COURS_VERSEMENT"
+              ? "En cours de versement"
+              : "Impayé",
+          eta: "18 Nov",
+          customerRiskScore: dbOrder.customer.riskScore,
+          returnRate:
+            dbOrder.customer.totalOrders > 0
+              ? (dbOrder.customer.returnedCount / dbOrder.customer.totalOrders) * 100
+              : 0,
+          risk: {
+            level:
+              dbOrder.customer.riskTier === "VIP" || dbOrder.customer.riskTier === "LOW"
+                ? "TRUSTED"
+                : dbOrder.customer.riskTier === "HIGH" || dbOrder.customer.riskTier === "BLACKLISTED"
+                ? "HIGH_RISK"
+                : "MODERATE",
+            scorePercent: dbOrder.customer.riskScore,
+            badgeText: `${dbOrder.customer.riskTier} (${dbOrder.customer.riskScore}% Risque)`,
+            previousOrdersCount: dbOrder.customer.totalOrders,
+            successfulDeliveriesCount: dbOrder.customer.deliveredCount,
+            returnsCount: dbOrder.customer.returnedCount,
+          },
+          financials: {
+            codAmount: dbOrder.codAmountMAD,
+            shippingFee: dbOrder.shippingFeeMAD,
+            cogs: dbOrder.items.reduce((s, it) => s + it.qty * it.unitCogsMAD, 0),
+            netProfit: dbOrder.netProfitMAD,
+            packagingFee: dbOrder.packagingCostMAD,
+          },
+          timeline: [
+            {
+              id: `tl-create`,
+              title: "Commande enregistrée",
+              description: `Enregistrée sur la marque ${dbOrder.brand}`,
+              timestamp: new Date(dbOrder.createdAt).toLocaleTimeString("fr-FR", {
+                hour: "2-digit",
+                minute: "2-digit",
+              }),
+              status: "completed",
+            },
+          ],
+          notes: [],
+          items: dbOrder.items.map((it) => ({
+            id: it.id,
+            name: it.productName,
+            sku: it.sku,
+            quantity: it.qty,
+            unitPriceMad: it.unitPriceMAD,
+            totalPriceMad: it.qty * it.unitPriceMAD,
+          })),
+        }));
+
+        // Merge with existing MOCK_ORDERS so prototype stays rich and responsive
+        setOrders([...mappedOrders, ...MOCK_ORDERS]);
+      }
+    } catch (err) {
+      console.warn("Could not fetch live DB orders, continuing with offline catalog:", err);
+    }
+  };
+
+  useEffect(() => {
+    startTransition(() => {
+      void refreshLiveOrders();
+    });
+  }, []);
+
   // Compute Duplicate Phone Map for Smart Merge Alert
   const duplicatePhoneMap = useMemo(() => {
     const map: Record<string, string[]> = {};
@@ -51,7 +175,7 @@ export default function UnifiedOrderHubPage() {
     return map;
   }, [orders]);
 
-  // Handle Order Status Update (Inline from Table or Drag-and-Drop from Kanban)
+  // Handle Order Status Update
   const handleUpdateStatus = (orderId: string, newStatus: MoroccanOrderStatus) => {
     setOrders((prev) =>
       prev.map((o) => {
@@ -150,7 +274,6 @@ export default function UnifiedOrderHubPage() {
       },
     ];
 
-    // Update state: update primary and delete duplicate
     setOrders((prev) =>
       prev
         .filter((o) => o.id !== duplicateId)
@@ -180,23 +303,48 @@ export default function UnifiedOrderHubPage() {
     setIsDrawerOpen(true);
   };
 
-  // KPI Calculations
+  const handleOpenThermal = (order: Order) => {
+    setThermalOrder(order);
+    setIsThermalLabelOpen(true);
+  };
+
+  // 6 KPI Calculations
   const kpis = useMemo(() => {
     const totalCount = orders.length;
-    const toConfirmCount = orders.filter(
-      (o) => o.status === "En Cours" || o.status === "Reporté" || o.status === "Injoignable"
+    const confirmedCount = orders.filter(
+      (o) => o.status === "Confirmé" || o.status === "Ramassé" || o.status === "Livré" || o.status === "Payé"
     ).length;
-    const inTransitCount = orders.filter((o) => o.status === "Ramassé").length;
     const deliveredCount = orders.filter(
       (o) => o.status === "Livré" || o.status === "Payé"
     ).length;
-    const totalVolumeMad = orders.reduce((sum, o) => sum + o.price, 0);
+    const returnedCount = orders.filter(
+      (o) => o.status === "Retourné" || o.status === "Refusé" || o.status === "Annulé"
+    ).length;
 
-    return { totalCount, toConfirmCount, inTransitCount, deliveredCount, totalVolumeMad };
+    const confirmationRate = totalCount > 0 ? Math.round((confirmedCount / totalCount) * 100) : 0;
+    const deliveryRate = totalCount > 0 ? Math.round((deliveredCount / totalCount) * 100) : 0;
+    const returnRate = totalCount > 0 ? Math.round((returnedCount / totalCount) * 100) : 0;
+
+    const codInTransit = orders
+      .filter((o) => o.status === "En Cours" || o.status === "Ramassé" || o.status === "Reporté")
+      .reduce((sum, o) => sum + o.price, 0);
+
+    const netProfitDelivered = orders
+      .filter((o) => o.status === "Livré" || o.status === "Payé")
+      .reduce((sum, o) => sum + (o.financials?.netProfit || o.price * 0.45), 0);
+
+    return {
+      totalCount,
+      confirmationRate,
+      deliveryRate,
+      returnRate,
+      codInTransit,
+      netProfitDelivered,
+    };
   }, [orders]);
 
   return (
-    <div className="min-h-screen bg-[#1B1E2F] p-4 lg:p-8 text-white space-y-6">
+    <div className="min-h-screen bg-[#07090E] p-4 lg:p-8 text-white space-y-6">
       {/* Toast Notification */}
       <AnimatePresence>
         {toastMessage && (
@@ -214,7 +362,7 @@ export default function UnifiedOrderHubPage() {
 
       <div className="mx-auto max-w-7xl space-y-6">
         {/* ==================================================================== */}
-        {/* LIVE SYNC SLIDING BANNER (Framer Motion)                              */}
+        {/* LIVE SYNC SLIDING BANNER                                             */}
         {/* ==================================================================== */}
         <AnimatePresence>
           {showLiveBanner && (
@@ -223,17 +371,17 @@ export default function UnifiedOrderHubPage() {
               animate={{ y: 0, opacity: 1 }}
               exit={{ y: -25, opacity: 0 }}
               transition={{ duration: 0.35, ease: "easeOut" }}
-              className="flex items-center justify-between gap-4 rounded-3xl border border-emerald-500/30 bg-gradient-to-r from-emerald-500/15 via-[#242F49]/80 to-[#1B1E2F] p-3.5 px-5 shadow-xl backdrop-blur-xl"
+              className="flex items-center justify-between gap-4 rounded-3xl border border-emerald-500/30 bg-gradient-to-r from-emerald-500/15 via-[#161B2A]/90 to-[#07090E] p-3.5 px-5 shadow-xl backdrop-blur-xl"
             >
               <div className="flex items-center gap-3 text-xs">
                 <span className="flex h-3 w-3 items-center justify-center">
                   <span className="h-2 w-2 rounded-full bg-emerald-400 animate-ping" />
                 </span>
                 <span className="font-semibold text-emerald-300">
-                  3 Nouvelles commandes reçues à l&apos;instant
+                  Synchronisation WMS &amp; WhatsApp Cloud active
                 </span>
                 <span className="hidden sm:inline text-slate-400 font-mono text-[11px]">
-                  • Synchronisation active avec le flux WhatsApp & E-Commerce
+                  • Scan-to-Pack, Barrière COD 5 étapes et calculs de marges automatiques
                 </span>
               </div>
 
@@ -241,12 +389,13 @@ export default function UnifiedOrderHubPage() {
                 <button
                   type="button"
                   onClick={() => {
-                    showToast("Flux de commandes actualisé");
+                    refreshLiveOrders();
+                    showToast("Flux de commandes actualisé depuis la base PostgreSQL");
                   }}
-                  className="flex items-center gap-1.5 rounded-xl border border-emerald-500/40 bg-emerald-500/20 px-3 py-1 text-[11px] font-mono font-bold text-emerald-200 hover:bg-emerald-500/30 transition-colors"
+                  className="flex items-center gap-1.5 rounded-xl border border-emerald-500/40 bg-emerald-500/20 px-3 py-1 text-[11px] font-mono font-bold text-emerald-200 hover:bg-emerald-500/30 transition-colors cursor-pointer"
                 >
                   <RefreshCw className="h-3 w-3" />
-                  <span>Rafraîchir</span>
+                  <span>Actualiser</span>
                 </button>
 
                 <button
@@ -262,113 +411,183 @@ export default function UnifiedOrderHubPage() {
         </AnimatePresence>
 
         {/* ==================================================================== */}
-        {/* HEADER SECTION (Title, View Toggle & Actions)                        */}
+        {/* HEADER SECTION (Title, Primary Buttons & View Toggle)                */}
         {/* ==================================================================== */}
-        <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-          <div>
-            <div className="flex items-center gap-3">
-              <div className="flex h-12 w-12 items-center justify-center rounded-2xl border border-[#FFA586]/20 bg-[#FFA586]/10 text-[#FFA586]">
-                <ShoppingBag className="h-6 w-6" />
-              </div>
-              <div>
-                <h1 className="text-2xl font-bold tracking-tight text-white lg:text-3xl">
-                  Unified Order Hub
-                </h1>
-                <p className="text-xs text-slate-400">
-                  Pilotage centralisé COD Maroc • Table TanStack & Kanban DND-Kit
-                </p>
-              </div>
+        <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-center">
+          <div className="flex items-center gap-3">
+            <div className="flex h-12 w-12 items-center justify-center rounded-2xl border border-[#FFA586]/20 bg-[#FFA586]/10 text-[#FFA586] shadow-lg">
+              <ShoppingBag className="h-6 w-6" />
+            </div>
+            <div>
+              <h1 className="text-2xl font-bold tracking-tight text-white lg:text-3xl flex items-center gap-2">
+                <span>Unified Order Hub</span>
+                <span className="text-xs font-mono px-2.5 py-0.5 rounded-full bg-[#FFA586]/15 border border-[#FFA586]/30 text-[#FFA586]">
+                  v4.0 Central Nervous System
+                </span>
+              </h1>
+              <p className="text-xs text-slate-400">
+                Logistique COD Multi-Marques • Scan-to-Pack • WMS &amp; Barrière Financière CGNC
+              </p>
             </div>
           </div>
 
-          {/* View Toggle: Table vs Kanban */}
-          <div className="flex items-center gap-2 rounded-2xl border border-[#384358] bg-[#242F49]/80 p-1.5 shadow-xl backdrop-blur-xl">
+          {/* Action Toolbar & View Toggle */}
+          <div className="flex flex-wrap items-center gap-2.5">
+            {/* Primary Action 1: New Order */}
             <button
               type="button"
-              onClick={() => setViewMode("TABLE")}
-              className={`flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-semibold transition-all ${
-                viewMode === "TABLE"
-                  ? "bg-[#FFA586] text-[#1B1E2F] shadow-lg shadow-[#FFA586]/20"
-                  : "text-slate-400 hover:bg-white/5 hover:text-white"
-              }`}
+              onClick={() => setIsNewOrderOpen(true)}
+              className="flex items-center gap-1.5 px-4 py-2 rounded-2xl bg-gradient-to-r from-[#B51A2B] via-[#E24E42] to-[#FFA586] text-white text-xs font-bold shadow-lg shadow-[#FFA586]/20 hover:brightness-110 transition-all cursor-pointer"
             >
-              <LayoutList className="h-4 w-4" />
-              <span>Vue Tableau</span>
+              <Plus className="h-4 w-4" />
+              <span>+ Nouvelle Commande</span>
             </button>
 
+            {/* Primary Action 2: Scan QR */}
             <button
               type="button"
-              onClick={() => setViewMode("KANBAN")}
-              className={`flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-semibold transition-all ${
-                viewMode === "KANBAN"
-                  ? "bg-[#FFA586] text-[#1B1E2F] shadow-lg shadow-[#FFA586]/20"
-                  : "text-slate-400 hover:bg-white/5 hover:text-white"
-              }`}
+              onClick={() => setIsScannerOpen(true)}
+              className="flex items-center gap-1.5 px-3.5 py-2 rounded-2xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-white transition-all cursor-pointer"
             >
-              <Columns3 className="h-4 w-4" />
-              <span>Vue Kanban</span>
+              <Scan className="h-4 w-4 text-[#FFA586]" />
+              <span>Scanner QR</span>
             </button>
+
+            {/* Primary Action 3: Quarantine Audits */}
+            <button
+              type="button"
+              onClick={() => setIsQuarantineOpen(true)}
+              className="flex items-center gap-1.5 px-3.5 py-2 rounded-2xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/30 text-xs font-bold text-rose-300 transition-all cursor-pointer"
+            >
+              <RotateCcw className="h-4 w-4 text-rose-400" />
+              <span>Quarantaine Retours</span>
+              {pendingQuarantineCount > 0 && (
+                <span className="h-4 w-4 rounded-full bg-rose-500 text-white text-[10px] flex items-center justify-center font-mono">
+                  {pendingQuarantineCount}
+                </span>
+              )}
+            </button>
+
+            {/* Primary Action 4: Customers CRM Directory Link */}
+            <Link
+              href="/customers"
+              className="flex items-center gap-1.5 px-3.5 py-2 rounded-2xl bg-slate-800/80 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-slate-300 hover:text-white transition-all"
+            >
+              <Users className="h-4 w-4 text-cyan-400" />
+              <span>Annuaire Clients</span>
+            </Link>
+
+            {/* View Toggle */}
+            <div className="flex items-center gap-1 rounded-2xl border border-[#384358] bg-[#161B2A]/90 p-1 shadow-xl">
+              <button
+                type="button"
+                onClick={() => setViewMode("TABLE")}
+                className={`flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-semibold transition-all ${
+                  viewMode === "TABLE"
+                    ? "bg-[#FFA586] text-[#07090E] font-bold shadow"
+                    : "text-slate-400 hover:text-white"
+                }`}
+              >
+                <LayoutList className="h-3.5 w-3.5" />
+                <span className="hidden sm:inline">Table</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setViewMode("KANBAN")}
+                className={`flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-semibold transition-all ${
+                  viewMode === "KANBAN"
+                    ? "bg-[#FFA586] text-[#07090E] font-bold shadow"
+                    : "text-slate-400 hover:text-white"
+                }`}
+              >
+                <Columns3 className="h-3.5 w-3.5" />
+                <span className="hidden sm:inline">Kanban</span>
+              </button>
+            </div>
           </div>
         </div>
 
         {/* ==================================================================== */}
-        {/* KPI SUMMARY CARDS                                                    */}
+        {/* 6 TOP KPI & LIVE TELEMETRY CARDS (dir="ltr" + tabular-nums)          */}
         {/* ==================================================================== */}
-        <div className="grid grid-cols-2 gap-4 sm:grid-cols-5">
-          <div className="rounded-3xl border border-[#384358] bg-[#242F49]/80 p-4 backdrop-blur-xl">
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6" dir="ltr">
+          {/* Card 1: Total Orders */}
+          <div className="rounded-3xl border border-[#384358] bg-[#161B2A]/90 p-4 backdrop-blur-xl">
             <div className="flex items-center justify-between text-xs text-slate-400">
               <span>Total Commandes</span>
               <ShoppingBag className="h-4 w-4 text-slate-500" />
             </div>
-            <div className="mt-2 text-2xl font-bold font-mono text-white">
+            <div className="mt-2 text-2xl font-bold font-mono text-white tabular-nums">
               {kpis.totalCount}
             </div>
-            <div className="mt-0.5 text-[11px] text-slate-500">Flux actif Maroc</div>
+            <div className="mt-0.5 text-[10px] text-slate-500 font-mono">Période active</div>
           </div>
 
-          <div className="rounded-3xl border border-[#384358] bg-[#242F49]/80 p-4 backdrop-blur-xl">
+          {/* Card 2: Confirmation Rate */}
+          <div className="rounded-3xl border border-[#384358] bg-[#161B2A]/90 p-4 backdrop-blur-xl">
             <div className="flex items-center justify-between text-xs text-slate-400">
-              <span>À Confirmer</span>
-              <Clock className="h-4 w-4 text-amber-400" />
+              <span>Taux Confirmation</span>
+              <Percent className="h-4 w-4 text-amber-400" />
             </div>
-            <div className="mt-2 text-2xl font-bold font-mono text-amber-400">
-              {kpis.toConfirmCount}
+            <div className="mt-2 text-2xl font-bold font-mono text-amber-400 tabular-nums">
+              {kpis.confirmationRate}%
             </div>
-            <div className="mt-0.5 text-[11px] text-amber-500/80">En attente appel/validation</div>
+            <div className="mt-0.5 text-[10px] text-amber-500/80 font-mono">Validation vocale</div>
           </div>
 
-          <div className="rounded-3xl border border-[#384358] bg-[#242F49]/80 p-4 backdrop-blur-xl">
+          {/* Card 3: Delivery Rate */}
+          <div className="rounded-3xl border border-[#384358] bg-[#161B2A]/90 p-4 backdrop-blur-xl">
             <div className="flex items-center justify-between text-xs text-slate-400">
-              <span>En Livraison</span>
-              <Truck className="h-4 w-4 text-sky-400" />
+              <span>Taux de Livraison</span>
+              <Truck className="h-4 w-4 text-emerald-400" />
             </div>
-            <div className="mt-2 text-2xl font-bold font-mono text-sky-400">
-              {kpis.inTransitCount}
+            <div className="mt-2 text-2xl font-bold font-mono text-emerald-400 tabular-nums">
+              {kpis.deliveryRate}%
             </div>
-            <div className="mt-0.5 text-[11px] text-sky-500/80">Remis aux transporteurs</div>
+            <div className="mt-0.5 text-[10px] text-emerald-500/80 font-mono">Taux de réussite</div>
           </div>
 
-          <div className="rounded-3xl border border-[#384358] bg-[#242F49]/80 p-4 backdrop-blur-xl">
+          {/* Card 4: Return Rate */}
+          <div className="rounded-3xl border border-[#384358] bg-[#161B2A]/90 p-4 backdrop-blur-xl">
             <div className="flex items-center justify-between text-xs text-slate-400">
-              <span>Livrées / Payées</span>
-              <CheckCircle2 className="h-4 w-4 text-emerald-400" />
+              <span>Taux de Retour</span>
+              <RotateCcw className="h-4 w-4 text-rose-400" />
             </div>
-            <div className="mt-2 text-2xl font-bold font-mono text-emerald-400">
-              {kpis.deliveredCount}
+            <div
+              className={`mt-2 text-2xl font-bold font-mono tabular-nums ${
+                kpis.returnRate > 25 ? "text-rose-400 animate-pulse" : "text-slate-300"
+              }`}
+            >
+              {kpis.returnRate}%
             </div>
-            <div className="mt-0.5 text-[11px] text-emerald-500/80">Encaissements validés</div>
+            <div className="mt-0.5 text-[10px] text-slate-500 font-mono">
+              {kpis.returnRate > 25 ? "Alerte seuil > 25%" : "Sous contrôle"}
+            </div>
           </div>
 
-          <div className="col-span-2 sm:col-span-1 rounded-3xl border border-[#384358] bg-[#242F49]/80 p-4 backdrop-blur-xl">
+          {/* Card 5: COD in Transit */}
+          <div className="rounded-3xl border border-[#384358] bg-[#161B2A]/90 p-4 backdrop-blur-xl">
             <div className="flex items-center justify-between text-xs text-slate-400">
-              <span>Volume COD Total</span>
-              <DollarSign className="h-4 w-4 text-[#FFA586]" />
+              <span>COD en Transit</span>
+              <DollarSign className="h-4 w-4 text-sky-400" />
             </div>
-            <div className="mt-2 text-2xl font-bold font-mono text-[#FFA586] tabular-nums">
-              {kpis.totalVolumeMad.toLocaleString("fr-FR")}{" "}
-              <span className="text-xs font-normal">MAD</span>
+            <div className="mt-2 text-xl font-bold font-mono text-sky-400 tabular-nums truncate">
+              {kpis.codInTransit.toLocaleString("fr-FR")} <span className="text-xs">MAD</span>
             </div>
-            <div className="mt-0.5 text-[11px] text-slate-500">Chiffre d&apos;affaires brut</div>
+            <div className="mt-0.5 text-[10px] text-sky-500/80 font-mono">Étapes 1 à 4</div>
+          </div>
+
+          {/* Card 6: Real Net Profit */}
+          <div className="rounded-3xl border border-[#384358] bg-[#161B2A]/90 p-4 backdrop-blur-xl">
+            <div className="flex items-center justify-between text-xs text-slate-400">
+              <span>Bénéfice Net Réel</span>
+              <Coins className="h-4 w-4 text-[#FFA586]" />
+            </div>
+            <div className="mt-2 text-xl font-bold font-mono text-[#FFA586] tabular-nums truncate">
+              +{kpis.netProfitDelivered.toLocaleString("fr-FR")} <span className="text-xs">MAD</span>
+            </div>
+            <div className="mt-0.5 text-[10px] text-slate-500 font-mono">Commandes livrées</div>
           </div>
         </div>
 
@@ -386,10 +605,13 @@ export default function UnifiedOrderHubPage() {
             >
               <OrdersTable
                 orders={orders}
+                selectedBrand={selectedBrand}
+                onSelectBrand={setSelectedBrand}
                 onSelectOrder={handleSelectOrder}
                 onUpdateStatus={handleUpdateStatus}
                 onUpdateLivreur={handleUpdateLivreur}
                 onMergeOrders={handleMergeOrders}
+                onPrintThermalLabel={handleOpenThermal}
                 duplicatePhoneMap={duplicatePhoneMap}
               />
             </motion.div>
@@ -414,7 +636,7 @@ export default function UnifiedOrderHubPage() {
       </div>
 
       {/* ==================================================================== */}
-      {/* ORDER 360 DETAILS DRAWER                                             */}
+      {/* 360° ORDER DETAILS DRAWER (5 TABS)                                   */}
       {/* ==================================================================== */}
       <OrderDrawer
         order={selectedOrder}
@@ -427,6 +649,91 @@ export default function UnifiedOrderHubPage() {
           setOrders((prev) =>
             prev.map((o) => (o.id === orderId ? { ...o, notes: updatedNotes } : o))
           );
+        }}
+        onOpenThermalLabel={handleOpenThermal}
+      />
+
+      {/* ==================================================================== */}
+      {/* LIVE QR SCANNER MODAL (USB + Webcam Dual Mode)                        */}
+      {/* ==================================================================== */}
+      <QrScannerModal
+        isOpen={isScannerOpen}
+        onClose={() => setIsScannerOpen(false)}
+        onScanSuccess={() => {
+          refreshLiveOrders();
+          showToast("Scan traité avec succès");
+        }}
+      />
+
+      {/* ==================================================================== */}
+      {/* THERMAL LABEL 100x150MM PRINT MODAL                                  */}
+      {/* ==================================================================== */}
+      <ThermalLabelModal
+        isOpen={isThermalLabelOpen}
+        onClose={() => {
+          setIsThermalLabelOpen(false);
+          setThermalOrder(null);
+        }}
+        order={
+          thermalOrder
+            ? {
+                orderNumber: thermalOrder.id,
+                trackingCode: thermalOrder.trackingNumber || thermalOrder.id,
+                qrToken: (thermalOrder as unknown as { qrToken?: string }).qrToken || thermalOrder.id.replace("#", ""),
+                brand: thermalOrder.brand || "MLAHFNA",
+                carrier: thermalOrder.carrier,
+                codAmountMAD: thermalOrder.price,
+                createdAt: thermalOrder.date,
+                customer: {
+                  fullName: thermalOrder.customerName,
+                  phone: thermalOrder.phone,
+                  city: thermalOrder.city,
+                  address: thermalOrder.addressDetails || `${thermalOrder.city}, Maroc`,
+                },
+                items: thermalOrder.items?.map((it) => ({
+                  productName: it.name,
+                  qty: it.quantity,
+                  sku: it.sku,
+                })),
+              }
+            : null
+        }
+      />
+
+      {/* ==================================================================== */}
+      {/* NEW ORDER MODAL                                                      */}
+      {/* ==================================================================== */}
+      <NewOrderModal
+        isOpen={isNewOrderOpen}
+        onClose={() => setIsNewOrderOpen(false)}
+        onOrderCreated={() => {
+          refreshLiveOrders();
+          showToast("Nouvelle commande créée avec succès");
+        }}
+      />
+
+      {/* ==================================================================== */}
+      {/* QUARANTINE RETURNS AUDIT MODAL                                       */}
+      {/* ==================================================================== */}
+      <QuarantineAuditModal
+        isOpen={isQuarantineOpen}
+        onClose={() => setIsQuarantineOpen(false)}
+        pendingAudits={[
+          {
+            id: "audit-01",
+            orderId: "#11263497",
+            orderNumber: "#11263497",
+            sku: "MLH-MSS-70",
+            qty: 1,
+            condition: "PENDING",
+            customerName: "Driss Al-Ghaouti",
+            city: "Agadir",
+            notes: "Refus à la livraison / Injoignable - Reçu au hub Agadir",
+          },
+        ]}
+        onAuditResolved={() => {
+          refreshLiveOrders();
+          showToast("Audit de quarantaine enregistré");
         }}
       />
     </div>

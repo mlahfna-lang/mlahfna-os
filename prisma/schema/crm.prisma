@@ -1,0 +1,133 @@
+// ============================================================================
+// DOMAIN: CUSTOMERS & CRM (prisma/schema/crm.prisma)
+// Customer Directory, Cross-Brand AI Risk Profiling, BNPL Installments
+// ============================================================================
+
+enum CustomerType {
+  RETAIL
+  WHOLESALE_MERCHANT
+  FACTORY
+}
+
+enum CustomerRiskTier {
+  VIP
+  LOW
+  MEDIUM
+  HIGH
+  BLACKLISTED
+}
+
+enum B2bCustomerTier {
+  BRONZE
+  SILVER
+  GOLD
+  VIP_ROYAL
+}
+
+enum InstallmentStatus {
+  ON_TIME
+  LATE
+  DEFAULTED
+  SETTLED
+}
+
+enum InstallmentPaymentStatus {
+  PENDING
+  PAID
+  OVERDUE
+}
+
+model Customer {
+  id                  String           @id @default(cuid())
+  customerCode        String?          @unique
+  fullName            String           @default("")
+  companyName         String?
+  contactName         String?
+  phone               String
+  secondaryPhone      String?
+  city                String
+  address             String           @default("")
+  gpsLat              Float?
+  gpsLng              Float?
+  locationNotes       String?
+  customerType        CustomerType     @default(RETAIL)
+  riskScore           Int              @default(0) // 0 to 100
+  riskTier            CustomerRiskTier @default(LOW)
+  totalOrders         Int              @default(0)
+  deliveredCount      Int              @default(0)
+  returnedCount       Int              @default(0)
+  totalSpentMAD       Decimal          @default(0) @db.Decimal(12, 2)
+  unpaidLcnBalanceMAD Decimal          @default(0) @db.Decimal(12, 2)
+  iceNumber           String?          // 15-digit Moroccan ICE
+  ice                 String?          // Legacy alias
+  email               String?
+  creditLimit         Float            @default(100000.0)
+  currentDebt         Float            @default(0.0)
+  tier                B2bCustomerTier  @default(SILVER)
+  cgncAccountCode     String           @default("3421") // Compte Client CGNC
+  isActive            Boolean          @default(true)
+  companyId           String?
+  createdAt           DateTime         @default(now())
+  updatedAt           DateTime         @updatedAt
+
+  company          Company?          @relation(fields: [companyId], references: [id], onDelete: SetNull)
+  orders           Order[]
+  installmentPlans InstallmentPlan[]
+
+  @@index([customerCode])
+  @@index([phone])
+  @@index([iceNumber])
+  @@index([city])
+  @@index([riskTier])
+  @@index([companyId])
+}
+
+model InstallmentPlan {
+  id                 String            @id @default(cuid())
+  planCode           String            @unique
+  customerId         String
+  orderId            String?
+  totalAmountMad     Float
+  paidAmountMad      Float             @default(0)
+  remainingAmountMad Float
+  monthsCount        Int               @default(3)
+  monthlyPaymentMad  Float
+  status             InstallmentStatus @default(ON_TIME)
+  nextDueDate        DateTime
+  notes              String?
+  createdAt          DateTime          @default(now())
+  updatedAt          DateTime          @updatedAt
+
+  customer Customer             @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  payments InstallmentPayment[]
+
+  @@index([planCode])
+  @@index([customerId])
+  @@index([status])
+  @@index([nextDueDate])
+  @@index([createdAt])
+}
+
+model InstallmentPayment {
+  id                 String                   @id @default(cuid())
+  paymentCode        String                   @unique
+  planId             String
+  installmentNumber  Int
+  dueAmountMad       Float
+  paidAmountMad      Float                    @default(0)
+  dueDate            DateTime
+  paidAt             DateTime?
+  status             InstallmentPaymentStatus @default(PENDING)
+  paymentMethod      String?
+  referenceDoc       String?
+  journalEntryNumber String?
+  createdAt          DateTime                 @default(now())
+  updatedAt          DateTime                 @updatedAt
+
+  plan InstallmentPlan @relation(fields: [planId], references: [id], onDelete: Cascade)
+
+  @@index([paymentCode])
+  @@index([planId])
+  @@index([status])
+  @@index([dueDate])
+}

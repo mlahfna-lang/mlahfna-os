@@ -1,0 +1,28 @@
+// ============================================================================
+// DOMAIN: ACCOUNTING & COD 5-STAGE CASH BARRIER (prisma/schema/accounting.prisma)
+// CGNC Moroccan Plan Comptable, Cash Barrier Audit Trail, Tax Invoicing
+// ============================================================================
+
+enum CashBarrierStage {
+  STAGE_1_CLIENT_PAID
+  STAGE_2_LIVREUR_HELD
+  STAGE_3_CARRIER_AGENCY
+  STAGE_4_CIH_BANK_TRANSFER
+  STAGE_5_TREASURY_SETTLED
+}
+
+model CodCashBarrierLog {
+  id           String           @id @default(cuid())
+  orderId      String
+  stage        CashBarrierStage
+  amountMAD    Decimal          @db.Decimal(10, 2)
+  referenceRef String?
+  verifiedAt   DateTime         @default(now())
+  createdAt    DateTime         @default(now())
+
+  order        Order            @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  @@index([orderId])
+  @@index([stage])
+  @@index([verifiedAt])
+}

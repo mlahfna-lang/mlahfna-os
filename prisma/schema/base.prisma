@@ -1,0 +1,12 @@
+// ============================================================================
+// BASE PRISMA CONFIGURATION (MLAHFNA HOLDING OS v4.0)
+// ============================================================================
+
+generator client {
+  provider = "prisma-client"
+  output   = "../../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}

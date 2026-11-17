@@ -1,0 +1,141 @@
+// ============================================================================
+// DOMAIN: ORDERS MANAGEMENT & FULFILLMENT (prisma/schema/orders.prisma)
+// COD Lifecycle, Scan-to-Pack, Thermal QR Tracking, Carrier Routing
+// ============================================================================
+
+enum BrandEnum {
+  MLAHFNA
+  MUQAM
+  LE_REEM
+  SABR
+  ARZI
+  DOU
+  CERVID
+}
+
+enum OrderStatus {
+  A_CONFIRMER
+  CONFIRME
+  EMBALLE
+  EN_COURS
+  REPORTE
+  LIVRE
+  RETOURNE
+  ANNULE
+}
+
+enum OrderPaymentStatus {
+  NON_PAYE
+  EN_COURS_VERSEMENT
+  ENCAISSE
+  REMBOURSE
+}
+
+enum CarrierEnum {
+  OZON_EXPRESS
+  AMANA
+  SPEEDAF
+  ONCF_EXPRESS
+  MLAHFNA_FLEET
+}
+
+enum ItemReservationState {
+  NONE
+  RESERVED
+  DEDUCTED
+  QUARANTINED
+  RESTOCKED
+}
+
+enum QrScanStage {
+  PACK_VERIFY
+  DRIVER_HANDOVER
+  DELIVERY_CONFIRM
+  RETURN_INTAKE
+}
+
+model Order {
+  id                   String              @id @default(cuid())
+  orderNumber          String              @unique // CMD-YYYYMMDD-XXXX
+  qrToken              String              @unique @default(uuid()) // Public /track/[qrToken]
+  trackingCode         String              @unique // MLH-XXXXXX
+  brand                BrandEnum           @default(MLAHFNA)
+  customerId           String
+  stockLocationId      String
+  status               OrderStatus         @default(A_CONFIRMER)
+  paymentStatus        OrderPaymentStatus  @default(NON_PAYE)
+  codAmountMAD         Decimal             @db.Decimal(10, 2)
+  shippingFeeMAD       Decimal             @default(0) @db.Decimal(10, 2)
+  carrierCommissionMAD Decimal             @default(0) @db.Decimal(10, 2)
+  packagingCostMAD     Decimal             @default(0) @db.Decimal(10, 2)
+  closerCommissionMAD  Decimal             @default(0) @db.Decimal(10, 2)
+  netProfitMAD         Decimal             @default(0) @db.Decimal(10, 2)
+  carrier              CarrierEnum         @default(MLAHFNA_FLEET)
+  carrierTrackingRef   String?
+  driverName           String?
+  driverPhone          String?
+  packingClipId        String?             // AI-CCTV verification footage link
+  confirmedById        String?
+  suiviAgentId         String?
+  etaDate              DateTime?
+  packedAt             DateTime?
+  shippedAt            DateTime?
+  deliveredAt          DateTime?
+  createdAt            DateTime            @default(now())
+  updatedAt            DateTime            @updatedAt
+
+  customer             Customer            @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  stockLocation        StockLocation       @relation(fields: [stockLocationId], references: [id])
+  items                OrderItem[]
+  scanEvents           QrScanEvent[]
+  cashBarrierLogs      CodCashBarrierLog[]
+  quarantineAudits     QuarantineAudit[]
+  stockMovements       StockMovement[]
+
+  @@index([orderNumber])
+  @@index([qrToken])
+  @@index([trackingCode])
+  @@index([customerId])
+  @@index([stockLocationId])
+  @@index([status])
+  @@index([paymentStatus])
+  @@index([brand])
+  @@index([carrier])
+  @@index([createdAt])
+}
+
+model OrderItem {
+  id               String               @id @default(cuid())
+  orderId          String
+  variantId        String?
+  sku              String
+  productName      String
+  qty              Int
+  unitPriceMAD     Decimal              @db.Decimal(10, 2)
+  unitCogsMAD      Decimal              @db.Decimal(10, 2)
+  reservationState ItemReservationState @default(NONE)
+  createdAt        DateTime             @default(now())
+  updatedAt        DateTime             @updatedAt
+
+  order            Order                @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  quarantineAudits QuarantineAudit[]
+
+  @@index([orderId])
+  @@index([sku])
+  @@index([reservationState])
+}
+
+model QrScanEvent {
+  id          String      @id @default(cuid())
+  orderId     String
+  scanStage   QrScanStage
+  scannedById String?
+  deviceInfo  String?
+  createdAt   DateTime    @default(now())
+
+  order       Order       @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  @@index([orderId])
+  @@index([scanStage])
+  @@index([createdAt])
+}

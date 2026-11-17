@@ -1,4 +1,8 @@
 export type MoroccanOrderStatus =
+  | "Nouveau"
+  | "Confirmé"
+  | "En Cours"
+  | "Ramassé"
   | "Livré"
   | "Payé"
   | "Retourné"
@@ -8,8 +12,6 @@ export type MoroccanOrderStatus =
   | "Injoignable"
   | "Boite Vocal"
   | "Reporté aujourd'hui"
-  | "En Cours"
-  | "Ramassé"
   | "Zone Non-couverte";
 
 export type MoroccanPaymentStatus =
@@ -81,6 +83,8 @@ export interface Order {
   notes: OrderNote[];
   items?: OrderItem[];
   // Logistics & COD Expansion Fields
+  brand?: string;
+  qrToken?: string;
   livreurName?: string;
   livreurPhone?: string;
   paymentStatus?: MoroccanPaymentStatus;
