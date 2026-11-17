@@ -1,0 +1,263 @@
+"use client";
+
+import React, { useState } from "react";
+import {
+  Bot,
+  MessageCircle,
+  Instagram,
+  Facebook,
+  Video,
+  ArrowDown,
+  UserCheck,
+  BookOpen,
+  Boxes,
+  Send,
+  Sparkles,
+} from "lucide-react";
+import {
+  BRAND_AGENT_REGISTRY,
+  type BrandKey,
+  type SocialChannel,
+  type BrandRouterResponse,
+} from "@/lib/ai/brand-agent-router";
+
+const CHANNEL_LIST: Array<{
+  id: SocialChannel;
+  labelAr: string;
+  icon: React.ComponentType<{ className?: string }>;
+}> = [
+  { id: "WHATSAPP", labelAr: "واتساب", icon: MessageCircle },
+  { id: "INSTAGRAM", labelAr: "إنستغرام", icon: Instagram },
+  { id: "FACEBOOK", labelAr: "فيسبوك", icon: Facebook },
+  { id: "TIKTOK", labelAr: "تيك توك", icon: Video },
+];
+
+export function BrandAiRouterHub() {
+  const [selectedChannel, setSelectedChannel] = useState<SocialChannel>("WHATSAPP");
+  const [selectedBrand, setSelectedBrand] = useState<BrandKey>("MLAHFNA");
+  const [messageInput, setMessageInput] = useState(
+    "السلام عليكم، بغيت نعرف ثمن ملحفة المهدجر وتتبع الشحنة OZN-MLH-849201"
+  );
+  const [isLoading, setIsLoading] = useState(false);
+  const [routerResult, setRouterResult] = useState<BrandRouterResponse | null>(null);
+
+  const activeProfile = BRAND_AGENT_REGISTRY[selectedBrand];
+
+  const getRouteIdentifier = (channel: SocialChannel, brand: BrandKey) => {
+    const routes = BRAND_AGENT_REGISTRY[brand].routes;
+    switch (channel) {
+      case "WHATSAPP":
+        return routes.whatsappNumber;
+      case "INSTAGRAM":
+        return routes.instagramHandle;
+      case "FACEBOOK":
+        return routes.facebookPageId;
+      case "TIKTOK":
+        return routes.tiktokHandle;
+    }
+  };
+
+  const handleSimulateRoute = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!messageInput.trim()) return;
+    setIsLoading(true);
+    try {
+      const res = await fetch("/api/ai-agent", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          channel: selectedChannel,
+          pageOrPhoneId: getRouteIdentifier(selectedChannel, selectedBrand),
+          message: messageInput,
+        }),
+      });
+      const json = (await res.json()) as { success: boolean; data?: BrandRouterResponse };
+      if (json.success && json.data) {
+        setRouterResult(json.data);
+      }
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  return (
+    <div className="space-y-6 text-white">
+      {/* Architecture Flow Card */}
+      <div className="rounded-2xl bg-[#121418] border border-white/10 p-6 shadow-xl space-y-6">
+        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-white/10 pb-4">
+          <div className="flex items-center gap-3">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#EF4444]/15 border border-[#EF4444]/30 text-[#EF4444]">
+              <Bot className="h-5 w-5" />
+            </div>
+            <div>
+              <h2 className="text-base font-bold text-white">
+                موزّع وكلاء الذكاء الاصطناعي متعددي القنوات (Omnichannel Brand AI Router)
+              </h2>
+              <p className="text-xs text-slate-400 mt-0.5">
+                توجيه تلقائي حسب الصفحة والرقم إلى الـ AI Agent الخاص بكل براند مع ربط حي بـ OzonExpress والمخزون
+              </p>
+            </div>
+          </div>
+
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-[#EF4444]/15 border border-[#EF4444]/30 px-3 py-1 text-[10px] font-mono font-bold text-[#EF4444]">
+            <span className="h-1.5 w-1.5 rounded-full bg-[#EF4444] animate-ping" />
+            POST /api/ai-agent
+          </span>
+        </div>
+
+        {/* Tier 1: Omnichannel Sources */}
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          {CHANNEL_LIST.map((ch) => {
+            const Icon = ch.icon;
+            const active = selectedChannel === ch.id;
+            return (
+              <button
+                key={ch.id}
+                type="button"
+                onClick={() => setSelectedChannel(ch.id)}
+                className={`rounded-xl p-3.5 border text-left transition-all cursor-pointer flex items-center justify-between ${
+                  active
+                    ? "bg-[#EF4444] border-[#EF4444] text-white"
+                    : "bg-[#121418] border-white/10 text-slate-300 hover:border-[#EF4444]/50"
+                }`}
+              >
+                <div>
+                  <p className="text-xs font-bold">{ch.labelAr}</p>
+                  <p className="text-[10px] font-mono opacity-80 mt-0.5">{ch.id}</p>
+                </div>
+                <Icon className="h-4 w-4 shrink-0" />
+              </button>
+            );
+          })}
+        </div>
+
+        {/* Router Connector */}
+        <div className="flex flex-col items-center justify-center gap-1.5 py-1">
+          <ArrowDown className="h-4 w-4 text-[#EF4444]" />
+          <div className="rounded-full bg-[#121418] border border-[#EF4444]/40 px-4 py-1.5 text-xs font-mono text-white">
+            Router API محدد حسب الصفحة والرقم:{" "}
+            <span className="text-[#EF4444] font-bold">
+              {getRouteIdentifier(selectedChannel, selectedBrand)}
+            </span>
+          </div>
+          <ArrowDown className="h-4 w-4 text-[#EF4444]" />
+        </div>
+
+        {/* Tier 2: Dedicated Brand AI Agent Selector */}
+        <div className="rounded-xl bg-[#121418] border border-white/15 p-4 space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span className="text-xs font-bold text-white flex items-center gap-2">
+              <Sparkles className="h-4 w-4 text-[#EF4444]" />
+              <span>الـ AI Agent المخصص للبراند: {activeProfile.agentName}</span>
+            </span>
+            <div className="flex flex-wrap gap-1.5">
+              {(Object.keys(BRAND_AGENT_REGISTRY) as BrandKey[]).map((brandKey) => (
+                <button
+                  key={brandKey}
+                  type="button"
+                  onClick={() => setSelectedBrand(brandKey)}
+                  className={`px-2.5 py-1 rounded-lg text-[10px] font-mono font-bold transition-colors cursor-pointer ${
+                    selectedBrand === brandKey
+                      ? "bg-[#EF4444] text-white"
+                      : "bg-white/5 text-slate-400 hover:text-white"
+                  }`}
+                >
+                  {brandKey}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Tier 3: 3 Live Knowledge & Action Pillars */}
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2">
+            {/* Pillar 1: Persona */}
+            <div className="rounded-xl bg-[#121418] border border-white/10 p-4 space-y-2">
+              <div className="flex items-center gap-2 text-xs font-bold text-white">
+                <UserCheck className="h-4 w-4 text-[#EF4444]" />
+                <span>السير الذاتي والسياسات</span>
+              </div>
+              <ul className="space-y-1.5 text-[11px] text-slate-300">
+                <li>• <strong className="text-white">الأسعار:</strong> {activeProfile.persona.pricingSummary}</li>
+                <li>• <strong className="text-white">سياسة الشحن:</strong> {activeProfile.persona.shippingPolicy}</li>
+                <li>• <strong className="text-white">لهجة البراند:</strong> {activeProfile.persona.dialect}</li>
+              </ul>
+            </div>
+
+            {/* Pillar 2: Catalog */}
+            <div className="rounded-xl bg-[#121418] border border-white/10 p-4 space-y-2">
+              <div className="flex items-center gap-2 text-xs font-bold text-white">
+                <BookOpen className="h-4 w-4 text-[#EF4444]" />
+                <span>كتالوج المنتجات</span>
+              </div>
+              <ul className="space-y-1.5 text-[11px] text-slate-300">
+                {activeProfile.catalogFocus.map((item) => (
+                  <li key={item}>• {item}</li>
+                ))}
+              </ul>
+            </div>
+
+            {/* Pillar 3: Inventory & OzonExpress */}
+            <div className="rounded-xl bg-[#121418] border border-white/10 p-4 space-y-2">
+              <div className="flex items-center gap-2 text-xs font-bold text-white">
+                <Boxes className="h-4 w-4 text-[#EF4444]" />
+                <span>المخزون والكونتينرات</span>
+              </div>
+              <ul className="space-y-1.5 text-[11px] text-slate-300">
+                <li>
+                  • <strong className="text-white">عدد اللفات (Rolls):</strong>{" "}
+                  <span dir="ltr" className="font-mono font-bold text-[#EF4444] tabular-nums">
+                    {activeProfile.defaultRollsAvailable} Rolls
+                  </span>
+                </li>
+                <li>• <strong className="text-white">تتبع شحنات:</strong> OzonExpress Live Sync</li>
+                <li>• <strong className="text-white">سجل التوصيل:</strong> مربوط بقاعدة الطلبات</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        {/* Live Router Simulator */}
+        <form onSubmit={handleSimulateRoute} className="space-y-3 pt-2 border-t border-white/10">
+          <div className="flex flex-col sm:flex-row gap-3">
+            <input
+              type="text"
+              value={messageInput}
+              onChange={(e) => setMessageInput(e.target.value)}
+              placeholder="اكتب رسالة زبون لاختبار توجيه الـ AI Agent..."
+              className="flex-1 rounded-xl bg-[#121418] border border-white/15 px-4 py-2.5 text-xs text-white placeholder:text-slate-500 focus:border-[#EF4444] focus:outline-none"
+            />
+            <button
+              type="submit"
+              disabled={isLoading}
+              className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#EF4444] hover:bg-[#DC2626] px-5 py-2.5 text-xs font-bold text-white cursor-pointer disabled:opacity-50"
+            >
+              <Send className="h-3.5 w-3.5" />
+              <span>{isLoading ? "جاري التوجيه..." : "اختبار الـ AI Router"}</span>
+            </button>
+          </div>
+
+          {routerResult && (
+            <div className="rounded-xl bg-[#121418] border border-[#EF4444]/40 p-4 space-y-2 text-xs">
+              <div className="flex flex-wrap items-center justify-between gap-2 font-mono">
+                <span className="text-[#EF4444] font-bold">
+                  {routerResult.routedBrand} • {routerResult.agentName}
+                </span>
+                <div className="flex items-center gap-1.5">
+                  {routerResult.pillarsUsed.map((p) => (
+                    <span
+                      key={p}
+                      className="rounded-full bg-[#EF4444]/15 border border-[#EF4444]/30 px-2 py-0.5 text-[10px] font-bold text-[#EF4444]"
+                    >
+                      {p}
+                    </span>
+                  ))}
+                </div>
+              </div>
+              <p className="text-sm text-white leading-relaxed">{routerResult.replyText}</p>
+            </div>
+          )}
+        </form>
+      </div>
+    </div>
+  );
+}

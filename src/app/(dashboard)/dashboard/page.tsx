@@ -28,6 +28,7 @@ import { MlahfnaFinancialDashboard } from "@/components/dashboard/MlahfnaFinanci
 import { OrderPipelineControlBar } from "@/components/dashboard/OrderPipelineControlBar";
 import { IntegrationsHealthPulsePanel } from "@/components/dashboard/IntegrationsHealthPulsePanel";
 import { OzonExpressWorkspace } from "@/components/logistics/OzonExpressWorkspace";
+import { BrandAiRouterHub } from "@/components/ai/BrandAiRouterHub";
 import { AnimatedNumber } from "@/components/ui/MotionPrimitives";
 import type { Order } from "@/types/orders";
 
@@ -414,6 +415,11 @@ export default function CommandCenterDashboardPage() {
       {/* OZON EXPRESS API & 4-STEP BL WORKSPACE */}
       <section className="w-full">
         <OzonExpressWorkspace />
+      </section>
+
+      {/* OMNICHANNEL BRAND AI AGENT ROUTER */}
+      <section className="w-full">
+        <BrandAiRouterHub />
       </section>
 
       {/* PREDICTIVE INVENTORY ENGINE */}
