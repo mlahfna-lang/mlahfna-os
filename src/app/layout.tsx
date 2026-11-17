@@ -32,9 +32,9 @@ export default function RootLayout({
   return (
     <html lang="ar" dir="rtl" className="dark h-full antialiased">
       <body
-        className={`${ibmPlexSansArabic.variable} ${ibmPlexMono.variable} font-sans min-h-full bg-[#0B0B0E] text-white selection:bg-[#FF3B1D]/30 selection:text-white`}
+        className={`${ibmPlexSansArabic.variable} ${ibmPlexMono.variable} font-sans min-h-full bg-[#121418] text-white selection:bg-[#EF4444]/30 selection:text-white`}
       >
-        <Suspense fallback={<div className="min-h-screen bg-[#0B0B0E]" />}>
+        <Suspense fallback={<div className="min-h-screen bg-[#121418]" />}>
           <AuthenticatedAppShell>{children}</AuthenticatedAppShell>
         </Suspense>
       </body>

@@ -42,7 +42,7 @@ export function CgncFinancialReportsClient({
           <div>
             <div className="flex items-center gap-2">
               <Badge className="bg-emerald-500 text-slate-950">CGNC CLASSES 1–8</Badge>
-              <Badge variant="outline" className="border-amber-400/50 text-amber-300">
+              <Badge variant="outline" className="border-[#EF4444]/50 text-[#EF4444]">
                 BILAN • CPC • GRAND LIVRE • BULLMQ POS
               </Badge>
             </div>
@@ -128,7 +128,7 @@ export function CgncFinancialReportsClient({
                 <div key={row.rubriqueCode} className="rounded border p-3">
                   <div className="flex justify-between font-bold">
                     <span>[{row.rubriqueCode}] {row.labelAr}</span>
-                    <span className="font-mono text-amber-600">
+                    <span className="font-mono text-[#EF4444]">
                       {row.netMad.toLocaleString()} MAD
                     </span>
                   </div>
@@ -168,7 +168,7 @@ export function CgncFinancialReportsClient({
             </div>
             <div className="rounded border p-4">
               <div className="text-xs text-slate-500">Impôt sur les Sociétés (IS 20%)</div>
-              <div className="mt-1 font-mono text-lg font-bold text-amber-600">
+              <div className="mt-1 font-mono text-lg font-bold text-[#EF4444]">
                 {cpc.impotSurSocietesMad.toLocaleString()} MAD
               </div>
             </div>
@@ -212,7 +212,7 @@ export function CgncFinancialReportsClient({
                       <td className="p-2.5 font-mono text-emerald-600">
                         {acc.soldeDebiteurMad.toLocaleString()} MAD
                       </td>
-                      <td className="p-2.5 font-mono text-amber-600">
+                      <td className="p-2.5 font-mono text-[#EF4444]">
                         {acc.soldeCrediteurMad.toLocaleString()} MAD
                       </td>
                     </tr>

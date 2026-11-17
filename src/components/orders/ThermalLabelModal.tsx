@@ -62,7 +62,7 @@ export function ThermalLabelModal({ isOpen, onClose, order }: ThermalLabelModalP
         <div className="flex items-center justify-between pb-4 border-b border-[#384358] print:hidden">
           <div>
             <h3 className="font-bold text-white text-base flex items-center gap-2">
-              <Printer className="h-4 w-4 text-[#FFA586]" />
+              <Printer className="h-4 w-4 text-[#EF4444]" />
               <span>Étiquette Thermique 100×150mm</span>
             </h3>
             <p className="text-xs text-slate-400">
@@ -74,7 +74,7 @@ export function ThermalLabelModal({ isOpen, onClose, order }: ThermalLabelModalP
             <button
               type="button"
               onClick={handlePrint}
-              className="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-gradient-to-r from-[#B51A2B] to-[#FFA586] text-white font-bold text-xs shadow-lg hover:brightness-110 transition-all cursor-pointer"
+              className="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-gradient-to-r from-[#DC2626] to-[#EF4444] text-white font-bold text-xs shadow-lg hover:brightness-110 transition-all cursor-pointer"
             >
               <Printer className="h-4 w-4" />
               <span>Imprimer</span>
@@ -182,7 +182,7 @@ export function ThermalLabelModal({ isOpen, onClose, order }: ThermalLabelModalP
               <div className="text-3xl font-black font-mono tracking-tight my-0.5">
                 {order.codAmountMAD.toLocaleString("fr-FR")} MAD
               </div>
-              <span className="text-[9px] text-amber-300 font-semibold tracking-wider block">
+              <span className="text-[9px] text-[#EF4444] font-semibold tracking-wider block">
                 PAIEMENT EN ESPÈCES À LA LIVRAISON (CONTRE-REMBOURSEMENT)
               </span>
             </div>

@@ -243,7 +243,7 @@ export function LogisticsHub() {
     <div className="space-y-6">
       {/* Toast Notification */}
       {toastMessage && (
-        <div className="flex items-center gap-2 p-3.5 rounded-xl bg-amber-500/15 border border-amber-500/40 text-amber-400 text-xs font-mono font-medium animate-in fade-in">
+        <div className="flex items-center gap-2 p-3.5 rounded-xl bg-[#EF4444]/15 border border-[#EF4444]/40 text-[#EF4444] text-xs font-mono font-medium animate-in fade-in">
           <CheckCircle2 className="h-4 w-4 shrink-0" />
           <span>{toastMessage}</span>
         </div>
@@ -253,7 +253,7 @@ export function LogisticsHub() {
       <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 p-5 rounded-2xl bg-[#111827] border border-slate-700/80 shadow-xl">
         <div className="space-y-1">
           <div className="flex items-center gap-2">
-            <span className="px-2.5 py-0.5 rounded-md text-xs font-mono font-bold bg-amber-500/10 text-amber-500 border border-amber-500/30">
+            <span className="px-2.5 py-0.5 rounded-md text-xs font-mono font-bold bg-[#EF4444]/10 text-[#EF4444] border border-[#EF4444]/30">
               PILLAR #03, #04 &amp; #19
             </span>
             <span className="px-2 py-0.5 rounded-md text-[11px] font-mono font-medium bg-slate-800 text-slate-300 border border-slate-700">
@@ -269,7 +269,7 @@ export function LogisticsHub() {
             <h1 className="text-xl sm:text-2xl font-black text-white tracking-tight">
               Global Supply Chain &amp; Domestic Logistics Hub
             </h1>
-            <span className="text-sm sm:text-base font-bold text-amber-500" dir="rtl">
+            <span className="text-sm sm:text-base font-bold text-[#EF4444]" dir="rtl">
               سلاسل الإمداد العالمية والشحن الداخلي والدفع عند الاستلام
             </span>
           </div>
@@ -302,7 +302,7 @@ export function LogisticsHub() {
           </div>
           <div className="flex items-center justify-between pt-3 border-t border-slate-800 mt-3 text-xs font-mono text-slate-300">
             <span>14x 40ft HQ Containers</span>
-            <span className="text-[10px] text-amber-500">CMA CGM Express</span>
+            <span className="text-[10px] text-[#EF4444]">CMA CGM Express</span>
           </div>
         </div>
 
@@ -325,7 +325,7 @@ export function LogisticsHub() {
             <span>Active Domestic COD In Flight</span>
             <span dir="rtl">أموال الدفع عند الاستلام لدى الناقلين</span>
           </div>
-          <div className="pt-2 text-2xl font-black font-mono text-amber-400 tabular-nums">
+          <div className="pt-2 text-2xl font-black font-mono text-[#EF4444] tabular-nums">
             {totalPendingCod.toLocaleString()} MAD
           </div>
           <div className="flex items-center justify-between pt-3 border-t border-slate-800 mt-3 text-xs font-mono text-slate-400">
@@ -357,7 +357,7 @@ export function LogisticsHub() {
             onClick={() => setActiveTab("china-imports")}
             className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition-all whitespace-nowrap cursor-pointer ${
               activeTab === "china-imports"
-                ? "bg-[#111827] text-amber-500 border border-slate-700"
+                ? "bg-[#111827] text-[#EF4444] border border-slate-700"
                 : "text-slate-400 hover:text-white"
             }`}
           >
@@ -369,13 +369,13 @@ export function LogisticsHub() {
             onClick={() => setActiveTab("courier-dispatch")}
             className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition-all whitespace-nowrap cursor-pointer ${
               activeTab === "courier-dispatch"
-                ? "bg-[#111827] text-amber-500 border border-slate-700"
+                ? "bg-[#111827] text-[#EF4444] border border-slate-700"
                 : "text-slate-400 hover:text-white"
             }`}
           >
             <Truck className="h-3.5 w-3.5" />
             <span>Courier Dispatch &amp; COD Remittance</span>
-            <span className="px-1.5 py-0.2 rounded-full text-[10px] bg-amber-500/20 text-amber-400">
+            <span className="px-1.5 py-0.2 rounded-full text-[10px] bg-[#EF4444]/20 text-[#EF4444]">
               {dispatchOrders.length}
             </span>
           </button>
@@ -384,7 +384,7 @@ export function LogisticsHub() {
             onClick={() => setActiveTab("fraud-blacklist")}
             className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition-all whitespace-nowrap cursor-pointer ${
               activeTab === "fraud-blacklist"
-                ? "bg-[#111827] text-amber-500 border border-slate-700"
+                ? "bg-[#111827] text-[#EF4444] border border-slate-700"
                 : "text-slate-400 hover:text-white"
             }`}
           >
@@ -421,7 +421,7 @@ export function LogisticsHub() {
                 >
                   <div className="flex items-start justify-between">
                     <div>
-                      <span className="text-[10px] font-bold text-amber-500 uppercase">
+                      <span className="text-[10px] font-bold text-[#EF4444] uppercase">
                         {container.size} HQ • {container.containerNumber}
                       </span>
                       <h4 className="text-sm font-bold text-white mt-0.5">
@@ -436,7 +436,7 @@ export function LogisticsHub() {
                       className={`px-2 py-0.5 rounded text-[10px] font-bold ${
                         container.customsStatus === "BAD_ISSUED" || container.customsStatus === "CLEARED_WAREHOUSE"
                           ? "bg-emerald-500/15 text-emerald-400 border border-emerald-500/30"
-                          : "bg-amber-500/15 text-amber-400 border border-amber-500/30"
+                          : "bg-[#EF4444]/15 text-[#EF4444] border border-[#EF4444]/30"
                       }`}
                     >
                       {container.customsStatus}
@@ -455,13 +455,13 @@ export function LogisticsHub() {
                     <div>
                       <span className="text-slate-400 block text-[10px]">Capteur IoT Temp:</span>
                       <span className="text-white flex items-center gap-1">
-                        <Thermometer className="h-3 w-3 text-amber-400" />
+                        <Thermometer className="h-3 w-3 text-[#EF4444]" />
                         {container.iotTemperatureCelsius}°C ({container.iotHumidityPct}%)
                       </span>
                     </div>
                     <div>
                       <span className="text-slate-400 block text-[10px]">ETA / Statut:</span>
-                      <span className="text-amber-400 font-bold">{container.eta}</span>
+                      <span className="text-[#EF4444] font-bold">{container.eta}</span>
                     </div>
                   </div>
 
@@ -510,7 +510,7 @@ export function LogisticsHub() {
                         <div className="text-[11px] text-slate-400">{ord.city} • {ord.customerPhone}</div>
                       </td>
                       <td className="px-4 py-3">{ord.itemsDescription}</td>
-                      <td className="px-4 py-3 font-bold text-amber-400">{ord.amountMad} MAD</td>
+                      <td className="px-4 py-3 font-bold text-[#EF4444]">{ord.amountMad} MAD</td>
                       <td className="px-4 py-3">
                         <div className="text-slate-200 font-semibold">{ord.carrier}</div>
                         <div className="text-[10px] text-slate-400">{ord.trackingCode}</div>
@@ -520,13 +520,13 @@ export function LogisticsHub() {
                           <div className="flex items-center gap-1.5">
                             <button
                               onClick={() => handleDispatchOrder(ord.id, "OZON_EXPRESS")}
-                              className="px-2 py-1 rounded bg-amber-500/20 text-amber-400 border border-amber-500/30 hover:bg-amber-500/30 text-[10px] font-bold"
+                              className="px-2 py-1 rounded bg-[#EF4444]/20 text-[#EF4444] border border-[#EF4444]/30 hover:bg-[#EF4444]/30 text-[10px] font-bold"
                             >
                               Dispatch Ozon
                             </button>
                             <button
                               onClick={() => handleDispatchOrder(ord.id, "ASMENA")}
-                              className="px-2 py-1 rounded bg-blue-500/20 text-blue-400 border border-blue-500/30 hover:bg-blue-500/30 text-[10px] font-bold"
+                              className="px-2 py-1 rounded bg-[#EF4444]/20 text-[#EF4444] border border-[#EF4444]/30 hover:bg-[#EF4444]/30 text-[10px] font-bold"
                             >
                               Dispatch Asmena
                             </button>
@@ -536,7 +536,7 @@ export function LogisticsHub() {
                             className={`px-2 py-0.5 rounded text-[10px] font-bold ${
                               ord.status === "LIVRE"
                                 ? "bg-emerald-500/15 text-emerald-400 border border-emerald-500/30"
-                                : "bg-amber-500/15 text-amber-400 border border-amber-500/30"
+                                : "bg-[#EF4444]/15 text-[#EF4444] border border-[#EF4444]/30"
                             }`}
                           >
                             {ord.status}

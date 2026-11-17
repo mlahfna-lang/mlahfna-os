@@ -146,16 +146,16 @@ export default function CodReconciliationPage() {
   );
 
   return (
-    <div className="min-h-screen w-full bg-[#1B1E2F] text-slate-100 p-4 sm:p-6 lg:p-8 space-y-6 sm:space-y-7 relative overflow-x-hidden selection:bg-[#B51A2B] selection:text-white">
+    <div className="min-h-screen w-full bg-[#1B1E2F] text-slate-100 p-4 sm:p-6 lg:p-8 space-y-6 sm:space-y-7 relative overflow-x-hidden selection:bg-[#DC2626] selection:text-white">
       {/* Sci-Fi Ambient Glow Spheres in the Deep Navy Background */}
-      <div className="fixed top-0 left-1/4 w-[520px] h-[520px] bg-[#B51A2B]/10 rounded-full blur-[140px] pointer-events-none -z-10" />
-      <div className="fixed bottom-1/4 right-1/4 w-[620px] h-[620px] bg-[#FFA586]/10 rounded-full blur-[160px] pointer-events-none -z-10" />
+      <div className="fixed top-0 left-1/4 w-[520px] h-[520px] bg-[#DC2626]/10 rounded-full blur-[140px] pointer-events-none -z-10" />
+      <div className="fixed bottom-1/4 right-1/4 w-[620px] h-[620px] bg-[#EF4444]/10 rounded-full blur-[160px] pointer-events-none -z-10" />
 
       {/* TOP EXECUTIVE BANKING HEADER */}
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 p-5 sm:p-6 rounded-3xl bg-[#242F49]/80 backdrop-blur-xl border border-[#384358] shadow-2xl">
         <div className="space-y-1.5">
           <div className="flex items-center gap-2 flex-wrap">
-            <span className="p-2 rounded-2xl bg-[#FFA586]/15 border border-[#FFA586]/30 text-[#FFA586]">
+            <span className="p-2 rounded-2xl bg-[#EF4444]/15 border border-[#EF4444]/30 text-[#EF4444]">
               <Landmark className="w-5 h-5" />
             </span>
             <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-white flex items-center gap-2">
@@ -175,7 +175,7 @@ export default function CodReconciliationPage() {
           <button
             type="button"
             onClick={() => setShowUploadModal(true)}
-            className="px-5 py-2.5 rounded-2xl bg-[#FFA586] hover:bg-[#FFA586]/90 text-black font-bold text-xs font-mono transition-all duration-150 flex items-center gap-2 cursor-pointer shadow-lg shadow-[#FFA586]/20"
+            className="px-5 py-2.5 rounded-2xl bg-[#EF4444] hover:bg-[#EF4444]/90 text-black font-bold text-xs font-mono transition-all duration-150 flex items-center gap-2 cursor-pointer shadow-lg shadow-[#EF4444]/20"
           >
             <Upload className="w-4 h-4" />
             <span>Upload Carrier Statement (CSV)</span>
@@ -201,7 +201,7 @@ export default function CodReconciliationPage() {
         <div className="p-5 rounded-3xl bg-[#242F49]/80 backdrop-blur-xl border border-[#384358] shadow-xl space-y-1">
           <div className="text-xs text-slate-400 font-mono uppercase flex items-center justify-between">
             <span>Expected COD (OMS)</span>
-            <Receipt className="w-4 h-4 text-[#FFA586]" />
+            <Receipt className="w-4 h-4 text-[#EF4444]" />
           </div>
           <div className="text-2xl sm:text-3xl font-black font-mono text-white tabular-nums">
             {totalExpected.toLocaleString()}{" "}
@@ -267,9 +267,9 @@ export default function CodReconciliationPage() {
         <div className="p-5 rounded-3xl bg-[#242F49]/80 backdrop-blur-xl border border-[#384358] shadow-xl space-y-1">
           <div className="text-xs text-slate-400 font-mono uppercase flex items-center justify-between">
             <span>Net COD Profit (Holding)</span>
-            <Coins className="w-4 h-4 text-[#FFA586]" />
+            <Coins className="w-4 h-4 text-[#EF4444]" />
           </div>
-          <div className="text-2xl sm:text-3xl font-black font-mono text-[#FFA586] tabular-nums">
+          <div className="text-2xl sm:text-3xl font-black font-mono text-[#EF4444] tabular-nums">
             +{totalNetProfit.toLocaleString()}{" "}
             <span className="text-xs text-slate-400 font-normal">MAD</span>
           </div>
@@ -290,13 +290,13 @@ export default function CodReconciliationPage() {
               placeholder="Rechercher par transporteur (Ozon, Amana, Speedaf...)"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-10 pr-4 py-2 bg-[#1B1E2F]/80 border border-[#384358] rounded-2xl text-xs text-slate-100 placeholder-slate-500 focus:outline-none focus:border-[#FFA586] font-sans"
+              className="w-full pl-10 pr-4 py-2 bg-[#1B1E2F]/80 border border-[#384358] rounded-2xl text-xs text-slate-100 placeholder-slate-500 focus:outline-none focus:border-[#EF4444] font-sans"
             />
           </div>
 
           <div className="flex items-center gap-2 text-xs font-mono text-slate-400">
             <span>Mode Rapprochement:</span>
-            <span className="px-2.5 py-1 rounded-xl bg-[#1B1E2F] border border-[#384358] text-[#FFA586] font-bold">
+            <span className="px-2.5 py-1 rounded-xl bg-[#1B1E2F] border border-[#384358] text-[#EF4444] font-bold">
               Automatique &amp; Double Lettrage
             </span>
           </div>
@@ -312,7 +312,7 @@ export default function CodReconciliationPage() {
                 <th className="py-3 px-4 text-right">Expected COD (MAD)</th>
                 <th className="py-3 px-4 text-right">Received COD (MAD)</th>
                 <th className="py-3 px-4 text-right">Frais Port &amp; Retours</th>
-                <th className="py-3 px-4 text-right font-bold text-[#FFA586]">Net Profit (MAD)</th>
+                <th className="py-3 px-4 text-right font-bold text-[#EF4444]">Net Profit (MAD)</th>
                 <th className="py-3 px-4 text-center font-bold">Discrepancy</th>
                 <th className="py-3 px-4 text-center">Statut Audit</th>
                 <th className="py-3 px-3 text-center">Action</th>
@@ -330,7 +330,7 @@ export default function CodReconciliationPage() {
                     {/* Carrier Name */}
                     <td className="py-3.5 px-4 font-sans font-bold text-white">
                       <div className="flex items-center gap-2">
-                        <Truck className="w-4 h-4 text-[#FFA586]" />
+                        <Truck className="w-4 h-4 text-[#EF4444]" />
                         <span>{r.carrierName}</span>
                       </div>
                       <div className="text-[10px] text-slate-400 font-mono mt-0.5">
@@ -359,7 +359,7 @@ export default function CodReconciliationPage() {
                     </td>
 
                     {/* Net Profit */}
-                    <td className="py-3.5 px-4 text-right font-black text-[#FFA586] tabular-nums text-sm">
+                    <td className="py-3.5 px-4 text-right font-black text-[#EF4444] tabular-nums text-sm">
                       +{r.netProfitMad.toLocaleString()} MAD
                     </td>
 
@@ -385,7 +385,7 @@ export default function CodReconciliationPage() {
                           Rapproché
                         </span>
                       ) : (
-                        <span className="text-[10px] uppercase font-mono px-2 py-0.5 rounded bg-amber-500/10 text-amber-400 border border-amber-500/20">
+                        <span className="text-[10px] uppercase font-mono px-2 py-0.5 rounded bg-[#EF4444]/10 text-[#EF4444] border border-[#EF4444]/20">
                           En Audit
                         </span>
                       )}
@@ -396,7 +396,7 @@ export default function CodReconciliationPage() {
                       <button
                         type="button"
                         onClick={() => setSelectedRecordForDetail(r)}
-                        className="px-2.5 py-1 rounded-xl bg-[#1B1E2F] hover:bg-[#FFA586] text-slate-300 hover:text-black font-sans font-bold text-xs transition cursor-pointer border border-[#384358]"
+                        className="px-2.5 py-1 rounded-xl bg-[#1B1E2F] hover:bg-[#EF4444] text-slate-300 hover:text-black font-sans font-bold text-xs transition cursor-pointer border border-[#384358]"
                       >
                         Détails
                       </button>
@@ -416,7 +416,7 @@ export default function CodReconciliationPage() {
           </div>
           <div className="text-slate-300 font-bold">
             Total Net Collecté:{" "}
-            <span className="text-[#FFA586] tabular-nums">{totalReceived.toLocaleString()} MAD</span>
+            <span className="text-[#EF4444] tabular-nums">{totalReceived.toLocaleString()} MAD</span>
           </div>
         </div>
       </div>
@@ -440,7 +440,7 @@ export default function CodReconciliationPage() {
             >
               <div className="flex items-center justify-between pb-3 border-b border-[#384358]">
                 <div className="flex items-center gap-2">
-                  <FileSpreadsheet className="w-5 h-5 text-[#FFA586]" />
+                  <FileSpreadsheet className="w-5 h-5 text-[#EF4444]" />
                   <h3 className="text-base font-bold text-white">
                     Import Relevé Transporteur (CSV / Excel)
                   </h3>
@@ -462,8 +462,8 @@ export default function CodReconciliationPage() {
                 </p>
 
                 {/* Dropzone simulator */}
-                <div className="p-8 border-2 border-dashed border-[#384358] hover:border-[#FFA586] rounded-2xl bg-[#1B1E2F]/60 text-center space-y-2 cursor-pointer transition">
-                  <Upload className="w-8 h-8 text-[#FFA586] mx-auto animate-bounce" />
+                <div className="p-8 border-2 border-dashed border-[#384358] hover:border-[#EF4444] rounded-2xl bg-[#1B1E2F]/60 text-center space-y-2 cursor-pointer transition">
+                  <Upload className="w-8 h-8 text-[#EF4444] mx-auto animate-bounce" />
                   <div className="font-bold text-white">
                     Cliquez ou glissez-déposez le relevé CSV
                   </div>
@@ -490,7 +490,7 @@ export default function CodReconciliationPage() {
                   type="button"
                   onClick={handleSimulateCsvUpload}
                   disabled={isUploadingCsv}
-                  className="px-5 py-2 rounded-xl bg-[#FFA586] hover:bg-[#FFA586]/90 disabled:opacity-50 text-black font-bold text-xs font-mono transition flex items-center gap-2 cursor-pointer shadow-lg shadow-[#FFA586]/20"
+                  className="px-5 py-2 rounded-xl bg-[#EF4444] hover:bg-[#EF4444]/90 disabled:opacity-50 text-black font-bold text-xs font-mono transition flex items-center gap-2 cursor-pointer shadow-lg shadow-[#EF4444]/20"
                 >
                   {isUploadingCsv ? (
                     <>
@@ -529,7 +529,7 @@ export default function CodReconciliationPage() {
             >
               <div className="flex items-center justify-between pb-3 border-b border-[#384358]">
                 <div className="flex items-center gap-2">
-                  <Truck className="w-5 h-5 text-[#FFA586]" />
+                  <Truck className="w-5 h-5 text-[#EF4444]" />
                   <h3 className="text-base font-bold text-white">
                     {selectedRecordForDetail.carrierName} — Bordereau Rapproché
                   </h3>
@@ -553,7 +553,7 @@ export default function CodReconciliationPage() {
                   </div>
                   <div>
                     <span className="text-slate-400 block text-[10px]">Réf Virement:</span>
-                    <span className="text-[#FFA586] font-bold text-sm">
+                    <span className="text-[#EF4444] font-bold text-sm">
                       {selectedRecordForDetail.settlementReference || "En Attente"}
                     </span>
                   </div>
@@ -580,7 +580,7 @@ export default function CodReconciliationPage() {
                     <span>Frais Retours Retenus:</span>
                     <span>-{selectedRecordForDetail.returnFeesMad.toLocaleString()} MAD</span>
                   </div>
-                  <div className="pt-2 border-t border-[#384358] flex justify-between font-bold text-base text-[#FFA586]">
+                  <div className="pt-2 border-t border-[#384358] flex justify-between font-bold text-base text-[#EF4444]">
                     <span>Bénéfice Net Transporteur:</span>
                     <span>+{selectedRecordForDetail.netProfitMad.toLocaleString()} MAD</span>
                   </div>

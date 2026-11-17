@@ -123,7 +123,7 @@ export function SecurityBlockchainVault() {
         <div className="bg-[#111827] border border-gray-800 rounded-xl p-4">
           <div className="flex items-center justify-between text-gray-400 text-xs mb-1">
             <span className="flex items-center gap-1.5 font-medium">
-              <Database className="w-3.5 h-3.5 text-amber-400" />
+              <Database className="w-3.5 h-3.5 text-[#EF4444]" />
               SHA-256 Ledger
             </span>
             <span className="text-emerald-400 font-mono">10,482 Blocks</span>
@@ -147,10 +147,10 @@ export function SecurityBlockchainVault() {
         <div className="bg-[#111827] border border-gray-800 rounded-xl p-4">
           <div className="flex items-center justify-between text-gray-400 text-xs mb-1">
             <span className="flex items-center gap-1.5 font-medium">
-              <Lock className="w-3.5 h-3.5 text-blue-400" />
+              <Lock className="w-3.5 h-3.5 text-[#EF4444]" />
               Zero-Trust RBAC
             </span>
-            <span className="text-blue-400 font-mono">Strict Whitelist</span>
+            <span className="text-[#EF4444] font-mono">Strict Whitelist</span>
           </div>
           <div className="text-2xl font-bold font-mono text-white">100% <span className="text-xs text-gray-500 font-normal">MFA Enforced</span></div>
           <p className="text-xs text-gray-400 mt-1">Hardware tokens for executive payouts</p>
@@ -174,7 +174,7 @@ export function SecurityBlockchainVault() {
         <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 pb-4 border-b border-gray-800">
           <div>
             <h3 className="text-sm font-bold text-white flex items-center gap-2">
-              <Database className="w-4 h-4 text-amber-400" />
+              <Database className="w-4 h-4 text-[#EF4444]" />
               Immutable Financial Ledger (SHA-256 Block Chain)
             </h3>
             <p className="text-xs text-gray-400">
@@ -186,7 +186,7 @@ export function SecurityBlockchainVault() {
             <button
               onClick={handleRunCryptographicAudit}
               disabled={isAuditingLedger}
-              className="px-4 py-2 bg-amber-500 hover:bg-amber-400 disabled:opacity-50 text-black font-bold rounded-lg text-xs flex items-center gap-2 transition cursor-pointer"
+              className="px-4 py-2 bg-[#EF4444] hover:bg-[#EF4444]/15 disabled:opacity-50 text-black font-bold rounded-lg text-xs flex items-center gap-2 transition cursor-pointer"
             >
               <RefreshCw className={`w-4 h-4 ${isAuditingLedger ? "animate-spin" : ""}`} />
               Verify Chain Integrity
@@ -208,7 +208,7 @@ export function SecurityBlockchainVault() {
             <div key={block.blockNumber} className="bg-[#0b0f19] border border-gray-800 rounded-xl p-4 space-y-3">
               <div className="flex flex-col md:flex-row md:items-center justify-between gap-2">
                 <div className="flex items-center gap-3">
-                  <span className="px-2.5 py-1 rounded bg-amber-500/10 border border-amber-500/20 text-amber-400 font-mono font-bold text-xs">
+                  <span className="px-2.5 py-1 rounded bg-[#EF4444]/10 border border-[#EF4444]/20 text-[#EF4444] font-mono font-bold text-xs">
                     Block #{block.blockNumber}
                   </span>
                   <span className="text-xs font-semibold text-white">{block.transactionRef}</span>
@@ -230,8 +230,8 @@ export function SecurityBlockchainVault() {
                   <span className="text-gray-400 break-all">{block.prevHash}</span>
                 </div>
                 <div>
-                  <span className="text-amber-500/80 block">Current Block Hash (SHA-256):</span>
-                  <span className="text-amber-300 break-all">{block.hash}</span>
+                  <span className="text-[#EF4444]/80 block">Current Block Hash (SHA-256):</span>
+                  <span className="text-[#EF4444] break-all">{block.hash}</span>
                 </div>
               </div>
             </div>

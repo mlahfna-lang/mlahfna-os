@@ -496,16 +496,16 @@ export function WickedLogicAnomaliesClient({
             {branchOrders.map((bo) => (
               <div
                 key={bo.id}
-                className="rounded-xl border border-amber-500/40 bg-amber-950/20 p-4 space-y-3"
+                className="rounded-xl border border-[#EF4444]/40 bg-[#EF4444]/20 p-4 space-y-3"
               >
                 <div className="flex items-center justify-between">
-                  <span className="font-mono text-xs font-bold text-amber-300">
+                  <span className="font-mono text-xs font-bold text-[#EF4444]">
                     {bo.orderCode} — {bo.branchName}
                   </span>
                   <span
                     className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold ${
                       bo.status === "DRAFT"
-                        ? "bg-amber-500/20 text-amber-300 border border-amber-500/40"
+                        ? "bg-[#EF4444]/20 text-[#EF4444] border border-[#EF4444]/40"
                         : "bg-emerald-500/20 text-emerald-300 border border-emerald-500/40"
                     }`}
                   >
@@ -516,7 +516,7 @@ export function WickedLogicAnomaliesClient({
                 </div>
 
                 {/* Exact Moroccan Darija Alert */}
-                <div className="rounded-lg bg-slate-950/90 border border-amber-500/30 p-3 text-sm font-bold text-amber-200 leading-relaxed">
+                <div className="rounded-lg bg-slate-950/90 border border-[#EF4444]/30 p-3 text-sm font-bold text-[#EF4444] leading-relaxed">
                   &ldquo;{bo.darijaAlertMessage}&rdquo;
                 </div>
 
@@ -535,7 +535,7 @@ export function WickedLogicAnomaliesClient({
                       type="button"
                       disabled={isPending}
                       onClick={() => handleDispatchBranchOrder(bo.id)}
-                      className="inline-flex items-center gap-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 px-3 py-1.5 text-xs font-bold text-slate-950 cursor-pointer"
+                      className="inline-flex items-center gap-1.5 rounded-lg bg-[#EF4444] hover:bg-[#EF4444]/15 px-3 py-1.5 text-xs font-bold text-slate-950 cursor-pointer"
                     >
                       <Truck className="h-3.5 w-3.5" />
                       نعم، صيفط الطلبية للمخزن المركزي
@@ -634,7 +634,7 @@ export function WickedLogicAnomaliesClient({
                     className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold ${
                       po.status === "APPROVED"
                         ? "bg-emerald-500/20 text-emerald-300 border border-emerald-500/40"
-                        : "bg-amber-500/20 text-amber-300 border border-amber-500/40"
+                        : "bg-[#EF4444]/20 text-[#EF4444] border border-[#EF4444]/40"
                     }`}
                   >
                     {po.status}
@@ -671,7 +671,7 @@ export function WickedLogicAnomaliesClient({
           <section className="rounded-2xl border border-slate-800 bg-slate-900/80 p-6 space-y-4">
             <div className="flex items-start justify-between gap-3">
               <div className="space-y-1">
-                <div className="flex items-center gap-2 text-cyan-400 text-xs font-bold">
+                <div className="flex items-center gap-2 text-[#EF4444] text-xs font-bold">
                   <Tag className="h-4 w-4" />
                   3. DYNAMIC PRICING ENGINE — applyDynamicPricing()
                 </div>
@@ -687,7 +687,7 @@ export function WickedLogicAnomaliesClient({
                 type="button"
                 disabled={isPending}
                 onClick={handleApplyDynamicPricing}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-cyan-600 hover:bg-cyan-500 px-3.5 py-2 text-xs font-bold text-white shrink-0 cursor-pointer"
+                className="inline-flex items-center gap-1.5 rounded-xl bg-[#EF4444] hover:bg-[#EF4444] px-3.5 py-2 text-xs font-bold text-white shrink-0 cursor-pointer"
               >
                 <TrendingDown className="h-4 w-4" />
                 تشغيل applyDynamicPricing()
@@ -702,7 +702,7 @@ export function WickedLogicAnomaliesClient({
                 >
                   <div className="space-y-1">
                     <div className="flex items-center gap-2">
-                      <span className="font-mono text-xs text-cyan-300">
+                      <span className="font-mono text-xs text-[#EF4444]">
                         {prd.sku}
                       </span>
                       <span className="text-sm font-bold text-white">
@@ -747,7 +747,7 @@ export function WickedLogicAnomaliesClient({
            ===================================================================== */}
         <section className="rounded-2xl border border-slate-800 bg-slate-900/80 p-6 space-y-5">
           <div className="space-y-1">
-            <div className="flex items-center gap-2 text-purple-400 text-xs font-bold">
+            <div className="flex items-center gap-2 text-[#EF4444] text-xs font-bold">
               <Lock className="h-4 w-4" />
               5. DUAL-AUTHORIZATION (MAKER-CHECKER) — TWO MANAGERS REQUIRED
             </div>
@@ -756,13 +756,13 @@ export function WickedLogicAnomaliesClient({
             </h2>
             <p className="text-xs text-slate-400">
               يمنع النظام أي مدير منفرد من تنفيذ عملية حساسة. يقوم المدير الأول (User A - Maker) بطلب الحذف/الإتلاف فتتحول الحالة إلى{" "}
-              <code className="text-amber-300">PENDING_DUAL_AUTH</code>، ويجب على مدير ثانٍ مختلف (User B - Checker) إدخال بيانات اعتماده لتنفيذها.
+              <code className="text-[#EF4444]">PENDING_DUAL_AUTH</code>، ويجب على مدير ثانٍ مختلف (User B - Checker) إدخال بيانات اعتماده لتنفيذها.
             </p>
           </div>
 
           {/* Maker Form (User A initiates critical action) */}
           <div className="rounded-xl bg-slate-950/90 border border-slate-800 p-4 space-y-3">
-            <p className="text-xs font-bold text-purple-300 flex items-center gap-1.5">
+            <p className="text-xs font-bold text-[#EF4444] flex items-center gap-1.5">
               <UserCheck className="h-4 w-4" />
               الخطوة 1 (User A — المدير المنشئ Maker): إنشاء طلب عملية حساسة جديدة
             </p>
@@ -807,7 +807,7 @@ export function WickedLogicAnomaliesClient({
                 type="button"
                 disabled={isPending}
                 onClick={handleCreateDualAuth}
-                className="rounded-xl bg-purple-600 hover:bg-purple-500 px-4 py-2 text-xs font-bold text-white cursor-pointer"
+                className="rounded-xl bg-[#EF4444] hover:bg-[#EF4444] px-4 py-2 text-xs font-bold text-white cursor-pointer"
               >
                 Delete / Destroy (تحويل إلى PENDING_DUAL_AUTH)
               </button>
@@ -821,7 +821,7 @@ export function WickedLogicAnomaliesClient({
                 key={req.id}
                 className={`rounded-xl border p-4 space-y-3 ${
                   req.status === "PENDING_DUAL_AUTH"
-                    ? "border-amber-500/50 bg-amber-950/15"
+                    ? "border-[#EF4444]/50 bg-[#EF4444]/15"
                     : "border-emerald-500/40 bg-emerald-950/15"
                 }`}
               >
@@ -832,7 +832,7 @@ export function WickedLogicAnomaliesClient({
                   <span
                     className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold ${
                       req.status === "PENDING_DUAL_AUTH"
-                        ? "bg-amber-500/20 text-amber-300 border border-amber-500/40 animate-pulse"
+                        ? "bg-[#EF4444]/20 text-[#EF4444] border border-[#EF4444]/40 animate-pulse"
                         : "bg-emerald-500/20 text-emerald-300 border border-emerald-500/40"
                     }`}
                   >
@@ -849,7 +849,7 @@ export function WickedLogicAnomaliesClient({
                     المدير الأول (User A):{" "}
                     <strong className="text-slate-200">{req.makerEmail}</strong>{" "}
                     | الأثر المالي:{" "}
-                    <strong className="text-amber-300">
+                    <strong className="text-[#EF4444]">
                       {req.impactAmountMad.toLocaleString("en-US")} MAD
                     </strong>
                   </p>
@@ -857,7 +857,7 @@ export function WickedLogicAnomaliesClient({
 
                 {req.status === "PENDING_DUAL_AUTH" ? (
                   <div className="pt-2 border-t border-slate-800 space-y-2">
-                    <p className="text-[11px] font-semibold text-amber-300 flex items-center gap-1">
+                    <p className="text-[11px] font-semibold text-[#EF4444] flex items-center gap-1">
                       <KeyRound className="h-3.5 w-3.5" />
                       مصادقة المدير الثاني (User B — Checker Credentials):
                     </p>

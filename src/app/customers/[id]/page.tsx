@@ -66,7 +66,7 @@ export default async function CustomerDetailPage({ params }: CustomerDetailPageP
         <div className="rounded-2xl border border-white/15 bg-[#121418]/90 p-6 sm:p-8 shadow-2xl backdrop-blur-xl relative overflow-hidden">
           <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
             <div className="flex items-start gap-4">
-              <div className="h-16 w-16 rounded-2xl bg-gradient-to-br from-[#EF4444] to-[#B51A2B] flex items-center justify-center text-white text-2xl font-black shrink-0 shadow-lg shadow-[#EF4444]/25">
+              <div className="h-16 w-16 rounded-2xl bg-gradient-to-br from-[#EF4444] to-[#DC2626] flex items-center justify-center text-white text-2xl font-black shrink-0 shadow-lg shadow-[#EF4444]/25">
                 {customer.fullName ? customer.fullName.charAt(0).toUpperCase() : "C"}
               </div>
 
@@ -81,7 +81,7 @@ export default async function CustomerDetailPage({ params }: CustomerDetailPageP
                         ? "bg-[#10B981]/15 border-[#10B981]/40 text-[#10B981]"
                         : customer.riskTier === "BLACKLISTED"
                         ? "bg-[#F43F5E]/20 border-[#F43F5E]/50 text-[#F43F5E]"
-                        : "bg-sky-500/15 border-sky-500/40 text-sky-300"
+                        : "bg-[#EF4444]/15 border-[#EF4444]/40 text-[#EF4444]"
                     }`}
                   >
                     Tier : {customer.riskTier} ({customer.riskScore}% Risque)
@@ -89,7 +89,7 @@ export default async function CustomerDetailPage({ params }: CustomerDetailPageP
                 </div>
 
                 <div className="flex items-center gap-3 text-xs text-slate-400 flex-wrap font-mono">
-                  <span className="flex items-center gap-1 text-cyan-400">
+                  <span className="flex items-center gap-1 text-[#EF4444]">
                     <Phone className="w-3.5 h-3.5" />
                     {customer.phone}
                   </span>
@@ -123,7 +123,7 @@ export default async function CustomerDetailPage({ params }: CustomerDetailPageP
               </a>
               <a
                 href={`tel:${customer.phone}`}
-                className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold shadow"
+                className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#EF4444] hover:bg-[#EF4444] text-white text-xs font-bold shadow"
               >
                 <Phone className="w-4 h-4" />
                 <span>Appeler</span>
@@ -149,7 +149,7 @@ export default async function CustomerDetailPage({ params }: CustomerDetailPageP
             </div>
             <div className="p-3 rounded-2xl bg-[#0F1320]">
               <span className="text-[10px] text-slate-400 uppercase block">Total Dépensé</span>
-              <span className="text-xl font-bold text-[#FFA586]">
+              <span className="text-xl font-bold text-[#EF4444]">
                 {Number(customer.totalSpentMAD).toLocaleString("fr-FR")} MAD
               </span>
             </div>
@@ -159,7 +159,7 @@ export default async function CustomerDetailPage({ params }: CustomerDetailPageP
         {/* Orders History Across All Brands */}
         <div className="space-y-4">
           <h2 className="text-base font-bold text-white flex items-center gap-2">
-            <ShoppingBag className="w-4 h-4 text-[#FFA586]" />
+            <ShoppingBag className="w-4 h-4 text-[#EF4444]" />
             <span>Historique des Commandes Multi-Marques ({customer.orders.length})</span>
           </h2>
 
@@ -179,7 +179,7 @@ export default async function CustomerDetailPage({ params }: CustomerDetailPageP
                       <span className="font-mono font-bold text-white text-xs">
                         {order.orderNumber}
                       </span>
-                      <span className="text-[10px] px-2 py-0.5 rounded-full bg-slate-800 text-[#FFA586] font-mono border border-slate-700">
+                      <span className="text-[10px] px-2 py-0.5 rounded-full bg-slate-800 text-[#EF4444] font-mono border border-slate-700">
                         {order.brand}
                       </span>
                       <span className="text-[10px] px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 font-mono">
@@ -206,7 +206,7 @@ export default async function CustomerDetailPage({ params }: CustomerDetailPageP
 
                   <div className="flex items-center justify-between sm:justify-end gap-4">
                     <div className="text-right font-mono">
-                      <span className="text-xs font-bold text-[#FFA586] block">
+                      <span className="text-xs font-bold text-[#EF4444] block">
                         {Number(order.codAmountMAD).toLocaleString("fr-FR")} MAD
                       </span>
                       <span className="text-[10px] text-slate-400">{order.paymentStatus}</span>

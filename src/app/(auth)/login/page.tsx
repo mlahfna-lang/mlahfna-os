@@ -68,7 +68,7 @@ function Fireflies() {
       {STATIC_FIREFLIES.map((f) => (
         <motion.span
           key={f.id}
-          className="absolute rounded-full bg-[#FFA586] shadow-[0_0_12px_3px_rgba(255,165,134,0.7)]"
+          className="absolute rounded-full bg-[#EF4444] shadow-[0_0_12px_3px_rgba(255,165,134,0.7)]"
           style={{
             left: `${f.x}%`,
             top: `${f.y}%`,
@@ -146,7 +146,7 @@ function DeskLampIllustration() {
           </linearGradient>
 
           <linearGradient id="brassJointGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stopColor="#FFA586" />
+            <stop offset="0%" stopColor="#EF4444" />
             <stop offset="60%" stopColor="#DD6B20" />
             <stop offset="100%" stopColor="#7B341E" />
           </linearGradient>
@@ -161,7 +161,7 @@ function DeskLampIllustration() {
           <radialGradient id="innerGlowGrad" cx="50%" cy="50%" r="50%">
             <stop offset="0%" stopColor="#FFFFFF" />
             <stop offset="35%" stopColor="#FFE0B2" />
-            <stop offset="70%" stopColor="#FFA586" />
+            <stop offset="70%" stopColor="#EF4444" />
             <stop offset="100%" stopColor="#FF7A50" />
           </radialGradient>
 
@@ -197,7 +197,7 @@ function DeskLampIllustration() {
         <ellipse cx="140" cy="480" rx="30" ry="8" fill="url(#brassJointGrad)" />
 
         {/* Base Screw Nut */}
-        <circle cx="140" cy="478" r="9" fill="url(#brassJointGrad)" stroke="#FFA586" strokeWidth="1.5" />
+        <circle cx="140" cy="478" r="9" fill="url(#brassJointGrad)" stroke="#EF4444" strokeWidth="1.5" />
 
         {/* Lower Arm (Double Cantilever Rods) */}
         <line x1="136" y1="474" x2="160" y2="310" stroke="url(#lampStemGrad)" strokeWidth="6" strokeLinecap="round" />
@@ -206,7 +206,7 @@ function DeskLampIllustration() {
         {/* Tension Springs */}
         <path
           d="M 142 450 Q 152 420 148 390 Q 158 360 152 330"
-          stroke="#FFA586"
+          stroke="#EF4444"
           strokeWidth="1.8"
           fill="none"
           strokeDasharray="4 3"
@@ -223,7 +223,7 @@ function DeskLampIllustration() {
         <line x1="168" y1="305" x2="264" y2="187" stroke="#384358" strokeWidth="4" strokeLinecap="round" />
 
         {/* Lamp Head Pivot Joint */}
-        <circle cx="262" cy="188" r="11" fill="url(#brassJointGrad)" stroke="#FFA586" strokeWidth="1.5" />
+        <circle cx="262" cy="188" r="11" fill="url(#brassJointGrad)" stroke="#EF4444" strokeWidth="1.5" />
 
         {/* Lamp Shade (Angled toward bottom-right desk & form) */}
         <g transform="rotate(34, 262, 188)">
@@ -239,7 +239,7 @@ function DeskLampIllustration() {
           />
 
           {/* Rim Metallic Highlight */}
-          <ellipse cx="262" cy="226" rx="48" ry="12" fill="#1A202C" stroke="#FFA586" strokeWidth="1.5" />
+          <ellipse cx="262" cy="226" rx="48" ry="12" fill="#1A202C" stroke="#EF4444" strokeWidth="1.5" />
 
           {/* Glowing Inner Reflector */}
           <ellipse cx="262" cy="225" rx="44" ry="10" fill="url(#innerGlowGrad)" />
@@ -250,9 +250,9 @@ function DeskLampIllustration() {
         </g>
 
         {/* Projected Light Beam Particles */}
-        <circle cx="310" cy="270" r="3" fill="#FFA586" className="opacity-80 animate-ping" />
-        <circle cx="340" cy="310" r="2" fill="#FFA586" className="opacity-70 animate-pulse" />
-        <circle cx="290" cy="350" r="2.5" fill="#FFA586" className="opacity-60" />
+        <circle cx="310" cy="270" r="3" fill="#EF4444" className="opacity-80 animate-ping" />
+        <circle cx="340" cy="310" r="2" fill="#EF4444" className="opacity-70 animate-pulse" />
+        <circle cx="290" cy="350" r="2.5" fill="#EF4444" className="opacity-60" />
       </motion.svg>
     </div>
   );
@@ -349,14 +349,14 @@ function SuperAdminLoginContent() {
   }
 
   return (
-    <main className="relative min-h-screen w-full flex items-center justify-center overflow-hidden bg-gradient-to-br from-[#0a0a0c] via-[#111422] to-[#1B1E2F] text-slate-100 p-4 sm:p-6 lg:p-8">
+    <main className="relative min-h-screen w-full flex items-center justify-center overflow-hidden bg-gradient-to-br from-[#121418] via-[#111422] to-[#1B1E2F] text-slate-100 p-4 sm:p-6 lg:p-8">
       {/* Background Ambience: Fireflies & Ambient Glow */}
       <Fireflies />
 
       {/* Background Lighting Gradients */}
       <div className="pointer-events-none absolute inset-0 z-0 overflow-hidden">
-        <div className="absolute -top-40 -left-40 w-96 h-96 rounded-full bg-[#B51A2B]/10 blur-[120px]" />
-        <div className="absolute top-1/2 -right-40 w-[500px] h-[500px] rounded-full bg-[#FFA586]/10 blur-[150px]" />
+        <div className="absolute -top-40 -left-40 w-96 h-96 rounded-full bg-[#DC2626]/10 blur-[120px]" />
+        <div className="absolute top-1/2 -right-40 w-[500px] h-[500px] rounded-full bg-[#EF4444]/10 blur-[150px]" />
         <div className="absolute -bottom-40 left-1/3 w-[600px] h-[400px] rounded-full bg-[#242F49]/40 blur-[130px]" />
       </div>
 
@@ -378,12 +378,12 @@ function SuperAdminLoginContent() {
             transition={{ duration: 0.8, delay: 0.4 }}
             className="mt-2 text-center lg:text-left px-4"
           >
-            <div className="flex items-center justify-center lg:justify-start gap-2 text-[#FFA586] font-mono text-xs uppercase tracking-widest mb-1.5">
+            <div className="flex items-center justify-center lg:justify-start gap-2 text-[#EF4444] font-mono text-xs uppercase tracking-widest mb-1.5">
               <Sparkles className="w-3.5 h-3.5" />
               <span>Moroccan Heritage • AI Autonomous ERP</span>
             </div>
             <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-white flex items-center justify-center lg:justify-start gap-2">
-              <Building2 className="w-5 h-5 text-[#FFA586]" />
+              <Building2 className="w-5 h-5 text-[#EF4444]" />
               <span>MLAHFNA SARL AU</span>
             </h2>
             <p className="text-xs sm:text-sm text-slate-400 mt-1 max-w-md mx-auto lg:mx-0">
@@ -393,11 +393,11 @@ function SuperAdminLoginContent() {
             {/* Quick Demo Credentials Pill */}
             <div className="mt-4 inline-flex items-center gap-2 p-2 px-3 rounded-2xl bg-[#242F49]/60 border border-[#384358] backdrop-blur-md">
               <span className="text-[11px] text-slate-300">Super Admin:</span>
-              <code className="text-[11px] font-mono text-[#FFA586]">Elgouz@mlahfna.ma</code>
+              <code className="text-[11px] font-mono text-[#EF4444]">Elgouz@mlahfna.ma</code>
               <button
                 type="button"
                 onClick={handleAutoFillAdmin}
-                className="text-[10px] px-2 py-0.5 rounded-lg bg-[#FFA586]/20 hover:bg-[#FFA586]/30 text-[#FFA586] font-medium transition-colors"
+                className="text-[10px] px-2 py-0.5 rounded-lg bg-[#EF4444]/20 hover:bg-[#EF4444]/30 text-[#EF4444] font-medium transition-colors"
                 title="Remplir les identifiants Super Admin"
               >
                 Auto-Fill
@@ -424,11 +424,11 @@ function SuperAdminLoginContent() {
             className="w-full max-w-lg rounded-3xl bg-[#242F49]/80 backdrop-blur-2xl border border-[#384358] shadow-[0_20px_60px_-15px_rgba(0,0,0,0.7)] p-6 sm:p-10 relative overflow-hidden"
           >
             {/* Top Amber Light Sheen reflecting from the Lamp */}
-            <div className="pointer-events-none absolute -top-24 left-1/4 w-72 h-32 bg-gradient-to-b from-[#FFA586]/30 via-[#FFA586]/10 to-transparent blur-2xl" />
+            <div className="pointer-events-none absolute -top-24 left-1/4 w-72 h-32 bg-gradient-to-b from-[#EF4444]/30 via-[#EF4444]/10 to-transparent blur-2xl" />
 
             {/* SUPER ADMIN ACCESS BADGE */}
             <div className="flex items-center justify-between mb-6 pb-4 border-b border-[#384358]/60">
-              <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#FFA586]/15 border border-[#FFA586]/30 text-[#FFA586]">
+              <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#EF4444]/15 border border-[#EF4444]/30 text-[#EF4444]">
                 <ShieldCheck className="w-4 h-4 animate-pulse" />
                 <span className="text-xs font-semibold tracking-wider uppercase font-mono">
                   Super Admin Access Only
@@ -481,9 +481,9 @@ function SuperAdminLoginContent() {
                   initial={{ opacity: 0, height: 0, y: -10 }}
                   animate={{ opacity: 1, height: "auto", y: 0 }}
                   exit={{ opacity: 0, height: 0 }}
-                  className="mb-6 rounded-2xl bg-[#B51A2B]/20 border border-[#B51A2B]/50 p-4 flex items-start gap-3 text-red-200"
+                  className="mb-6 rounded-2xl bg-[#DC2626]/20 border border-[#DC2626]/50 p-4 flex items-start gap-3 text-red-200"
                 >
-                  <AlertTriangle className="w-5 h-5 text-[#B51A2B] shrink-0 mt-0.5" />
+                  <AlertTriangle className="w-5 h-5 text-[#DC2626] shrink-0 mt-0.5" />
                   <div className="text-xs leading-relaxed">
                     <p className="font-semibold text-red-300">Erreur d&apos;accès :</p>
                     <p>{error}</p>
@@ -503,7 +503,7 @@ function SuperAdminLoginContent() {
                   Identifiant Professionnel • Email
                 </label>
                 <div className="relative group">
-                  <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400 group-focus-within:text-[#FFA586] transition-colors">
+                  <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400 group-focus-within:text-[#EF4444] transition-colors">
                     <Mail className="w-4 h-4" />
                   </div>
                   <input
@@ -515,7 +515,7 @@ function SuperAdminLoginContent() {
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="Elgouz@mlahfna.ma"
-                    className="w-full rounded-2xl bg-[#1B1E2F]/90 border border-[#384358] pl-10 pr-4 py-3 text-sm text-white placeholder-slate-500 transition-all duration-200 focus:outline-none focus:border-[#FFA586] focus:ring-2 focus:ring-[#FFA586]/30 shadow-inner"
+                    className="w-full rounded-2xl bg-[#1B1E2F]/90 border border-[#384358] pl-10 pr-4 py-3 text-sm text-white placeholder-slate-500 transition-all duration-200 focus:outline-none focus:border-[#EF4444] focus:ring-2 focus:ring-[#EF4444]/30 shadow-inner"
                   />
                 </div>
               </div>
@@ -529,12 +529,12 @@ function SuperAdminLoginContent() {
                   >
                     Mot de Passe • Clé d&apos;accès
                   </label>
-                  <span className="text-[11px] font-mono text-[#FFA586]/80 hover:text-[#FFA586] transition-colors cursor-pointer">
+                  <span className="text-[11px] font-mono text-[#EF4444]/80 hover:text-[#EF4444] transition-colors cursor-pointer">
                     Code 2FA requis
                   </span>
                 </div>
                 <div className="relative group">
-                  <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400 group-focus-within:text-[#FFA586] transition-colors">
+                  <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400 group-focus-within:text-[#EF4444] transition-colors">
                     <KeyRound className="w-4 h-4" />
                   </div>
                   <input
@@ -546,7 +546,7 @@ function SuperAdminLoginContent() {
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder="••••••••"
-                    className="w-full rounded-2xl bg-[#1B1E2F]/90 border border-[#384358] pl-10 pr-11 py-3 text-sm text-white placeholder-slate-500 font-mono transition-all duration-200 focus:outline-none focus:border-[#FFA586] focus:ring-2 focus:ring-[#FFA586]/30 shadow-inner"
+                    className="w-full rounded-2xl bg-[#1B1E2F]/90 border border-[#384358] pl-10 pr-11 py-3 text-sm text-white placeholder-slate-500 font-mono transition-all duration-200 focus:outline-none focus:border-[#EF4444] focus:ring-2 focus:ring-[#EF4444]/30 shadow-inner"
                   />
                   <button
                     type="button"
@@ -569,7 +569,7 @@ function SuperAdminLoginContent() {
                 whileTap={{ scale: 0.985 }}
                 type="submit"
                 disabled={isPending || isSuccess}
-                className="w-full mt-2 py-3.5 px-6 rounded-2xl bg-gradient-to-r from-[#B51A2B] via-[#E24E42] to-[#FFA586] text-white font-semibold text-sm shadow-[0_0_25px_rgba(255,165,134,0.35)] hover:shadow-[0_0_35px_rgba(255,165,134,0.5)] transition-all duration-200 disabled:opacity-60 disabled:cursor-not-allowed flex items-center justify-center gap-2 group cursor-pointer"
+                className="w-full mt-2 py-3.5 px-6 rounded-2xl bg-gradient-to-r from-[#DC2626] via-[#E24E42] to-[#EF4444] text-white font-semibold text-sm shadow-[0_0_25px_rgba(255,165,134,0.35)] hover:shadow-[0_0_35px_rgba(255,165,134,0.5)] transition-all duration-200 disabled:opacity-60 disabled:cursor-not-allowed flex items-center justify-center gap-2 group cursor-pointer"
               >
                 {isPending ? (
                   <>
@@ -610,7 +610,7 @@ export default function SuperAdminLoginPage() {
     <Suspense
       fallback={
         <div className="min-h-screen w-full flex items-center justify-center bg-[#1B1E2F]">
-          <Loader2 className="w-8 h-8 animate-spin text-[#FFA586]" />
+          <Loader2 className="w-8 h-8 animate-spin text-[#EF4444]" />
         </div>
       }
     >

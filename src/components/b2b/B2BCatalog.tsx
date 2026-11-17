@@ -249,7 +249,7 @@ export function B2BCatalog({ creditStatus, customerId, onOrderSuccess }: B2BCata
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-6 border-b border-slate-700/60">
           <div>
             <div className="flex items-center gap-2">
-              <span className="px-3 py-1 rounded-full text-xs font-semibold bg-[#FFA586]/15 text-[#FFA586] border border-[#FFA586]/30">
+              <span className="px-3 py-1 rounded-full text-xs font-semibold bg-[#EF4444]/15 text-[#EF4444] border border-[#EF4444]/30">
                 Tarifs de Gros Officiels • Prix HT Fabricant
               </span>
               <span className="text-xs text-slate-400 font-mono">
@@ -257,7 +257,7 @@ export function B2BCatalog({ creditStatus, customerId, onOrderSuccess }: B2BCata
               </span>
             </div>
             <h2 className="text-xl font-bold text-white mt-2 flex items-center gap-2">
-              <Layers className="h-5 w-5 text-[#FFA586]" />
+              <Layers className="h-5 w-5 text-[#EF4444]" />
               Catalogue Tissus & Prêt-à-Porter Saharien
             </h2>
             <p className="text-xs text-slate-400 mt-0.5">
@@ -276,7 +276,7 @@ export function B2BCatalog({ creditStatus, customerId, onOrderSuccess }: B2BCata
               }}
               className="px-3.5 py-2 rounded-xl bg-slate-800/80 hover:bg-slate-700/80 border border-slate-700 text-xs font-medium text-slate-200 transition-colors flex items-center gap-1.5"
             >
-              <Sparkles className="h-3.5 w-3.5 text-[#FFA586]" />
+              <Sparkles className="h-3.5 w-3.5 text-[#EF4444]" />
               Remplir Lot Standard (20 pcs/art)
             </button>
             <button
@@ -318,7 +318,7 @@ export function B2BCatalog({ creditStatus, customerId, onOrderSuccess }: B2BCata
                   >
                     <td className="py-4 px-4 font-sans">
                       <div className="flex items-start gap-3">
-                        <div className="h-10 w-10 rounded-xl bg-[#242F49] border border-[#384358] flex items-center justify-center text-[#FFA586] shrink-0 font-mono text-xs font-bold">
+                        <div className="h-10 w-10 rounded-xl bg-[#242F49] border border-[#384358] flex items-center justify-center text-[#EF4444] shrink-0 font-mono text-xs font-bold">
                           {prod.sku.split("-")[1]}
                         </div>
                         <div>
@@ -327,7 +327,7 @@ export function B2BCatalog({ creditStatus, customerId, onOrderSuccess }: B2BCata
                               {prod.name}
                             </span>
                             {prod.badge && (
-                              <span className="px-2 py-0.5 rounded text-[10px] font-medium bg-[#FFA586]/20 text-[#FFA586] border border-[#FFA586]/30">
+                              <span className="px-2 py-0.5 rounded text-[10px] font-medium bg-[#EF4444]/20 text-[#EF4444] border border-[#EF4444]/30">
                                 {prod.badge}
                               </span>
                             )}
@@ -346,7 +346,7 @@ export function B2BCatalog({ creditStatus, customerId, onOrderSuccess }: B2BCata
                       {prod.dimensions}
                     </td>
 
-                    <td className="py-4 px-3 text-right font-bold text-[#FFA586] tabular-nums text-sm">
+                    <td className="py-4 px-3 text-right font-bold text-[#EF4444] tabular-nums text-sm">
                       {prod.wholesalePriceMad.toLocaleString("fr-FR")} MAD
                     </td>
 
@@ -379,7 +379,7 @@ export function B2BCatalog({ creditStatus, customerId, onOrderSuccess }: B2BCata
                           value={qty === 0 ? "" : qty}
                           placeholder="0"
                           onChange={(e) => handleQtyChange(prod.sku, e.target.value)}
-                          className="w-20 px-2 py-1.5 text-center bg-slate-900 border border-slate-700 rounded-lg text-white font-mono font-bold text-sm focus:border-[#FFA586] focus:outline-none focus:ring-1 focus:ring-[#FFA586]"
+                          className="w-20 px-2 py-1.5 text-center bg-slate-900 border border-slate-700 rounded-lg text-white font-mono font-bold text-sm focus:border-[#EF4444] focus:outline-none focus:ring-1 focus:ring-[#EF4444]"
                         />
                         <button
                           type="button"
@@ -399,21 +399,21 @@ export function B2BCatalog({ creditStatus, customerId, onOrderSuccess }: B2BCata
                       <div className="flex justify-center gap-1 mt-1 text-[10px] text-slate-500">
                         <button
                           onClick={() => setFastQty(prod.sku, 20)}
-                          className="hover:text-[#FFA586] underline"
+                          className="hover:text-[#EF4444] underline"
                         >
                           20
                         </button>
                         <span>•</span>
                         <button
                           onClick={() => setFastQty(prod.sku, 50)}
-                          className="hover:text-[#FFA586] underline"
+                          className="hover:text-[#EF4444] underline"
                         >
                           50
                         </button>
                         <span>•</span>
                         <button
                           onClick={() => setFastQty(prod.sku, 100)}
-                          className="hover:text-[#FFA586] underline"
+                          className="hover:text-[#EF4444] underline"
                         >
                           100
                         </button>
@@ -422,7 +422,7 @@ export function B2BCatalog({ creditStatus, customerId, onOrderSuccess }: B2BCata
 
                     <td className="py-4 px-4 text-right font-bold text-white tabular-nums">
                       {subtotal > 0 ? (
-                        <span className="text-[#FFA586]">
+                        <span className="text-[#EF4444]">
                           {subtotal.toLocaleString("fr-FR")} MAD
                         </span>
                       ) : (
@@ -442,7 +442,7 @@ export function B2BCatalog({ creditStatus, customerId, onOrderSuccess }: B2BCata
         {/* Payment Term Selector (BNPL Mourabaha 0% vs COD) */}
         <div className="lg:col-span-2 bg-[#242F49]/80 backdrop-blur-xl border border-[#384358] rounded-3xl p-6 shadow-2xl">
           <h3 className="text-lg font-bold text-white flex items-center gap-2 mb-4">
-            <CreditCard className="h-5 w-5 text-[#FFA586]" />
+            <CreditCard className="h-5 w-5 text-[#EF4444]" />
             Conditions de Paiement & Modalités B2B
           </h3>
 
@@ -452,7 +452,7 @@ export function B2BCatalog({ creditStatus, customerId, onOrderSuccess }: B2BCata
               onClick={() => setPaymentTerm("BNPL_INSTALLMENTS_3M")}
               className={`p-4 rounded-2xl border cursor-pointer transition-all ${
                 paymentTerm === "BNPL_INSTALLMENTS_3M"
-                  ? "bg-[#FFA586]/10 border-[#FFA586] ring-1 ring-[#FFA586]"
+                  ? "bg-[#EF4444]/10 border-[#EF4444] ring-1 ring-[#EF4444]"
                   : "bg-slate-900/60 border-slate-700/80 hover:border-slate-600"
               }`}
             >
@@ -465,7 +465,7 @@ export function B2BCatalog({ creditStatus, customerId, onOrderSuccess }: B2BCata
                   name="paymentTerm"
                   checked={paymentTerm === "BNPL_INSTALLMENTS_3M"}
                   onChange={() => setPaymentTerm("BNPL_INSTALLMENTS_3M")}
-                  className="accent-[#FFA586]"
+                  className="accent-[#EF4444]"
                 />
               </div>
               <h4 className="text-white font-bold mt-2">BNPL — Échéancier 3 Mois</h4>
@@ -475,7 +475,7 @@ export function B2BCatalog({ creditStatus, customerId, onOrderSuccess }: B2BCata
               {totalAmountMad > 0 && (
                 <div className="mt-3 pt-2 border-t border-slate-700/60 flex items-center justify-between text-xs font-mono">
                   <span className="text-slate-400">Mensualité estimée :</span>
-                  <span className="text-[#FFA586] font-bold">
+                  <span className="text-[#EF4444] font-bold">
                     {Math.round(totalAmountMad / 3).toLocaleString("fr-FR")} MAD / mois
                   </span>
                 </div>
@@ -487,12 +487,12 @@ export function B2BCatalog({ creditStatus, customerId, onOrderSuccess }: B2BCata
               onClick={() => setPaymentTerm("BNPL_INSTALLMENTS_6M")}
               className={`p-4 rounded-2xl border cursor-pointer transition-all ${
                 paymentTerm === "BNPL_INSTALLMENTS_6M"
-                  ? "bg-[#FFA586]/10 border-[#FFA586] ring-1 ring-[#FFA586]"
+                  ? "bg-[#EF4444]/10 border-[#EF4444] ring-1 ring-[#EF4444]"
                   : "bg-slate-900/60 border-slate-700/80 hover:border-slate-600"
               }`}
             >
               <div className="flex items-center justify-between">
-                <span className="text-xs font-semibold px-2 py-0.5 rounded bg-sky-500/20 text-sky-400 border border-sky-500/30">
+                <span className="text-xs font-semibold px-2 py-0.5 rounded bg-[#EF4444]/20 text-[#EF4444] border border-[#EF4444]/30">
                   Grands Comptes
                 </span>
                 <input
@@ -500,7 +500,7 @@ export function B2BCatalog({ creditStatus, customerId, onOrderSuccess }: B2BCata
                   name="paymentTerm"
                   checked={paymentTerm === "BNPL_INSTALLMENTS_6M"}
                   onChange={() => setPaymentTerm("BNPL_INSTALLMENTS_6M")}
-                  className="accent-[#FFA586]"
+                  className="accent-[#EF4444]"
                 />
               </div>
               <h4 className="text-white font-bold mt-2">BNPL — Échéancier 6 Mois</h4>
@@ -510,7 +510,7 @@ export function B2BCatalog({ creditStatus, customerId, onOrderSuccess }: B2BCata
               {totalAmountMad > 0 && (
                 <div className="mt-3 pt-2 border-t border-slate-700/60 flex items-center justify-between text-xs font-mono">
                   <span className="text-slate-400">Mensualité estimée :</span>
-                  <span className="text-[#FFA586] font-bold">
+                  <span className="text-[#EF4444] font-bold">
                     {Math.round(totalAmountMad / 6).toLocaleString("fr-FR")} MAD / mois
                   </span>
                 </div>
@@ -522,7 +522,7 @@ export function B2BCatalog({ creditStatus, customerId, onOrderSuccess }: B2BCata
               onClick={() => setPaymentTerm("CASH_ON_DELIVERY")}
               className={`p-4 rounded-2xl border cursor-pointer transition-all ${
                 paymentTerm === "CASH_ON_DELIVERY"
-                  ? "bg-[#FFA586]/10 border-[#FFA586] ring-1 ring-[#FFA586]"
+                  ? "bg-[#EF4444]/10 border-[#EF4444] ring-1 ring-[#EF4444]"
                   : "bg-slate-900/60 border-slate-700/80 hover:border-slate-600"
               }`}
             >
@@ -535,7 +535,7 @@ export function B2BCatalog({ creditStatus, customerId, onOrderSuccess }: B2BCata
                   name="paymentTerm"
                   checked={paymentTerm === "CASH_ON_DELIVERY"}
                   onChange={() => setPaymentTerm("CASH_ON_DELIVERY")}
-                  className="accent-[#FFA586]"
+                  className="accent-[#EF4444]"
                 />
               </div>
               <h4 className="text-white font-bold mt-2">Paiement au Dépôt (COD)</h4>
@@ -549,7 +549,7 @@ export function B2BCatalog({ creditStatus, customerId, onOrderSuccess }: B2BCata
               onClick={() => setPaymentTerm("CREDIT_30D")}
               className={`p-4 rounded-2xl border cursor-pointer transition-all ${
                 paymentTerm === "CREDIT_30D"
-                  ? "bg-[#FFA586]/10 border-[#FFA586] ring-1 ring-[#FFA586]"
+                  ? "bg-[#EF4444]/10 border-[#EF4444] ring-1 ring-[#EF4444]"
                   : "bg-slate-900/60 border-slate-700/80 hover:border-slate-600"
               }`}
             >
@@ -562,7 +562,7 @@ export function B2BCatalog({ creditStatus, customerId, onOrderSuccess }: B2BCata
                   name="paymentTerm"
                   checked={paymentTerm === "CREDIT_30D"}
                   onChange={() => setPaymentTerm("CREDIT_30D")}
-                  className="accent-[#FFA586]"
+                  className="accent-[#EF4444]"
                 />
               </div>
               <h4 className="text-white font-bold mt-2">Paiement à 30 Jours Fin de Mois</h4>
@@ -581,7 +581,7 @@ export function B2BCatalog({ creditStatus, customerId, onOrderSuccess }: B2BCata
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
               placeholder="Ex: Livrer au dépôt d'Al Marsa Laâyoune avant samedi 10h..."
-              className="w-full px-3.5 py-2.5 bg-slate-900 border border-slate-700 rounded-xl text-white text-xs placeholder:text-slate-500 focus:outline-none focus:border-[#FFA586]"
+              className="w-full px-3.5 py-2.5 bg-slate-900 border border-slate-700 rounded-xl text-white text-xs placeholder:text-slate-500 focus:outline-none focus:border-[#EF4444]"
             />
           </div>
         </div>
@@ -614,7 +614,7 @@ export function B2BCatalog({ creditStatus, customerId, onOrderSuccess }: B2BCata
 
               <div className="pt-3 border-t border-slate-700/60 flex justify-between items-baseline">
                 <span className="text-sm font-sans font-bold text-white">Total Net TTC :</span>
-                <span className="text-xl font-bold text-[#FFA586]">
+                <span className="text-xl font-bold text-[#EF4444]">
                   {(totalAmountMad * 1.2).toLocaleString("fr-FR")} MAD
                 </span>
               </div>
@@ -640,7 +640,7 @@ export function B2BCatalog({ creditStatus, customerId, onOrderSuccess }: B2BCata
                     isCreditExceeded
                       ? "bg-rose-500"
                       : totalAmountMad > 0
-                      ? "bg-[#FFA586]"
+                      ? "bg-[#EF4444]"
                       : "bg-emerald-500"
                   }`}
                   style={{
@@ -679,7 +679,7 @@ export function B2BCatalog({ creditStatus, customerId, onOrderSuccess }: B2BCata
               className={`w-full py-3.5 px-4 rounded-2xl font-bold text-sm transition-all shadow-xl flex items-center justify-center gap-2 ${
                 isPending || totalUnits === 0 || isCreditExceeded
                   ? "bg-slate-800 text-slate-500 cursor-not-allowed border border-slate-700"
-                  : "bg-gradient-to-r from-[#B51A2B] to-[#FFA586] hover:opacity-95 text-white"
+                  : "bg-gradient-to-r from-[#DC2626] to-[#EF4444] hover:opacity-95 text-white"
               }`}
             >
               {isPending ? (
@@ -737,7 +737,7 @@ export function B2BCatalog({ creditStatus, customerId, onOrderSuccess }: B2BCata
                 </div>
                 <div className="flex justify-between">
                   <span className="text-slate-400">Montant Facturé :</span>
-                  <span className="text-[#FFA586] font-bold">
+                  <span className="text-[#EF4444] font-bold">
                     {orderSuccessData.totalAmountMad.toLocaleString("fr-FR")} MAD HT
                   </span>
                 </div>
@@ -752,7 +752,7 @@ export function B2BCatalog({ creditStatus, customerId, onOrderSuccess }: B2BCata
               <div className="flex gap-3">
                 <button
                   onClick={() => setOrderSuccessData(null)}
-                  className="w-full py-3 rounded-xl bg-gradient-to-r from-[#B51A2B] to-[#FFA586] text-white font-bold text-xs shadow-lg hover:opacity-95"
+                  className="w-full py-3 rounded-xl bg-gradient-to-r from-[#DC2626] to-[#EF4444] text-white font-bold text-xs shadow-lg hover:opacity-95"
                 >
                   Continuer sur le Portail B2B
                 </button>

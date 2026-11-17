@@ -230,7 +230,7 @@ export default function CustomersDirectoryPage() {
                 {isLoading ? (
                   <tr>
                     <td colSpan={6} className="py-12 text-center text-slate-400">
-                      <Loader2 className="w-6 h-6 animate-spin mx-auto text-[#FFA586] mb-2" />
+                      <Loader2 className="w-6 h-6 animate-spin mx-auto text-[#EF4444] mb-2" />
                       <span>Chargement du répertoire client...</span>
                     </td>
                   </tr>
@@ -257,7 +257,7 @@ export default function CustomersDirectoryPage() {
                           <div className="font-bold text-white text-sm">
                             {c.fullName || "Client Particulier"}
                           </div>
-                          <div className="flex items-center gap-1.5 text-[11px] font-mono text-cyan-400 mt-0.5">
+                          <div className="flex items-center gap-1.5 text-[11px] font-mono text-[#EF4444] mt-0.5">
                             <Phone className="w-3 h-3" />
                             <span>{c.phone}</span>
                           </div>
@@ -271,7 +271,7 @@ export default function CustomersDirectoryPage() {
                         {/* City & Address */}
                         <td className="px-4 py-3.5">
                           <div className="flex items-center gap-1.5 font-medium text-slate-200">
-                            <MapPin className="w-3.5 h-3.5 text-[#FFA586] shrink-0" />
+                            <MapPin className="w-3.5 h-3.5 text-[#EF4444] shrink-0" />
                             <span>{c.city}</span>
                           </div>
                           <div className="text-[11px] text-slate-400 truncate max-w-xs mt-0.5">
@@ -288,8 +288,8 @@ export default function CustomersDirectoryPage() {
                                 : c.riskTier === "BLACKLISTED"
                                 ? "bg-rose-500/20 border-rose-500/50 text-rose-300"
                                 : c.riskTier === "HIGH"
-                                ? "bg-amber-500/20 border-amber-500/40 text-amber-300"
-                                : "bg-sky-500/15 border-sky-500/40 text-sky-300"
+                                ? "bg-[#EF4444]/20 border-[#EF4444]/40 text-[#EF4444]"
+                                : "bg-[#EF4444]/15 border-[#EF4444]/40 text-[#EF4444]"
                             }`}
                           >
                             <span className="w-1.5 h-1.5 rounded-full bg-current" />
@@ -311,7 +311,7 @@ export default function CustomersDirectoryPage() {
                                 successRate >= 80
                                   ? "text-emerald-400"
                                   : successRate >= 50
-                                  ? "text-amber-400"
+                                  ? "text-[#EF4444]"
                                   : "text-rose-400"
                               }
                             >
@@ -322,7 +322,7 @@ export default function CustomersDirectoryPage() {
 
                         {/* Total Spent */}
                         <td className="px-4 py-3.5 text-right font-mono">
-                          <div className="font-black text-sm text-[#FFA586]">
+                          <div className="font-black text-sm text-[#EF4444]">
                             {Number(c.totalSpentMAD).toLocaleString("fr-FR")} MAD
                           </div>
                           {Number(c.unpaidLcnBalanceMAD) > 0 && (
@@ -355,7 +355,7 @@ export default function CustomersDirectoryPage() {
 
                             <Link
                               href={`/customers/${c.id}`}
-                              className="p-1.5 rounded-lg bg-slate-800 border border-slate-700 text-slate-300 hover:text-white hover:border-[#FFA586] transition-colors"
+                              className="p-1.5 rounded-lg bg-slate-800 border border-slate-700 text-slate-300 hover:text-white hover:border-[#EF4444] transition-colors"
                               title="Voir fiche 360°"
                             >
                               <ExternalLink className="w-3.5 h-3.5" />

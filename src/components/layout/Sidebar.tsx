@@ -413,9 +413,9 @@ function ActiveIndicator() {
       layoutId="active-indicator"
       transition={SPRING}
       aria-hidden
-      className="pointer-events-none absolute inset-0 rounded-xl bg-gradient-to-r from-amber-500/15 via-amber-500/5 to-transparent rtl:bg-gradient-to-l"
+      className="pointer-events-none absolute inset-0 rounded-xl bg-gradient-to-r from-[#EF4444]/15 via-[#EF4444]/5 to-transparent rtl:bg-gradient-to-l"
     >
-      <span className="absolute inset-y-1.5 start-0 w-[3px] rounded-full bg-amber-500 shadow-[0_0_10px_rgba(245,158,11,0.65)]" />
+      <span className="absolute inset-y-1.5 start-0 w-[3px] rounded-full bg-[#EF4444] shadow-[0_0_10px_rgba(245,158,11,0.65)]" />
     </motion.span>
   );
 }
@@ -504,13 +504,13 @@ export function Sidebar({
         {!isCollapsed && onOpenCommandPalette && (
           <button
             onClick={onOpenCommandPalette}
-            className="w-full flex items-center justify-between px-3 py-2 mb-3 rounded-xl bg-slate-900 border border-slate-700/80 hover:border-amber-500/50 text-slate-400 hover:text-white transition-all text-xs font-mono"
+            className="w-full flex items-center justify-between px-3 py-2 mb-3 rounded-xl bg-slate-900 border border-slate-700/80 hover:border-[#EF4444]/50 text-slate-400 hover:text-white transition-all text-xs font-mono"
           >
             <span className="flex items-center gap-2">
-              <Command className="h-3.5 w-3.5 text-amber-500" />
+              <Command className="h-3.5 w-3.5 text-[#EF4444]" />
               <span>{isRtl ? "البحث السريع..." : "Recherche rapide..."}</span>
             </span>
-            <kbd className="px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700 text-[10px] text-amber-500">
+            <kbd className="px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700 text-[10px] text-[#EF4444]">
               Ctrl+K
             </kbd>
           </button>
@@ -550,7 +550,7 @@ export function Sidebar({
                     onClick={() => toggleGroup(group.id)}
                     className={cn(
                       "group relative flex h-10 w-full items-center rounded-xl text-xs font-bold outline-none transition-colors duration-200 cursor-pointer",
-                      groupContainsActive ? "text-amber-400 bg-slate-900/80" : "text-slate-400 hover:text-white hover:bg-slate-900/40"
+                      groupContainsActive ? "text-[#EF4444] bg-slate-900/80" : "text-slate-400 hover:text-white hover:bg-slate-900/40"
                     )}
                   >
                     {showIndicatorOnParent && <ActiveIndicator />}
@@ -560,7 +560,7 @@ export function Sidebar({
                         strokeWidth={2}
                         className={cn(
                           "shrink-0 transition-colors duration-200",
-                          groupContainsActive ? "text-amber-500" : "text-slate-400 group-hover:text-amber-400"
+                          groupContainsActive ? "text-[#EF4444]" : "text-slate-400 group-hover:text-[#EF4444]"
                         )}
                       />
                     </span>
@@ -583,7 +583,7 @@ export function Sidebar({
                     onClick={() => onCloseMobile?.()}
                     className={cn(
                       "group relative flex h-10 w-full items-center rounded-xl text-xs font-bold outline-none transition-colors duration-200",
-                      groupContainsActive ? "text-amber-400 bg-slate-900/80" : "text-slate-400 hover:text-white hover:bg-slate-900/40"
+                      groupContainsActive ? "text-[#EF4444] bg-slate-900/80" : "text-slate-400 hover:text-white hover:bg-slate-900/40"
                     )}
                   >
                     {showIndicatorOnParent && <ActiveIndicator />}
@@ -593,7 +593,7 @@ export function Sidebar({
                         strokeWidth={2}
                         className={cn(
                           "shrink-0 transition-colors duration-200",
-                          groupContainsActive ? "text-amber-500" : "text-slate-400 group-hover:text-amber-400"
+                          groupContainsActive ? "text-[#EF4444]" : "text-slate-400 group-hover:text-[#EF4444]"
                         )}
                       />
                     </span>
@@ -616,7 +616,7 @@ export function Sidebar({
                           className={cn(
                             "relative flex h-8 items-center rounded-lg px-2 text-[11px] font-medium transition-colors",
                             isChildActive
-                              ? "text-amber-400 font-bold bg-amber-500/10"
+                              ? "text-[#EF4444] font-bold bg-[#EF4444]/10"
                               : "text-slate-400 hover:text-white hover:bg-slate-800/40"
                           )}
                         >
@@ -648,7 +648,7 @@ export function Sidebar({
         {/* Brand Header */}
         <div className="flex h-16 items-center justify-between border-b border-slate-700/80 px-4">
           <div className="flex items-center gap-3 overflow-hidden">
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-amber-500 to-amber-600 text-slate-950 font-black text-xs shadow-md shadow-amber-500/20">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#EF4444] to-[#EF4444] text-slate-950 font-black text-xs shadow-md shadow-[#EF4444]/20">
               MO
             </div>
             <RevealText show={!collapsed} className="flex flex-col">
@@ -677,14 +677,14 @@ export function Sidebar({
         {/* User Footer Profile */}
         <div className="border-t border-slate-700/80 p-3">
           <div className="flex items-center gap-3 overflow-hidden rounded-xl bg-slate-900/60 border border-slate-700/60 p-2">
-            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-amber-500/20 text-amber-400 font-bold text-xs border border-amber-500/30">
+            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#EF4444]/20 text-[#EF4444] font-bold text-xs border border-[#EF4444]/30">
               {initials(user?.name)}
             </div>
             <RevealText show={!collapsed} className="min-w-0 flex-1">
               <p className="truncate text-xs font-bold text-slate-200">
                 {user?.name ?? "Moulay Hicham"}
               </p>
-              <p className="truncate text-[10px] font-mono text-amber-500">
+              <p className="truncate text-[10px] font-mono text-[#EF4444]">
                 OMEGA-1 Executive
               </p>
             </RevealText>

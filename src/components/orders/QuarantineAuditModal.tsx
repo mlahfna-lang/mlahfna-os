@@ -120,10 +120,10 @@ export function QuarantineAuditModal({
                   <div>
                     <span className="font-mono font-bold text-white">{it.orderNumber}</span>
                     <span className="text-slate-400 font-mono text-[11px] ml-2">
-                      SKU: <strong className="text-[#FFA586]">{it.sku}</strong> • Qté: {it.qty}
+                      SKU: <strong className="text-[#EF4444]">{it.sku}</strong> • Qté: {it.qty}
                     </span>
                   </div>
-                  <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/30">
+                  <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-[#EF4444]/20 text-[#EF4444] border border-[#EF4444]/30">
                     PENDING INSPECTION
                   </span>
                 </div>
@@ -148,9 +148,9 @@ export function QuarantineAuditModal({
                     type="button"
                     disabled={isProcessingId === it.id}
                     onClick={() => handleResolve(it.id, "DAMAGED")}
-                    className="flex-1 py-1.5 px-2.5 rounded-xl bg-amber-600/20 border border-amber-500/40 text-amber-300 hover:bg-amber-600/30 text-xs font-semibold flex items-center justify-center gap-1.5"
+                    className="flex-1 py-1.5 px-2.5 rounded-xl bg-[#EF4444]/20 border border-[#EF4444]/40 text-[#EF4444] hover:bg-[#EF4444]/30 text-xs font-semibold flex items-center justify-center gap-1.5"
                   >
-                    <AlertTriangle className="h-3.5 w-3.5 text-amber-400" />
+                    <AlertTriangle className="h-3.5 w-3.5 text-[#EF4444]" />
                     <span>Endommagé (Rebut)</span>
                   </button>
 

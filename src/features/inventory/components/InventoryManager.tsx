@@ -276,7 +276,7 @@ export function InventoryManager() {
     <div className="space-y-6">
       {/* Toast Notification */}
       {toastMessage && (
-        <div className="flex items-center gap-2 p-3.5 rounded-xl bg-amber-500/15 border border-amber-500/40 text-amber-400 text-xs font-mono font-medium animate-in fade-in">
+        <div className="flex items-center gap-2 p-3.5 rounded-xl bg-[#EF4444]/15 border border-[#EF4444]/40 text-[#EF4444] text-xs font-mono font-medium animate-in fade-in">
           <CheckCircle2 className="h-4 w-4 shrink-0" />
           <span>{toastMessage}</span>
         </div>
@@ -286,7 +286,7 @@ export function InventoryManager() {
       <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 p-5 rounded-2xl bg-[#111827] border border-slate-700/80 shadow-xl">
         <div className="space-y-1">
           <div className="flex items-center gap-2">
-            <span className="px-2.5 py-0.5 rounded-md text-xs font-mono font-bold bg-amber-500/10 text-amber-500 border border-amber-500/30">
+            <span className="px-2.5 py-0.5 rounded-md text-xs font-mono font-bold bg-[#EF4444]/10 text-[#EF4444] border border-[#EF4444]/30">
               PILLAR #02 &amp; #24
             </span>
             <span className="px-2 py-0.5 rounded-md text-[11px] font-mono font-medium bg-slate-800 text-slate-300 border border-slate-700">
@@ -302,7 +302,7 @@ export function InventoryManager() {
             <h1 className="text-xl sm:text-2xl font-black text-white tracking-tight">
               Traditional Mlahfa Fabric &amp; Warehouse Inventory
             </h1>
-            <span className="text-sm sm:text-base font-bold text-amber-500" dir="rtl">
+            <span className="text-sm sm:text-base font-bold text-[#EF4444]" dir="rtl">
               مخزون أقمشة الملاحف والمستودعات المتزامنة
             </span>
           </div>
@@ -315,7 +315,7 @@ export function InventoryManager() {
         <div className="flex items-center gap-2 shrink-0">
           <button
             onClick={() => setIsTransferModalOpen(true)}
-            className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-amber-600 text-slate-950 font-black text-xs font-mono shadow-lg shadow-amber-500/20 hover:opacity-95 transition-all cursor-pointer"
+            className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-[#EF4444] to-[#EF4444] text-slate-950 font-black text-xs font-mono shadow-lg shadow-[#EF4444]/20 hover:opacity-95 transition-all cursor-pointer"
           >
             <Plus className="h-4 w-4" />
             <span>New Stock Transfer</span>
@@ -347,7 +347,7 @@ export function InventoryManager() {
             <span>Wholesale Inventory Value</span>
             <span dir="rtl">قيمة المخزون بسعر الجملة</span>
           </div>
-          <div className="pt-2 text-2xl font-black font-mono text-amber-400 tabular-nums">
+          <div className="pt-2 text-2xl font-black font-mono text-[#EF4444] tabular-nums">
             {totalStockValueWholesale.toLocaleString()} MAD
           </div>
           <div className="flex items-center justify-between pt-3 border-t border-slate-800 mt-3 text-xs font-mono text-slate-400">
@@ -378,7 +378,7 @@ export function InventoryManager() {
           <div className="pt-2 text-2xl font-black font-mono text-white tabular-nums">
             {transfers.filter((t) => t.status === "IN_TRANSIT" || t.status === "PENDING_ORIGIN_APPROVAL").length} En Cours
           </div>
-          <div className="flex items-center justify-between pt-3 border-t border-slate-800 mt-3 text-xs font-mono text-amber-400">
+          <div className="flex items-center justify-between pt-3 border-t border-slate-800 mt-3 text-xs font-mono text-[#EF4444]">
             <span className="flex items-center gap-1">
               <Clock className="h-3 w-3" />
               <span>Dual-Approval Active</span>
@@ -396,7 +396,7 @@ export function InventoryManager() {
             onClick={() => setActiveTab("fabrics")}
             className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition-all whitespace-nowrap cursor-pointer ${
               activeTab === "fabrics"
-                ? "bg-[#111827] text-amber-500 border border-slate-700"
+                ? "bg-[#111827] text-[#EF4444] border border-slate-700"
                 : "text-slate-400 hover:text-white"
             }`}
           >
@@ -408,13 +408,13 @@ export function InventoryManager() {
             onClick={() => setActiveTab("transfers")}
             className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition-all whitespace-nowrap cursor-pointer ${
               activeTab === "transfers"
-                ? "bg-[#111827] text-amber-500 border border-slate-700"
+                ? "bg-[#111827] text-[#EF4444] border border-slate-700"
                 : "text-slate-400 hover:text-white"
             }`}
           >
             <ArrowRightLeft className="h-3.5 w-3.5" />
             <span>Dual-Approval Stock Transfers</span>
-            <span className="px-1.5 py-0.2 rounded-full text-[10px] bg-amber-500/20 text-amber-400">
+            <span className="px-1.5 py-0.2 rounded-full text-[10px] bg-[#EF4444]/20 text-[#EF4444]">
               {transfers.length}
             </span>
           </button>
@@ -423,7 +423,7 @@ export function InventoryManager() {
             onClick={() => setActiveTab("warehouses")}
             className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition-all whitespace-nowrap cursor-pointer ${
               activeTab === "warehouses"
-                ? "bg-[#111827] text-amber-500 border border-slate-700"
+                ? "bg-[#111827] text-[#EF4444] border border-slate-700"
                 : "text-slate-400 hover:text-white"
             }`}
           >
@@ -435,7 +435,7 @@ export function InventoryManager() {
             onClick={() => setActiveTab("wholesale-rule")}
             className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition-all whitespace-nowrap cursor-pointer ${
               activeTab === "wholesale-rule"
-                ? "bg-[#111827] text-amber-500 border border-slate-700"
+                ? "bg-[#111827] text-[#EF4444] border border-slate-700"
                 : "text-slate-400 hover:text-white"
             }`}
           >
@@ -455,7 +455,7 @@ export function InventoryManager() {
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="Filter fabrics by name, SKU, or Arabic title..."
-                  className="w-full ps-9 pe-3 py-2 rounded-xl bg-[#0b0f19] border border-slate-700 text-xs text-white placeholder:text-slate-500 focus:outline-none focus:border-amber-500"
+                  className="w-full ps-9 pe-3 py-2 rounded-xl bg-[#0b0f19] border border-slate-700 text-xs text-white placeholder:text-slate-500 focus:outline-none focus:border-[#EF4444]"
                 />
               </div>
 
@@ -474,7 +474,7 @@ export function InventoryManager() {
                   <div className="flex items-start justify-between gap-3">
                     <div>
                       <div className="flex items-center gap-2">
-                        <span className="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-amber-500/10 text-amber-500 border border-amber-500/30">
+                        <span className="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-[#EF4444]/10 text-[#EF4444] border border-[#EF4444]/30">
                           {fabric.sku}
                         </span>
                         <span className="text-xs font-mono text-slate-400">
@@ -484,7 +484,7 @@ export function InventoryManager() {
                       <h3 className="text-sm font-bold text-white mt-1">
                         {fabric.name}
                       </h3>
-                      <p className="text-xs font-bold text-amber-400" dir="rtl">
+                      <p className="text-xs font-bold text-[#EF4444]" dir="rtl">
                         {fabric.nameAr}
                       </p>
                     </div>
@@ -493,7 +493,7 @@ export function InventoryManager() {
                       className={`px-2 py-1 rounded-lg text-[10px] font-mono font-bold ${
                         fabric.status === "IN_STOCK"
                           ? "bg-emerald-500/15 text-emerald-400 border border-emerald-500/30"
-                          : "bg-amber-500/15 text-amber-400 border border-amber-500/30"
+                          : "bg-[#EF4444]/15 text-[#EF4444] border border-[#EF4444]/30"
                       }`}
                     >
                       {fabric.status === "IN_STOCK" ? "EN STOCK" : "STOCK BAS"}
@@ -512,7 +512,7 @@ export function InventoryManager() {
                     </div>
                     <div>
                       <span className="text-[10px] text-slate-400 uppercase block">Marge Brute</span>
-                      <span className="text-sm font-bold text-amber-400">+{fabric.retailPriceMad - fabric.wholesalePriceMad} MAD</span>
+                      <span className="text-sm font-bold text-[#EF4444]">+{fabric.retailPriceMad - fabric.wholesalePriceMad} MAD</span>
                     </div>
                   </div>
 
@@ -561,7 +561,7 @@ export function InventoryManager() {
 
               <button
                 onClick={() => setIsTransferModalOpen(true)}
-                className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-500 text-slate-950 text-xs font-bold font-mono hover:bg-amber-600 transition-all cursor-pointer"
+                className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#EF4444] text-slate-950 text-xs font-bold font-mono hover:bg-[#EF4444] transition-all cursor-pointer"
               >
                 <Plus className="h-3.5 w-3.5" />
                 <span>Initiate Transfer</span>
@@ -587,7 +587,7 @@ export function InventoryManager() {
                       <td className="px-4 py-3">{tr.fabricName}</td>
                       <td className="px-4 py-3">
                         <span className="text-slate-400">{tr.sourceWarehouseName}</span>
-                        <span className="text-amber-500 mx-1.5">➔</span>
+                        <span className="text-[#EF4444] mx-1.5">➔</span>
                         <span className="text-emerald-400">{tr.destinationWarehouseName}</span>
                       </td>
                       <td className="px-4 py-3 font-bold text-white">{tr.rollsCount} Rolls</td>
@@ -597,8 +597,8 @@ export function InventoryManager() {
                             tr.status === "COMPLETED"
                               ? "bg-emerald-500/15 text-emerald-400 border border-emerald-500/30"
                               : tr.status === "IN_TRANSIT"
-                              ? "bg-amber-500/15 text-amber-400 border border-amber-500/30"
-                              : "bg-purple-500/15 text-purple-400 border border-purple-500/30"
+                              ? "bg-[#EF4444]/15 text-[#EF4444] border border-[#EF4444]/30"
+                              : "bg-[#EF4444]/15 text-[#EF4444] border border-[#EF4444]/30"
                           }`}
                         >
                           {tr.status}
@@ -608,7 +608,7 @@ export function InventoryManager() {
                         {tr.status === "PENDING_ORIGIN_APPROVAL" && (
                           <button
                             onClick={() => handleApproveTransfer(tr.id, "ORIGIN")}
-                            className="px-2.5 py-1 rounded bg-amber-500/20 text-amber-400 border border-amber-500/40 hover:bg-amber-500/30 text-[10px] font-bold"
+                            className="px-2.5 py-1 rounded bg-[#EF4444]/20 text-[#EF4444] border border-[#EF4444]/40 hover:bg-[#EF4444]/30 text-[10px] font-bold"
                           >
                             Approve Origin Dispatch
                           </button>
@@ -644,7 +644,7 @@ export function InventoryManager() {
                 <div key={wh.id} className="p-5 rounded-2xl bg-[#0b0f19] border border-slate-700/80 space-y-3">
                   <div className="flex items-start justify-between">
                     <div>
-                      <span className="text-[10px] font-mono text-amber-500 uppercase">{wh.code}</span>
+                      <span className="text-[10px] font-mono text-[#EF4444] uppercase">{wh.code}</span>
                       <h4 className="text-sm font-bold text-white">{wh.name}</h4>
                       <p className="text-xs font-bold text-slate-400" dir="rtl">{wh.nameAr}</p>
                     </div>
@@ -660,14 +660,14 @@ export function InventoryManager() {
                     </div>
                     <div className="flex justify-between text-slate-400">
                       <span>Occupancy:</span>
-                      <span className="text-amber-400 font-bold">
+                      <span className="text-[#EF4444] font-bold">
                         {wh.currentRolls.toLocaleString()} / {wh.totalCapacityRolls.toLocaleString()} Rolls
                       </span>
                     </div>
 
                     <div className="w-full h-2 rounded-full bg-slate-800 overflow-hidden">
                       <div
-                        className="h-full bg-gradient-to-r from-amber-500 to-emerald-500"
+                        className="h-full bg-gradient-to-r from-[#EF4444] to-emerald-500"
                         style={{ width: `${(wh.currentRolls / wh.totalCapacityRolls) * 100}%` }}
                       />
                     </div>
@@ -681,8 +681,8 @@ export function InventoryManager() {
         {/* Tab 4: Wholesale Rule Validator */}
         {activeTab === "wholesale-rule" && (
           <div className="p-5 space-y-4">
-            <div className="p-4 rounded-xl bg-[#0b0f19] border border-amber-500/30 space-y-2">
-              <h4 className="text-sm font-bold text-amber-400 flex items-center gap-2">
+            <div className="p-4 rounded-xl bg-[#0b0f19] border border-[#EF4444]/30 space-y-2">
+              <h4 className="text-sm font-bold text-[#EF4444] flex items-center gap-2">
                 <ShieldCheck className="h-4 w-4" />
                 <span>Wholesale Quantity &amp; Margin Enforcement Rule</span>
               </h4>
@@ -829,7 +829,7 @@ export function InventoryManager() {
 
               {/* Barcode Scanner Simulation */}
               <div className="space-y-2 p-3 rounded-xl bg-[#0b0f19] border border-slate-800">
-                <label className="text-amber-400 font-bold flex items-center gap-1.5">
+                <label className="text-[#EF4444] font-bold flex items-center gap-1.5">
                   <Barcode className="h-3.5 w-3.5" />
                   <span>Scan RFID / Roll Barcodes</span>
                 </label>
@@ -844,7 +844,7 @@ export function InventoryManager() {
                   <button
                     type="button"
                     onClick={handleAddBarcode}
-                    className="px-3 py-2 rounded-lg bg-amber-500 text-slate-950 font-bold"
+                    className="px-3 py-2 rounded-lg bg-[#EF4444] text-slate-950 font-bold"
                   >
                     Add
                   </button>
@@ -871,7 +871,7 @@ export function InventoryManager() {
                 </button>
                 <button
                   type="submit"
-                  className="px-5 py-2 rounded-xl bg-gradient-to-r from-amber-500 to-amber-600 text-slate-950 font-black"
+                  className="px-5 py-2 rounded-xl bg-gradient-to-r from-[#EF4444] to-[#EF4444] text-slate-950 font-black"
                 >
                   Submit for Dual-Approval
                 </button>

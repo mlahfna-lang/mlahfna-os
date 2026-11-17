@@ -143,12 +143,12 @@ export default function B2BPortalPage() {
       {/* HEADER: CLIENT IDENTITY & CREDIT LINE SUMMARY */}
       <div className="bg-[#242F49]/80 backdrop-blur-xl border border-[#384358] rounded-3xl p-6 lg:p-8 shadow-2xl relative overflow-hidden">
         {/* Glow accent */}
-        <div className="absolute top-0 right-0 w-96 h-96 bg-[#FFA586]/5 rounded-full blur-3xl pointer-events-none" />
+        <div className="absolute top-0 right-0 w-96 h-96 bg-[#EF4444]/5 rounded-full blur-3xl pointer-events-none" />
 
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6 relative z-10">
           <div className="space-y-3">
             <div className="flex flex-wrap items-center gap-2.5">
-              <span className="px-3 py-1 rounded-full text-xs font-semibold bg-[#FFA586]/15 text-[#FFA586] border border-[#FFA586]/30 flex items-center gap-1.5">
+              <span className="px-3 py-1 rounded-full text-xs font-semibold bg-[#EF4444]/15 text-[#EF4444] border border-[#EF4444]/30 flex items-center gap-1.5">
                 <Building2 className="h-3.5 w-3.5" />
                 Portail Grossistes Partenaires B2B • Mlahfna Holding OS
               </span>
@@ -171,7 +171,7 @@ export default function B2BPortalPage() {
                   <select
                     value={selectedCustomerId}
                     onChange={(e) => setSelectedCustomerId(e.target.value)}
-                    className="bg-slate-900/90 text-xs text-slate-300 font-mono border border-slate-700 rounded-xl px-3 py-1.5 focus:outline-none focus:border-[#FFA586] cursor-pointer"
+                    className="bg-slate-900/90 text-xs text-slate-300 font-mono border border-slate-700 rounded-xl px-3 py-1.5 focus:outline-none focus:border-[#EF4444] cursor-pointer"
                   >
                     {customers.map((c) => (
                       <option key={c.id} value={c.id}>
@@ -213,10 +213,10 @@ export default function B2BPortalPage() {
             {/* Current Outstanding Debt */}
             <div className="bg-slate-900/80 border border-slate-700/80 rounded-2xl p-4 min-w-[180px]">
               <div className="text-[11px] font-mono text-slate-400 flex items-center gap-1.5">
-                <Clock className="h-3.5 w-3.5 text-[#FFA586]" />
+                <Clock className="h-3.5 w-3.5 text-[#EF4444]" />
                 Encours Actuel (Dette)
               </div>
-              <div className="text-xl lg:text-2xl font-black text-[#FFA586] font-mono mt-1 tabular-nums">
+              <div className="text-xl lg:text-2xl font-black text-[#EF4444] font-mono mt-1 tabular-nums">
                 {creditStatus.currentDebt.toLocaleString("fr-FR")} <span className="text-xs font-normal">MAD</span>
               </div>
               <div className="text-[10px] text-slate-500 font-mono mt-0.5">
@@ -265,7 +265,7 @@ export default function B2BPortalPage() {
           <div className="flex items-center justify-between pb-4 border-b border-slate-700/60 mb-6">
             <div>
               <h3 className="text-lg font-bold text-white flex items-center gap-2">
-                <FileText className="h-5 w-5 text-[#FFA586]" />
+                <FileText className="h-5 w-5 text-[#EF4444]" />
                 Historique des Échéanciers BNPL (Facilités Mourabaha)
               </h3>
               <p className="text-xs text-slate-400 mt-0.5">
@@ -289,7 +289,7 @@ export default function B2BPortalPage() {
                       plan.status === "ON_TIME"
                         ? "bg-emerald-500/20 text-emerald-400 border border-emerald-500/30"
                         : plan.status === "LATE"
-                        ? "bg-amber-500/20 text-amber-400 border border-amber-500/30"
+                        ? "bg-[#EF4444]/20 text-[#EF4444] border border-[#EF4444]/30"
                         : plan.status === "SETTLED"
                         ? "bg-slate-700 text-slate-300"
                         : "bg-rose-500/20 text-rose-400 border border-rose-500/30"
@@ -320,7 +320,7 @@ export default function B2BPortalPage() {
                   </div>
                   <div className="flex justify-between text-slate-400">
                     <span>Reste à Payer :</span>
-                    <span className="text-[#FFA586] font-bold">
+                    <span className="text-[#EF4444] font-bold">
                       {plan.remainingAmountMad.toLocaleString("fr-FR")} MAD
                     </span>
                   </div>
@@ -408,7 +408,7 @@ export default function B2BPortalPage() {
                             setPaymentAmount(String(p.monthlyPaymentMad));
                           }
                         }}
-                        className="w-full px-3.5 py-2.5 bg-slate-900 border border-slate-700 rounded-xl text-xs font-mono text-white focus:outline-none focus:border-[#FFA586]"
+                        className="w-full px-3.5 py-2.5 bg-slate-900 border border-slate-700 rounded-xl text-xs font-mono text-white focus:outline-none focus:border-[#EF4444]"
                       >
                         {activeCustomer.installmentPlans
                           .filter((p: B2bCustomerPlan) => p.status !== "SETTLED")
@@ -433,7 +433,7 @@ export default function B2BPortalPage() {
                       value={paymentAmount}
                       onChange={(e) => setPaymentAmount(e.target.value)}
                       placeholder="Ex: 28000"
-                      className="w-full px-3.5 py-2.5 bg-slate-900 border border-slate-700 rounded-xl text-white font-mono font-bold text-sm focus:outline-none focus:border-[#FFA586]"
+                      className="w-full px-3.5 py-2.5 bg-slate-900 border border-slate-700 rounded-xl text-white font-mono font-bold text-sm focus:outline-none focus:border-[#EF4444]"
                     />
                   </div>
 
@@ -453,7 +453,7 @@ export default function B2BPortalPage() {
                             | "CASH_5161"
                         )
                       }
-                      className="w-full px-3.5 py-2.5 bg-slate-900 border border-slate-700 rounded-xl text-xs font-mono text-white focus:outline-none focus:border-[#FFA586]"
+                      className="w-full px-3.5 py-2.5 bg-slate-900 border border-slate-700 rounded-xl text-xs font-mono text-white focus:outline-none focus:border-[#EF4444]"
                     >
                       <option value="VIREMENT_BANCAIRE_5141">
                         Virement Bancaire (Attijariwafa 5141)

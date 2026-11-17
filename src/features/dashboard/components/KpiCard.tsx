@@ -60,7 +60,7 @@ export function KpiCard({
           className={`inline-flex items-center rounded-md px-2 py-0.5 font-mono text-[11px] font-semibold ${
             trendPositive
               ? "bg-emerald-500/15 text-emerald-300 border border-emerald-500/30"
-              : "bg-amber-500/15 text-amber-300 border border-amber-500/30"
+              : "bg-[#EF4444]/15 text-[#EF4444] border border-[#EF4444]/30"
           }`}
         >
           {trend}

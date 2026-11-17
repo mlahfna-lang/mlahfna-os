@@ -823,7 +823,7 @@ export const AGING_RECEIVABLES: AgingReceivableSlice[] = [
     bucketAr: "أقل من 30 يوماً",
     amountMad: 5840000,
     percentage: 67.4,
-    color: "#FFA586", // Peach
+    color: "#EF4444", // Peach
     count: 142,
   },
   {
@@ -831,7 +831,7 @@ export const AGING_RECEIVABLES: AgingReceivableSlice[] = [
     bucketAr: "من 31 إلى 60 يوماً",
     amountMad: 1890000,
     percentage: 21.8,
-    color: "#38BDF8", // Cyan
+    color: "#EF4444", // Cyan
     count: 38,
   },
   {
@@ -847,7 +847,7 @@ export const AGING_RECEIVABLES: AgingReceivableSlice[] = [
     bucketAr: "أكثر من 90 يوماً (خطر)",
     amountMad: 250200,
     percentage: 2.9,
-    color: "#B51A2B", // Deep Red
+    color: "#DC2626", // Deep Red
     count: 5,
   },
 ];

@@ -520,17 +520,17 @@ export function OmegaSingularityClient({
   return (
     <div className="space-y-6">
       {/* Imperial Header */}
-      <div className="rounded-xl border border-amber-500/30 bg-gradient-to-r from-slate-950 via-slate-900 to-slate-950 p-6 text-white shadow-xl">
+      <div className="rounded-xl border border-[#EF4444]/30 bg-gradient-to-r from-slate-950 via-slate-900 to-slate-950 p-6 text-white shadow-xl">
         <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-center">
           <div className="space-y-1">
             <div className="flex flex-wrap items-center gap-2">
-              <Badge className="bg-amber-500 text-slate-950 hover:bg-amber-400">
+              <Badge className="bg-[#EF4444] text-slate-950 hover:bg-[#EF4444]/15">
                 OMEGA-SINGULARITY GOD-MODE
               </Badge>
               <Badge variant="outline" className="border-emerald-400/50 text-emerald-300">
                 11 PILLARS ACTIVE
               </Badge>
-              <Badge variant="outline" className="border-sky-400/50 text-sky-300">
+              <Badge variant="outline" className="border-[#EF4444]/50 text-[#EF4444]">
                 {initialState.totalCatalogedFeatures.toLocaleString()} FEATURES ENGINE (TOP 100 LIVE)
               </Badge>
             </div>
@@ -539,14 +539,14 @@ export function OmegaSingularityClient({
             </h1>
             <p className="text-sm text-slate-300">
               {initialState.company.name} ({initialState.company.code}) • ICE:{" "}
-              <span className="font-mono text-amber-300">{initialState.company.ice}</span>
+              <span className="font-mono text-[#EF4444]">{initialState.company.ice}</span>
             </p>
           </div>
           <div className="flex flex-wrap gap-2">
             <Button
               onClick={handleRunCoCeoCycle}
               disabled={isPending}
-              className="bg-amber-500 font-semibold text-slate-950 hover:bg-amber-400"
+              className="bg-[#EF4444] font-semibold text-slate-950 hover:bg-[#EF4444]/15"
             >
               <Sparkles className="me-2 h-4 w-4" />
               تشغيل الرئيس التنفيذي الذكي (Co-CEO Daily Analysis)
@@ -584,12 +584,12 @@ export function OmegaSingularityClient({
               onClick={() => setActivePillar(tab.id)}
               className={`flex flex-col items-start gap-1 rounded-lg border p-3 text-start transition-all ${
                 isActive
-                  ? "border-amber-500 bg-slate-900 text-white shadow-md"
+                  ? "border-[#EF4444] bg-slate-900 text-white shadow-md"
                   : "border-slate-200 bg-white text-slate-700 hover:border-slate-300 hover:bg-slate-50 dark:border-slate-800 dark:bg-slate-950 dark:text-slate-300"
               }`}
             >
               <div className="flex w-full items-center justify-between">
-                <Icon className={`h-4 w-4 ${isActive ? "text-amber-400" : "text-slate-500"}`} />
+                <Icon className={`h-4 w-4 ${isActive ? "text-[#EF4444]" : "text-slate-500"}`} />
                 <span className="font-mono text-[10px] opacity-75">P{tab.id}</span>
               </div>
               <span className="line-clamp-1 text-xs font-bold">{tab.titleAr}</span>
@@ -602,12 +602,12 @@ export function OmegaSingularityClient({
       {/* PILLAR 11: THE SINGULARITY (AI CO-CEO & GENERATIVE UI) */}
       {activePillar === 11 && latestBriefing && (
         <div className="space-y-6">
-          <Card className="border-amber-500/40">
+          <Card className="border-[#EF4444]/40">
             <CardHeader>
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
                   <CardTitle className="flex items-center gap-2 text-lg">
-                    <Sparkles className="h-5 w-5 text-amber-500" />
+                    <Sparkles className="h-5 w-5 text-[#EF4444]" />
                     تقرير الرئيس التنفيذي المشارك (AI Co-CEO Daily WhatsApp Dispatch)
                   </CardTitle>
                   <CardDescription>
@@ -649,11 +649,11 @@ export function OmegaSingularityClient({
                   {latestBriefing.widgets.map((w) => (
                     <div
                       key={w.id}
-                      className="flex flex-col justify-between rounded-xl border border-amber-500/30 bg-gradient-to-br from-slate-900 to-slate-950 p-4 text-white"
+                      className="flex flex-col justify-between rounded-xl border border-[#EF4444]/30 bg-gradient-to-br from-slate-900 to-slate-950 p-4 text-white"
                     >
                       <div className="space-y-2">
                         <div className="flex items-center justify-between">
-                          <Badge variant="outline" className="border-amber-400/50 text-amber-300">
+                          <Badge variant="outline" className="border-[#EF4444]/50 text-[#EF4444]">
                             {w.widgetType}
                           </Badge>
                           <span className="font-mono text-xs text-rose-400">{w.priority}</span>
@@ -668,7 +668,7 @@ export function OmegaSingularityClient({
                         size="sm"
                         onClick={handleRunCoCeoCycle}
                         disabled={isPending}
-                        className="mt-4 w-full bg-amber-500 text-slate-950 hover:bg-amber-400"
+                        className="mt-4 w-full bg-[#EF4444] text-slate-950 hover:bg-[#EF4444]/15"
                       >
                         {w.ctaLabelAr}
                       </Button>
@@ -801,7 +801,7 @@ export function OmegaSingularityClient({
                   >
                     <div className="font-bold">{st.serialCode}</div>
                     <div className="truncate text-[9px] text-slate-500">{st.qrPayload}</div>
-                    <div className="mt-1 text-[9px] text-amber-600">
+                    <div className="mt-1 text-[9px] text-[#EF4444]">
                       ({st.xMm}mm, {st.yMm}mm)
                     </div>
                   </div>
@@ -1046,7 +1046,7 @@ export function OmegaSingularityClient({
               </p>
             </div>
             <div className="rounded-lg border p-4">
-              <Badge className="bg-amber-500 text-slate-950">Ramadan & Eid AI</Badge>
+              <Badge className="bg-[#EF4444] text-slate-950">Ramadan & Eid AI</Badge>
               <h4 className="mt-2 font-bold">التنبؤ الموسمي المغربي (1.85x - 2.2x)</h4>
               <p className="mt-1 text-xs text-slate-500">
                 إنشاء أوامر تزويد تلقائية بالدارجة المغربية قبل نفاد المخزون في مواسم الذروة.
@@ -1152,7 +1152,7 @@ export function OmegaSingularityClient({
           <CardContent className="space-y-2">
             {initialState.blockchainBlocks.map((blk) => (
               <div key={blk.id} className="rounded border bg-slate-950 p-3 font-mono text-xs text-slate-200">
-                <div className="flex justify-between text-amber-400">
+                <div className="flex justify-between text-[#EF4444]">
                   <span>Block #{blk.blockIndex} — {blk.mutationType}</span>
                   <span>Actor: {blk.actorEmail}</span>
                 </div>
@@ -1233,7 +1233,7 @@ export function OmegaSingularityClient({
               <tbody className="divide-y">
                 {filteredFeatures.slice(0, 35).map((feat) => (
                   <tr key={feat.code} className="hover:bg-slate-50/80 dark:hover:bg-slate-900/50">
-                    <td className="p-2.5 font-mono font-semibold text-amber-600 dark:text-amber-400">
+                    <td className="p-2.5 font-mono font-semibold text-[#EF4444] dark:text-[#EF4444]">
                       {feat.code}
                     </td>
                     <td className="p-2.5">

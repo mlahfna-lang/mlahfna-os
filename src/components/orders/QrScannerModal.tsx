@@ -279,7 +279,7 @@ export function QrScannerModal({ isOpen, onClose, onScanSuccess }: QrScannerModa
             onClick={() => setScanMode("PACK_VERIFY")}
             className={`flex flex-col items-center justify-center py-2 px-3 rounded-xl text-xs font-semibold transition-all ${
               scanMode === "PACK_VERIFY"
-                ? "bg-[#FFA586] text-[#1B1E2F] shadow-lg shadow-[#FFA586]/20 font-bold"
+                ? "bg-[#EF4444] text-[#1B1E2F] shadow-lg shadow-[#EF4444]/20 font-bold"
                 : "text-slate-300 hover:bg-white/5"
             }`}
           >
@@ -292,7 +292,7 @@ export function QrScannerModal({ isOpen, onClose, onScanSuccess }: QrScannerModa
             onClick={() => setScanMode("DRIVER_HANDOVER")}
             className={`flex flex-col items-center justify-center py-2 px-3 rounded-xl text-xs font-semibold transition-all ${
               scanMode === "DRIVER_HANDOVER"
-                ? "bg-[#FFA586] text-[#1B1E2F] shadow-lg shadow-[#FFA586]/20 font-bold"
+                ? "bg-[#EF4444] text-[#1B1E2F] shadow-lg shadow-[#EF4444]/20 font-bold"
                 : "text-slate-300 hover:bg-white/5"
             }`}
           >
@@ -324,7 +324,7 @@ export function QrScannerModal({ isOpen, onClose, onScanSuccess }: QrScannerModa
                 placeholder="ex. Yassine Tazi (Amana)"
                 value={driverName}
                 onChange={(e) => setDriverName(e.target.value)}
-                className="w-full px-3 py-1.5 rounded-xl bg-[#0B0F19] border border-[#384358] text-white text-xs focus:border-[#FFA586] focus:outline-none"
+                className="w-full px-3 py-1.5 rounded-xl bg-[#0B0F19] border border-[#384358] text-white text-xs focus:border-[#EF4444] focus:outline-none"
               />
             </div>
             <div>
@@ -334,7 +334,7 @@ export function QrScannerModal({ isOpen, onClose, onScanSuccess }: QrScannerModa
                 placeholder="0612345678"
                 value={driverPhone}
                 onChange={(e) => setDriverPhone(e.target.value)}
-                className="w-full px-3 py-1.5 rounded-xl bg-[#0B0F19] border border-[#384358] text-white text-xs focus:border-[#FFA586] focus:outline-none"
+                className="w-full px-3 py-1.5 rounded-xl bg-[#0B0F19] border border-[#384358] text-white text-xs focus:border-[#EF4444] focus:outline-none"
               />
             </div>
           </div>
@@ -391,16 +391,16 @@ export function QrScannerModal({ isOpen, onClose, onScanSuccess }: QrScannerModa
               placeholder="Coller QR Token ou Réf (ex. MLH-XXXXXX)..."
               value={manualCode}
               onChange={(e) => setManualCode(e.target.value)}
-              className="w-full pl-3 pr-8 py-2.5 rounded-xl bg-[#0B0F19] border border-[#384358] text-sm text-white font-mono placeholder-slate-500 focus:border-[#FFA586] focus:ring-1 focus:ring-[#FFA586] focus:outline-none"
+              className="w-full pl-3 pr-8 py-2.5 rounded-xl bg-[#0B0F19] border border-[#384358] text-sm text-white font-mono placeholder-slate-500 focus:border-[#EF4444] focus:ring-1 focus:ring-[#EF4444] focus:outline-none"
             />
             {isProcessing && (
-              <Loader2 className="absolute right-3 top-3 h-4 w-4 text-[#FFA586] animate-spin" />
+              <Loader2 className="absolute right-3 top-3 h-4 w-4 text-[#EF4444] animate-spin" />
             )}
           </div>
           <button
             type="submit"
             disabled={isProcessing || !manualCode.trim()}
-            className="px-4 py-2.5 rounded-xl bg-gradient-to-r from-[#B51A2B] to-[#FFA586] text-white text-xs font-bold shadow-lg disabled:opacity-50"
+            className="px-4 py-2.5 rounded-xl bg-gradient-to-r from-[#DC2626] to-[#EF4444] text-white text-xs font-bold shadow-lg disabled:opacity-50"
           >
             Valider
           </button>
@@ -437,7 +437,7 @@ export function QrScannerModal({ isOpen, onClose, onScanSuccess }: QrScannerModa
         {/* Footer */}
         <div className="mt-5 pt-3 border-t border-[#384358]/50 flex items-center justify-between text-[11px] text-slate-500 font-mono">
           <span className="flex items-center gap-1">
-            <Sparkles className="h-3 w-3 text-[#FFA586]" />
+            <Sparkles className="h-3 w-3 text-[#EF4444]" />
             WMS Scan-to-Pack Engine v4.0
           </span>
           <span>Protocole ZPL / Thermal ESC/POS</span>

@@ -206,7 +206,7 @@ export default async function PublicTrackingPage({ params }: TrackingPageProps) 
               </span>
               <div className="font-semibold text-white">{order.customer.fullName}</div>
               <div className="text-[11px] text-slate-400 flex items-center gap-1.5 font-mono">
-                <Phone className="w-3 h-3 text-cyan-400" />
+                <Phone className="w-3 h-3 text-[#EF4444]" />
                 <span>{maskedPhone}</span>
               </div>
               <div className="text-[11px] text-slate-400 flex items-center gap-1.5">
@@ -220,7 +220,7 @@ export default async function PublicTrackingPage({ params }: TrackingPageProps) 
                 Acheminement & Livreur
               </span>
               <div className="font-semibold text-white flex items-center gap-1.5">
-                <Truck className="w-3.5 h-3.5 text-[#FFA586]" />
+                <Truck className="w-3.5 h-3.5 text-[#EF4444]" />
                 <span>{order.carrier.replace("_", " ")}</span>
               </div>
               {order.driverName && (
@@ -231,7 +231,7 @@ export default async function PublicTrackingPage({ params }: TrackingPageProps) 
               {order.driverPhone && (
                 <a
                   href={`tel:${order.driverPhone}`}
-                  className="text-[11px] text-sky-400 hover:underline flex items-center gap-1 font-mono"
+                  className="text-[11px] text-[#EF4444] hover:underline flex items-center gap-1 font-mono"
                 >
                   <Phone className="w-3 h-3" />
                   <span>Appeler le livreur ({order.driverPhone})</span>

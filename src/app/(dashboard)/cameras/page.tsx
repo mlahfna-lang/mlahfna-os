@@ -57,11 +57,11 @@ function CameraCard({
   const getTypeIcon = () => {
     switch (camera.type) {
       case "IP_CAMERA":
-        return <Server className="h-3.5 w-3.5 text-cyan-400" />;
+        return <Server className="h-3.5 w-3.5 text-[#EF4444]" />;
       case "USB_WEBCAM":
         return <Video className="h-3.5 w-3.5 text-emerald-400" />;
       case "RTSP_STREAM":
-        return <Radio className="h-3.5 w-3.5 text-[#FFA586]" />;
+        return <Radio className="h-3.5 w-3.5 text-[#EF4444]" />;
     }
   };
 
@@ -83,7 +83,7 @@ function CameraCard({
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, scale: 0.95 }}
       transition={{ duration: 0.25 }}
-      className="group relative flex flex-col justify-between overflow-hidden rounded-3xl border border-[#384358] bg-[#242F49]/80 p-5 shadow-xl backdrop-blur-xl transition-all duration-300 hover:border-[#FFA586]/40 hover:shadow-2xl hover:shadow-[#FFA586]/5"
+      className="group relative flex flex-col justify-between overflow-hidden rounded-3xl border border-[#384358] bg-[#242F49]/80 p-5 shadow-xl backdrop-blur-xl transition-all duration-300 hover:border-[#EF4444]/40 hover:shadow-2xl hover:shadow-[#EF4444]/5"
     >
       {/* Top Header */}
       <div>
@@ -117,7 +117,7 @@ function CameraCard({
             </h4>
 
             <div className="mt-1 flex items-center gap-1.5 text-xs text-slate-400">
-              <MapPin className="h-3.5 w-3.5 shrink-0 text-[#FFA586]" />
+              <MapPin className="h-3.5 w-3.5 shrink-0 text-[#EF4444]" />
               <span className="truncate">{camera.location}</span>
             </div>
           </div>
@@ -128,7 +128,7 @@ function CameraCard({
           onClick={() => camera.isActive && onOpenLiveViewer(camera)}
           className={`relative mt-4 aspect-video w-full overflow-hidden rounded-2xl border transition-all ${
             camera.isActive
-              ? "cursor-pointer border-[#384358] bg-[#121624] hover:border-[#FFA586]/60"
+              ? "cursor-pointer border-[#384358] bg-[#121624] hover:border-[#EF4444]/60"
               : "border-red-950/40 bg-[#161219]"
           }`}
         >
@@ -136,7 +136,7 @@ function CameraCard({
             <>
               {/* Simulated CCTV Background & Grid */}
               <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-black/30" />
-              <div className="absolute inset-0 opacity-15 bg-[radial-gradient(#FFA586_1px,transparent_1px)] [background-size:16px_16px]" />
+              <div className="absolute inset-0 opacity-15 bg-[radial-gradient(#EF4444_1px,transparent_1px)] [background-size:16px_16px]" />
 
               {/* Scanlines effect */}
               <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(rgba(18,16,16,0)_50%,rgba(0,0,0,0.25)_50%)] bg-[length:100%_4px]" />
@@ -163,7 +163,7 @@ function CameraCard({
                 <motion.div
                   whileHover={{ scale: 1.15 }}
                   whileTap={{ scale: 0.95 }}
-                  className="flex h-12 w-12 items-center justify-center rounded-full border border-white/20 bg-white/10 text-white shadow-2xl backdrop-blur-md transition-colors group-hover:bg-[#FFA586] group-hover:text-[#1B1E2F]"
+                  className="flex h-12 w-12 items-center justify-center rounded-full border border-white/20 bg-white/10 text-white shadow-2xl backdrop-blur-md transition-colors group-hover:bg-[#EF4444] group-hover:text-[#1B1E2F]"
                 >
                   <Play className="ml-0.5 h-5 w-5 fill-current" />
                 </motion.div>
@@ -252,7 +252,7 @@ function CameraCard({
           <button
             onClick={() => onEdit(camera)}
             title="Modifier la caméra"
-            className="rounded-xl p-2 text-slate-400 transition-colors hover:bg-white/5 hover:text-[#FFA586]"
+            className="rounded-xl p-2 text-slate-400 transition-colors hover:bg-white/5 hover:text-[#EF4444]"
           >
             <Edit3 className="h-4 w-4" />
           </button>
@@ -367,7 +367,7 @@ function LiveViewerModal({ camera, onClose }: LiveViewerModalProps) {
                     <div>AI VISION: ACTIVÉE</div>
                     <div className="text-[10px] text-slate-400">Objet détecté: Palette Tissus #482</div>
                   </div>
-                  <div className="rounded border border-[#FFA586]/50 bg-[#FFA586]/10 p-2 text-[11px] font-mono text-[#FFA586]">
+                  <div className="rounded border border-[#EF4444]/50 bg-[#EF4444]/10 p-2 text-[11px] font-mono text-[#EF4444]">
                     <div>RTSP STREAMING</div>
                     <div className="text-[10px] text-slate-400">Latence: 42ms • Débit: 3.8 Mb/s</div>
                   </div>
@@ -390,7 +390,7 @@ function LiveViewerModal({ camera, onClose }: LiveViewerModalProps) {
             {/* Overlaid HUD Controls */}
             <div className="absolute bottom-4 left-4 right-4 z-20 flex items-center justify-between rounded-2xl border border-[#384358]/80 bg-[#1B1E2F]/80 p-2.5 backdrop-blur-md">
               <div className="flex items-center gap-2 text-xs font-mono text-slate-300">
-                <span className="text-[#FFA586]">SOURCE:</span>
+                <span className="text-[#EF4444]">SOURCE:</span>
                 <span className="truncate max-w-xs text-slate-400">
                   {camera.streamUrl || `rtsp://${camera.ipAddress}:554`}
                 </span>
@@ -603,7 +603,7 @@ export default function CamerasPage() {
         <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
           <div>
             <div className="flex items-center gap-3">
-              <div className="flex h-12 w-12 items-center justify-center rounded-2xl border border-[#FFA586]/20 bg-[#FFA586]/10 text-[#FFA586]">
+              <div className="flex h-12 w-12 items-center justify-center rounded-2xl border border-[#EF4444]/20 bg-[#EF4444]/10 text-[#EF4444]">
                 <CameraIcon className="h-6 w-6" />
               </div>
               <div>
@@ -623,7 +623,7 @@ export default function CamerasPage() {
               title="Rafraîchir les flux"
               className="flex items-center gap-2 rounded-2xl border border-[#384358] bg-[#242F49]/80 px-4 py-2.5 text-xs font-medium text-slate-300 shadow-md backdrop-blur-xl transition-all hover:bg-white/5 hover:text-white"
             >
-              <RefreshCw className={`h-4 w-4 ${loading ? "animate-spin text-[#FFA586]" : ""}`} />
+              <RefreshCw className={`h-4 w-4 ${loading ? "animate-spin text-[#EF4444]" : ""}`} />
               <span className="hidden sm:inline">Actualiser</span>
             </button>
 
@@ -632,7 +632,7 @@ export default function CamerasPage() {
                 setCameraToEdit(null);
                 setIsModalOpen(true);
               }}
-              className="flex items-center gap-2 rounded-2xl bg-[#FFA586] px-5 py-2.5 text-xs font-semibold text-[#1B1E2F] shadow-lg shadow-[#FFA586]/20 transition-all hover:bg-[#ff9773] active:scale-95"
+              className="flex items-center gap-2 rounded-2xl bg-[#EF4444] px-5 py-2.5 text-xs font-semibold text-[#1B1E2F] shadow-lg shadow-[#EF4444]/20 transition-all hover:bg-[#ff9773] active:scale-95"
             >
               <Plus className="h-4 w-4" />
               <span>+ Add Camera</span>
@@ -680,9 +680,9 @@ export default function CamerasPage() {
           <div className="rounded-3xl border border-[#384358] bg-[#242F49]/80 p-4 backdrop-blur-xl">
             <div className="flex items-center justify-between text-xs text-slate-400">
               <span>Flux IP & RTSP</span>
-              <Radio className="h-4 w-4 text-[#FFA586]" />
+              <Radio className="h-4 w-4 text-[#EF4444]" />
             </div>
-            <div className="mt-2 text-2xl font-bold font-mono text-[#FFA586]">
+            <div className="mt-2 text-2xl font-bold font-mono text-[#EF4444]">
               {stats.rtsp}
             </div>
             <div className="mt-0.5 text-[11px] text-slate-500">Flux réseau distants</div>
@@ -707,7 +707,7 @@ export default function CamerasPage() {
                 onClick={() => setLocationFilter(tab.id)}
                 className={`rounded-2xl px-3.5 py-1.5 text-xs font-medium transition-all ${
                   locationFilter === tab.id
-                    ? "bg-[#FFA586] text-[#1B1E2F] font-semibold shadow-md shadow-[#FFA586]/10"
+                    ? "bg-[#EF4444] text-[#1B1E2F] font-semibold shadow-md shadow-[#EF4444]/10"
                     : "text-slate-400 hover:bg-white/5 hover:text-white"
                 }`}
               >
@@ -724,7 +724,7 @@ export default function CamerasPage() {
               placeholder="Rechercher caméra, IP..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full rounded-2xl border border-[#384358] bg-[#1B1E2F] py-2 pl-9 pr-3 text-xs text-white placeholder-slate-500 focus:border-[#FFA586] focus:outline-none focus:ring-1 focus:ring-[#FFA586]"
+              className="w-full rounded-2xl border border-[#384358] bg-[#1B1E2F] py-2 pl-9 pr-3 text-xs text-white placeholder-slate-500 focus:border-[#EF4444] focus:outline-none focus:ring-1 focus:ring-[#EF4444]"
             />
           </div>
         </div>
@@ -734,7 +734,7 @@ export default function CamerasPage() {
         {/* ==================================================================== */}
         {loading ? (
           <div className="flex h-64 flex-col items-center justify-center rounded-3xl border border-[#384358] bg-[#242F49]/40 backdrop-blur-xl">
-            <Loader2 className="h-8 w-8 animate-spin text-[#FFA586]" />
+            <Loader2 className="h-8 w-8 animate-spin text-[#EF4444]" />
             <p className="mt-3 text-xs text-slate-400">Chargement des flux vidéo et caméras...</p>
           </div>
         ) : filteredCameras.length === 0 ? (
@@ -753,7 +753,7 @@ export default function CamerasPage() {
                 setCameraToEdit(null);
                 setIsModalOpen(true);
               }}
-              className="mt-4 flex items-center gap-2 rounded-2xl bg-[#FFA586] px-4 py-2 text-xs font-semibold text-[#1B1E2F]"
+              className="mt-4 flex items-center gap-2 rounded-2xl bg-[#EF4444] px-4 py-2 text-xs font-semibold text-[#1B1E2F]"
             >
               <Plus className="h-4 w-4" />
               <span>Ajouter une Caméra</span>

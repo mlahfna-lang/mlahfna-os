@@ -255,13 +255,13 @@ export function MoroccanPayrollEngine() {
         <div className="bg-[#111827] border border-gray-800 rounded-xl p-4">
           <div className="flex items-center justify-between text-gray-400 text-xs mb-1">
             <span className="flex items-center gap-1.5 font-medium">
-              <Percent className="w-3.5 h-3.5 text-amber-400" />
+              <Percent className="w-3.5 h-3.5 text-[#EF4444]" />
               Commissions de Suivi COD
             </span>
-            <span className="text-amber-400 font-mono">100% &quot;Livré&quot;</span>
+            <span className="text-[#EF4444] font-mono">100% &quot;Livré&quot;</span>
           </div>
-          <div className="text-2xl font-bold font-mono text-amber-300">
-            {totals.totalCommissions.toLocaleString("fr-FR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} <span className="text-xs text-amber-500 font-normal">MAD</span>
+          <div className="text-2xl font-bold font-mono text-[#EF4444]">
+            {totals.totalCommissions.toLocaleString("fr-FR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} <span className="text-xs text-[#EF4444] font-normal">MAD</span>
           </div>
           <p className="text-xs text-gray-400 mt-1">Exclusivité sur colis avec statut &quot;Livré&quot;</p>
         </div>
@@ -269,24 +269,24 @@ export function MoroccanPayrollEngine() {
         <div className="bg-[#111827] border border-gray-800 rounded-xl p-4">
           <div className="flex items-center justify-between text-gray-400 text-xs mb-1">
             <span className="flex items-center gap-1.5 font-medium">
-              <Shield className="w-3.5 h-3.5 text-blue-400" />
+              <Shield className="w-3.5 h-3.5 text-[#EF4444]" />
               Cotisations CNSS + AMO
             </span>
-            <span className="text-blue-400 font-mono">Damancom Ready</span>
+            <span className="text-[#EF4444] font-mono">Damancom Ready</span>
           </div>
           <div className="text-2xl font-bold font-mono text-white">
             {(totals.totalCnssEmployee + totals.totalAmoEmployee).toLocaleString("fr-FR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} <span className="text-xs text-gray-500 font-normal">MAD</span>
           </div>
-          <p className="text-xs text-gray-400 mt-1">Part patronale globale: <span className="text-blue-300 font-mono">{totals.totalEmployerCharges.toLocaleString()} MAD</span></p>
+          <p className="text-xs text-gray-400 mt-1">Part patronale globale: <span className="text-[#EF4444] font-mono">{totals.totalEmployerCharges.toLocaleString()} MAD</span></p>
         </div>
 
         <div className="bg-[#111827] border border-gray-800 rounded-xl p-4">
           <div className="flex items-center justify-between text-gray-400 text-xs mb-1">
             <span className="flex items-center gap-1.5 font-medium">
-              <Receipt className="w-3.5 h-3.5 text-purple-400" />
+              <Receipt className="w-3.5 h-3.5 text-[#EF4444]" />
               IR Retenu à la Source
             </span>
-            <span className="text-purple-400 font-mono">Simpl-IR / DGI</span>
+            <span className="text-[#EF4444] font-mono">Simpl-IR / DGI</span>
           </div>
           <div className="text-2xl font-bold font-mono text-white">
             {totals.totalIrNet.toLocaleString("fr-FR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} <span className="text-xs text-gray-500 font-normal">MAD</span>
@@ -296,11 +296,11 @@ export function MoroccanPayrollEngine() {
       </div>
 
       {/* SPECIAL COD TRACKING AGENT COMMISSION SECTION: WIDAD BELAAISSOUI */}
-      <div className="bg-[#111827] border-2 border-amber-500/30 rounded-xl p-5 shadow-xl">
+      <div className="bg-[#111827] border-2 border-[#EF4444]/30 rounded-xl p-5 shadow-xl">
         <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 pb-4 border-b border-gray-800">
           <div>
             <div className="flex items-center gap-2">
-              <span className="px-2 py-0.5 rounded text-[11px] font-mono bg-amber-500/20 text-amber-400 border border-amber-500/30">
+              <span className="px-2 py-0.5 rounded text-[11px] font-mono bg-[#EF4444]/20 text-[#EF4444] border border-[#EF4444]/30">
                 MODULE AGENT DE CONFIRMATION &amp; SUIVI COD
               </span>
               <span className="text-xs text-emerald-400 font-medium flex items-center gap-1">
@@ -317,7 +317,7 @@ export function MoroccanPayrollEngine() {
 
           <div className="text-right">
             <div className="text-xs text-gray-400">Commission Totale Mensuelle</div>
-            <div className="text-2xl font-bold font-mono text-amber-400">
+            <div className="text-2xl font-bold font-mono text-[#EF4444]">
               +{(widadDeliveredInput * widadCommissionRate).toLocaleString("fr-FR", { minimumFractionDigits: 2 })} MAD
             </div>
             <div className="text-[11px] text-gray-500 font-mono">
@@ -352,7 +352,7 @@ export function MoroccanPayrollEngine() {
           <div className="space-y-2">
             <div className="flex items-center justify-between text-xs">
               <span className="text-gray-300 font-medium">Barème par Colis Livré :</span>
-              <span className="font-mono font-bold text-amber-400 text-sm">{widadCommissionRate.toFixed(2)} MAD / colis</span>
+              <span className="font-mono font-bold text-[#EF4444] text-sm">{widadCommissionRate.toFixed(2)} MAD / colis</span>
             </div>
             <input
               type="range"
@@ -376,7 +376,7 @@ export function MoroccanPayrollEngine() {
                 <span>Salaire de base :</span>
                 <span className="font-mono text-white">4,500.00 MAD</span>
               </div>
-              <div className="flex justify-between text-amber-400">
+              <div className="flex justify-between text-[#EF4444]">
                 <span>Commissions ({widadDeliveredInput} colis) :</span>
                 <span className="font-mono font-semibold">+{(widadDeliveredInput * widadCommissionRate).toFixed(2)} MAD</span>
               </div>
@@ -400,7 +400,7 @@ export function MoroccanPayrollEngine() {
         <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 mb-4">
           <div>
             <h3 className="text-sm font-bold text-white flex items-center gap-2">
-              <Users className="w-4 h-4 text-amber-400" />
+              <Users className="w-4 h-4 text-[#EF4444]" />
               Livre de Paie &amp; Déclarations Sociales (Maroc - CGNC)
             </h3>
             <p className="text-xs text-gray-400">
@@ -413,7 +413,7 @@ export function MoroccanPayrollEngine() {
             <select
               value={payrollPeriod}
               onChange={(e) => setPayrollPeriod(e.target.value)}
-              className="bg-[#0b0f19] border border-gray-700 text-white rounded-lg px-3 py-1.5 text-xs font-mono focus:outline-none focus:border-amber-500"
+              className="bg-[#0b0f19] border border-gray-700 text-white rounded-lg px-3 py-1.5 text-xs font-mono focus:outline-none focus:border-[#EF4444]"
             >
               <option value="Février 2025">Février 2025</option>
               <option value="Janvier 2025">Janvier 2025</option>
@@ -451,12 +451,12 @@ export function MoroccanPayrollEngine() {
                     </td>
                     <td className="py-3 px-3 font-sans">
                       <span className="text-gray-300">{emp.role}</span>
-                      <div className="text-[10px] text-amber-500/80">{emp.department}</div>
+                      <div className="text-[10px] text-[#EF4444]/80">{emp.department}</div>
                     </td>
                     <td className="py-3 px-3 text-right text-gray-300">{calc.baseSalary.toLocaleString()} MAD</td>
                     <td className="py-3 px-3 text-right">
                       {calc.commissions > 0 ? (
-                        <span className="text-amber-400 font-bold">+{calc.commissions.toLocaleString()} MAD</span>
+                        <span className="text-[#EF4444] font-bold">+{calc.commissions.toLocaleString()} MAD</span>
                       ) : (
                         <span className="text-gray-600">-</span>
                       )}
@@ -464,16 +464,16 @@ export function MoroccanPayrollEngine() {
                     <td className="py-3 px-3 text-right font-bold text-white">
                       {calc.grossSalaryTotal.toLocaleString()} MAD
                     </td>
-                    <td className="py-3 px-3 text-right text-blue-400">-{calc.cnssEmployee.toFixed(2)}</td>
-                    <td className="py-3 px-3 text-right text-blue-400">-{calc.amoEmployee.toFixed(2)}</td>
-                    <td className="py-3 px-3 text-right text-purple-400">-{calc.irNet.toFixed(2)}</td>
+                    <td className="py-3 px-3 text-right text-[#EF4444]">-{calc.cnssEmployee.toFixed(2)}</td>
+                    <td className="py-3 px-3 text-right text-[#EF4444]">-{calc.amoEmployee.toFixed(2)}</td>
+                    <td className="py-3 px-3 text-right text-[#EF4444]">-{calc.irNet.toFixed(2)}</td>
                     <td className="py-3 px-3 text-right font-bold text-emerald-400 text-sm">
                       {calc.netPayableSalary.toLocaleString("fr-FR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} MAD
                     </td>
                     <td className="py-3 px-3 text-center">
                       <button
                         onClick={() => setSelectedEmployeeForPayslip(emp)}
-                        className="p-1.5 bg-gray-800 hover:bg-amber-500 hover:text-black rounded text-gray-300 transition"
+                        className="p-1.5 bg-gray-800 hover:bg-[#EF4444] hover:text-black rounded text-gray-300 transition"
                         title="Afficher Bulletin de Paie"
                       >
                         <Eye className="w-4 h-4" />
@@ -490,7 +490,7 @@ export function MoroccanPayrollEngine() {
       {/* MODAL: INTERACTIVE BULLETIN DE PAIE (MOROCCAN LEGAL FORMAT) */}
       {selectedEmployeeForPayslip && (
         <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
-          <div className="bg-[#111827] border-2 border-amber-500/30 rounded-2xl max-w-3xl w-full p-6 text-white shadow-2xl relative my-8">
+          <div className="bg-[#111827] border-2 border-[#EF4444]/30 rounded-2xl max-w-3xl w-full p-6 text-white shadow-2xl relative my-8">
             <button
               onClick={() => setSelectedEmployeeForPayslip(null)}
               className="absolute top-4 right-4 p-2 rounded-lg bg-gray-800 text-gray-400 hover:text-white"
@@ -510,7 +510,7 @@ export function MoroccanPayrollEngine() {
                   </p>
                 </div>
                 <div className="text-right">
-                  <span className="px-3 py-1 rounded bg-amber-500/10 border border-amber-500/30 text-amber-400 text-xs font-mono font-bold">
+                  <span className="px-3 py-1 rounded bg-[#EF4444]/10 border border-[#EF4444]/30 text-[#EF4444] text-xs font-mono font-bold">
                     BULLETIN DE PAIE
                   </span>
                   <div className="text-xs text-gray-400 mt-1 font-mono">Période : {payrollPeriod}</div>
@@ -529,7 +529,7 @@ export function MoroccanPayrollEngine() {
                 </div>
                 <div>
                   <span className="text-gray-500 block">N° CNSS :</span>
-                  <span className="font-mono text-amber-400">{selectedEmployeeForPayslip.cnssNumber}</span>
+                  <span className="font-mono text-[#EF4444]">{selectedEmployeeForPayslip.cnssNumber}</span>
                 </div>
                 <div>
                   <span className="text-gray-500 block">Poste Occupé :</span>
@@ -572,13 +572,13 @@ export function MoroccanPayrollEngine() {
                           </tr>
                         )}
                         {calc.commissions > 0 && (
-                          <tr className="bg-amber-500/5">
-                            <td className="py-2 px-3 font-sans font-semibold text-amber-300">
+                          <tr className="bg-[#EF4444]/5">
+                            <td className="py-2 px-3 font-sans font-semibold text-[#EF4444]">
                               Commissions de Suivi COD ({selectedEmployeeForPayslip.monthlyDeliveredOrdersCount} Colis Livrés)
                             </td>
                             <td className="py-2 px-3 text-right text-gray-400">{selectedEmployeeForPayslip.monthlyDeliveredOrdersCount} colis</td>
-                            <td className="py-2 px-3 text-right text-amber-400">{selectedEmployeeForPayslip.commissionPerDeliveredOrderMad.toFixed(2)} MAD</td>
-                            <td className="py-2 px-3 text-right text-amber-300 font-bold">{calc.commissions.toFixed(2)}</td>
+                            <td className="py-2 px-3 text-right text-[#EF4444]">{selectedEmployeeForPayslip.commissionPerDeliveredOrderMad.toFixed(2)} MAD</td>
+                            <td className="py-2 px-3 text-right text-[#EF4444] font-bold">{calc.commissions.toFixed(2)}</td>
                             <td className="py-2 px-3 text-right text-gray-500">-</td>
                           </tr>
                         )}
@@ -626,7 +626,7 @@ export function MoroccanPayrollEngine() {
                     <div className="text-xs text-gray-400 space-y-1">
                       <div>Frais professionnels déduits (35%) : <span className="font-mono text-white">{calc.professionalExpensesDeduction.toFixed(2)} MAD</span></div>
                       <div>Déductions charges familiales : <span className="font-mono text-white">{calc.familyRelief.toFixed(2)} MAD</span></div>
-                      <div>Charges patronales totales : <span className="font-mono text-blue-400">{(calc.cnssEmployer + calc.amoEmployer).toFixed(2)} MAD</span></div>
+                      <div>Charges patronales totales : <span className="font-mono text-[#EF4444]">{(calc.cnssEmployer + calc.amoEmployer).toFixed(2)} MAD</span></div>
                     </div>
 
                     <div className="text-right bg-emerald-500/10 border border-emerald-500/30 p-3 rounded-xl">
@@ -650,7 +650,7 @@ export function MoroccanPayrollEngine() {
                       </button>
                       <button
                         onClick={() => setSelectedEmployeeForPayslip(null)}
-                        className="px-5 py-2 bg-amber-500 hover:bg-amber-400 text-black font-bold rounded-lg text-xs transition"
+                        className="px-5 py-2 bg-[#EF4444] hover:bg-[#EF4444]/15 text-black font-bold rounded-lg text-xs transition"
                       >
                         Fermer
                       </button>

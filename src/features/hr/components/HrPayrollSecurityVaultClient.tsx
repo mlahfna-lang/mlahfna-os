@@ -272,10 +272,10 @@ export function HrPayrollSecurityVaultClient({
       dir="rtl"
       className="min-h-screen bg-slate-950 text-slate-100 p-4 md:p-6 lg:p-8 space-y-6"
     >
-      <header className="rounded-2xl border border-indigo-500/30 bg-gradient-to-l from-indigo-950/60 via-slate-900 to-slate-950 p-6 shadow-2xl">
+      <header className="rounded-2xl border border-[#EF4444]/30 bg-gradient-to-l from-[#EF4444]/60 via-slate-900 to-slate-950 p-6 shadow-2xl">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div className="space-y-1.5">
-            <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-widest text-indigo-400">
+            <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-widest text-[#EF4444]">
               <Blocks className="h-4 w-4" />
               <span>
                 PILLARS 9 & 10 • MOROCCAN HR/CNSS/IR PAYROLL & BLOCKCHAIN
@@ -311,7 +311,7 @@ export function HrPayrollSecurityVaultClient({
               onClick={() => setActiveTab("SECURITY_VAULT")}
               className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-bold transition cursor-pointer ${
                 activeTab === "SECURITY_VAULT"
-                  ? "bg-indigo-600 text-white"
+                  ? "bg-[#EF4444] text-white"
                   : "text-slate-400 hover:text-white"
               }`}
             >
@@ -479,13 +479,13 @@ export function HrPayrollSecurityVaultClient({
             <div className="rounded-xl border border-slate-800 bg-slate-950 p-3.5 space-y-1.5 text-xs">
               <div className="flex justify-between text-slate-400">
                 <span>اقتطاع CNSS أجير (4.48% مسقف):</span>
-                <span className="font-mono text-amber-300">
+                <span className="font-mono text-[#EF4444]">
                   -{liveBreakdown.cnssEmployeeMad.toFixed(2)} MAD
                 </span>
               </div>
               <div className="flex justify-between text-slate-400">
                 <span>اقتطاع AMO أجير (2.26%):</span>
-                <span className="font-mono text-amber-300">
+                <span className="font-mono text-[#EF4444]">
                   -{liveBreakdown.amoEmployeeMad.toFixed(2)} MAD
                 </span>
               </div>
@@ -533,7 +533,7 @@ export function HrPayrollSecurityVaultClient({
                       <span className="rounded bg-slate-800 px-2 py-0.5 font-mono text-[10px] text-slate-300">
                         CIN: {emp.cin}
                       </span>
-                      <span className="rounded bg-indigo-500/15 px-2 py-0.5 font-mono text-[10px] text-indigo-300">
+                      <span className="rounded bg-[#EF4444]/15 px-2 py-0.5 font-mono text-[10px] text-[#EF4444]">
                         CNSS: {emp.cnssNumber}
                       </span>
                     </div>
@@ -619,7 +619,7 @@ export function HrPayrollSecurityVaultClient({
             {/* External API Keys Vault */}
             <div className="rounded-2xl border border-slate-800 bg-slate-900/90 p-5 space-y-3">
               <h2 className="text-base font-bold text-white flex items-center gap-2">
-                <KeyRound className="h-5 w-5 text-amber-400" />
+                <KeyRound className="h-5 w-5 text-[#EF4444]" />
                 <span>مفاتيح الربط الخارجي المشفرة (External API Keys)</span>
               </h2>
               <div className="space-y-2.5">
@@ -632,7 +632,7 @@ export function HrPayrollSecurityVaultClient({
                       <span className="text-xs font-bold text-white">
                         {k.keyName}
                       </span>
-                      <span className="font-mono text-[11px] text-amber-300">
+                      <span className="font-mono text-[11px] text-[#EF4444]">
                         {k.keyPrefix}••••••••
                       </span>
                     </div>
@@ -657,7 +657,7 @@ export function HrPayrollSecurityVaultClient({
                   className="rounded-xl border border-slate-800 bg-slate-950/90 p-4 space-y-1.5"
                 >
                   <div className="flex items-center justify-between">
-                    <span className="rounded-md bg-indigo-500/20 border border-indigo-500/30 px-2.5 py-0.5 font-mono text-xs font-bold text-indigo-300">
+                    <span className="rounded-md bg-[#EF4444]/20 border border-[#EF4444]/30 px-2.5 py-0.5 font-mono text-xs font-bold text-[#EF4444]">
                       BLOCK #{blk.blockIndex}
                     </span>
                     <span className="text-xs font-mono text-emerald-400">

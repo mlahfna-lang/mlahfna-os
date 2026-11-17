@@ -472,7 +472,7 @@ export default function UnifiedOrderHubPage() {
               href="/customers"
               className="flex items-center gap-1.5 px-3.5 py-2 rounded-2xl bg-white/[0.06] hover:bg-white/[0.1] border border-white/[0.1] text-xs font-semibold text-slate-300 hover:text-white transition-all"
             >
-              <Users className="h-4 w-4 text-cyan-400" />
+              <Users className="h-4 w-4 text-[#EF4444]" />
               <span>Annuaire Clients</span>
             </Link>
 
@@ -532,7 +532,7 @@ export default function UnifiedOrderHubPage() {
             <div className="mt-2 text-2xl font-bold font-mono text-[#F59E0B] tabular-nums">
               <AnimatedNumber value={kpis.confirmationRate} suffix="%" />
             </div>
-            <div className="mt-0.5 text-[10px] text-amber-500/80 font-mono">Validation vocale</div>
+            <div className="mt-0.5 text-[10px] text-[#EF4444]/80 font-mono">Validation vocale</div>
           </div>
 
           {/* Card 3: Delivery Rate */}
@@ -569,12 +569,12 @@ export default function UnifiedOrderHubPage() {
           <div className="rounded-2xl border border-white/15 bg-[#121418]/90 p-4 backdrop-blur-xl shadow-lg">
             <div className="flex items-center justify-between text-xs text-slate-400">
               <span>COD en Transit</span>
-              <DollarSign className="h-4 w-4 text-sky-400" />
+              <DollarSign className="h-4 w-4 text-[#EF4444]" />
             </div>
-            <div className="mt-2 text-xl font-bold font-mono text-sky-400 tabular-nums truncate">
+            <div className="mt-2 text-xl font-bold font-mono text-[#EF4444] tabular-nums truncate">
               <AnimatedNumber value={kpis.codInTransit} suffix=" MAD" />
             </div>
-            <div className="mt-0.5 text-[10px] text-sky-500/80 font-mono">Étapes 1 à 4</div>
+            <div className="mt-0.5 text-[10px] text-[#EF4444]/80 font-mono">Étapes 1 à 4</div>
           </div>
 
           {/* Card 6: Real Net Profit */}

@@ -136,7 +136,7 @@ export const KpiGrid: React.FC<KpiGridProps> = ({ isPrivacyMode = false }) => {
             ? "#EF4444"
             : isEmerald
             ? "#10B981"
-            : "#38BDF8";
+            : "#EF4444";
 
           return (
             <motion.div
@@ -310,7 +310,7 @@ export const KpiGrid: React.FC<KpiGridProps> = ({ isPrivacyMode = false }) => {
               className="relative w-full max-w-2xl overflow-hidden rounded-3xl bg-[#121418] border border-white/15 shadow-2xl z-10"
             >
               {/* Top Accent Line */}
-              <div className="h-1 w-full bg-gradient-to-r from-[#DC2626] via-[#EF4444] to-[#38BDF8]" />
+              <div className="h-1 w-full bg-gradient-to-r from-[#DC2626] via-[#EF4444] to-[#EF4444]" />
 
               <div className="p-6 sm:p-7 space-y-6">
                 {/* Header */}

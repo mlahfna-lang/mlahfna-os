@@ -507,12 +507,12 @@ export function QuantumTraceabilityClient({
         <div className="rounded-2xl bg-slate-900/90 border border-slate-800 p-5">
           <div className="flex items-center justify-between">
             <span className="text-xs text-slate-400">كفاءة خطوط المصنع (OEE Global)</span>
-            <Factory className="h-5 w-5 text-sky-400" />
+            <Factory className="h-5 w-5 text-[#EF4444]" />
           </div>
           <p className="text-2xl font-extrabold text-white mt-2 tabular-nums">
             96.8%
           </p>
-          <p className="text-[11px] text-sky-400 mt-1">
+          <p className="text-[11px] text-[#EF4444] mt-1">
             مراقبة آلية لـ {productionLines.reduce((acc, l) => acc + l.machines.length, 0)} آلات نسيج وتعبئة
           </p>
         </div>
@@ -520,12 +520,12 @@ export function QuantumTraceabilityClient({
         <div className="rounded-2xl bg-slate-900/90 border border-slate-800 p-5">
           <div className="flex items-center justify-between">
             <span className="text-xs text-slate-400">حساسات IoT والحاويات الحية</span>
-            <Truck className="h-5 w-5 text-amber-400" />
+            <Truck className="h-5 w-5 text-[#EF4444]" />
           </div>
           <p className="text-2xl font-extrabold text-white mt-2 tabular-nums">
             {iotDevices.length} أجهزة متصلة
           </p>
-          <p className="text-[11px] text-amber-300 mt-1">
+          <p className="text-[11px] text-[#EF4444] mt-1">
             RFID UHF + رطوبة القطن + تتبع GPS
           </p>
         </div>
@@ -767,13 +767,13 @@ export function QuantumTraceabilityClient({
                 </div>
 
                 <div className="rounded-xl bg-slate-950 border border-slate-800 p-4 flex items-center gap-3.5">
-                  <Droplets className="h-7 w-7 text-sky-400 shrink-0" />
+                  <Droplets className="h-7 w-7 text-[#EF4444] shrink-0" />
                   <div>
                     <p className="text-xs text-slate-400">استهلاك المياه المعاد تدويرها</p>
                     <p className="text-base font-extrabold text-white tabular-nums">
                       {selectedBatch.waterLitersUsed} L
                     </p>
-                    <p className="text-[10px] text-sky-400">نظام تصفية مغلق بنسبة 88%</p>
+                    <p className="text-[10px] text-[#EF4444]">نظام تصفية مغلق بنسبة 88%</p>
                   </div>
                 </div>
               </div>
@@ -853,7 +853,7 @@ export function QuantumTraceabilityClient({
             <section className="rounded-2xl bg-slate-900/90 border border-slate-800 p-5 space-y-4">
               <div className="flex items-center justify-between">
                 <h3 className="text-sm font-bold text-white flex items-center gap-2">
-                  <Cpu className="h-4 w-4 text-sky-400" />
+                  <Cpu className="h-4 w-4 text-[#EF4444]" />
                   قياسات المصنع الحية والذكاء التنبؤي للأعطال (OEE)
                 </h3>
                 <span className="text-[11px] font-mono text-emerald-400">Tanger-Med</span>
@@ -872,13 +872,13 @@ export function QuantumTraceabilityClient({
                       </div>
                       <div className="rounded-lg bg-slate-900 p-2">
                         <span className="block text-[10px] text-slate-400">الأداء</span>
-                        <span className="font-mono font-bold text-sky-400">
+                        <span className="font-mono font-bold text-[#EF4444]">
                           {line.oeePerformance}%
                         </span>
                       </div>
                       <div className="rounded-lg bg-slate-900 p-2">
                         <span className="block text-[10px] text-slate-400">الجودة</span>
-                        <span className="font-mono font-bold text-purple-400">
+                        <span className="font-mono font-bold text-[#EF4444]">
                           {line.oeeQuality}%
                         </span>
                       </div>
@@ -909,10 +909,10 @@ export function QuantumTraceabilityClient({
             <section className="rounded-2xl bg-slate-900/90 border border-slate-800 p-5 space-y-4">
               <div className="flex items-center justify-between">
                 <h3 className="text-sm font-bold text-white flex items-center gap-2">
-                  <RotateCcw className="h-4 w-4 text-amber-400" />
+                  <RotateCcw className="h-4 w-4 text-[#EF4444]" />
                   إدارة مرتجعات ما بعد البيع والضمان (RMA & CGNC 7119)
                 </h3>
-                <span className="text-[11px] font-mono text-amber-300">Post-Sale</span>
+                <span className="text-[11px] font-mono text-[#EF4444]">Post-Sale</span>
               </div>
 
               <form onSubmit={handleCreateRma} className="space-y-3 text-xs">
@@ -953,7 +953,7 @@ export function QuantumTraceabilityClient({
                 <button
                   type="submit"
                   disabled={isPending || !selectedBatch}
-                  className="w-full rounded-xl bg-amber-600 hover:bg-amber-500 disabled:opacity-50 py-2 font-bold text-white transition-colors"
+                  className="w-full rounded-xl bg-[#EF4444] hover:bg-[#EF4444] disabled:opacity-50 py-2 font-bold text-white transition-colors"
                 >
                   تسجيل مرتجع (RMA) للدفعة المحددة
                 </button>
@@ -966,7 +966,7 @@ export function QuantumTraceabilityClient({
                     className="rounded-xl bg-slate-950 border border-slate-800 p-3 text-xs"
                   >
                     <div className="flex items-center justify-between font-mono">
-                      <span className="text-amber-300 font-bold">{rma.rmaCode}</span>
+                      <span className="text-[#EF4444] font-bold">{rma.rmaCode}</span>
                       <span className="text-emerald-400">
                         {rma.refundAmountMad} MAD (CGNC {rma.cgncCreditNote})
                       </span>
@@ -1007,7 +1007,7 @@ export function QuantumTraceabilityClient({
                   <p className="text-slate-400">{dev.locationLabel}</p>
                   <div className="flex items-center justify-between pt-1 font-mono text-[11px] text-slate-300" dir="ltr">
                     <span className="flex items-center gap-1">
-                      <Thermometer className="h-3.5 w-3.5 text-sky-400" />
+                      <Thermometer className="h-3.5 w-3.5 text-[#EF4444]" />
                       {dev.temperatureC}°C | {dev.humidityPct}% RH
                     </span>
                     <span>

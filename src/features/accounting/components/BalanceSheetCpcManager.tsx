@@ -102,7 +102,7 @@ export function BalanceSheetCpcManager() {
         <div className="bg-[#111827] border border-gray-800 rounded-xl p-4">
           <div className="flex items-center justify-between text-gray-400 text-xs mb-1">
             <span className="flex items-center gap-1.5 font-medium">
-              <Landmark className="w-3.5 h-3.5 text-blue-400" />
+              <Landmark className="w-3.5 h-3.5 text-[#EF4444]" />
               Total Actif / Passif (Bilan)
             </span>
             <span className="text-emerald-400 font-mono flex items-center gap-1">
@@ -132,13 +132,13 @@ export function BalanceSheetCpcManager() {
         <div className="bg-[#111827] border border-gray-800 rounded-xl p-4">
           <div className="flex items-center justify-between text-gray-400 text-xs mb-1">
             <span className="flex items-center gap-1.5 font-medium">
-              <Coins className="w-3.5 h-3.5 text-amber-400" />
+              <Coins className="w-3.5 h-3.5 text-[#EF4444]" />
               Résultat Net de l&apos;Exercice
             </span>
-            <span className="text-amber-400 font-mono">Bénéfice Net</span>
+            <span className="text-[#EF4444] font-mono">Bénéfice Net</span>
           </div>
-          <div className="text-2xl font-bold font-mono text-amber-300">
-            {resultatNetExercice.toLocaleString()} <span className="text-xs text-amber-500 font-normal">MAD</span>
+          <div className="text-2xl font-bold font-mono text-[#EF4444]">
+            {resultatNetExercice.toLocaleString()} <span className="text-xs text-[#EF4444] font-normal">MAD</span>
           </div>
           <p className="text-xs text-gray-400 mt-1">Après déduction de l&apos;IS ({impotSocietesIS.toLocaleString()} MAD)</p>
         </div>
@@ -146,10 +146,10 @@ export function BalanceSheetCpcManager() {
         <div className="bg-[#111827] border border-gray-800 rounded-xl p-4">
           <div className="flex items-center justify-between text-gray-400 text-xs mb-1">
             <span className="flex items-center gap-1.5 font-medium">
-              <Percent className="w-3.5 h-3.5 text-purple-400" />
+              <Percent className="w-3.5 h-3.5 text-[#EF4444]" />
               Trésorerie Nette Disponible
             </span>
-            <span className="text-purple-400 font-mono">Liquidités</span>
+            <span className="text-[#EF4444] font-mono">Liquidités</span>
           </div>
           <div className="text-2xl font-bold font-mono text-white">
             {(totalTresorerieActifNet - totalTresoreriePassif).toLocaleString()} <span className="text-xs text-gray-500 font-normal">MAD</span>
@@ -165,7 +165,7 @@ export function BalanceSheetCpcManager() {
             onClick={() => setActiveTab("actif")}
             className={`px-4 py-2 rounded-lg text-xs font-semibold flex items-center gap-2 transition ${
               activeTab === "actif"
-                ? "bg-amber-500 text-black shadow-lg shadow-amber-500/20"
+                ? "bg-[#EF4444] text-black shadow-lg shadow-[#EF4444]/20"
                 : "bg-gray-800/80 text-gray-300 hover:bg-gray-800"
             }`}
           >
@@ -176,7 +176,7 @@ export function BalanceSheetCpcManager() {
             onClick={() => setActiveTab("passif")}
             className={`px-4 py-2 rounded-lg text-xs font-semibold flex items-center gap-2 transition ${
               activeTab === "passif"
-                ? "bg-amber-500 text-black shadow-lg shadow-amber-500/20"
+                ? "bg-[#EF4444] text-black shadow-lg shadow-[#EF4444]/20"
                 : "bg-gray-800/80 text-gray-300 hover:bg-gray-800"
             }`}
           >
@@ -187,7 +187,7 @@ export function BalanceSheetCpcManager() {
             onClick={() => setActiveTab("cpc")}
             className={`px-4 py-2 rounded-lg text-xs font-semibold flex items-center gap-2 transition ${
               activeTab === "cpc"
-                ? "bg-amber-500 text-black shadow-lg shadow-amber-500/20"
+                ? "bg-[#EF4444] text-black shadow-lg shadow-[#EF4444]/20"
                 : "bg-gray-800/80 text-gray-300 hover:bg-gray-800"
             }`}
           >
@@ -219,7 +219,7 @@ export function BalanceSheetCpcManager() {
         <div className="bg-[#111827] border border-gray-800 rounded-xl p-5 space-y-6">
           <div>
             <h3 className="text-sm font-bold text-white flex items-center gap-2">
-              <Landmark className="w-4 h-4 text-amber-400" />
+              <Landmark className="w-4 h-4 text-[#EF4444]" />
               Bilan Actif au 31 Décembre (Modèle Normal CGNC)
             </h3>
             <p className="text-xs text-gray-400">
@@ -240,9 +240,9 @@ export function BalanceSheetCpcManager() {
               </thead>
               <tbody className="divide-y divide-gray-800 font-mono">
                 {/* Section I: Actif Immobilisé */}
-                <tr className="bg-gray-800/60 font-sans font-bold text-amber-400">
+                <tr className="bg-gray-800/60 font-sans font-bold text-[#EF4444]">
                   <td colSpan={4} className="py-2 px-3 uppercase text-[11px]">I. ACTIF IMMOBILISÉ (Classe 2)</td>
-                  <td className="py-2 px-3 text-right font-mono text-amber-400">{totalActifImmobiliseNet.toLocaleString()} MAD</td>
+                  <td className="py-2 px-3 text-right font-mono text-[#EF4444]">{totalActifImmobiliseNet.toLocaleString()} MAD</td>
                 </tr>
                 {actifImmobilise.map((r, idx) => (
                   <tr key={idx} className="hover:bg-gray-800/30">
@@ -255,9 +255,9 @@ export function BalanceSheetCpcManager() {
                 ))}
 
                 {/* Section II: Actif Circulant HT */}
-                <tr className="bg-gray-800/60 font-sans font-bold text-amber-400">
+                <tr className="bg-gray-800/60 font-sans font-bold text-[#EF4444]">
                   <td colSpan={4} className="py-2 px-3 uppercase text-[11px]">II. ACTIF CIRCULANT (HORS TRÉSORERIE) (Classe 3)</td>
-                  <td className="py-2 px-3 text-right font-mono text-amber-400">{totalActifCirculantNet.toLocaleString()} MAD</td>
+                  <td className="py-2 px-3 text-right font-mono text-[#EF4444]">{totalActifCirculantNet.toLocaleString()} MAD</td>
                 </tr>
                 {actifCirculant.map((r, idx) => (
                   <tr key={idx} className="hover:bg-gray-800/30">
@@ -270,9 +270,9 @@ export function BalanceSheetCpcManager() {
                 ))}
 
                 {/* Section III: Trésorerie-Actif */}
-                <tr className="bg-gray-800/60 font-sans font-bold text-amber-400">
+                <tr className="bg-gray-800/60 font-sans font-bold text-[#EF4444]">
                   <td colSpan={4} className="py-2 px-3 uppercase text-[11px]">III. TRÉSORERIE - ACTIF (Classe 51)</td>
-                  <td className="py-2 px-3 text-right font-mono text-amber-400">{totalTresorerieActifNet.toLocaleString()} MAD</td>
+                  <td className="py-2 px-3 text-right font-mono text-[#EF4444]">{totalTresorerieActifNet.toLocaleString()} MAD</td>
                 </tr>
                 {tresorerieActif.map((r, idx) => (
                   <tr key={idx} className="hover:bg-gray-800/30">
@@ -285,8 +285,8 @@ export function BalanceSheetCpcManager() {
                 ))}
 
                 {/* Grand Total Row */}
-                <tr className="border-t-2 border-amber-500/50 bg-[#0b0f19] text-sm font-bold">
-                  <td colSpan={4} className="py-3 px-3 uppercase font-sans text-amber-400">
+                <tr className="border-t-2 border-[#EF4444]/50 bg-[#0b0f19] text-sm font-bold">
+                  <td colSpan={4} className="py-3 px-3 uppercase font-sans text-[#EF4444]">
                     TOTAL GÉNÉRAL DE L&apos;ACTIF (I + II + III)
                   </td>
                   <td className="py-3 px-3 text-right font-mono text-emerald-400 text-base">
@@ -304,7 +304,7 @@ export function BalanceSheetCpcManager() {
         <div className="bg-[#111827] border border-gray-800 rounded-xl p-5 space-y-6">
           <div>
             <h3 className="text-sm font-bold text-white flex items-center gap-2">
-              <Landmark className="w-4 h-4 text-amber-400" />
+              <Landmark className="w-4 h-4 text-[#EF4444]" />
               Bilan Passif au 31 Décembre (Modèle Normal CGNC)
             </h3>
             <p className="text-xs text-gray-400">
@@ -323,9 +323,9 @@ export function BalanceSheetCpcManager() {
               </thead>
               <tbody className="divide-y divide-gray-800 font-mono">
                 {/* Section I: Financement Permanent */}
-                <tr className="bg-gray-800/60 font-sans font-bold text-amber-400">
+                <tr className="bg-gray-800/60 font-sans font-bold text-[#EF4444]">
                   <td colSpan={2} className="py-2 px-3 uppercase text-[11px]">I. FINANCEMENT PERMANENT (Capitaux Propres &amp; Dettes L.T - Classe 1)</td>
-                  <td className="py-2 px-3 text-right font-mono text-amber-400">{totalFinancementPermanent.toLocaleString()} MAD</td>
+                  <td className="py-2 px-3 text-right font-mono text-[#EF4444]">{totalFinancementPermanent.toLocaleString()} MAD</td>
                 </tr>
                 {financementPermanent.map((r, idx) => (
                   <tr key={idx} className="hover:bg-gray-800/30">
@@ -336,9 +336,9 @@ export function BalanceSheetCpcManager() {
                 ))}
 
                 {/* Section II: Passif Circulant HT */}
-                <tr className="bg-gray-800/60 font-sans font-bold text-amber-400">
+                <tr className="bg-gray-800/60 font-sans font-bold text-[#EF4444]">
                   <td colSpan={2} className="py-2 px-3 uppercase text-[11px]">II. PASSIF CIRCULANT (HORS TRÉSORERIE - Classe 4)</td>
-                  <td className="py-2 px-3 text-right font-mono text-amber-400">{totalPassifCirculant.toLocaleString()} MAD</td>
+                  <td className="py-2 px-3 text-right font-mono text-[#EF4444]">{totalPassifCirculant.toLocaleString()} MAD</td>
                 </tr>
                 {passifCirculant.map((r, idx) => (
                   <tr key={idx} className="hover:bg-gray-800/30">
@@ -349,9 +349,9 @@ export function BalanceSheetCpcManager() {
                 ))}
 
                 {/* Section III: Trésorerie-Passif */}
-                <tr className="bg-gray-800/60 font-sans font-bold text-amber-400">
+                <tr className="bg-gray-800/60 font-sans font-bold text-[#EF4444]">
                   <td colSpan={2} className="py-2 px-3 uppercase text-[11px]">III. TRÉSORERIE - PASSIF (Classe 55)</td>
-                  <td className="py-2 px-3 text-right font-mono text-amber-400">{totalTresoreriePassif.toLocaleString()} MAD</td>
+                  <td className="py-2 px-3 text-right font-mono text-[#EF4444]">{totalTresoreriePassif.toLocaleString()} MAD</td>
                 </tr>
                 {tresoreriePassif.map((r, idx) => (
                   <tr key={idx} className="hover:bg-gray-800/30">
@@ -362,8 +362,8 @@ export function BalanceSheetCpcManager() {
                 ))}
 
                 {/* Grand Total Row */}
-                <tr className="border-t-2 border-amber-500/50 bg-[#0b0f19] text-sm font-bold">
-                  <td colSpan={2} className="py-3 px-3 uppercase font-sans text-amber-400">
+                <tr className="border-t-2 border-[#EF4444]/50 bg-[#0b0f19] text-sm font-bold">
+                  <td colSpan={2} className="py-3 px-3 uppercase font-sans text-[#EF4444]">
                     TOTAL GÉNÉRAL DU PASSIF (I + II + III)
                   </td>
                   <td className="py-3 px-3 text-right font-mono text-emerald-400 text-base">
@@ -443,11 +443,11 @@ export function BalanceSheetCpcManager() {
                 <span className="font-sans font-medium">2. Résultat Financier (Charges d&apos;intérêts et agios) :</span>
                 <span className="font-bold text-red-400">{resultatFinancier.toLocaleString()} MAD</span>
               </div>
-              <div className="flex justify-between py-1 border-t border-gray-800 text-amber-300 font-bold">
+              <div className="flex justify-between py-1 border-t border-gray-800 text-[#EF4444] font-bold">
                 <span className="font-sans">3. Résultat Courant (1 + 2) :</span>
                 <span>+{resultatCourant.toLocaleString()} MAD</span>
               </div>
-              <div className="flex justify-between py-1 text-purple-400">
+              <div className="flex justify-between py-1 text-[#EF4444]">
                 <span className="font-sans font-medium">4. Impôt sur les Sociétés (IS Dû selon CGI) :</span>
                 <span>-{impotSocietesIS.toLocaleString()} MAD</span>
               </div>

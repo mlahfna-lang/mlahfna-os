@@ -55,7 +55,7 @@ export function PillarModuleView({ pillar }: PillarModuleViewProps) {
       <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 p-5 rounded-2xl bg-[#111827] border border-slate-700/80 shadow-xl">
         <div className="space-y-1.5">
           <div className="flex flex-wrap items-center gap-2.5">
-            <span className="px-2.5 py-0.5 rounded-md text-xs font-mono font-bold bg-amber-500/10 text-amber-500 border border-amber-500/30">
+            <span className="px-2.5 py-0.5 rounded-md text-xs font-mono font-bold bg-[#EF4444]/10 text-[#EF4444] border border-[#EF4444]/30">
               PILLAR #{String(pillar.pillarNumber).padStart(2, "0")}
             </span>
             <span className="px-2 py-0.5 rounded-md text-[11px] font-mono font-medium bg-slate-800 text-slate-300 border border-slate-700">
@@ -71,7 +71,7 @@ export function PillarModuleView({ pillar }: PillarModuleViewProps) {
             <h1 className="text-xl sm:text-2xl font-black text-white tracking-tight">
               {pillar.title}
             </h1>
-            <span className="text-sm sm:text-base font-bold text-amber-500" dir="rtl">
+            <span className="text-sm sm:text-base font-bold text-[#EF4444]" dir="rtl">
               {pillar.titleAr}
             </span>
           </div>
@@ -98,7 +98,7 @@ export function PillarModuleView({ pillar }: PillarModuleViewProps) {
                     ? "bg-rose-600/20 text-rose-300 border border-rose-500/40 hover:bg-rose-600/30"
                     : isSecondary
                     ? "bg-slate-800 text-slate-200 border border-slate-700 hover:bg-slate-700 hover:text-white"
-                    : "bg-gradient-to-r from-amber-500 to-amber-600 text-slate-950 font-black hover:opacity-95 shadow-amber-500/20"
+                    : "bg-gradient-to-r from-[#EF4444] to-[#EF4444] text-slate-950 font-black hover:opacity-95 shadow-[#EF4444]/20"
                 }`}
               >
                 {isLoading ? (
@@ -167,13 +167,13 @@ export function PillarModuleView({ pillar }: PillarModuleViewProps) {
                 onClick={() => setActiveTab(tab.id)}
                 className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition-all whitespace-nowrap cursor-pointer ${
                   isActive
-                    ? "bg-[#111827] text-amber-500 border border-slate-700 shadow-sm"
+                    ? "bg-[#111827] text-[#EF4444] border border-slate-700 shadow-sm"
                     : "text-slate-400 hover:text-slate-200 hover:bg-slate-800/50"
                 }`}
               >
                 <span>{tab.label}</span>
                 {tab.badge && (
-                  <span className="px-1.5 py-0.2 rounded-full text-[10px] font-mono bg-amber-500/20 text-amber-400">
+                  <span className="px-1.5 py-0.2 rounded-full text-[10px] font-mono bg-[#EF4444]/20 text-[#EF4444]">
                     {tab.badge}
                   </span>
                 )}
@@ -186,9 +186,9 @@ export function PillarModuleView({ pillar }: PillarModuleViewProps) {
         <div className="p-4 sm:p-6 space-y-4">
           {/* Executive Brief Box if available */}
           {pillar.executiveBrief && (
-            <div className="p-4 rounded-xl bg-[#0b0f19] border border-amber-500/20 text-xs space-y-2">
-              <div className="flex items-center gap-2 font-mono font-bold text-amber-500 uppercase tracking-wide">
-                <ShieldCheck className="h-4 w-4 text-amber-500" />
+            <div className="p-4 rounded-xl bg-[#0b0f19] border border-[#EF4444]/20 text-xs space-y-2">
+              <div className="flex items-center gap-2 font-mono font-bold text-[#EF4444] uppercase tracking-wide">
+                <ShieldCheck className="h-4 w-4 text-[#EF4444]" />
                 <span>Executive Operational Intelligence</span>
               </div>
               <p className="text-slate-300 leading-relaxed">
@@ -211,7 +211,7 @@ export function PillarModuleView({ pillar }: PillarModuleViewProps) {
                 value={tableSearch}
                 onChange={(e) => setTableSearch(e.target.value)}
                 placeholder="Filter table records..."
-                className="w-full ps-9 pe-3 py-2 rounded-xl bg-[#0b0f19] border border-slate-700 text-xs text-white placeholder:text-slate-500 focus:outline-none focus:border-amber-500"
+                className="w-full ps-9 pe-3 py-2 rounded-xl bg-[#0b0f19] border border-slate-700 text-xs text-white placeholder:text-slate-500 focus:outline-none focus:border-[#EF4444]"
               />
             </div>
 

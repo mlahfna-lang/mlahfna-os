@@ -500,13 +500,13 @@ function InlineStatusBadge({ status, motif, onSelectStatus }: InlineStatusBadgeP
         return "bg-emerald-500/15 text-emerald-300 border-emerald-500/40 hover:bg-emerald-500/25";
       case "Ramassé":
       case "En Cours":
-        return "bg-sky-500/15 text-sky-300 border-sky-500/40 hover:bg-sky-500/25";
+        return "bg-[#EF4444]/15 text-[#EF4444] border-[#EF4444]/40 hover:bg-[#EF4444]/25";
       case "Reporté":
       case "Reporté aujourd'hui":
-        return "bg-amber-500/15 text-amber-300 border-amber-500/40 hover:bg-amber-500/25";
+        return "bg-[#EF4444]/15 text-[#EF4444] border-[#EF4444]/40 hover:bg-[#EF4444]/25";
       case "Injoignable":
       case "Boite Vocal":
-        return "bg-purple-500/15 text-purple-300 border-purple-500/40 hover:bg-purple-500/25";
+        return "bg-[#EF4444]/15 text-[#EF4444] border-[#EF4444]/40 hover:bg-[#EF4444]/25";
       case "Retourné":
       case "Refusé":
       case "Annulé":
@@ -581,8 +581,8 @@ function InlineStatusBadge({ status, motif, onSelectStatus }: InlineStatusBadgeP
 
       {/* Motif Display for Delayed/Returned Orders */}
       {hasMotif && (
-        <div className="flex items-center gap-1 text-[10px] text-amber-400/90 font-mono max-w-[190px] truncate" title={motif}>
-          <AlertCircle className="h-2.5 w-2.5 shrink-0 text-amber-400" />
+        <div className="flex items-center gap-1 text-[10px] text-[#EF4444]/90 font-mono max-w-[190px] truncate" title={motif}>
+          <AlertCircle className="h-2.5 w-2.5 shrink-0 text-[#EF4444]" />
           <span className="truncate">Motif: {motif}</span>
         </div>
       )}
@@ -607,8 +607,8 @@ function PaymentStatusBadge({ status }: { status?: MoroccanPaymentStatus }) {
       );
     case "En cours de versement":
       return (
-        <span className="inline-flex items-center gap-1 rounded-md border border-amber-500/40 bg-amber-500/15 px-1.5 py-0.5 text-[10px] font-mono font-bold text-amber-300">
-          <span className="h-1.5 w-1.5 rounded-full bg-amber-400" />
+        <span className="inline-flex items-center gap-1 rounded-md border border-[#EF4444]/40 bg-[#EF4444]/15 px-1.5 py-0.5 text-[10px] font-mono font-bold text-[#EF4444]">
+          <span className="h-1.5 w-1.5 rounded-full bg-[#EF4444]/15" />
           <span>En cours de versement</span>
         </span>
       );
@@ -643,7 +643,7 @@ export function AiRiskShield({ returnRate = 0, riskScore = 95, returnsCount = 0 
   const dotColor = isHighRisk
     ? "bg-rose-500 shadow-rose-500/50"
     : isAverage
-    ? "bg-amber-400 shadow-amber-400/50"
+    ? "bg-[#EF4444]/15 shadow-[#EF4444]/50"
     : "bg-emerald-400 shadow-emerald-400/50";
 
   const label = isHighRisk
@@ -862,7 +862,7 @@ export function OrdersTable({
                 type="button"
                 onClick={(e) => handleCallPhone(order.phone, e)}
                 title="Appeler Client"
-                className="flex h-7 w-7 items-center justify-center rounded-lg bg-sky-500/15 border border-sky-500/30 text-sky-400 hover:bg-sky-500/30 hover:scale-105 transition-all"
+                className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#EF4444]/15 border border-[#EF4444]/30 text-[#EF4444] hover:bg-[#EF4444]/30 hover:scale-105 transition-all"
               >
                 <Phone className="h-3.5 w-3.5" />
               </button>
@@ -927,7 +927,7 @@ export function OrdersTable({
               {/* Phone + Smart Merge Badge */}
               <div className="flex items-center gap-2 text-[11px] font-mono text-slate-400">
                 <span className="flex items-center gap-1">
-                  <Phone className="h-3 w-3 text-cyan-400" />
+                  <Phone className="h-3 w-3 text-[#EF4444]" />
                   {order.phone}
                 </span>
 
@@ -995,7 +995,7 @@ export function OrdersTable({
                         type="button"
                         onClick={(e) => handleCallPhone(order.livreurPhone!, e)}
                         title="Appeler Livreur"
-                        className="text-sky-400 hover:text-sky-300 transition-colors"
+                        className="text-[#EF4444] hover:text-[#EF4444] transition-colors"
                       >
                         <Phone className="h-2.5 w-2.5" />
                       </button>
@@ -1009,7 +1009,7 @@ export function OrdersTable({
                     e.stopPropagation();
                     setAssigningOrder(order);
                   }}
-                  className="text-[10px] text-amber-400/90 hover:underline flex items-center gap-1"
+                  className="text-[10px] text-[#EF4444]/90 hover:underline flex items-center gap-1"
                 >
                   <UserCheck className="h-3 w-3" />
                   <span>Assigner un livreur</span>
@@ -1068,8 +1068,8 @@ export function OrdersTable({
             <div className="space-y-0.5 text-[11px] font-mono text-slate-400 min-w-[120px]">
               <div>{order.date}</div>
               {order.eta && (
-                <div className="flex items-center gap-1 text-[10px] text-sky-400 font-semibold">
-                  <Clock className="h-2.5 w-2.5 text-sky-400" />
+                <div className="flex items-center gap-1 text-[10px] text-[#EF4444] font-semibold">
+                  <Clock className="h-2.5 w-2.5 text-[#EF4444]" />
                   <span>ETA: {order.eta}</span>
                 </div>
               )}
@@ -1330,7 +1330,7 @@ export function OrdersTable({
                 }}
                 className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] border border-white/[0.1] text-xs font-semibold text-white transition-all cursor-pointer"
               >
-                <Truck className="h-3.5 w-3.5 text-sky-400" />
+                <Truck className="h-3.5 w-3.5 text-[#EF4444]" />
                 <span>Assigner Livreur</span>
               </button>
 
@@ -1356,7 +1356,7 @@ export function OrdersTable({
                 }}
                 className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] border border-white/[0.1] text-xs font-semibold text-white transition-all cursor-pointer"
               >
-                <FileSpreadsheet className="h-3.5 w-3.5 text-amber-400" />
+                <FileSpreadsheet className="h-3.5 w-3.5 text-[#EF4444]" />
                 <span>Exporter CSV</span>
               </button>
             </div>

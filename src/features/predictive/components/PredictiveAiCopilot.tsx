@@ -45,10 +45,10 @@ export function PredictiveAiCopilot() {
         <div className="bg-[#111827] border border-gray-800 rounded-xl p-4">
           <div className="flex items-center justify-between text-gray-400 text-xs mb-1">
             <span className="flex items-center gap-1.5 font-medium">
-              <Sparkles className="w-3.5 h-3.5 text-amber-400" />
+              <Sparkles className="w-3.5 h-3.5 text-[#EF4444]" />
               Blended ROAS
             </span>
-            <span className="text-amber-400 font-mono">Meta + TikTok</span>
+            <span className="text-[#EF4444] font-mono">Meta + TikTok</span>
           </div>
           <div className="text-2xl font-bold font-mono text-white">{projectedRoas}x</div>
           <p className="text-xs text-gray-400 mt-1">Target ROAS threshold: &gt; 2.40x</p>
@@ -71,10 +71,10 @@ export function PredictiveAiCopilot() {
         <div className="bg-[#111827] border border-gray-800 rounded-xl p-4">
           <div className="flex items-center justify-between text-gray-400 text-xs mb-1">
             <span className="flex items-center gap-1.5 font-medium">
-              <Layers className="w-3.5 h-3.5 text-blue-400" />
+              <Layers className="w-3.5 h-3.5 text-[#EF4444]" />
               Projected Delivered
             </span>
-            <span className="text-blue-400 font-mono">82% Delivery</span>
+            <span className="text-[#EF4444] font-mono">82% Delivery</span>
           </div>
           <div className="text-2xl font-bold font-mono text-white">
             {deliveredOrders.toLocaleString()} <span className="text-xs text-gray-500 font-normal">Colis</span>
@@ -85,10 +85,10 @@ export function PredictiveAiCopilot() {
         <div className="bg-[#111827] border border-gray-800 rounded-xl p-4">
           <div className="flex items-center justify-between text-gray-400 text-xs mb-1">
             <span className="flex items-center gap-1.5 font-medium">
-              <Calendar className="w-3.5 h-3.5 text-purple-400" />
+              <Calendar className="w-3.5 h-3.5 text-[#EF4444]" />
               Ramadan Horizon
             </span>
-            <span className="text-purple-400 font-mono">T-45 Days</span>
+            <span className="text-[#EF4444] font-mono">T-45 Days</span>
           </div>
           <div className="text-xl font-bold font-sans text-white">Surge +350%</div>
           <p className="text-xs text-gray-400 mt-1">Buffer: 14 containers in transit</p>
@@ -96,11 +96,11 @@ export function PredictiveAiCopilot() {
       </div>
 
       {/* SECTION 1: INTERACTIVE WHAT-IF AD SPEND SIMULATOR */}
-      <div className="bg-[#111827] border-2 border-amber-500/30 rounded-xl p-5 shadow-xl">
+      <div className="bg-[#111827] border-2 border-[#EF4444]/30 rounded-xl p-5 shadow-xl">
         <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 pb-4 border-b border-gray-800">
           <div>
             <h3 className="text-sm font-bold text-white flex items-center gap-2">
-              <Sliders className="w-4 h-4 text-amber-400" />
+              <Sliders className="w-4 h-4 text-[#EF4444]" />
               What-If Media Budget &amp; Net Profit Simulator
             </h3>
             <p className="text-xs text-gray-400">
@@ -109,7 +109,7 @@ export function PredictiveAiCopilot() {
           </div>
           <div className="text-right">
             <span className="text-xs text-gray-400">Total Monthly Ad Budget:</span>
-            <div className="text-xl font-bold font-mono text-amber-400">
+            <div className="text-xl font-bold font-mono text-[#EF4444]">
               {totalAdSpend.toLocaleString()} MAD
             </div>
           </div>
@@ -120,7 +120,7 @@ export function PredictiveAiCopilot() {
           <div className="space-y-2">
             <div className="flex justify-between text-xs">
               <span className="text-gray-300 font-medium">Meta Ads (Facebook &amp; Instagram) Spend :</span>
-              <span className="font-mono font-bold text-blue-400 text-sm">{metaAdSpend.toLocaleString()} MAD</span>
+              <span className="font-mono font-bold text-[#EF4444] text-sm">{metaAdSpend.toLocaleString()} MAD</span>
             </div>
             <input
               type="range"
@@ -142,7 +142,7 @@ export function PredictiveAiCopilot() {
           <div className="space-y-2">
             <div className="flex justify-between text-xs">
               <span className="text-gray-300 font-medium">TikTok Spark Ads Spend :</span>
-              <span className="font-mono font-bold text-purple-400 text-sm">{tiktokAdSpend.toLocaleString()} MAD</span>
+              <span className="font-mono font-bold text-[#EF4444] text-sm">{tiktokAdSpend.toLocaleString()} MAD</span>
             </div>
             <input
               type="range"
@@ -171,7 +171,7 @@ export function PredictiveAiCopilot() {
 
           <div>
             <span className="text-gray-500 block">Total Ad Spend</span>
-            <span className="text-amber-400 font-bold text-sm">-{totalAdSpend.toLocaleString()} MAD</span>
+            <span className="text-[#EF4444] font-bold text-sm">-{totalAdSpend.toLocaleString()} MAD</span>
             <span className="text-[10px] text-gray-500 block">CAC: {blendedCac.toFixed(1)} MAD</span>
           </div>
 
@@ -202,14 +202,14 @@ export function PredictiveAiCopilot() {
         <div className="flex items-center justify-between pb-3 border-b border-gray-800">
           <div>
             <h3 className="text-sm font-bold text-white flex items-center gap-2">
-              <Calendar className="w-4 h-4 text-purple-400" />
+              <Calendar className="w-4 h-4 text-[#EF4444]" />
               Seasonal Predictive Intelligence: Ramadan &amp; Eid Surge
             </h3>
             <p className="text-xs text-gray-400">
               Predictive demand model for Sahrawi Mlahfa fabrics and Muqam Selham royal garments.
             </p>
           </div>
-          <span className="px-2.5 py-1 rounded bg-purple-500/10 border border-purple-500/20 text-purple-400 text-xs font-mono">
+          <span className="px-2.5 py-1 rounded bg-[#EF4444]/10 border border-[#EF4444]/20 text-[#EF4444] text-xs font-mono">
             Model: Prophet-ARIMA v2.4
           </span>
         </div>
@@ -223,7 +223,7 @@ export function PredictiveAiCopilot() {
             <p className="text-gray-400 text-[11px]">
               Expected surge during holy month. Projected requirement: <strong>14,500 rolls</strong> across Morocco wholesale networks.
             </p>
-            <div className="text-[11px] text-amber-400 font-mono pt-1">
+            <div className="text-[11px] text-[#EF4444] font-mono pt-1">
               Safety Stock: 3 containers reserved at Sapino Nouaceur
             </div>
           </div>
@@ -249,7 +249,7 @@ export function PredictiveAiCopilot() {
             <p className="text-gray-400 text-[11px]">
               Peak Tarawih prayer apparel demand. Projected sales: <strong>2,400 units</strong>.
             </p>
-            <div className="text-[11px] text-purple-400 font-mono pt-1">
+            <div className="text-[11px] text-[#EF4444] font-mono pt-1">
               Tailor Floor: Capacity locked at 120 pcs/day
             </div>
           </div>

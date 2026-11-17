@@ -527,14 +527,14 @@ export function LabelEngineWorkspaceClient({
             </div>
           </div>
 
-          <div className="rounded-xl border border-amber-500/30 bg-amber-950/20 p-3.5">
-            <div className="text-xs text-amber-300">
+          <div className="rounded-xl border border-[#EF4444]/30 bg-[#EF4444]/20 p-3.5">
+            <div className="text-xs text-[#EF4444]">
               ملصقات مطبوعة بانتظار المسح (UNASSIGNED)
             </div>
-            <div className="mt-1 text-2xl font-bold text-amber-400">
+            <div className="mt-1 text-2xl font-bold text-[#EF4444]">
               {unassignedCount.toLocaleString()}
             </div>
-            <div className="text-[11px] text-amber-300/80">
+            <div className="text-[11px] text-[#EF4444]/80">
               جاهزة للصق والمسح (Stick & Scan)
             </div>
           </div>
@@ -551,13 +551,13 @@ export function LabelEngineWorkspaceClient({
             </div>
           </div>
 
-          <div className="rounded-xl border border-cyan-500/30 bg-cyan-950/20 p-3.5">
-            <div className="text-xs text-cyan-300">مقاس الورق المحدد حالياً</div>
-            <div className="mt-1 text-lg font-bold text-cyan-400 truncate">
+          <div className="rounded-xl border border-[#EF4444]/30 bg-[#EF4444]/20 p-3.5">
+            <div className="text-xs text-[#EF4444]">مقاس الورق المحدد حالياً</div>
+            <div className="mt-1 text-lg font-bold text-[#EF4444] truncate">
               {currentFormatSpec.cols}×{currentFormatSpec.rows} ({currentFormatSpec.labelWidthMm}×
               {currentFormatSpec.labelHeightMm}mm)
             </div>
-            <div className="text-[11px] text-cyan-300/80">
+            <div className="text-[11px] text-[#EF4444]/80">
               {currentFormatSpec.pageWidthMm}×{currentFormatSpec.pageHeightMm}mm •{" "}
               {currentFormatSpec.dpi} DPI
             </div>
@@ -573,7 +573,7 @@ export function LabelEngineWorkspaceClient({
             banner.kind === "ok"
               ? "border-emerald-500/40 bg-emerald-950/50 text-emerald-200"
               : banner.kind === "prompt"
-              ? "border-amber-400/50 bg-amber-950/60 text-amber-100"
+              ? "border-[#EF4444]/50 bg-[#EF4444]/60 text-[#EF4444]"
               : "border-rose-500/40 bg-rose-950/50 text-rose-200"
           }`}
         >
@@ -581,7 +581,7 @@ export function LabelEngineWorkspaceClient({
             {banner.kind === "ok" ? (
               <CheckCircle2 className="h-5 w-5 text-emerald-400 shrink-0" />
             ) : banner.kind === "prompt" ? (
-              <ScanLine className="h-5 w-5 text-amber-400 shrink-0 animate-pulse" />
+              <ScanLine className="h-5 w-5 text-[#EF4444] shrink-0 animate-pulse" />
             ) : (
               <AlertTriangle className="h-5 w-5 text-rose-400 shrink-0" />
             )}
@@ -645,7 +645,7 @@ export function LabelEngineWorkspaceClient({
                       : "border-slate-800 bg-slate-950/60 text-slate-400 hover:text-slate-200"
                   }`}
                 >
-                  <Boxes className="h-5 w-5 text-cyan-400 shrink-0" />
+                  <Boxes className="h-5 w-5 text-[#EF4444] shrink-0" />
                   <div>
                     <div className="text-xs font-bold">ملصقات كراتين (CARTON)</div>
                     <div className="text-[11px] text-slate-400 font-mono">
@@ -745,7 +745,7 @@ export function LabelEngineWorkspaceClient({
           <section className="rounded-2xl border border-slate-800 bg-slate-900/90 p-5 space-y-4">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <Layers className="h-5 w-5 text-cyan-400" />
+                <Layers className="h-5 w-5 text-[#EF4444]" />
                 <h2 className="text-base font-bold text-white">
                   2. مصمم الملصقات بالسحب والإفلات (Drag & Drop Designer)
                 </h2>
@@ -779,7 +779,7 @@ export function LabelEngineWorkspaceClient({
                     onDrop={(e) => handleDrop(e, el.id)}
                     className={`flex items-center justify-between gap-3 rounded-xl border p-3 transition select-none ${
                       draggedId === el.id
-                        ? "border-cyan-400 bg-cyan-950/40 opacity-75"
+                        ? "border-[#EF4444] bg-[#EF4444]/40 opacity-75"
                         : el.enabled
                         ? "border-slate-700 bg-slate-950/90 hover:border-slate-600"
                         : "border-slate-800/60 bg-slate-950/40 opacity-55"
@@ -895,7 +895,7 @@ export function LabelEngineWorkspaceClient({
                   onClick={() => setPreviewMode("ZPL_CODE")}
                   className={`inline-flex items-center gap-1 rounded-lg px-3 py-1.5 text-xs font-semibold transition cursor-pointer ${
                     previewMode === "ZPL_CODE"
-                      ? "bg-cyan-600 text-white"
+                      ? "bg-[#EF4444] text-white"
                       : "text-slate-400 hover:text-white"
                   }`}
                 >
@@ -1007,7 +1007,7 @@ export function LabelEngineWorkspaceClient({
                                 className={
                                   status === "ASSIGNED"
                                     ? "text-emerald-300"
-                                    : "text-amber-300"
+                                    : "text-[#EF4444]"
                                 }
                               >
                                 {status}
@@ -1089,7 +1089,7 @@ export function LabelEngineWorkspaceClient({
                                 className={`rounded px-1.5 py-0.5 text-[10px] ${
                                   sample.status === "ASSIGNED"
                                     ? "bg-emerald-500/20 text-emerald-300"
-                                    : "bg-amber-500/20 text-amber-300"
+                                    : "bg-[#EF4444]/20 text-[#EF4444]"
                                 }`}
                               >
                                 {sample.status}
@@ -1162,14 +1162,14 @@ export function LabelEngineWorkspaceClient({
             {previewMode === "ZPL_CODE" && (
               <div className="rounded-xl border border-slate-800 bg-slate-950 p-4 space-y-3">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <div className="text-xs font-semibold text-cyan-300">
+                  <div className="text-xs font-semibold text-[#EF4444]">
                     Zebra Programming Language (ZPL II) — 203 DPI (8 dots/mm)
                   </div>
                   <div className="flex items-center gap-2">
                     <button
                       type="button"
                       onClick={handleCopyZpl}
-                      className="inline-flex items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-900 px-3 py-1.5 text-xs font-semibold text-slate-200 hover:border-cyan-500 cursor-pointer"
+                      className="inline-flex items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-900 px-3 py-1.5 text-xs font-semibold text-slate-200 hover:border-[#EF4444] cursor-pointer"
                     >
                       {copiedZpl ? (
                         <>
@@ -1186,7 +1186,7 @@ export function LabelEngineWorkspaceClient({
                     <button
                       type="button"
                       onClick={handleDownloadZpl}
-                      className="inline-flex items-center gap-1.5 rounded-lg bg-cyan-600 hover:bg-cyan-500 px-3 py-1.5 text-xs font-bold text-white cursor-pointer"
+                      className="inline-flex items-center gap-1.5 rounded-lg bg-[#EF4444] hover:bg-[#EF4444] px-3 py-1.5 text-xs font-bold text-white cursor-pointer"
                     >
                       <Download className="h-3.5 w-3.5" />
                       <span>تنزيل ملف .ZPL</span>
@@ -1211,7 +1211,7 @@ export function LabelEngineWorkspaceClient({
                 <button
                   type="button"
                   onClick={handleDownloadZpl}
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-cyan-500/40 bg-cyan-950/30 hover:bg-cyan-950/60 px-3.5 py-2 text-xs font-semibold text-cyan-300 transition cursor-pointer"
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-[#EF4444]/40 bg-[#EF4444]/30 hover:bg-[#EF4444]/60 px-3.5 py-2 text-xs font-semibold text-[#EF4444] transition cursor-pointer"
                 >
                   <Barcode className="h-4 w-4" />
                   <span>تصدير ZPL للطابعة الحرارية</span>
@@ -1231,10 +1231,10 @@ export function LabelEngineWorkspaceClient({
       </div>
 
       {/* Section 4: The "Stick & Scan" Warehouse Worker POS / Scanner Station */}
-      <section className="rounded-2xl border border-amber-500/30 bg-gradient-to-l from-amber-950/25 via-slate-900 to-slate-950 p-6 space-y-5">
+      <section className="rounded-2xl border border-[#EF4444]/30 bg-gradient-to-l from-[#EF4444]/25 via-slate-900 to-slate-950 p-6 space-y-5">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div className="space-y-1">
-            <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-amber-400">
+            <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#EF4444]">
               <ScanLine className="h-4 w-4" />
               <span>4. THE &ldquo;STICK &amp; SCAN&rdquo; WAREHOUSE WORKFLOW</span>
             </div>
@@ -1244,7 +1244,7 @@ export function LabelEngineWorkspaceClient({
             <p className="text-xs text-slate-300">
               عندما يلصق عامل المستودع ملصقاً فارغاً (UNASSIGNED) على الكرتونة أو
               الثوب ويمسحه بالكاميرا أو القارئ الليزري، يسأله النظام:{" "}
-              <strong className="text-amber-300">
+              <strong className="text-[#EF4444]">
                 &ldquo;Which item is this? / أي منتج يمثل هذا الملصق؟&rdquo;
               </strong>{" "}
               ليتم ربطه فوراً في قاعدة البيانات.
@@ -1265,13 +1265,13 @@ export function LabelEngineWorkspaceClient({
                 value={scanCodeInput}
                 onChange={(e) => setScanCodeInput(e.target.value)}
                 placeholder="ITM-2026-00001-..."
-                className="flex-1 rounded-xl border border-slate-700 bg-slate-900 px-3.5 py-2.5 font-mono text-xs text-white focus:border-amber-400 focus:outline-none"
+                className="flex-1 rounded-xl border border-slate-700 bg-slate-900 px-3.5 py-2.5 font-mono text-xs text-white focus:border-[#EF4444] focus:outline-none"
               />
               <button
                 type="button"
                 onClick={() => handleScanStickerLookup()}
                 disabled={isPending}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 px-4 py-2.5 text-xs font-bold text-slate-950 transition cursor-pointer shrink-0"
+                className="inline-flex items-center gap-1.5 rounded-xl bg-[#EF4444] hover:bg-[#EF4444]/15 px-4 py-2.5 text-xs font-bold text-slate-950 transition cursor-pointer shrink-0"
               >
                 <ScanLine className="h-4 w-4" />
                 <span>مسح الملصق</span>
@@ -1294,7 +1294,7 @@ export function LabelEngineWorkspaceClient({
                       onClick={() => handleScanStickerLookup(u.code)}
                       className={`rounded-lg border px-2.5 py-1 font-mono text-[10px] transition cursor-pointer ${
                         scannedPromptLabel?.code === u.code
-                          ? "border-amber-400 bg-amber-500/20 text-amber-200 font-bold"
+                          ? "border-[#EF4444] bg-[#EF4444]/20 text-[#EF4444] font-bold"
                           : "border-slate-800 bg-slate-900 text-slate-300 hover:border-slate-600"
                       }`}
                     >
@@ -1308,15 +1308,15 @@ export function LabelEngineWorkspaceClient({
           {/* Interactive Prompt: "Which item is this?" -> Select Product & Link (7 cols) */}
           <form
             onSubmit={handleAssignScannedSubmit}
-            className="lg:col-span-7 rounded-xl border border-amber-500/40 bg-slate-950/95 p-5 space-y-4"
+            className="lg:col-span-7 rounded-xl border border-[#EF4444]/40 bg-slate-950/95 p-5 space-y-4"
           >
             <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
               <div className="flex items-center gap-2">
-                <span className="inline-flex h-7 w-7 items-center justify-center rounded-lg bg-amber-500/20 text-amber-300 font-bold text-xs">
+                <span className="inline-flex h-7 w-7 items-center justify-center rounded-lg bg-[#EF4444]/20 text-[#EF4444] font-bold text-xs">
                   ؟
                 </span>
                 <div>
-                  <div className="text-sm font-bold text-amber-300">
+                  <div className="text-sm font-bold text-[#EF4444]">
                     Which item is this? — أي منتج أو دفعة يمثل هذا الملصق؟
                   </div>
                   <div className="text-[11px] text-slate-400 font-mono">
@@ -1333,7 +1333,7 @@ export function LabelEngineWorkspaceClient({
                 className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold ${
                   scannedPromptLabel?.status === "ASSIGNED"
                     ? "bg-emerald-500/20 text-emerald-300 border border-emerald-500/30"
-                    : "bg-amber-500/20 text-amber-300 border border-amber-500/30"
+                    : "bg-[#EF4444]/20 text-[#EF4444] border border-[#EF4444]/30"
                 }`}
               >
                 {scannedPromptLabel?.status ?? "UNASSIGNED"}
@@ -1443,8 +1443,8 @@ export function LabelEngineWorkspaceClient({
                     <span
                       className={`inline-flex rounded-md px-2 py-0.5 text-[10px] font-bold ${
                         lbl.type === "CARTON"
-                          ? "bg-cyan-500/15 text-cyan-300 border border-cyan-500/30"
-                          : "bg-indigo-500/15 text-indigo-300 border border-indigo-500/30"
+                          ? "bg-[#EF4444]/15 text-[#EF4444] border border-[#EF4444]/30"
+                          : "bg-[#EF4444]/15 text-[#EF4444] border border-[#EF4444]/30"
                       }`}
                     >
                       {lbl.type}
@@ -1455,7 +1455,7 @@ export function LabelEngineWorkspaceClient({
                       className={`inline-flex rounded-full px-2.5 py-0.5 text-[10px] font-bold ${
                         lbl.status === "ASSIGNED"
                           ? "bg-emerald-500/20 text-emerald-300 border border-emerald-500/30"
-                          : "bg-amber-500/20 text-amber-300 border border-amber-500/30"
+                          : "bg-[#EF4444]/20 text-[#EF4444] border border-[#EF4444]/30"
                       }`}
                     >
                       {lbl.status}
@@ -1471,7 +1471,7 @@ export function LabelEngineWorkspaceClient({
                     <button
                       type="button"
                       onClick={() => handleScanStickerLookup(lbl.code)}
-                      className="inline-flex items-center gap-1 rounded-lg border border-amber-500/40 bg-amber-950/30 hover:bg-amber-500 hover:text-slate-950 px-2.5 py-1 text-[11px] font-semibold text-amber-300 transition cursor-pointer"
+                      className="inline-flex items-center gap-1 rounded-lg border border-[#EF4444]/40 bg-[#EF4444]/30 hover:bg-[#EF4444] hover:text-slate-950 px-2.5 py-1 text-[11px] font-semibold text-[#EF4444] transition cursor-pointer"
                     >
                       <ScanLine className="h-3 w-3" />
                       <span>مسح وربط</span>

@@ -154,7 +154,7 @@ ${tvaList
       <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 p-5 rounded-2xl bg-[#111827] border border-slate-700/80 shadow-xl">
         <div className="space-y-1">
           <div className="flex items-center gap-2">
-            <span className="px-2.5 py-0.5 rounded-md text-xs font-mono font-bold bg-amber-500/10 text-amber-500 border border-amber-500/30">
+            <span className="px-2.5 py-0.5 rounded-md text-xs font-mono font-bold bg-[#EF4444]/10 text-[#EF4444] border border-[#EF4444]/30">
               PILLAR #06 &amp; #25
             </span>
             <span className="px-2 py-0.5 rounded-md text-[11px] font-mono font-medium bg-slate-800 text-slate-300 border border-slate-700">
@@ -170,7 +170,7 @@ ${tvaList
             <h1 className="text-xl sm:text-2xl font-black text-white tracking-tight">
               Moroccan Accounting &amp; DGI Fiscal Engine
             </h1>
-            <span className="text-sm sm:text-base font-bold text-amber-500" dir="rtl">
+            <span className="text-sm sm:text-base font-bold text-[#EF4444]" dir="rtl">
               المحاسبة المغربية العامة والتصريح الإلكتروني Simpl-TVA
             </span>
           </div>
@@ -183,7 +183,7 @@ ${tvaList
         <div className="flex items-center gap-2 shrink-0">
           <button
             onClick={handleDownloadDgiXml}
-            className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-amber-600 text-slate-950 font-black text-xs font-mono shadow-lg shadow-amber-500/20 hover:opacity-95 transition-all cursor-pointer"
+            className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-[#EF4444] to-[#EF4444] text-slate-950 font-black text-xs font-mono shadow-lg shadow-[#EF4444]/20 hover:opacity-95 transition-all cursor-pointer"
           >
             <Download className="h-4 w-4" />
             <span>Export DGI Simpl-TVA XML</span>
@@ -217,7 +217,7 @@ ${tvaList
           </div>
           <div className="flex items-center justify-between pt-3 border-t border-slate-800 mt-3 text-xs font-mono text-slate-400">
             <span>Bases 20% &amp; 14% Ventes</span>
-            <span className="text-[10px] text-amber-500">Mois de Novembre</span>
+            <span className="text-[10px] text-[#EF4444]">Mois de Novembre</span>
           </div>
         </div>
 
@@ -226,7 +226,7 @@ ${tvaList
             <span>TVA Récupérable sur Charges (3455)</span>
             <span dir="rtl">الضريبة القابلة للاسترجاع</span>
           </div>
-          <div className="pt-2 text-2xl font-black font-mono text-amber-400 tabular-nums">
+          <div className="pt-2 text-2xl font-black font-mono text-[#EF4444] tabular-nums">
             {totalTvaDeductible.toLocaleString()} MAD
           </div>
           <div className="flex items-center justify-between pt-3 border-t border-slate-800 mt-3 text-xs font-mono text-slate-400">
@@ -245,7 +245,7 @@ ${tvaList
           </div>
           <div className="flex items-center justify-between pt-3 border-t border-slate-800 mt-3 text-xs font-mono text-slate-400">
             <span>Échéance: 20 Décembre 2026</span>
-            <span className="text-[10px] text-amber-500">Prélèvement Auto</span>
+            <span className="text-[10px] text-[#EF4444]">Prélèvement Auto</span>
           </div>
         </div>
       </div>
@@ -258,7 +258,7 @@ ${tvaList
             onClick={() => setActiveTab("general-ledger")}
             className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition-all whitespace-nowrap cursor-pointer ${
               activeTab === "general-ledger"
-                ? "bg-[#111827] text-amber-500 border border-slate-700"
+                ? "bg-[#111827] text-[#EF4444] border border-slate-700"
                 : "text-slate-400 hover:text-white"
             }`}
           >
@@ -270,7 +270,7 @@ ${tvaList
             onClick={() => setActiveTab("tva-dgi")}
             className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition-all whitespace-nowrap cursor-pointer ${
               activeTab === "tva-dgi"
-                ? "bg-[#111827] text-amber-500 border border-slate-700"
+                ? "bg-[#111827] text-[#EF4444] border border-slate-700"
                 : "text-slate-400 hover:text-white"
             }`}
           >
@@ -282,7 +282,7 @@ ${tvaList
             onClick={() => setActiveTab("cod-reconcile")}
             className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition-all whitespace-nowrap cursor-pointer ${
               activeTab === "cod-reconcile"
-                ? "bg-[#111827] text-amber-500 border border-slate-700"
+                ? "bg-[#111827] text-[#EF4444] border border-slate-700"
                 : "text-slate-400 hover:text-white"
             }`}
           >
@@ -294,7 +294,7 @@ ${tvaList
             onClick={() => setActiveTab("opex-tracker")}
             className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition-all whitespace-nowrap cursor-pointer ${
               activeTab === "opex-tracker"
-                ? "bg-[#111827] text-amber-500 border border-slate-700"
+                ? "bg-[#111827] text-[#EF4444] border border-slate-700"
                 : "text-slate-400 hover:text-white"
             }`}
           >
@@ -306,7 +306,7 @@ ${tvaList
             onClick={() => setActiveTab("bilan-cpc")}
             className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition-all whitespace-nowrap cursor-pointer ${
               activeTab === "bilan-cpc"
-                ? "bg-[#111827] text-amber-500 border border-slate-700"
+                ? "bg-[#111827] text-[#EF4444] border border-slate-700"
                 : "text-slate-400 hover:text-white"
             }`}
           >
@@ -343,7 +343,7 @@ ${tvaList
                 <tbody className="divide-y divide-slate-800 text-slate-300">
                   {accounts.map((acc) => (
                     <tr key={acc.code} className="hover:bg-slate-800/40 transition-colors">
-                      <td className="px-4 py-3 font-bold text-amber-500">{acc.code}</td>
+                      <td className="px-4 py-3 font-bold text-[#EF4444]">{acc.code}</td>
                       <td className="px-4 py-3">
                         <div className="font-semibold text-white">{acc.name}</div>
                         <div className="text-[11px] text-slate-400" dir="rtl">{acc.nameAr}</div>
@@ -355,7 +355,7 @@ ${tvaList
                         {acc.creditMad > 0 ? acc.creditMad.toLocaleString() : "—"}
                       </td>
                       <td className="px-4 py-3 font-bold">
-                        <span className={acc.netBalanceMad >= 0 ? "text-emerald-400" : "text-amber-400"}>
+                        <span className={acc.netBalanceMad >= 0 ? "text-emerald-400" : "text-[#EF4444]"}>
                           {acc.netBalanceMad.toLocaleString()} MAD
                         </span>
                       </td>
@@ -382,7 +382,7 @@ ${tvaList
 
               <button
                 onClick={handleDownloadDgiXml}
-                className="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-amber-500 text-slate-950 text-xs font-bold font-mono hover:bg-amber-600 transition-all cursor-pointer"
+                className="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-[#EF4444] text-slate-950 text-xs font-bold font-mono hover:bg-[#EF4444] transition-all cursor-pointer"
               >
                 <Download className="h-4 w-4" />
                 <span>Télécharger XML Simpl-TVA</span>
@@ -404,7 +404,7 @@ ${tvaList
                 <tbody className="divide-y divide-slate-800 text-slate-300">
                   {tvaList.map((t) => (
                     <tr key={t.ratePct} className="hover:bg-slate-800/40 transition-colors">
-                      <td className="px-4 py-3 font-bold text-amber-500">{t.ratePct}%</td>
+                      <td className="px-4 py-3 font-bold text-[#EF4444]">{t.ratePct}%</td>
                       <td className="px-4 py-3 text-white font-medium">{t.description}</td>
                       <td className="px-4 py-3">{t.taxableBaseMad.toLocaleString()} MAD</td>
                       <td className="px-4 py-3 font-bold text-white">{t.tvaCollectedMad.toLocaleString()} MAD</td>
@@ -461,7 +461,7 @@ ${tvaList
                           className={`px-2 py-0.5 rounded text-[10px] font-bold ${
                             rec.status === "FULLY_RECONCILED"
                               ? "bg-emerald-500/15 text-emerald-400 border border-emerald-500/30"
-                              : "bg-amber-500/15 text-amber-400 border border-amber-500/30"
+                              : "bg-[#EF4444]/15 text-[#EF4444] border border-[#EF4444]/30"
                           }`}
                         >
                           {rec.status}
@@ -503,7 +503,7 @@ ${tvaList
                 <tbody className="divide-y divide-slate-800 text-slate-300">
                   {opexList.map((op) => (
                     <tr key={op.id} className="hover:bg-slate-800/40 transition-colors">
-                      <td className="px-4 py-3 font-bold text-amber-500">{op.accountCode}</td>
+                      <td className="px-4 py-3 font-bold text-[#EF4444]">{op.accountCode}</td>
                       <td className="px-4 py-3">
                         <div className="font-semibold text-white">{op.label}</div>
                         <div className="text-[11px] text-slate-400" dir="rtl">{op.labelAr}</div>

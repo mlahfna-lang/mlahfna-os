@@ -137,7 +137,7 @@ export function CommandPalette({ isOpen, onClose }: CommandPaletteProps) {
       >
         {/* Search Input Bar */}
         <div className="flex items-center gap-3 px-4 py-3.5 border-b border-slate-700/60 bg-[#0b0f19]">
-          <Search className="h-5 w-5 text-amber-500 shrink-0" />
+          <Search className="h-5 w-5 text-[#EF4444] shrink-0" />
           <input
             ref={inputRef}
             type="text"
@@ -170,12 +170,12 @@ export function CommandPalette({ isOpen, onClose }: CommandPaletteProps) {
                   className="w-full flex items-center justify-between p-3 rounded-xl hover:bg-slate-800/80 group transition-all text-start"
                 >
                   <div className="flex items-center gap-3 min-w-0">
-                    <div className="flex items-center justify-center h-9 w-9 rounded-lg bg-slate-900 border border-slate-700 text-amber-500 group-hover:border-amber-500/50 group-hover:bg-amber-500/10 transition-colors shrink-0">
+                    <div className="flex items-center justify-center h-9 w-9 rounded-lg bg-slate-900 border border-slate-700 text-[#EF4444] group-hover:border-[#EF4444]/50 group-hover:bg-[#EF4444]/10 transition-colors shrink-0">
                       <IconComponent className="h-4 w-4" />
                     </div>
                     <div className="truncate">
                       <div className="flex items-center gap-2">
-                        <span className="text-xs font-mono font-bold text-amber-500">
+                        <span className="text-xs font-mono font-bold text-[#EF4444]">
                           #{String(pillar.pillarNumber).padStart(2, "0")}
                         </span>
                         <span className="text-sm font-semibold text-slate-200 group-hover:text-white">
@@ -195,7 +195,7 @@ export function CommandPalette({ isOpen, onClose }: CommandPaletteProps) {
                     <span className="hidden sm:inline-block px-2 py-0.5 rounded text-[10px] font-mono bg-slate-800 border border-slate-700 text-slate-300">
                       /{pillar.slug}
                     </span>
-                    <ArrowRight className="h-4 w-4 text-slate-500 group-hover:text-amber-500 transition-colors" />
+                    <ArrowRight className="h-4 w-4 text-slate-500 group-hover:text-[#EF4444] transition-colors" />
                   </div>
                 </button>
               );

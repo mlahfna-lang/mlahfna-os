@@ -45,7 +45,7 @@ const MOROCCO_CITIES: MapCityMarker[] = [
     isHighReturn: true,
     isHighDelivery: false,
     statusText: "Spike Retours & Volume Critique",
-    color: "#B51A2B", // Deep Red (High returns warning)
+    color: "#DC2626", // Deep Red (High returns warning)
     glowColor: "rgba(181, 26, 43, 0.6)",
   },
   {
@@ -60,7 +60,7 @@ const MOROCCO_CITIES: MapCityMarker[] = [
     isHighReturn: false,
     isHighDelivery: false,
     statusText: "Opérations Fluides & B2G",
-    color: "#FFA586", // Peach
+    color: "#EF4444", // Peach
     glowColor: "rgba(255, 165, 134, 0.6)",
   },
   {
@@ -90,7 +90,7 @@ const MOROCCO_CITIES: MapCityMarker[] = [
     isHighReturn: false,
     isHighDelivery: false,
     statusText: "Hub Régional Agro & Textile",
-    color: "#FFA586", // Peach
+    color: "#EF4444", // Peach
     glowColor: "rgba(255, 165, 134, 0.6)",
   },
   {
@@ -105,7 +105,7 @@ const MOROCCO_CITIES: MapCityMarker[] = [
     isHighReturn: false,
     isHighDelivery: true,
     statusText: "Livraison Record 98.6% COD",
-    color: "#38BDF8", // Cyan (High Delivery performance)
+    color: "#EF4444", // Cyan (High Delivery performance)
     glowColor: "rgba(56, 189, 248, 0.7)",
   },
   {
@@ -120,7 +120,7 @@ const MOROCCO_CITIES: MapCityMarker[] = [
     isHighReturn: false,
     isHighDelivery: true,
     statusText: "Expansion Corridor Atlantique",
-    color: "#38BDF8", // Cyan
+    color: "#EF4444", // Cyan
     glowColor: "rgba(56, 189, 248, 0.6)",
   },
 ];
@@ -143,7 +143,7 @@ export const DashboardMaps: React.FC<MapsProps> = ({ isPrivacyMode = false }) =>
       {/* Top Map Mode Switcher */}
       <div className="flex items-center justify-between px-1">
         <div className="flex items-center gap-2">
-          <Globe2 className="h-4 w-4 text-[#FFA586]" />
+          <Globe2 className="h-4 w-4 text-[#EF4444]" />
           <h2 className="text-sm font-bold tracking-wider text-slate-200 uppercase font-mono">
             Cartographie Stratégique & Flux Maritimes
           </h2>
@@ -154,7 +154,7 @@ export const DashboardMaps: React.FC<MapsProps> = ({ isPrivacyMode = false }) =>
             onClick={() => setActiveTab("ALL")}
             className={`px-3 py-1 rounded-xl font-mono text-[11px] font-semibold transition-colors cursor-pointer ${
               activeTab === "ALL"
-                ? "bg-[#FFA586] text-[#1B1E2F] shadow-sm"
+                ? "bg-[#EF4444] text-[#1B1E2F] shadow-sm"
                 : "text-slate-400 hover:text-white"
             }`}
           >
@@ -164,7 +164,7 @@ export const DashboardMaps: React.FC<MapsProps> = ({ isPrivacyMode = false }) =>
             onClick={() => setActiveTab("MOROCCO")}
             className={`px-3 py-1 rounded-xl font-mono text-[11px] font-semibold transition-colors cursor-pointer ${
               activeTab === "MOROCCO"
-                ? "bg-[#FFA586] text-[#1B1E2F] shadow-sm"
+                ? "bg-[#EF4444] text-[#1B1E2F] shadow-sm"
                 : "text-slate-400 hover:text-white"
             }`}
           >
@@ -174,7 +174,7 @@ export const DashboardMaps: React.FC<MapsProps> = ({ isPrivacyMode = false }) =>
             onClick={() => setActiveTab("MARITIME")}
             className={`px-3 py-1 rounded-xl font-mono text-[11px] font-semibold transition-colors cursor-pointer ${
               activeTab === "MARITIME"
-                ? "bg-[#FFA586] text-[#1B1E2F] shadow-sm"
+                ? "bg-[#EF4444] text-[#1B1E2F] shadow-sm"
                 : "text-slate-400 hover:text-white"
             }`}
           >
@@ -193,13 +193,13 @@ export const DashboardMaps: React.FC<MapsProps> = ({ isPrivacyMode = false }) =>
         } ${activeTab === "MOROCCO" ? "lg:col-span-12" : "lg:col-span-7"} relative overflow-hidden rounded-3xl bg-[#242F49]/80 backdrop-blur-xl border border-[#384358] p-5 lg:p-6 shadow-2xl flex flex-col justify-between`}
       >
         {/* Glow ambient background */}
-        <div className="absolute top-0 right-0 w-64 h-64 bg-[#FFA586]/10 rounded-full blur-3xl pointer-events-none" />
+        <div className="absolute top-0 right-0 w-64 h-64 bg-[#EF4444]/10 rounded-full blur-3xl pointer-events-none" />
 
         {/* Header */}
         <div className="flex items-start justify-between gap-3 mb-4 z-10">
           <div>
             <div className="flex items-center gap-2">
-              <span className="flex h-2.5 w-2.5 rounded-full bg-[#FFA586] animate-pulse" />
+              <span className="flex h-2.5 w-2.5 rounded-full bg-[#EF4444] animate-pulse" />
               <h3 className="text-base font-bold text-white tracking-tight flex items-center gap-2">
                 <span>Réseau Logistique National</span>
                 <span className="text-[11px] font-mono text-slate-400 font-normal">
@@ -215,12 +215,12 @@ export const DashboardMaps: React.FC<MapsProps> = ({ isPrivacyMode = false }) =>
           {/* Map Legend */}
           <div className="flex flex-wrap items-center gap-2 bg-[#1B1E2F]/80 border border-[#384358] px-3 py-1.5 rounded-2xl text-[10px] font-mono">
             <span className="flex items-center gap-1.5 text-rose-400 font-semibold">
-              <span className="h-2 w-2 rounded-full bg-[#B51A2B]" />
+              <span className="h-2 w-2 rounded-full bg-[#DC2626]" />
               Casablanca (Retours)
             </span>
             <span className="text-slate-600">•</span>
-            <span className="flex items-center gap-1.5 text-cyan-400 font-semibold">
-              <span className="h-2 w-2 rounded-full bg-[#38BDF8]" />
+            <span className="flex items-center gap-1.5 text-[#EF4444] font-semibold">
+              <span className="h-2 w-2 rounded-full bg-[#EF4444]" />
               Laâyoune (High Delivery)
             </span>
           </div>
@@ -255,11 +255,11 @@ export const DashboardMaps: React.FC<MapsProps> = ({ isPrivacyMode = false }) =>
             />
 
             {/* Connecting Logistics Fiber Lines between Hubs */}
-            <line x1="70" y1="15" x2="66" y2="27" stroke="#FFA586" strokeWidth="0.6" strokeDasharray="1 1" opacity="0.6" />
-            <line x1="66" y1="27" x2="62" y2="32" stroke="#FFA586" strokeWidth="0.8" strokeDasharray="1 1" opacity="0.8" />
-            <line x1="62" y1="32" x2="48" y2="49" stroke="#FFA586" strokeWidth="0.6" strokeDasharray="1 1" opacity="0.6" />
-            <line x1="48" y1="49" x2="34" y2="72" stroke="#38BDF8" strokeWidth="0.8" strokeDasharray="1.5 1" opacity="0.8" />
-            <line x1="34" y1="72" x2="22" y2="90" stroke="#38BDF8" strokeWidth="0.6" strokeDasharray="1.5 1" opacity="0.7" />
+            <line x1="70" y1="15" x2="66" y2="27" stroke="#EF4444" strokeWidth="0.6" strokeDasharray="1 1" opacity="0.6" />
+            <line x1="66" y1="27" x2="62" y2="32" stroke="#EF4444" strokeWidth="0.8" strokeDasharray="1 1" opacity="0.8" />
+            <line x1="62" y1="32" x2="48" y2="49" stroke="#EF4444" strokeWidth="0.6" strokeDasharray="1 1" opacity="0.6" />
+            <line x1="48" y1="49" x2="34" y2="72" stroke="#EF4444" strokeWidth="0.8" strokeDasharray="1.5 1" opacity="0.8" />
+            <line x1="34" y1="72" x2="22" y2="90" stroke="#EF4444" strokeWidth="0.6" strokeDasharray="1.5 1" opacity="0.7" />
           </svg>
 
           {/* Interactive City Nodes (Glowing Dots) */}
@@ -319,16 +319,16 @@ export const DashboardMaps: React.FC<MapsProps> = ({ isPrivacyMode = false }) =>
                   left: `${Math.min(Math.max(hoveredCity.xPct, 22), 78)}%`,
                   top: `${Math.max(hoveredCity.yPct - 18, 12)}%`,
                 }}
-                className="absolute -translate-x-1/2 -translate-y-full z-30 pointer-events-none w-64 rounded-2xl bg-[#1B1E2F]/95 backdrop-blur-2xl border border-[#FFA586]/60 p-3.5 shadow-2xl"
+                className="absolute -translate-x-1/2 -translate-y-full z-30 pointer-events-none w-64 rounded-2xl bg-[#1B1E2F]/95 backdrop-blur-2xl border border-[#EF4444]/60 p-3.5 shadow-2xl"
               >
                 {/* Header */}
                 <div className="flex items-start justify-between border-b border-[#384358]/80 pb-2 mb-2">
                   <div>
                     <h4 className="text-xs font-bold text-white flex items-center gap-1.5">
-                      <MapPin className="h-3.5 w-3.5 text-[#FFA586]" />
+                      <MapPin className="h-3.5 w-3.5 text-[#EF4444]" />
                       <span>{hoveredCity.name}</span>
                     </h4>
-                    <p className="text-[11px] font-bold text-[#FFA586]" dir="rtl">
+                    <p className="text-[11px] font-bold text-[#EF4444]" dir="rtl">
                       {hoveredCity.nameAr}
                     </p>
                   </div>
@@ -358,9 +358,9 @@ export const DashboardMaps: React.FC<MapsProps> = ({ isPrivacyMode = false }) =>
                     <span
                       className={`font-mono font-bold ${
                         hoveredCity.isHighReturn
-                          ? "text-[#B51A2B]"
+                          ? "text-[#DC2626]"
                           : hoveredCity.isHighDelivery
-                          ? "text-[#38BDF8]"
+                          ? "text-[#EF4444]"
                           : "text-emerald-400"
                       }`}
                     >
@@ -371,7 +371,7 @@ export const DashboardMaps: React.FC<MapsProps> = ({ isPrivacyMode = false }) =>
                   <div className="flex justify-between items-center text-slate-300">
                     <span className="text-[11px] text-slate-400">Chiffre d&apos;Affaires:</span>
                     <span
-                      className={`font-mono font-bold text-[#FFA586] ${
+                      className={`font-mono font-bold text-[#EF4444] ${
                         isPrivacyMode ? "blur-sm select-none" : ""
                       }`}
                     >
@@ -394,7 +394,7 @@ export const DashboardMaps: React.FC<MapsProps> = ({ isPrivacyMode = false }) =>
           <span className="font-mono text-[11px]">
             Couverture: <strong className="text-white">12 Régions</strong> • Taux national de succès: <strong className="text-emerald-400">95.2%</strong>
           </span>
-          <span className="text-[11px] text-[#FFA586] flex items-center gap-1 font-mono">
+          <span className="text-[11px] text-[#EF4444] flex items-center gap-1 font-mono">
             <Radio className="h-3 w-3 animate-pulse" />
             Flotte GPS Connectée
           </span>
@@ -410,18 +410,18 @@ export const DashboardMaps: React.FC<MapsProps> = ({ isPrivacyMode = false }) =>
         } ${activeTab === "MARITIME" ? "lg:col-span-12" : "lg:col-span-5"} relative overflow-hidden rounded-3xl bg-[#242F49]/80 backdrop-blur-xl border border-[#384358] p-5 lg:p-6 shadow-2xl flex flex-col justify-between`}
       >
         {/* Glow ambient background */}
-        <div className="absolute top-0 right-0 w-52 h-52 bg-[#38BDF8]/10 rounded-full blur-3xl pointer-events-none" />
+        <div className="absolute top-0 right-0 w-52 h-52 bg-[#EF4444]/10 rounded-full blur-3xl pointer-events-none" />
 
         {/* Header */}
         <div className="mb-3 z-10">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <Ship className="h-4 w-4 text-[#38BDF8]" />
+              <Ship className="h-4 w-4 text-[#EF4444]" />
               <h3 className="text-base font-bold text-white tracking-tight">
                 Route Maritime Ningbo ➔ Tanger
               </h3>
             </div>
-            <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-[#38BDF8]/15 text-[#38BDF8] border border-[#38BDF8]/30 font-semibold uppercase">
+            <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-[#EF4444]/15 text-[#EF4444] border border-[#EF4444]/30 font-semibold uppercase">
               Maritime Silk Road
             </span>
           </div>
@@ -439,8 +439,8 @@ export const DashboardMaps: React.FC<MapsProps> = ({ isPrivacyMode = false }) =>
           <svg className="w-full h-full" viewBox="0 0 100 60" preserveAspectRatio="none">
             <defs>
               <linearGradient id="routeGradient" x1="1" y1="0" x2="0" y2="0">
-                <stop offset="0%" stopColor="#FFA586" />
-                <stop offset="50%" stopColor="#38BDF8" />
+                <stop offset="0%" stopColor="#EF4444" />
+                <stop offset="50%" stopColor="#EF4444" />
                 <stop offset="100%" stopColor="#10B981" />
               </linearGradient>
             </defs>
@@ -471,7 +471,7 @@ export const DashboardMaps: React.FC<MapsProps> = ({ isPrivacyMode = false }) =>
                   cy={wp.yPct * 0.6}
                   r="2.2"
                   fill="#1B1E2F"
-                  stroke={i === 4 ? "#10B981" : i === 0 ? "#FFA586" : "#38BDF8"}
+                  stroke={i === 4 ? "#10B981" : i === 0 ? "#EF4444" : "#EF4444"}
                   strokeWidth="1.2"
                 />
               </g>
@@ -491,11 +491,11 @@ export const DashboardMaps: React.FC<MapsProps> = ({ isPrivacyMode = false }) =>
             }}
             className="absolute top-1/2 right-1/2 -translate-x-1/2 -translate-y-1/2 z-20 pointer-events-none"
           >
-            <div className="relative flex items-center justify-center h-8 w-8 rounded-full bg-[#1B1E2F] border border-[#38BDF8] text-[#38BDF8] shadow-lg shadow-[#38BDF8]/40">
+            <div className="relative flex items-center justify-center h-8 w-8 rounded-full bg-[#1B1E2F] border border-[#EF4444] text-[#EF4444] shadow-lg shadow-[#EF4444]/40">
               <Ship className="h-4 w-4 animate-pulse" />
               <span className="absolute -top-1 -right-1 flex h-2.5 w-2.5">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#38BDF8] opacity-75" />
-                <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-[#38BDF8]" />
+                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#EF4444] opacity-75" />
+                <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-[#EF4444]" />
               </span>
             </div>
           </motion.div>
@@ -504,7 +504,7 @@ export const DashboardMaps: React.FC<MapsProps> = ({ isPrivacyMode = false }) =>
           <div className="relative z-10 flex items-center justify-between text-[10px] font-mono text-slate-300 px-1 pt-1">
             <div className="text-left">
               <span className="text-slate-400 block text-[9px]">ORIGINE</span>
-              <strong className="text-[#FFA586]">Ningbo / Guangzhou</strong>
+              <strong className="text-[#EF4444]">Ningbo / Guangzhou</strong>
             </div>
 
             <div className="text-center px-2 py-0.5 rounded-full bg-[#1B1E2F]/90 border border-[#384358]">
@@ -522,12 +522,12 @@ export const DashboardMaps: React.FC<MapsProps> = ({ isPrivacyMode = false }) =>
         <div className="mt-4 p-3.5 rounded-2xl bg-[#1B1E2F]/90 border border-[#384358] space-y-2.5">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <Anchor className="h-4 w-4 text-[#FFA586]" />
+              <Anchor className="h-4 w-4 text-[#EF4444]" />
               <span className="text-xs font-bold text-white">
                 CMA CGM TANGER MED EXPRESS
               </span>
             </div>
-            <span className="text-[10px] font-mono text-[#38BDF8] font-bold">
+            <span className="text-[10px] font-mono text-[#EF4444] font-bold">
               ETA: 36h (18 Nov)
             </span>
           </div>
@@ -545,7 +545,7 @@ export const DashboardMaps: React.FC<MapsProps> = ({ isPrivacyMode = false }) =>
                 Valeur Marchandise:
               </span>
               <strong
-                className={`text-[#FFA586] font-mono text-sm ${
+                className={`text-[#EF4444] font-mono text-sm ${
                   isPrivacyMode ? "blur-sm select-none" : ""
                 }`}
               >
@@ -556,10 +556,10 @@ export const DashboardMaps: React.FC<MapsProps> = ({ isPrivacyMode = false }) =>
 
           <div className="flex items-center justify-between text-[11px] text-slate-400 font-mono pt-1">
             <span className="flex items-center gap-1 text-slate-300">
-              <Clock className="h-3 w-3 text-[#FFA586]" />
+              <Clock className="h-3 w-3 text-[#EF4444]" />
               Dédouanement BAD Anticipé: <strong className="text-emerald-400">Prêt</strong>
             </span>
-            <span className="text-cyan-300">DUM #904812</span>
+            <span className="text-[#EF4444]">DUM #904812</span>
           </div>
         </div>
       </div>

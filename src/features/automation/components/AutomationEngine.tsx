@@ -126,7 +126,7 @@ export function AutomationEngine() {
         <div className="bg-[#111827] border border-gray-800 rounded-xl p-4">
           <div className="flex items-center justify-between text-gray-400 text-xs mb-1">
             <span className="flex items-center gap-1.5 font-medium">
-              <Zap className="w-3.5 h-3.5 text-amber-400" />
+              <Zap className="w-3.5 h-3.5 text-[#EF4444]" />
               Automations n8n
             </span>
             <span className="text-emerald-400 font-mono">100% Up</span>
@@ -150,10 +150,10 @@ export function AutomationEngine() {
         <div className="bg-[#111827] border border-gray-800 rounded-xl p-4">
           <div className="flex items-center justify-between text-gray-400 text-xs mb-1">
             <span className="flex items-center gap-1.5 font-medium">
-              <ImageIcon className="w-3.5 h-3.5 text-blue-400" />
+              <ImageIcon className="w-3.5 h-3.5 text-[#EF4444]" />
               WebP Pipeline
             </span>
-            <span className="text-blue-400 font-mono">Auto-Watermark</span>
+            <span className="text-[#EF4444] font-mono">Auto-Watermark</span>
           </div>
           <div className="text-2xl font-bold font-mono text-white">82% <span className="text-xs text-gray-500 font-normal">Bandwidth Saved</span></div>
           <p className="text-xs text-gray-400 mt-1">Fixed SKU image specifications</p>
@@ -162,10 +162,10 @@ export function AutomationEngine() {
         <div className="bg-[#111827] border border-gray-800 rounded-xl p-4">
           <div className="flex items-center justify-between text-gray-400 text-xs mb-1">
             <span className="flex items-center gap-1.5 font-medium">
-              <Bot className="w-3.5 h-3.5 text-purple-400" />
+              <Bot className="w-3.5 h-3.5 text-[#EF4444]" />
               AI Agent Health
             </span>
-            <span className="text-purple-400 font-mono">Autonomous</span>
+            <span className="text-[#EF4444] font-mono">Autonomous</span>
           </div>
           <div className="text-2xl font-bold font-mono text-white">0 <span className="text-xs text-emerald-400 font-normal">Uncaught Failures</span></div>
           <p className="text-xs text-gray-400 mt-1">Self-healing retry &amp; backoff enabled</p>
@@ -177,14 +177,14 @@ export function AutomationEngine() {
         <div className="flex items-center justify-between mb-4">
           <div>
             <h3 className="text-sm font-bold text-white flex items-center gap-2">
-              <Zap className="w-4 h-4 text-amber-400" />
+              <Zap className="w-4 h-4 text-[#EF4444]" />
               n8n Event-Driven Automation Pipelines
             </h3>
             <p className="text-xs text-gray-400">
               Webhooks for Meta Cloud API, automated courier status polling, and background tasks.
             </p>
           </div>
-          <span className="px-2.5 py-1 rounded bg-amber-500/10 border border-amber-500/20 text-amber-400 text-xs font-mono">
+          <span className="px-2.5 py-1 rounded bg-[#EF4444]/10 border border-[#EF4444]/20 text-[#EF4444] text-xs font-mono">
             n8n Instance v1.38.2 Online
           </span>
         </div>
@@ -205,7 +205,7 @@ export function AutomationEngine() {
               {workflows.map((wf) => (
                 <tr key={wf.id} className="hover:bg-gray-800/40">
                   <td className="py-3 px-3 font-sans font-medium text-white flex items-center gap-2">
-                    <Sparkles className="w-3.5 h-3.5 text-amber-400" />
+                    <Sparkles className="w-3.5 h-3.5 text-[#EF4444]" />
                     {wf.name}
                   </td>
                   <td className="py-3 px-3 text-gray-400 font-mono text-[11px]">{wf.trigger}</td>
@@ -228,7 +228,7 @@ export function AutomationEngine() {
                       className={`px-3 py-1 rounded text-xs font-semibold font-sans transition ${
                         wf.status === "ACTIVE"
                           ? "bg-gray-800 hover:bg-gray-700 text-gray-300"
-                          : "bg-amber-500 hover:bg-amber-400 text-black"
+                          : "bg-[#EF4444] hover:bg-[#EF4444]/15 text-black"
                       }`}
                     >
                       {wf.status === "ACTIVE" ? "Pause Flow" : "Activate"}
@@ -262,7 +262,7 @@ export function AutomationEngine() {
                 type="text"
                 value={testPhoneNumber}
                 onChange={(e) => setTestPhoneNumber(e.target.value)}
-                className="w-full px-3 py-2 bg-[#0b0f19] border border-gray-700 rounded-lg text-white font-mono focus:outline-none focus:border-amber-500"
+                className="w-full px-3 py-2 bg-[#0b0f19] border border-gray-700 rounded-lg text-white font-mono focus:outline-none focus:border-[#EF4444]"
               />
             </div>
 
@@ -272,7 +272,7 @@ export function AutomationEngine() {
                 type="text"
                 value={testCustomerName}
                 onChange={(e) => setTestCustomerName(e.target.value)}
-                className="w-full px-3 py-2 bg-[#0b0f19] border border-gray-700 rounded-lg text-white focus:outline-none focus:border-amber-500"
+                className="w-full px-3 py-2 bg-[#0b0f19] border border-gray-700 rounded-lg text-white focus:outline-none focus:border-[#EF4444]"
               />
             </div>
 
@@ -282,7 +282,7 @@ export function AutomationEngine() {
                 type="text"
                 value={testItem}
                 onChange={(e) => setTestItem(e.target.value)}
-                className="w-full px-3 py-2 bg-[#0b0f19] border border-gray-700 rounded-lg text-white focus:outline-none focus:border-amber-500"
+                className="w-full px-3 py-2 bg-[#0b0f19] border border-gray-700 rounded-lg text-white focus:outline-none focus:border-[#EF4444]"
               />
             </div>
 
@@ -317,10 +317,10 @@ export function AutomationEngine() {
         <div className="bg-[#111827] border border-gray-800 rounded-xl p-5 space-y-4">
           <div className="flex items-center justify-between pb-3 border-b border-gray-800">
             <h3 className="text-sm font-bold text-white flex items-center gap-2">
-              <ImageIcon className="w-4 h-4 text-blue-400" />
+              <ImageIcon className="w-4 h-4 text-[#EF4444]" />
               Automated WebP Image Pipeline &amp; SKU Sizing
             </h3>
-            <span className="text-[10px] font-mono text-blue-400 bg-blue-500/10 px-2 py-0.5 rounded">
+            <span className="text-[10px] font-mono text-[#EF4444] bg-[#EF4444]/10 px-2 py-0.5 rounded">
               Fixed Dimensions 4.50m
             </span>
           </div>
@@ -333,7 +333,7 @@ export function AutomationEngine() {
             <div>
               <div className="flex justify-between text-gray-300 mb-1">
                 <span>WebP Quality Compression:</span>
-                <span className="font-mono text-amber-400 font-bold">{imageCompressionQuality}%</span>
+                <span className="font-mono text-[#EF4444] font-bold">{imageCompressionQuality}%</span>
               </div>
               <input
                 type="range"
@@ -354,7 +354,7 @@ export function AutomationEngine() {
               type="button"
               onClick={handleSimulateImagePipeline}
               disabled={isProcessingImage}
-              className="w-full py-2.5 bg-blue-500 hover:bg-blue-400 disabled:opacity-50 text-black font-bold rounded-lg text-xs flex items-center justify-center gap-2 transition cursor-pointer shadow-lg shadow-blue-500/20"
+              className="w-full py-2.5 bg-[#EF4444] hover:bg-[#EF4444]/15 disabled:opacity-50 text-black font-bold rounded-lg text-xs flex items-center justify-center gap-2 transition cursor-pointer shadow-lg shadow-[#EF4444]/20"
             >
               {isProcessingImage ? (
                 <>
@@ -368,7 +368,7 @@ export function AutomationEngine() {
             </button>
 
             {imageProcessedResult && (
-              <div className="p-3 bg-blue-500/10 border border-blue-500/20 rounded-lg text-xs font-mono text-blue-300 space-y-1">
+              <div className="p-3 bg-[#EF4444]/10 border border-[#EF4444]/20 rounded-lg text-xs font-mono text-[#EF4444] space-y-1">
                 <div className="flex items-center justify-between text-white font-bold">
                   <span>Compression Ratio:</span>
                   <span className="text-emerald-400">-{imageProcessedResult.savedPct}% Size Reduction</span>

@@ -194,7 +194,7 @@ export function NewOrderModal({ isOpen, onClose, onOrderCreated }: NewOrderModal
               <select
                 value={brand}
                 onChange={(e) => setBrand(e.target.value as CreateOrderInput["brand"])}
-                className="w-full px-3 py-2 rounded-xl bg-[#161B2A] border border-[#384358] text-white focus:border-[#FFA586] focus:outline-none"
+                className="w-full px-3 py-2 rounded-xl bg-[#161B2A] border border-[#384358] text-white focus:border-[#EF4444] focus:outline-none"
               >
                 <option value="MLAHFNA">MLAHFNA (Mlahfas & Sahrawi)</option>
                 <option value="MUQAM">MUQAM (Haute Couture Homme)</option>
@@ -211,7 +211,7 @@ export function NewOrderModal({ isOpen, onClose, onOrderCreated }: NewOrderModal
               <select
                 value={stockLocationId}
                 onChange={(e) => setStockLocationId(e.target.value)}
-                className="w-full px-3 py-2 rounded-xl bg-[#161B2A] border border-[#384358] text-white focus:border-[#FFA586] focus:outline-none font-mono"
+                className="w-full px-3 py-2 rounded-xl bg-[#161B2A] border border-[#384358] text-white focus:border-[#EF4444] focus:outline-none font-mono"
               >
                 {locations.map((loc) => (
                   <option key={loc.id} value={loc.id}>
@@ -225,7 +225,7 @@ export function NewOrderModal({ isOpen, onClose, onOrderCreated }: NewOrderModal
           {/* Customer Information */}
           <div className="p-3.5 rounded-2xl bg-[#161B2A]/70 border border-[#384358]/60 space-y-3">
             <div className="font-bold text-white text-xs flex items-center gap-1.5">
-              <MapPin className="h-3.5 w-3.5 text-[#FFA586]" />
+              <MapPin className="h-3.5 w-3.5 text-[#EF4444]" />
               <span>Coordonnées Destinataire</span>
             </div>
 
@@ -237,7 +237,7 @@ export function NewOrderModal({ isOpen, onClose, onOrderCreated }: NewOrderModal
                   placeholder="Nom et Prénom du client..."
                   value={fullName}
                   onChange={(e) => setFullName(e.target.value)}
-                  className="w-full px-3 py-2 rounded-xl bg-[#0B0F19] border border-[#384358] text-white placeholder-slate-500 focus:border-[#FFA586] focus:outline-none"
+                  className="w-full px-3 py-2 rounded-xl bg-[#0B0F19] border border-[#384358] text-white placeholder-slate-500 focus:border-[#EF4444] focus:outline-none"
                 />
               </div>
 
@@ -248,7 +248,7 @@ export function NewOrderModal({ isOpen, onClose, onOrderCreated }: NewOrderModal
                   placeholder="Téléphone (ex. 0654565479)..."
                   value={phone}
                   onChange={(e) => setPhone(e.target.value)}
-                  className="w-full px-3 py-2 rounded-xl bg-[#0B0F19] border border-[#384358] text-white placeholder-slate-500 focus:border-[#FFA586] focus:outline-none font-mono"
+                  className="w-full px-3 py-2 rounded-xl bg-[#0B0F19] border border-[#384358] text-white placeholder-slate-500 focus:border-[#EF4444] focus:outline-none font-mono"
                 />
               </div>
 
@@ -259,7 +259,7 @@ export function NewOrderModal({ isOpen, onClose, onOrderCreated }: NewOrderModal
                   placeholder="Ville (ex. Zagora, Casablanca)..."
                   value={city}
                   onChange={(e) => setCity(e.target.value)}
-                  className="w-full px-3 py-2 rounded-xl bg-[#0B0F19] border border-[#384358] text-white placeholder-slate-500 focus:border-[#FFA586] focus:outline-none"
+                  className="w-full px-3 py-2 rounded-xl bg-[#0B0F19] border border-[#384358] text-white placeholder-slate-500 focus:border-[#EF4444] focus:outline-none"
                 />
               </div>
 
@@ -269,7 +269,7 @@ export function NewOrderModal({ isOpen, onClose, onOrderCreated }: NewOrderModal
                   placeholder="ICE (optionnel pour B2B)..."
                   value={iceNumber}
                   onChange={(e) => setIceNumber(e.target.value)}
-                  className="w-full px-3 py-2 rounded-xl bg-[#0B0F19] border border-[#384358] text-white placeholder-slate-500 focus:border-[#FFA586] focus:outline-none font-mono"
+                  className="w-full px-3 py-2 rounded-xl bg-[#0B0F19] border border-[#384358] text-white placeholder-slate-500 focus:border-[#EF4444] focus:outline-none font-mono"
                 />
               </div>
 
@@ -280,7 +280,7 @@ export function NewOrderModal({ isOpen, onClose, onOrderCreated }: NewOrderModal
                   placeholder="Adresse complète (Quartier, Rue, N° d'immeuble)..."
                   value={address}
                   onChange={(e) => setAddress(e.target.value)}
-                  className="w-full px-3 py-2 rounded-xl bg-[#0B0F19] border border-[#384358] text-white placeholder-slate-500 focus:border-[#FFA586] focus:outline-none"
+                  className="w-full px-3 py-2 rounded-xl bg-[#0B0F19] border border-[#384358] text-white placeholder-slate-500 focus:border-[#EF4444] focus:outline-none"
                 />
               </div>
             </div>
@@ -290,13 +290,13 @@ export function NewOrderModal({ isOpen, onClose, onOrderCreated }: NewOrderModal
           <div className="p-3.5 rounded-2xl bg-[#161B2A]/70 border border-[#384358]/60 space-y-3">
             <div className="flex items-center justify-between">
               <span className="font-bold text-white text-xs flex items-center gap-1.5">
-                <Package className="h-3.5 w-3.5 text-[#FFA586]" />
+                <Package className="h-3.5 w-3.5 text-[#EF4444]" />
                 <span>Articles de la Commande</span>
               </span>
               <button
                 type="button"
                 onClick={handleAddItem}
-                className="flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-800 text-[#FFA586] hover:bg-slate-700 font-semibold text-[11px]"
+                className="flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-800 text-[#EF4444] hover:bg-slate-700 font-semibold text-[11px]"
               >
                 <Plus className="h-3 w-3" />
                 <span>Ajouter article</span>
@@ -346,7 +346,7 @@ export function NewOrderModal({ isOpen, onClose, onOrderCreated }: NewOrderModal
                       onChange={(e) =>
                         handleItemChange(idx, "unitPriceMAD", parseFloat(e.target.value) || 0)
                       }
-                      className="w-full px-2 py-1 rounded-lg bg-black border border-slate-700 text-[#FFA586] font-mono text-right text-[11px]"
+                      className="w-full px-2 py-1 rounded-lg bg-black border border-slate-700 text-[#EF4444] font-mono text-right text-[11px]"
                     />
                   </div>
                   <div className="col-span-1 text-center">
@@ -372,7 +372,7 @@ export function NewOrderModal({ isOpen, onClose, onOrderCreated }: NewOrderModal
               <select
                 value={carrier}
                 onChange={(e) => setCarrier(e.target.value as CreateOrderInput["carrier"])}
-                className="w-full px-3 py-2 rounded-xl bg-[#161B2A] border border-[#384358] text-white focus:border-[#FFA586] focus:outline-none font-mono"
+                className="w-full px-3 py-2 rounded-xl bg-[#161B2A] border border-[#384358] text-white focus:border-[#EF4444] focus:outline-none font-mono"
               >
                 <option value="MLAHFNA_FLEET">Mlahfna Fleet (Interne)</option>
                 <option value="AMANA">Amana Express</option>
@@ -389,7 +389,7 @@ export function NewOrderModal({ isOpen, onClose, onOrderCreated }: NewOrderModal
                 min={0}
                 value={shippingFeeMAD}
                 onChange={(e) => setShippingFeeMAD(parseFloat(e.target.value) || 0)}
-                className="w-full px-3 py-2 rounded-xl bg-[#161B2A] border border-[#384358] text-white font-mono focus:border-[#FFA586] focus:outline-none"
+                className="w-full px-3 py-2 rounded-xl bg-[#161B2A] border border-[#384358] text-white font-mono focus:border-[#EF4444] focus:outline-none"
               />
             </div>
           </div>

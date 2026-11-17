@@ -667,7 +667,7 @@ function RecordPaymentModal({ isOpen, onClose, lead, onSuccess }: RecordPaymentM
               min={1}
               value={amount}
               onChange={(e) => setAmount(e.target.value)}
-              className="w-full rounded-2xl border border-[#384358] bg-[#1B1E2F] px-4 py-2.5 text-base font-mono font-bold text-white focus:border-[#FFA586] focus:outline-none"
+              className="w-full rounded-2xl border border-[#384358] bg-[#1B1E2F] px-4 py-2.5 text-base font-mono font-bold text-white focus:border-[#EF4444] focus:outline-none"
             />
             {/* Quick Presets */}
             <div className="mt-2 flex flex-wrap gap-2">
@@ -724,7 +724,7 @@ function RecordPaymentModal({ isOpen, onClose, lead, onSuccess }: RecordPaymentM
               placeholder="ex. VIR-ATTIJARI-9821 ou CHQ-0029148"
               value={reference}
               onChange={(e) => setReference(e.target.value)}
-              className="w-full rounded-2xl border border-[#384358] bg-[#1B1E2F] px-3.5 py-2 text-xs font-mono text-white placeholder-slate-600 focus:border-[#FFA586] focus:outline-none"
+              className="w-full rounded-2xl border border-[#384358] bg-[#1B1E2F] px-3.5 py-2 text-xs font-mono text-white placeholder-slate-600 focus:border-[#EF4444] focus:outline-none"
             />
           </div>
 
@@ -738,7 +738,7 @@ function RecordPaymentModal({ isOpen, onClose, lead, onSuccess }: RecordPaymentM
               placeholder="ex. Acompte sur commande de 50 pièces Mlahfa"
               value={note}
               onChange={(e) => setNote(e.target.value)}
-              className="w-full rounded-2xl border border-[#384358] bg-[#1B1E2F] px-3.5 py-2 text-xs text-white placeholder-slate-600 focus:border-[#FFA586] focus:outline-none"
+              className="w-full rounded-2xl border border-[#384358] bg-[#1B1E2F] px-3.5 py-2 text-xs text-white placeholder-slate-600 focus:border-[#EF4444] focus:outline-none"
             />
           </div>
 
@@ -1106,7 +1106,7 @@ export default function CyberpunkCallCenterPage() {
                 ? "bg-emerald-500/20 border-emerald-500/50 text-emerald-300"
                 : actionNotice.type === "WARNING"
                 ? "bg-rose-500/20 border-rose-500/50 text-rose-300"
-                : "bg-sky-500/20 border-sky-500/50 text-sky-300"
+                : "bg-[#EF4444]/20 border-[#EF4444]/50 text-[#EF4444]"
             }`}
           >
             <div className="flex items-center gap-2">
@@ -1132,7 +1132,7 @@ export default function CyberpunkCallCenterPage() {
             onClick={() => setActiveTab("ALL_B2C")}
             className={`flex items-center gap-2 rounded-2xl px-4 py-2 text-xs font-medium transition-all ${
               activeTab === "ALL_B2C"
-                ? "bg-[#FFA586] text-[#1B1E2F] font-bold shadow-lg shadow-[#FFA586]/20"
+                ? "bg-[#EF4444] text-[#1B1E2F] font-bold shadow-lg shadow-[#EF4444]/20"
                 : "text-slate-400 hover:bg-white/5 hover:text-white"
             }`}
           >
@@ -1147,13 +1147,13 @@ export default function CyberpunkCallCenterPage() {
             onClick={() => setActiveTab("CALLBACKS")}
             className={`flex items-center gap-2 rounded-2xl px-4 py-2 text-xs font-medium transition-all ${
               activeTab === "CALLBACKS"
-                ? "bg-[#FFA586] text-[#1B1E2F] font-bold shadow-lg shadow-[#FFA586]/20"
+                ? "bg-[#EF4444] text-[#1B1E2F] font-bold shadow-lg shadow-[#EF4444]/20"
                 : "text-slate-400 hover:bg-white/5 hover:text-white"
             }`}
           >
             <Clock className="h-3.5 w-3.5" />
             <span>À Rappeler</span>
-            <span className="rounded-full bg-cyan-500/20 text-cyan-300 px-1.5 py-0.2 text-[10px] font-mono">
+            <span className="rounded-full bg-[#EF4444]/20 text-[#EF4444] px-1.5 py-0.2 text-[10px] font-mono">
               {queueStats.callbacks}
             </span>
           </button>
@@ -1162,7 +1162,7 @@ export default function CyberpunkCallCenterPage() {
             onClick={() => setActiveTab("HIGH_RISK")}
             className={`flex items-center gap-2 rounded-2xl px-4 py-2 text-xs font-medium transition-all ${
               activeTab === "HIGH_RISK"
-                ? "bg-[#FFA586] text-[#1B1E2F] font-bold shadow-lg shadow-[#FFA586]/20"
+                ? "bg-[#EF4444] text-[#1B1E2F] font-bold shadow-lg shadow-[#EF4444]/20"
                 : "text-slate-400 hover:bg-white/5 hover:text-white"
             }`}
           >
@@ -1227,7 +1227,7 @@ export default function CyberpunkCallCenterPage() {
             </div>
             <div className="p-2 rounded-xl bg-slate-900/70 border border-slate-800">
               <div className="text-[10px] font-mono text-slate-400">Rappels</div>
-              <div className="text-lg font-black text-cyan-400 font-mono mt-0.5">
+              <div className="text-lg font-black text-[#EF4444] font-mono mt-0.5">
                 {queueStats.callbacks}
               </div>
             </div>
@@ -1269,7 +1269,7 @@ export default function CyberpunkCallCenterPage() {
                       isSelected
                         ? isB2b
                           ? "bg-emerald-950/40 border-emerald-400/80 shadow-lg shadow-emerald-500/10"
-                          : "bg-slate-800/90 border-[#FFA586] shadow-lg shadow-[#FFA586]/10"
+                          : "bg-slate-800/90 border-[#EF4444] shadow-lg shadow-[#EF4444]/10"
                         : "bg-slate-900/60 border-slate-700/60 hover:bg-slate-800/60 hover:border-slate-600"
                     }`}
                   >
@@ -1293,8 +1293,8 @@ export default function CyberpunkCallCenterPage() {
                               lead.b2bStatus === "VIP Trader"
                                 ? "bg-emerald-500/20 text-emerald-300 border-emerald-500/40"
                                 : lead.b2bStatus === "Credit Due"
-                                ? "bg-amber-500/20 text-amber-300 border-amber-500/40"
-                                : "bg-cyan-500/20 text-cyan-300 border-cyan-500/40"
+                                ? "bg-[#EF4444]/20 text-[#EF4444] border-[#EF4444]/40"
+                                : "bg-[#EF4444]/20 text-[#EF4444] border-[#EF4444]/40"
                             }`}
                           >
                             {lead.b2bStatus}
@@ -1325,7 +1325,7 @@ export default function CyberpunkCallCenterPage() {
                         </div>
                         <div className="text-xs text-slate-400 flex items-center justify-between mt-1">
                           <span className="truncate">{lead.city}</span>
-                          <span className="font-mono font-bold text-[#FFA586] tabular-nums">
+                          <span className="font-mono font-bold text-[#EF4444] tabular-nums">
                             {lead.product.priceMad} MAD
                           </span>
                         </div>
@@ -1337,7 +1337,7 @@ export default function CyberpunkCallCenterPage() {
                               lead.risk.level === "TRUSTED"
                                 ? "bg-emerald-500/10 text-emerald-400 border-emerald-500/30"
                                 : lead.risk.level === "MODERATE"
-                                ? "bg-amber-500/10 text-amber-400 border-amber-500/30"
+                                ? "bg-[#EF4444]/10 text-[#EF4444] border-[#EF4444]/30"
                                 : "bg-rose-500/10 text-rose-400 border-rose-500/30"
                             }`}
                           >
@@ -1386,7 +1386,7 @@ export default function CyberpunkCallCenterPage() {
                         activeLead.risk.level === "TRUSTED"
                           ? "bg-emerald-500/10 text-emerald-400 border-emerald-500/30"
                           : activeLead.risk.level === "MODERATE"
-                          ? "bg-amber-500/10 text-amber-400 border-amber-500/30"
+                          ? "bg-[#EF4444]/10 text-[#EF4444] border-[#EF4444]/30"
                           : "bg-rose-500/10 text-rose-400 border-rose-500/30"
                       }`}
                     >
@@ -1402,11 +1402,11 @@ export default function CyberpunkCallCenterPage() {
 
                   <div className="flex flex-wrap items-center gap-3 text-xs text-slate-300 font-mono">
                     <span className="flex items-center gap-1">
-                      <Phone className="h-3.5 w-3.5 text-cyan-400" />
+                      <Phone className="h-3.5 w-3.5 text-[#EF4444]" />
                       {activeLead.phone}
                     </span>
                     <span className="flex items-center gap-1">
-                      <MapPin className="h-3.5 w-3.5 text-[#FFA586]" />
+                      <MapPin className="h-3.5 w-3.5 text-[#EF4444]" />
                       {activeLead.city} ({activeLead.cityAr})
                     </span>
                   </div>
@@ -1459,7 +1459,7 @@ export default function CyberpunkCallCenterPage() {
                       </div>
                       <div className="p-2.5 rounded-xl bg-slate-900/60 border border-slate-800">
                         <div className="text-[10px] text-slate-400">Tarif Gros / Unité</div>
-                        <div className="text-base font-black text-[#FFA586] mt-0.5">
+                        <div className="text-base font-black text-[#EF4444] mt-0.5">
                           {activeLead.wholesaleDetails.unitPriceMad} MAD
                         </div>
                       </div>
@@ -1478,7 +1478,7 @@ export default function CyberpunkCallCenterPage() {
                       <span className="text-xs font-bold text-slate-200">
                         Décomposition des Règlements & Échéances (التقسيط)
                       </span>
-                      <span className="text-[10px] font-mono text-cyan-300 bg-cyan-500/10 border border-cyan-500/30 px-2 py-0.5 rounded-full">
+                      <span className="text-[10px] font-mono text-[#EF4444] bg-[#EF4444]/10 border border-[#EF4444]/30 px-2 py-0.5 rounded-full">
                         Plan {activeLead.wholesaleDetails.installmentMonthsCount} Mois
                       </span>
                     </div>
@@ -1498,9 +1498,9 @@ export default function CyberpunkCallCenterPage() {
                         </div>
                       </div>
 
-                      <div className="rounded-xl border border-sky-500/30 bg-sky-500/10 p-3">
-                        <div className="text-[10px] text-sky-400">Prochaine Échéance</div>
-                        <div className="text-xs font-bold text-sky-300 mt-1.5 truncate">
+                      <div className="rounded-xl border border-[#EF4444]/30 bg-[#EF4444]/10 p-3">
+                        <div className="text-[10px] text-[#EF4444]">Prochaine Échéance</div>
+                        <div className="text-xs font-bold text-[#EF4444] mt-1.5 truncate">
                           {activeLead.wholesaleDetails.nextInstallmentDate}
                         </div>
                       </div>
@@ -1555,7 +1555,7 @@ export default function CyberpunkCallCenterPage() {
 
                     <button
                       onClick={handleToggleCall}
-                      className="flex items-center justify-center gap-2 rounded-2xl border border-cyan-500/50 bg-cyan-500/10 px-4 py-2.5 text-xs font-semibold text-cyan-300 hover:bg-cyan-500/20"
+                      className="flex items-center justify-center gap-2 rounded-2xl border border-[#EF4444]/50 bg-[#EF4444]/10 px-4 py-2.5 text-xs font-semibold text-[#EF4444] hover:bg-[#EF4444]/20"
                     >
                       <PhoneCall className="h-4 w-4" />
                       <span>{isCallActive ? "Raccrocher" : "Rappel / Appel Gros"}</span>
@@ -1585,7 +1585,7 @@ export default function CyberpunkCallCenterPage() {
                   <div className="p-4 rounded-2xl bg-slate-900/70 border border-slate-700/60 flex items-center justify-between gap-3">
                     <div className="flex items-center gap-3">
                       <div className="h-12 w-12 rounded-xl bg-slate-800 border border-slate-700 flex items-center justify-center text-slate-400">
-                        <Package className="h-6 w-6 text-[#FFA586]" />
+                        <Package className="h-6 w-6 text-[#EF4444]" />
                       </div>
                       <div>
                         <div className="font-semibold text-sm text-white">
@@ -1602,7 +1602,7 @@ export default function CyberpunkCallCenterPage() {
 
                     <div className="text-right shrink-0">
                       <div className="text-[10px] font-mono text-slate-400">Montant COD</div>
-                      <div className="text-xl font-black text-[#FFA586] font-mono tabular-nums">
+                      <div className="text-xl font-black text-[#EF4444] font-mono tabular-nums">
                         {activeLead.product.priceMad} <span className="text-xs font-normal">MAD</span>
                       </div>
                       <div className="text-[10px] text-emerald-400 font-mono">
@@ -1625,7 +1625,7 @@ export default function CyberpunkCallCenterPage() {
                         className={`h-12 w-12 rounded-2xl flex items-center justify-center ${
                           isCallActive
                             ? "bg-rose-500 text-white shadow-lg shadow-rose-500/40"
-                            : "bg-[#FFA586] text-[#1B1E2F] shadow-lg shadow-[#FFA586]/20"
+                            : "bg-[#EF4444] text-[#1B1E2F] shadow-lg shadow-[#EF4444]/20"
                         }`}
                       >
                         {isCallActive ? <PhoneOff className="h-6 w-6" /> : <PhoneCall className="h-6 w-6" />}
@@ -1659,7 +1659,7 @@ export default function CyberpunkCallCenterPage() {
                         className={`px-5 py-2.5 rounded-xl font-bold text-xs uppercase tracking-wider transition-all flex items-center gap-2 shadow-lg ${
                           isCallActive
                             ? "bg-rose-600 hover:bg-rose-700 text-white shadow-rose-600/30"
-                            : "bg-[#FFA586] hover:bg-[#ff9773] text-[#1B1E2F] shadow-[#FFA586]/20"
+                            : "bg-[#EF4444] hover:bg-[#ff9773] text-[#1B1E2F] shadow-[#EF4444]/20"
                         }`}
                       >
                         <Phone className="h-4 w-4" />
@@ -1696,9 +1696,9 @@ export default function CyberpunkCallCenterPage() {
 
                       <button
                         onClick={() => handleLeadOutcome("RAPPEL")}
-                        className="p-3 rounded-2xl bg-cyan-500/15 border border-cyan-500/40 text-cyan-300 font-semibold text-xs flex items-center justify-center gap-2 hover:bg-cyan-500/25 active:scale-95 transition-all"
+                        className="p-3 rounded-2xl bg-[#EF4444]/15 border border-[#EF4444]/40 text-[#EF4444] font-semibold text-xs flex items-center justify-center gap-2 hover:bg-[#EF4444]/25 active:scale-95 transition-all"
                       >
-                        <Calendar className="h-4 w-4 text-cyan-400" />
+                        <Calendar className="h-4 w-4 text-[#EF4444]" />
                         <span>Rappel</span>
                       </button>
 
@@ -1712,9 +1712,9 @@ export default function CyberpunkCallCenterPage() {
 
                       <button
                         onClick={() => handleLeadOutcome("ANNULE")}
-                        className="p-3 rounded-2xl bg-amber-500/15 border border-amber-500/40 text-amber-300 font-semibold text-xs flex items-center justify-center gap-2 hover:bg-amber-500/25 active:scale-95 transition-all col-span-2 sm:col-span-2"
+                        className="p-3 rounded-2xl bg-[#EF4444]/15 border border-[#EF4444]/40 text-[#EF4444] font-semibold text-xs flex items-center justify-center gap-2 hover:bg-[#EF4444]/25 active:scale-95 transition-all col-span-2 sm:col-span-2"
                       >
-                        <ShieldAlert className="h-4 w-4 text-amber-400" />
+                        <ShieldAlert className="h-4 w-4 text-[#EF4444]" />
                         <span>Numéro incorrect / Injoignable</span>
                       </button>
                     </div>
@@ -1757,7 +1757,7 @@ export default function CyberpunkCallCenterPage() {
 
                 <div className="rounded-2xl border border-slate-700 bg-slate-900/70 p-3">
                   <div className="text-[10px] text-slate-400">Dette En Cours</div>
-                  <div className="text-base font-bold text-amber-400 mt-1 tabular-nums">
+                  <div className="text-base font-bold text-[#EF4444] mt-1 tabular-nums">
                     {activeLead.financials.currentDebtMad.toLocaleString("fr-FR")} MAD
                   </div>
                 </div>
@@ -1834,7 +1834,7 @@ export default function CyberpunkCallCenterPage() {
               <div className="space-y-2">
                 <div className="flex items-center justify-between text-xs font-semibold text-slate-300">
                   <span className="flex items-center gap-1.5">
-                    <History className="h-3.5 w-3.5 text-cyan-400" />
+                    <History className="h-3.5 w-3.5 text-[#EF4444]" />
                     <span>Historique des Règlements</span>
                   </span>
                   <span className="text-[10px] font-mono text-slate-500">
@@ -1894,7 +1894,7 @@ export default function CyberpunkCallCenterPage() {
                     placeholder="Ajouter une note de négociation..."
                     value={newNoteText}
                     onChange={(e) => setNewNoteText(e.target.value)}
-                    className="flex-1 bg-slate-900/80 border border-slate-700 rounded-xl px-3 py-1.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-[#FFA586]"
+                    className="flex-1 bg-slate-900/80 border border-slate-700 rounded-xl px-3 py-1.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-[#EF4444]"
                   />
                   <button
                     type="submit"
@@ -1914,7 +1914,7 @@ export default function CyberpunkCallCenterPage() {
               <div className="space-y-2">
                 <div className="flex items-center justify-between text-xs font-semibold text-slate-300 border-b border-slate-700/60 pb-2">
                   <div className="flex items-center gap-1.5">
-                    <History className="h-4 w-4 text-cyan-400" />
+                    <History className="h-4 w-4 text-[#EF4444]" />
                     <span>Historique Client 360 (3 Derniers Colis)</span>
                   </div>
                   <span className="text-[10px] font-mono text-slate-400">
@@ -1954,16 +1954,16 @@ export default function CyberpunkCallCenterPage() {
               </div>
 
               {/* AI Sales Copilot ("The WOW Factor") */}
-              <div className="p-4 rounded-2xl bg-gradient-to-br from-[#242F49] to-slate-900 border border-[#FFA586]/40 shadow-xl relative overflow-hidden space-y-3">
+              <div className="p-4 rounded-2xl bg-gradient-to-br from-[#242F49] to-slate-900 border border-[#EF4444]/40 shadow-xl relative overflow-hidden space-y-3">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
-                    <Bot className="h-4 w-4 text-[#FFA586] animate-pulse" />
+                    <Bot className="h-4 w-4 text-[#EF4444] animate-pulse" />
                     <span className="text-xs font-bold text-white tracking-wide">
                       AI Sales Copilot
                     </span>
                   </div>
                   {aiAnalysis && (
-                    <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-[#FFA586]/20 text-[#FFA586] border border-[#FFA586]/40">
+                    <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-[#EF4444]/20 text-[#EF4444] border border-[#EF4444]/40">
                       Score: {aiAnalysis.confidenceScorePct}%
                     </span>
                   )}
@@ -1971,7 +1971,7 @@ export default function CyberpunkCallCenterPage() {
 
                 {aiAnalysis ? (
                   <div className="space-y-2">
-                    <div className="text-xs font-semibold text-[#FFA586]">
+                    <div className="text-xs font-semibold text-[#EF4444]">
                       {aiAnalysis.recommendationTitle}
                     </div>
                     <p className="text-[11px] text-slate-300 leading-relaxed">
@@ -1983,7 +1983,7 @@ export default function CyberpunkCallCenterPage() {
                       <div className="text-[10px] font-mono text-slate-400">
                         اقتراح الحديث بالدارجة المغربية:
                       </div>
-                      <div className="text-xs text-amber-200 font-sans leading-relaxed">
+                      <div className="text-xs text-[#EF4444] font-sans leading-relaxed">
                         &quot;{aiAnalysis.pitchDarija}&quot;
                       </div>
                     </div>
@@ -2018,11 +2018,11 @@ export default function CyberpunkCallCenterPage() {
                     placeholder="Ajouter une note..."
                     value={newNoteText}
                     onChange={(e) => setNewNoteText(e.target.value)}
-                    className="flex-1 bg-slate-900/80 border border-slate-700 rounded-xl px-3 py-1.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-[#FFA586]"
+                    className="flex-1 bg-slate-900/80 border border-slate-700 rounded-xl px-3 py-1.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-[#EF4444]"
                   />
                   <button
                     type="submit"
-                    className="px-3 py-1.5 rounded-xl bg-[#FFA586]/20 text-[#FFA586] border border-[#FFA586]/40 text-xs font-semibold hover:bg-[#FFA586]/30"
+                    className="px-3 py-1.5 rounded-xl bg-[#EF4444]/20 text-[#EF4444] border border-[#EF4444]/40 text-xs font-semibold hover:bg-[#EF4444]/30"
                   >
                     <Plus className="h-3.5 w-3.5" />
                   </button>
@@ -2068,7 +2068,7 @@ export default function CyberpunkCallCenterPage() {
             >
               <div className="flex items-center justify-between border-b border-slate-700 pb-3">
                 <div className="flex items-center gap-2 text-sm font-semibold text-white">
-                  <Calendar className="h-4 w-4 text-cyan-400" />
+                  <Calendar className="h-4 w-4 text-[#EF4444]" />
                   <span>Programmer un Rappel</span>
                 </div>
                 <button
@@ -2096,7 +2096,7 @@ export default function CyberpunkCallCenterPage() {
                       onClick={() => setCallbackTimeInput(preset)}
                       className={`p-2 rounded-xl border text-center transition-all ${
                         callbackTimeInput === preset
-                          ? "bg-cyan-500/20 border-cyan-400 text-cyan-300 font-bold"
+                          ? "bg-[#EF4444]/20 border-[#EF4444] text-[#EF4444] font-bold"
                           : "bg-slate-900 border-slate-700 text-slate-300 hover:border-slate-500"
                       }`}
                     >
@@ -2115,7 +2115,7 @@ export default function CyberpunkCallCenterPage() {
                 </button>
                 <button
                   onClick={handleSaveCallback}
-                  className="px-4 py-2 rounded-xl bg-cyan-500 text-[#1B1E2F] font-bold text-xs hover:bg-cyan-400 shadow-lg shadow-cyan-500/20"
+                  className="px-4 py-2 rounded-xl bg-[#EF4444] text-[#1B1E2F] font-bold text-xs hover:bg-[#EF4444]/15 shadow-lg shadow-[#EF4444]/20"
                 >
                   Enregistrer Rappel
                 </button>

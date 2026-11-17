@@ -420,7 +420,7 @@ export function FloatingSidebar({
         {/* Top Header & Brand */}
         <div className="flex items-center justify-between p-3.5 border-b border-white/[0.06]">
           <Link href="/dashboard" className="flex items-center gap-2.5 overflow-hidden">
-            <div className="h-10 w-10 shrink-0 rounded-xl bg-gradient-to-br from-[#EF4444] to-[#B51A2B] flex items-center justify-center font-black text-white text-base shadow-lg shadow-[#EF4444]/25">
+            <div className="h-10 w-10 shrink-0 rounded-xl bg-gradient-to-br from-[#EF4444] to-[#DC2626] flex items-center justify-center font-black text-white text-base shadow-lg shadow-[#EF4444]/25">
               M
             </div>
             {!collapsed && (
@@ -690,7 +690,7 @@ export function FloatingSidebar({
                   onClick={() => setShowQuickActions(false)}
                   className="flex items-center gap-2 px-2.5 py-1.5 rounded-lg hover:bg-white/[0.06] text-slate-200"
                 >
-                  <Layers className="h-3.5 w-3.5 text-blue-400" />
+                  <Layers className="h-3.5 w-3.5 text-[#EF4444]" />
                   <span>Caméras CCTV</span>
                 </Link>
                 <Link

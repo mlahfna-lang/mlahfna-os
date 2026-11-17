@@ -126,10 +126,10 @@ export function PredictiveStock({
         };
       case "HIGH":
         return {
-          bg: "bg-amber-500/15",
-          text: "text-amber-400",
-          border: "border-amber-500/30",
-          dot: "bg-amber-400",
+          bg: "bg-[#EF4444]/15",
+          text: "text-[#EF4444]",
+          border: "border-[#EF4444]/30",
+          dot: "bg-[#EF4444]/15",
           label: "Stock Faible (Élevé)",
         };
       case "OPTIMAL":
@@ -152,14 +152,14 @@ export function PredictiveStock({
       className={`bg-[#242F49]/80 backdrop-blur-xl border border-[#384358] rounded-3xl p-5 sm:p-6 shadow-2xl relative overflow-hidden flex flex-col justify-between gap-5 ${className}`}
     >
       {/* Decorative ambient subtle AI glows */}
-      <div className="absolute top-0 right-0 w-72 h-72 bg-[#FFA586]/10 rounded-full blur-[100px] pointer-events-none" />
-      <div className="absolute bottom-0 left-0 w-72 h-72 bg-[#B51A2B]/10 rounded-full blur-[100px] pointer-events-none" />
+      <div className="absolute top-0 right-0 w-72 h-72 bg-[#EF4444]/10 rounded-full blur-[100px] pointer-events-none" />
+      <div className="absolute bottom-0 left-0 w-72 h-72 bg-[#DC2626]/10 rounded-full blur-[100px] pointer-events-none" />
 
       {/* TOP HEADER: TITLE & LIVE AI BADGE */}
       <div className="flex items-start justify-between gap-3 pb-3 border-b border-[#384358]/60 relative z-10">
         <div className="space-y-1">
           <div className="flex items-center gap-2">
-            <span className="p-2 rounded-2xl bg-[#FFA586]/15 border border-[#FFA586]/30 text-[#FFA586]">
+            <span className="p-2 rounded-2xl bg-[#EF4444]/15 border border-[#EF4444]/30 text-[#EF4444]">
               <Sparkles className="w-4 h-4" />
             </span>
             <h3 className="text-base sm:text-lg font-bold text-white tracking-tight flex items-center gap-2">
@@ -195,7 +195,7 @@ export function PredictiveStock({
               onClick={() => setSelectedPrediction(p)}
               className={`p-2.5 rounded-2xl border text-left transition-all cursor-pointer relative overflow-hidden ${
                 isSelected
-                  ? "bg-[#1B1E2F] border-[#FFA586] shadow-lg shadow-[#FFA586]/10"
+                  ? "bg-[#1B1E2F] border-[#EF4444] shadow-lg shadow-[#EF4444]/10"
                   : "bg-[#1B1E2F]/60 border-[#384358]/80 hover:bg-[#1B1E2F]/90 text-slate-400"
               }`}
             >
@@ -210,7 +210,7 @@ export function PredictiveStock({
                     className={`text-[10px] font-mono px-1.5 py-0.2 rounded ${
                       p.urgencyLevel === "CRITICAL"
                         ? "text-rose-400 bg-rose-500/10"
-                        : "text-amber-400 bg-amber-500/10"
+                        : "text-[#EF4444] bg-[#EF4444]/10"
                     }`}
                   >
                     +{p.recommendedTransfer}
@@ -238,7 +238,7 @@ export function PredictiveStock({
           {/* Main Recommendation Text Callout */}
           <div className="space-y-1.5">
             <div className="flex items-center justify-between text-xs text-slate-400 font-mono">
-              <span className="flex items-center gap-1.5 text-[#FFA586]">
+              <span className="flex items-center gap-1.5 text-[#EF4444]">
                 <Building2 className="w-3.5 h-3.5" />
                 {selectedPrediction.branch}
               </span>
@@ -264,7 +264,7 @@ export function PredictiveStock({
             {/* Sales Velocity */}
             <div className="p-2.5 rounded-xl bg-[#242F49]/70 border border-[#384358]/80 text-xs">
               <div className="text-slate-400 text-[10px] font-mono uppercase">Vélocité Vente</div>
-              <div className="font-mono text-base font-bold text-[#FFA586] tabular-nums mt-0.5">
+              <div className="font-mono text-base font-bold text-[#EF4444] tabular-nums mt-0.5">
                 {selectedPrediction.salesVelocityPerDay}{" "}
                 <span className="text-[10px] text-slate-400 font-normal">pcs / jour</span>
               </div>
@@ -273,7 +273,7 @@ export function PredictiveStock({
             {/* Days to stockout */}
             <div className="p-2.5 rounded-xl bg-[#242F49]/70 border border-[#384358]/80 text-xs">
               <div className="text-slate-400 text-[10px] font-mono uppercase">Rupture dans</div>
-              <div className="font-mono text-base font-bold text-amber-400 tabular-nums mt-0.5 flex items-center gap-1">
+              <div className="font-mono text-base font-bold text-[#EF4444] tabular-nums mt-0.5 flex items-center gap-1">
                 <Clock className="w-3.5 h-3.5" />
                 <span>{selectedPrediction.daysUntilStockout} jours</span>
               </div>
@@ -298,7 +298,7 @@ export function PredictiveStock({
             </div>
             <div className="w-full h-2 rounded-full bg-[#242F49] overflow-hidden">
               <div
-                className="h-full bg-gradient-to-r from-rose-500 via-amber-500 to-emerald-400 rounded-full transition-all duration-500"
+                className="h-full bg-gradient-to-r from-rose-500 via-[#EF4444] to-emerald-400 rounded-full transition-all duration-500"
                 style={{
                   width: `${Math.min(
                     100,
@@ -333,7 +333,7 @@ export function PredictiveStock({
             type="button"
             onClick={() => handleGenerateTransfer(selectedPrediction)}
             disabled={isGenerating}
-            className="w-full sm:w-auto px-5 py-2.5 rounded-2xl bg-[#B51A2B] hover:bg-[#B51A2B]/85 disabled:opacity-50 text-white font-bold text-xs font-mono transition-all duration-150 flex items-center justify-center gap-2 cursor-pointer shadow-lg shadow-[#B51A2B]/20"
+            className="w-full sm:w-auto px-5 py-2.5 rounded-2xl bg-[#DC2626] hover:bg-[#DC2626]/85 disabled:opacity-50 text-white font-bold text-xs font-mono transition-all duration-150 flex items-center justify-center gap-2 cursor-pointer shadow-lg shadow-[#DC2626]/20"
           >
             {isGenerating ? (
               <>
@@ -342,7 +342,7 @@ export function PredictiveStock({
               </>
             ) : (
               <>
-                <Zap className="w-4 h-4 text-[#FFA586]" />
+                <Zap className="w-4 h-4 text-[#EF4444]" />
                 <span>Auto-Generate Transfer Order (+{selectedPrediction.recommendedTransfer} pcs)</span>
               </>
             )}

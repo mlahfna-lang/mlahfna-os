@@ -235,7 +235,7 @@ const HOLDING_BRANDS: BrandIdentityConfig[] = [
     tagline: "Éclairage Intelligent & Éléments Néon Riad",
     taglineAr: "الإضاءة الذكية والنيون المعماري",
     industry: "Smart LED Lighting & Electricals",
-    brandAccentColor: "#38BDF8",
+    brandAccentColor: "#EF4444",
     logoInitials: "DÔ",
     revenueMtdMad: 430000,
     marginPct: 24.2,
@@ -315,7 +315,7 @@ export function BrandPortfolioHub() {
     <div className="space-y-6">
       {/* Toast Notification */}
       {toastMessage && (
-        <div className="flex items-center gap-2 p-3.5 rounded-xl bg-amber-500/15 border border-amber-500/40 text-amber-400 text-xs font-mono font-medium animate-in fade-in">
+        <div className="flex items-center gap-2 p-3.5 rounded-xl bg-[#EF4444]/15 border border-[#EF4444]/40 text-[#EF4444] text-xs font-mono font-medium animate-in fade-in">
           <CheckCircle2 className="h-4 w-4 shrink-0" />
           <span>{toastMessage}</span>
         </div>
@@ -325,7 +325,7 @@ export function BrandPortfolioHub() {
       <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 p-5 rounded-2xl bg-[#111827] border border-slate-700/80 shadow-xl">
         <div className="space-y-1">
           <div className="flex items-center gap-2">
-            <span className="px-2.5 py-0.5 rounded-md text-xs font-mono font-bold bg-amber-500/10 text-amber-500 border border-amber-500/30">
+            <span className="px-2.5 py-0.5 rounded-md text-xs font-mono font-bold bg-[#EF4444]/10 text-[#EF4444] border border-[#EF4444]/30">
               PILLAR #12
             </span>
             <span className="px-2 py-0.5 rounded-md text-[11px] font-mono font-medium bg-slate-800 text-slate-300 border border-slate-700">
@@ -341,7 +341,7 @@ export function BrandPortfolioHub() {
             <h1 className="text-xl sm:text-2xl font-black text-white tracking-tight">
               Multi-Brand Holding Ecosystem
             </h1>
-            <span className="text-sm sm:text-base font-bold text-amber-500" dir="rtl">
+            <span className="text-sm sm:text-base font-bold text-[#EF4444]" dir="rtl">
               محفظة العلامات التجارية للمجموعة القابضة
             </span>
           </div>
@@ -377,7 +377,7 @@ export function BrandPortfolioHub() {
               onClick={() => setSelectedBrandId(brand.id)}
               className={`p-3.5 rounded-2xl border text-start transition-all cursor-pointer flex flex-col justify-between ${
                 isSelected
-                  ? "bg-[#111827] border-amber-500 shadow-lg shadow-amber-500/10"
+                  ? "bg-[#111827] border-[#EF4444] shadow-lg shadow-[#EF4444]/10"
                   : "bg-[#0b0f19] border-slate-700/80 hover:border-slate-600 hover:bg-slate-900/50"
               }`}
             >
@@ -428,7 +428,7 @@ export function BrandPortfolioHub() {
             <div>
               <div className="flex items-center gap-2">
                 <h2 className="text-xl font-black text-white">{currentBrand.name}</h2>
-                <span className="text-sm font-bold text-amber-400" dir="rtl">{currentBrand.nameAr}</span>
+                <span className="text-sm font-bold text-[#EF4444]" dir="rtl">{currentBrand.nameAr}</span>
                 <span className="px-2 py-0.5 rounded text-[10px] font-mono bg-slate-800 text-slate-300 border border-slate-700">
                   {currentBrand.industry}
                 </span>
@@ -456,7 +456,7 @@ export function BrandPortfolioHub() {
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
             <div>
               <h3 className="text-sm font-bold text-white flex items-center gap-2">
-                <Tag className="h-4 w-4 text-amber-500" />
+                <Tag className="h-4 w-4 text-[#EF4444]" />
                 <span>Flagship Hero SKUs &amp; Product Specifications</span>
               </h3>
               <p className="text-xs text-slate-400">
@@ -471,7 +471,7 @@ export function BrandPortfolioHub() {
                 value={searchFilter}
                 onChange={(e) => setSearchFilter(e.target.value)}
                 placeholder="Search brand products..."
-                className="w-full ps-9 pe-3 py-1.5 rounded-xl bg-[#0b0f19] border border-slate-700 text-xs text-white placeholder:text-slate-500 focus:outline-none focus:border-amber-500 font-mono"
+                className="w-full ps-9 pe-3 py-1.5 rounded-xl bg-[#0b0f19] border border-slate-700 text-xs text-white placeholder:text-slate-500 focus:outline-none focus:border-[#EF4444] font-mono"
               />
             </div>
           </div>
@@ -485,14 +485,14 @@ export function BrandPortfolioHub() {
               >
                 <div className="space-y-2">
                   <div className="flex items-start justify-between gap-2">
-                    <span className="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-amber-500/10 text-amber-500 border border-amber-500/30">
+                    <span className="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-[#EF4444]/10 text-[#EF4444] border border-[#EF4444]/30">
                       {product.sku}
                     </span>
                     <span
                       className={`px-2 py-0.5 rounded text-[10px] font-mono font-bold ${
                         product.status === "ACTIVE"
                           ? "bg-emerald-500/15 text-emerald-400 border border-emerald-500/30"
-                          : "bg-amber-500/15 text-amber-400 border border-amber-500/30"
+                          : "bg-[#EF4444]/15 text-[#EF4444] border border-[#EF4444]/30"
                       }`}
                     >
                       {product.status === "ACTIVE" ? "ACTIVE" : "LOW STOCK"}
@@ -501,7 +501,7 @@ export function BrandPortfolioHub() {
 
                   <div>
                     <h4 className="text-sm font-bold text-white line-clamp-1">{product.name}</h4>
-                    <p className="text-xs font-bold text-amber-400" dir="rtl">{product.nameAr}</p>
+                    <p className="text-xs font-bold text-[#EF4444]" dir="rtl">{product.nameAr}</p>
                     <span className="text-[11px] text-slate-400 font-mono">{product.category}</span>
                   </div>
 
@@ -542,7 +542,7 @@ export function BrandPortfolioHub() {
                   </span>
                   <button
                     onClick={() => handleApplyPricingAdjustment(product.sku)}
-                    className="flex items-center gap-1 text-[11px] text-amber-400 hover:text-amber-300 font-bold cursor-pointer"
+                    className="flex items-center gap-1 text-[11px] text-[#EF4444] hover:text-[#EF4444] font-bold cursor-pointer"
                   >
                     <span>Recalculate</span>
                     <ArrowUpRight className="h-3 w-3" />
