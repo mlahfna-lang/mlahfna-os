@@ -22,6 +22,8 @@ import { OrdersTable } from "@/components/dashboard/OrdersTable";
 import { OrderDrawer } from "@/components/dashboard/OrderDrawer";
 import { PredictiveStock } from "@/components/dashboard/PredictiveStock";
 import { MoroccanLogisticsMap } from "@/components/dashboard/MoroccanLogisticsMap";
+import { WmsBarcodeScannerPanel } from "@/components/dashboard/WmsBarcodeScannerPanel";
+import { MultiBrandPnlPanel } from "@/components/dashboard/MultiBrandPnlPanel";
 import { AnimatedNumber } from "@/components/ui/MotionPrimitives";
 import type { Order } from "@/types/orders";
 
@@ -378,6 +380,16 @@ export default function CommandCenterDashboardPage() {
           onSelectOrder={(ord) => setSelectedOrder(ord)}
           selectedOrderId={selectedOrder?.id}
         />
+      </section>
+
+      {/* MODULE B: BARCODE & SKU INVENTORY WMS INTEGRATION */}
+      <section className="w-full">
+        <WmsBarcodeScannerPanel />
+      </section>
+
+      {/* MODULE C: MULTI-BRAND P&L & TEAM PERFORMANCE */}
+      <section className="w-full">
+        <MultiBrandPnlPanel />
       </section>
 
       {/* PREDICTIVE INVENTORY ENGINE */}
