@@ -57,6 +57,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { BrandSocialIcon, type BrandSocialIconKey } from "@/components/ui/BrandSocialIcons";
 
 export type LocaleDir = "rtl" | "ltr";
 type Locale = "ar" | "fr";
@@ -88,6 +89,7 @@ interface NavLeaf {
   id: string;
   href: string;
   label: Record<Locale, string>;
+  brandIconKey?: BrandSocialIconKey;
   dotColor?: string;
 }
 
@@ -190,13 +192,13 @@ export const SIDEBAR_NAVIGATION: readonly NavGroup[] = [
     icon: Headphones,
     label: { ar: "خدمة العملاء", fr: "Service Client" },
     children: [
-      { id: "channel-whatsapp", href: "/omnichannel?channel=WHATSAPP", label: { ar: "واتساب (WhatsApp)", fr: "WhatsApp" }, dotColor: "#25D366" },
-      { id: "channel-instagram", href: "/omnichannel?channel=INSTAGRAM", label: { ar: "إنستغرام (Instagram)", fr: "Instagram" }, dotColor: "#E1306C" },
-      { id: "channel-tiktok", href: "/omnichannel?channel=TIKTOK", label: { ar: "تيك توك (TikTok)", fr: "TikTok" }, dotColor: "#00F2FE" },
-      { id: "channel-facebook", href: "/omnichannel?channel=FACEBOOK", label: { ar: "فيسبوك (Facebook)", fr: "Facebook" }, dotColor: "#1877F2" },
-      { id: "channel-messenger", href: "/omnichannel?channel=MESSENGER", label: { ar: "ميسنجر (Messenger)", fr: "Messenger" }, dotColor: "#00B2FF" },
-      { id: "channel-snapchat", href: "/omnichannel?channel=SNAPCHAT", label: { ar: "سناب شات (Snapchat)", fr: "Snapchat" }, dotColor: "#FFFC00" },
-      { id: "channel-x", href: "/omnichannel?channel=X", label: { ar: "X", fr: "X" }, dotColor: "#FFFFFF" },
+      { id: "channel-whatsapp", href: "/omnichannel?channel=WHATSAPP", label: { ar: "واتساب (WhatsApp)", fr: "WhatsApp" }, brandIconKey: "WHATSAPP", dotColor: "#25D366" },
+      { id: "channel-instagram", href: "/omnichannel?channel=INSTAGRAM", label: { ar: "إنستغرام (Instagram)", fr: "Instagram" }, brandIconKey: "INSTAGRAM", dotColor: "#E1306C" },
+      { id: "channel-tiktok", href: "/omnichannel?channel=TIKTOK", label: { ar: "تيك توك (TikTok)", fr: "TikTok" }, brandIconKey: "TIKTOK", dotColor: "#00F2FE" },
+      { id: "channel-facebook", href: "/omnichannel?channel=FACEBOOK", label: { ar: "فيسبوك (Facebook)", fr: "Facebook" }, brandIconKey: "FACEBOOK", dotColor: "#1877F2" },
+      { id: "channel-messenger", href: "/omnichannel?channel=MESSENGER", label: { ar: "ميسنجر (Messenger)", fr: "Messenger" }, brandIconKey: "MESSENGER", dotColor: "#00B2FF" },
+      { id: "channel-snapchat", href: "/omnichannel?channel=SNAPCHAT", label: { ar: "سناب شات (Snapchat)", fr: "Snapchat" }, brandIconKey: "SNAPCHAT", dotColor: "#FFFC00" },
+      { id: "channel-x", href: "/omnichannel?channel=X", label: { ar: "X", fr: "X" }, brandIconKey: "X", dotColor: "#FFFFFF" },
     ],
   },
   {
@@ -627,12 +629,17 @@ export function Sidebar({
                               : "text-slate-300 hover:text-white hover:bg-[#1B1E2F]/60"
                           )}
                         >
-                          {child.dotColor && (
+                          {child.brandIconKey ? (
+                            <BrandSocialIcon
+                              name={child.brandIconKey}
+                              className="me-2 h-4 w-4 shrink-0 shadow-sm"
+                            />
+                          ) : child.dotColor ? (
                             <span
                               className="me-2 h-1.5 w-1.5 rounded-full shrink-0 shadow-sm"
                               style={{ backgroundColor: child.dotColor }}
                             />
-                          )}
+                          ) : null}
                           <span className="truncate">{child.label[effectiveLocale]}</span>
                         </Link>
                       );

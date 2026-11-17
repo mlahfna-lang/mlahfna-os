@@ -7,10 +7,6 @@ import {
   Trash2,
   AlertCircle,
   CheckCircle2,
-  MessageCircle,
-  Camera,
-  Share2,
-  Video,
   Store,
 } from "lucide-react";
 import {
@@ -25,6 +21,10 @@ import {
   type DeliveryTimeSlot,
   type SocialChannel,
 } from "@/lib/ai/brand-agent-registry";
+import {
+  BrandSocialIcon,
+  type BrandSocialIconKey,
+} from "@/components/ui/BrandSocialIcons";
 
 export type OmnichannelSource = SocialChannel | "POS";
 
@@ -36,17 +36,16 @@ interface OrderLine {
 const CHANNEL_OPTIONS: Array<{
   id: OmnichannelSource;
   labelAr: string;
-  dotColor: string;
-  icon: React.ComponentType<{ className?: string }>;
+  brandIconKey?: BrandSocialIconKey;
 }> = [
-  { id: "WHATSAPP", labelAr: "واتساب", dotColor: "#25D366", icon: MessageCircle },
-  { id: "INSTAGRAM", labelAr: "إنستغرام", dotColor: "#E1306C", icon: Camera },
-  { id: "TIKTOK", labelAr: "تيك توك", dotColor: "#00F2FE", icon: Video },
-  { id: "FACEBOOK", labelAr: "فيسبوك", dotColor: "#1877F2", icon: Share2 },
-  { id: "MESSENGER", labelAr: "ميسنجر", dotColor: "#00B2FF", icon: MessageCircle },
-  { id: "SNAPCHAT", labelAr: "سناب شات", dotColor: "#FFFC00", icon: ClipboardCheck },
-  { id: "X", labelAr: "X", dotColor: "#FFFFFF", icon: Share2 },
-  { id: "POS", labelAr: "نقطة بيع POS", dotColor: "#EF4444", icon: Store },
+  { id: "WHATSAPP", labelAr: "واتساب", brandIconKey: "WHATSAPP" },
+  { id: "INSTAGRAM", labelAr: "إنستغرام", brandIconKey: "INSTAGRAM" },
+  { id: "TIKTOK", labelAr: "تيك توك", brandIconKey: "TIKTOK" },
+  { id: "FACEBOOK", labelAr: "فيسبوك", brandIconKey: "FACEBOOK" },
+  { id: "MESSENGER", labelAr: "ميسنجر", brandIconKey: "MESSENGER" },
+  { id: "SNAPCHAT", labelAr: "سناب شات", brandIconKey: "SNAPCHAT" },
+  { id: "X", labelAr: "X", brandIconKey: "X" },
+  { id: "POS", labelAr: "نقطة بيع POS" },
 ];
 
 const inputCls =
@@ -183,7 +182,6 @@ export function AiOrderCaptureForm({
         {/* Omnichannel Channel Picker */}
         <div className="flex flex-wrap items-center gap-1.5">
           {CHANNEL_OPTIONS.map((ch) => {
-            const Icon = ch.icon;
             const isSelected = activeChannel === ch.id;
             return (
               <button
@@ -196,11 +194,11 @@ export function AiOrderCaptureForm({
                     : "bg-[#1B1E2F] border border-[#242F49] text-slate-300 hover:border-[#EF4444]/50 hover:text-white"
                 }`}
               >
-                <span
-                  className="h-1.5 w-1.5 rounded-full shrink-0 shadow-sm"
-                  style={{ backgroundColor: ch.dotColor }}
-                />
-                <Icon className="h-3 w-3" />
+                {ch.brandIconKey ? (
+                  <BrandSocialIcon name={ch.brandIconKey} className="h-3.5 w-3.5 shrink-0 shadow-sm" />
+                ) : (
+                  <Store className="h-3.5 w-3.5 shrink-0" />
+                )}
                 <span>{ch.labelAr}</span>
               </button>
             );

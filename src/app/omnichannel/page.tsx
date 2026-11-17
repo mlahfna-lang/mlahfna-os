@@ -1,17 +1,12 @@
 import Link from "next/link";
-import {
-  Headphones,
-  ShieldCheck,
-  Bot,
-  MessageCircle,
-  Camera,
-  Video,
-  Share2,
-  Sparkles,
-} from "lucide-react";
+import { Headphones, ShieldCheck, Bot } from "lucide-react";
 import { PillarModuleView } from "@/components/pillars/PillarModuleView";
 import { BrandAiRouterHub } from "@/components/ai/BrandAiRouterHub";
 import { OMNICHANNEL_HELPDESK_DATA } from "@/lib/pillars-data";
+import {
+  BrandSocialIcon,
+  type BrandSocialIconKey,
+} from "@/components/ui/BrandSocialIcons";
 import type { SocialChannel } from "@/lib/ai/brand-agent-registry";
 
 export const metadata = {
@@ -41,61 +36,60 @@ export default async function OmnichannelPage({
       ? VALID_CHANNELS[channel.toUpperCase()]
       : "WHATSAPP";
 
-  const channelsList = [
+  const channelsList: Array<{
+    id: SocialChannel;
+    href: string;
+    label: string;
+    brandIconKey: BrandSocialIconKey;
+    active: boolean;
+  }> = [
     {
       id: "WHATSAPP",
       href: "/omnichannel?channel=WHATSAPP",
       label: "واتساب (WhatsApp)",
-      dotColor: "#25D366",
-      icon: MessageCircle,
+      brandIconKey: "WHATSAPP",
       active: initialChannel === "WHATSAPP",
     },
     {
       id: "INSTAGRAM",
       href: "/omnichannel?channel=INSTAGRAM",
       label: "إنستغرام (Instagram)",
-      dotColor: "#E1306C",
-      icon: Camera,
+      brandIconKey: "INSTAGRAM",
       active: initialChannel === "INSTAGRAM",
     },
     {
       id: "TIKTOK",
       href: "/omnichannel?channel=TIKTOK",
       label: "تيك توك (TikTok)",
-      dotColor: "#00F2FE",
-      icon: Video,
+      brandIconKey: "TIKTOK",
       active: initialChannel === "TIKTOK",
     },
     {
       id: "FACEBOOK",
       href: "/omnichannel?channel=FACEBOOK",
       label: "فيسبوك (Facebook)",
-      dotColor: "#1877F2",
-      icon: Share2,
+      brandIconKey: "FACEBOOK",
       active: initialChannel === "FACEBOOK",
     },
     {
       id: "MESSENGER",
       href: "/omnichannel?channel=MESSENGER",
       label: "ميسنجر (Messenger)",
-      dotColor: "#00B2FF",
-      icon: MessageCircle,
+      brandIconKey: "MESSENGER",
       active: initialChannel === "MESSENGER",
     },
     {
       id: "SNAPCHAT",
       href: "/omnichannel?channel=SNAPCHAT",
       label: "سناب شات (Snapchat)",
-      dotColor: "#FFFC00",
-      icon: Sparkles,
+      brandIconKey: "SNAPCHAT",
       active: initialChannel === "SNAPCHAT",
     },
     {
       id: "X",
       href: "/omnichannel?channel=X",
       label: "X",
-      dotColor: "#FFFFFF",
-      icon: Share2,
+      brandIconKey: "X",
       active: initialChannel === "X",
     },
   ];
@@ -137,7 +131,6 @@ export default async function OmnichannelPage({
         {/* 7 Channels Quick Strip */}
         <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2.5 pt-3 border-t border-[#242F49]">
           {channelsList.map((ch) => {
-            const Icon = ch.icon;
             return (
               <Link
                 key={ch.id}
@@ -148,11 +141,7 @@ export default async function OmnichannelPage({
                     : "bg-[#121418] border-[#242F49] text-slate-300 hover:border-[#EF4444]/50 hover:text-white"
                 }`}
               >
-                <span
-                  className="h-2 w-2 rounded-full shrink-0 shadow-sm"
-                  style={{ backgroundColor: ch.dotColor }}
-                />
-                <Icon className="h-3.5 w-3.5 shrink-0 opacity-80" />
+                <BrandSocialIcon name={ch.brandIconKey} className="h-4 w-4 shrink-0 shadow-sm" />
                 <span className="truncate">{ch.label}</span>
               </Link>
             );

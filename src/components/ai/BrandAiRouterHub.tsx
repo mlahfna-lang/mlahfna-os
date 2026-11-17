@@ -3,10 +3,6 @@
 import React, { useState } from "react";
 import {
   Bot,
-  MessageCircle,
-  Camera,
-  Share2,
-  Video,
   ArrowDown,
   UserCheck,
   BookOpen,
@@ -21,20 +17,23 @@ import {
   type BrandRouterResponse,
 } from "@/lib/ai/brand-agent-registry";
 import { AiOrderCaptureForm } from "@/components/ai/AiOrderCaptureForm";
+import {
+  BrandSocialIcon,
+  type BrandSocialIconKey,
+} from "@/components/ui/BrandSocialIcons";
 
 const CHANNEL_LIST: Array<{
   id: SocialChannel;
   labelAr: string;
-  dotColor: string;
-  icon: React.ComponentType<{ className?: string }>;
+  brandIconKey: BrandSocialIconKey;
 }> = [
-  { id: "WHATSAPP", labelAr: "واتساب (WhatsApp)", dotColor: "#25D366", icon: MessageCircle },
-  { id: "INSTAGRAM", labelAr: "إنستغرام (Instagram)", dotColor: "#E1306C", icon: Camera },
-  { id: "TIKTOK", labelAr: "تيك توك (TikTok)", dotColor: "#00F2FE", icon: Video },
-  { id: "FACEBOOK", labelAr: "فيسبوك (Facebook)", dotColor: "#1877F2", icon: Share2 },
-  { id: "MESSENGER", labelAr: "ميسنجر (Messenger)", dotColor: "#00B2FF", icon: MessageCircle },
-  { id: "SNAPCHAT", labelAr: "سناب شات (Snapchat)", dotColor: "#FFFC00", icon: Sparkles },
-  { id: "X", labelAr: "X", dotColor: "#FFFFFF", icon: Share2 },
+  { id: "WHATSAPP", labelAr: "واتساب (WhatsApp)", brandIconKey: "WHATSAPP" },
+  { id: "INSTAGRAM", labelAr: "إنستغرام (Instagram)", brandIconKey: "INSTAGRAM" },
+  { id: "TIKTOK", labelAr: "تيك توك (TikTok)", brandIconKey: "TIKTOK" },
+  { id: "FACEBOOK", labelAr: "فيسبوك (Facebook)", brandIconKey: "FACEBOOK" },
+  { id: "MESSENGER", labelAr: "ميسنجر (Messenger)", brandIconKey: "MESSENGER" },
+  { id: "SNAPCHAT", labelAr: "سناب شات (Snapchat)", brandIconKey: "SNAPCHAT" },
+  { id: "X", labelAr: "X", brandIconKey: "X" },
 ];
 
 export function BrandAiRouterHub({
@@ -127,7 +126,6 @@ export function BrandAiRouterHub({
         {/* Tier 1: Omnichannel Sources (7 Connected Channels) */}
         <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2.5">
           {CHANNEL_LIST.map((ch) => {
-            const Icon = ch.icon;
             const active = selectedChannel === ch.id;
             return (
               <button
@@ -141,16 +139,12 @@ export function BrandAiRouterHub({
                 }`}
               >
                 <div className="flex items-center gap-2 min-w-0">
-                  <span
-                    className="h-2 w-2 rounded-full shrink-0 shadow-sm"
-                    style={{ backgroundColor: ch.dotColor }}
-                  />
+                  <BrandSocialIcon name={ch.brandIconKey} className="h-4 w-4 shrink-0 shadow-sm" />
                   <div className="min-w-0">
                     <p className="text-xs font-bold truncate">{ch.labelAr}</p>
                     <p className="text-[10px] font-mono opacity-80 mt-0.5">{ch.id}</p>
                   </div>
                 </div>
-                <Icon className="h-4 w-4 shrink-0 opacity-80" />
               </button>
             );
           })}
