@@ -35,8 +35,9 @@ const CHANNEL_LIST: Array<{
 export function BrandAiRouterHub() {
   const [selectedChannel, setSelectedChannel] = useState<SocialChannel>("WHATSAPP");
   const [selectedBrand, setSelectedBrand] = useState<BrandKey>("MLAHFNA");
+  const [isPublicComment, setIsPublicComment] = useState(false);
   const [messageInput, setMessageInput] = useState(
-    "السلام عليكم، بغيت نعرف ثمن ملحفة المهدجر وتتبع الشحنة OZN-MLH-849201"
+    "السلام عليكم، بشحال ملحفة تركي المهجر وتتبع الشحنة OZN-MLH-849201"
   );
   const [isLoading, setIsLoading] = useState(false);
   const [routerResult, setRouterResult] = useState<BrandRouterResponse | null>(null);
@@ -69,6 +70,7 @@ export function BrandAiRouterHub() {
           channel: selectedChannel,
           pageOrPhoneId: getRouteIdentifier(selectedChannel, selectedBrand),
           message: messageInput,
+          isPublicComment,
         }),
       });
       const json = (await res.json()) as { success: boolean; data?: BrandRouterResponse };
@@ -218,6 +220,21 @@ export function BrandAiRouterHub() {
 
         {/* Live Router Simulator */}
         <form onSubmit={handleSimulateRoute} className="space-y-3 pt-2 border-t border-white/10">
+          <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+            <label className="inline-flex items-center gap-2 text-slate-300 cursor-pointer">
+              <input
+                type="checkbox"
+                checked={isPublicComment}
+                onChange={(e) => setIsPublicComment(e.target.checked)}
+                className="accent-[#EF4444] rounded"
+              />
+              <span>محاكاة تعليق عام (Comment-to-DM + رابط واتساب)</span>
+            </label>
+            <span className="text-[11px] font-mono text-slate-400">
+              المتابعة: {activeProfile.persona.suiviSupervisor}
+            </span>
+          </div>
+
           <div className="flex flex-col sm:flex-row gap-3">
             <input
               type="text"
@@ -237,7 +254,7 @@ export function BrandAiRouterHub() {
           </div>
 
           {routerResult && (
-            <div className="rounded-xl bg-[#121418] border border-[#EF4444]/40 p-4 space-y-2 text-xs">
+            <div className="rounded-xl bg-[#121418] border border-[#EF4444]/40 p-4 space-y-3 text-xs">
               <div className="flex flex-wrap items-center justify-between gap-2 font-mono">
                 <span className="text-[#EF4444] font-bold">
                   {routerResult.routedBrand} • {routerResult.agentName}
@@ -253,7 +270,24 @@ export function BrandAiRouterHub() {
                   ))}
                 </div>
               </div>
+
+              {routerResult.commentAutoReply && (
+                <div className="rounded-lg bg-white/[0.03] border border-white/10 p-2.5 text-xs text-slate-200">
+                  <span className="text-[#EF4444] font-bold">رد التعليق التلقائي (&lt;1s): </span>
+                  {routerResult.commentAutoReply}
+                </div>
+              )}
+
               <p className="text-sm text-white leading-relaxed">{routerResult.replyText}</p>
+
+              <div className="pt-2 border-t border-white/10 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-400">
+                <span>
+                  جمع البيانات: {routerResult.leadCaptureChecklist.join(" • ")}
+                </span>
+                <span className="text-[#EF4444] font-mono font-bold">
+                  CRM Notify ➔ {routerResult.suiviNotificationTarget}
+                </span>
+              </div>
             </div>
           )}
         </form>

@@ -26,6 +26,7 @@ export interface BrandAgentProfile {
     dialect: string;
     shippingPolicy: string;
     pricingSummary: string;
+    suiviSupervisor: string;
   };
   catalogFocus: string[];
   defaultRollsAvailable: number;
@@ -34,7 +35,7 @@ export interface BrandAgentProfile {
 export const BRAND_AGENT_REGISTRY: Record<BrandKey, BrandAgentProfile> = {
   MLAHFNA: {
     brand: "MLAHFNA",
-    agentName: "Mlahfna Sahrawi Concierge AI",
+    agentName: "Mlahfna Darija Sales & Support AI",
     routes: {
       whatsappNumber: "+212661001101",
       instagramHandle: "@mlahfna.official",
@@ -42,21 +43,25 @@ export const BRAND_AGENT_REGISTRY: Record<BrandKey, BrandAgentProfile> = {
       tiktokHandle: "@mlahfna.shop",
     },
     persona: {
-      dialect: "حسانية ودارجة مغربية راقية",
-      shippingPolicy: "التوصيل لجميع المدن المغربية بـ 50 درهم فقط خلال 24-48 ساعة عبر OzonExpress",
-      pricingSummary: "الملاحف ابتداءً من 425 MAD (تخفيض 5% لقطعتين، و15% للجملة +10 قطع)",
+      dialect: "الدارجة المغربية الدافئة والمهنية",
+      shippingPolicy:
+        "التوصيل لجميع المدن المغربية عبر OzonExpress أو Digylog بـ 50 درهم فقط، خلال 48-72 ساعة مع إمكانية فحص الطرد قبل الأداء",
+      pricingSummary:
+        "تركي المهجر 75 DH (70 DH جملة)، تركي صقلي 75 DH، تركي 3D بـ 70 DH (65 DH جملة)، الغليظ 50 DH، وسويتر جاكار 5-Pack بـ 199-200 DH (L-XXL)",
+      suiviSupervisor: "Widad Belaaissoui (مسؤولة المتابعة والتتبع)",
     },
     catalogFocus: [
-      "ملحفة المهدجر (4.50m × 1.50m)",
-      "ملحفة Turkish 3D جاكار",
-      "ملحفة غاز غليظ نيلة صحراوية",
-      "Jacquard Sweater 5-Pack",
+      "تركي المهجر (4.50م × 1.50م • قطن 100% بكريستال ثابت) — 75 DH",
+      "تركي صقلي (4.50م × 1.50م) — 75 DH",
+      "تركي 3D (4.50م × 1.50م • طباعة ثلاثية الأبعاد) — 70 DH",
+      "الغليظ Ghaz Ghlid (4.50م × 1.50م) — 50 DH",
+      "Jacquard Sweater 5-Pack (مقاسات L-XXL) — 199-200 DH",
     ],
     defaultRollsAvailable: 148,
   },
   MUQAM: {
     brand: "MUQAM",
-    agentName: "Muqam Royal Heritage AI",
+    agentName: "Muqam Luxury Selham & Djellaba AI",
     routes: {
       whatsappNumber: "+212661001102",
       instagramHandle: "@muqam.royal",
@@ -64,20 +69,20 @@ export const BRAND_AGENT_REGISTRY: Record<BrandKey, BrandAgentProfile> = {
       tiktokHandle: "@muqam.couture",
     },
     persona: {
-      dialect: "عربية فصيحة ودارجة محترمة",
-      shippingPolicy: "شحن مؤمن عبر OzonExpress وDigylog بـ 50 MAD لكل طلب",
-      pricingSummary: "السلهام والجلابة الملكية ابتداءً من 550 MAD",
+      dialect: "الدارجة المغربية الراقية والمهنية",
+      shippingPolicy: "التوصيل للمنزل مجاني ومدمج في السعر عبر OzonExpress وDigylog",
+      pricingSummary: "السلهم الخليجي الفاخر والجلابة العصرية (بدون قبّ) بـ 550 DH شاملة التوصيل",
+      suiviSupervisor: "Widad Belaaissoui (مسؤولة المتابعة والتتبع)",
     },
     catalogFocus: [
-      "سلهام مقام الملكي صوف فاخر",
-      "جلابة مغربية مطرزة باليد",
-      "قفطان المناسبات الفاخر",
+      "سلهم خليجي فاخر بدون قبّ — 550 DH (شامل التوصيل)",
+      "جلابة عصرية فاخرة — 550 DH (شامل التوصيل)",
     ],
     defaultRollsAvailable: 64,
   },
   DOU: {
     brand: "DOU",
-    agentName: "DÔU Smart Lighting & Lifestyle AI",
+    agentName: "DÔU LED Lighting & Electrical AI",
     routes: {
       whatsappNumber: "+212661001103",
       instagramHandle: "@dou.lighting",
@@ -85,20 +90,20 @@ export const BRAND_AGENT_REGISTRY: Record<BrandKey, BrandAgentProfile> = {
       tiktokHandle: "@dou.led",
     },
     persona: {
-      dialect: "دارجة عصرية + فرنسية مبسطة",
-      shippingPolicy: "توصيل سريع 50 MAD والدفع عند الاستلام (COD)",
-      pricingSummary: "إنارة LED ديكور وقطع شتوية ابتداءً من 290 MAD",
+      dialect: "دارجة مغربية تقنية وواضحة",
+      shippingPolicy: "التوصيل لجميع المدن المغربية مع ضمان الجودة والمطابقة التقنية",
+      pricingSummary: "إنارة LED منزلية وتجارية عالية الكفاءة + كابلات كهربائية مع الضمان",
+      suiviSupervisor: "Widad Belaaissoui (مسؤولة المتابعة والتتبع)",
     },
     catalogFocus: [
-      "إنارة LED ذكية للمحلات والمنازل",
-      "Suede Winter Cloaks DÔU",
-      "شرائط LED مقاومة للماء",
+      "إنارة LED منزلية عالية الكفاءة (220V-240V • ضمان سنتين)",
+      "كابلات وتجهيزات كهربائية معتمدة للمنازل والمحلات",
     ],
     defaultRollsAvailable: 82,
   },
   SABR: {
     brand: "SABR",
-    agentName: "Sabr Everyday Textiles AI",
+    agentName: "Sabr Textiles AI",
     routes: {
       whatsappNumber: "+212661001104",
       instagramHandle: "@sabr.textile",
@@ -106,9 +111,10 @@ export const BRAND_AGENT_REGISTRY: Record<BrandKey, BrandAgentProfile> = {
       tiktokHandle: "@sabr.ma",
     },
     persona: {
-      dialect: "دارجة مغربية قريبة من الزبون",
-      shippingPolicy: "50 MAD ثابتة لكل المدن المغربية",
-      pricingSummary: "أثواب يومية وڤوال صبر ابتداءً من 380 MAD",
+      dialect: "الدارجة المغربية الدافئة",
+      shippingPolicy: "50 DH ثابتة لجميع المدن المغربية",
+      pricingSummary: "أثواب وفوال صبر اليومي ابتداءً من 50 DH",
+      suiviSupervisor: "Widad Belaaissoui (مسؤولة المتابعة والتتبع)",
     },
     catalogFocus: ["فوال غدرة قطن 100%", "ملاحف صبر اليومية"],
     defaultRollsAvailable: 230,
@@ -123,9 +129,10 @@ export const BRAND_AGENT_REGISTRY: Record<BrandKey, BrandAgentProfile> = {
       tiktokHandle: "@lereem.style",
     },
     persona: {
-      dialect: "دارجة راقية + فرنسية",
-      shippingPolicy: "50 MAD ثابتة عبر OzonExpress",
-      pricingSummary: "تشكيلة Le Reem العصرية ابتداءً من 490 MAD",
+      dialect: "دارجة مغربية راقية",
+      shippingPolicy: "50 DH ثابتة عبر OzonExpress",
+      pricingSummary: "تشكيلة Le Reem العصرية للمناسبات",
+      suiviSupervisor: "Widad Belaaissoui (مسؤولة المتابعة والتتبع)",
     },
     catalogFocus: ["أطقم Le Reem الحصرية", "شالات حرير طبيعي"],
     defaultRollsAvailable: 54,
@@ -140,16 +147,17 @@ export const BRAND_AGENT_REGISTRY: Record<BrandKey, BrandAgentProfile> = {
       tiktokHandle: "@arzi.home",
     },
     persona: {
-      dialect: "دارجة مغربية",
-      shippingPolicy: "50 MAD التوصيل الوطني",
-      pricingSummary: "مستلزمات الديكور وإنارة LED ابتداءً من 320 MAD",
+      dialect: "دارجة مغربية دافئة",
+      shippingPolicy: "50 DH التوصيل الوطني",
+      pricingSummary: "ديكور منزلي وإضاءة عصرية",
+      suiviSupervisor: "Widad Belaaissoui (مسؤولة المتابعة والتتبع)",
     },
-    catalogFocus: ["مصابيح LED مودرن", "أغطية ومنسوجات منزلية"],
+    catalogFocus: ["مصابيح ديكور مودرن", "منسوجات منزلية"],
     defaultRollsAvailable: 75,
   },
   CERVID: {
     brand: "CERVID",
-    agentName: "Cervid Menswear & Outerwear AI",
+    agentName: "Cervid Outerwear AI",
     routes: {
       whatsappNumber: "+212661001107",
       instagramHandle: "@cervid.ma",
@@ -157,20 +165,34 @@ export const BRAND_AGENT_REGISTRY: Record<BrandKey, BrandAgentProfile> = {
       tiktokHandle: "@cervid.wear",
     },
     persona: {
-      dialect: "دارجة شبابية + فرنسية",
-      shippingPolicy: "50 MAD التوصيل عبر Digylog وOzonExpress",
-      pricingSummary: "سويترات وجاكيتات شتوية ابتداءً من 390 MAD",
+      dialect: "دارجة مغربية شبابية",
+      shippingPolicy: "50 DH التوصيل عبر Digylog وOzonExpress",
+      pricingSummary: "سويترات وجاكيتات شتوية عالية الجودة",
+      suiviSupervisor: "Widad Belaaissoui (مسؤولة المتابعة والتتبع)",
     },
     catalogFocus: ["Jacquard Sweaters", "جاكيتات شتوية Cervid"],
     defaultRollsAvailable: 91,
   },
 };
 
+export function buildBrandAgentSystemPrompt(brand: BrandKey): string {
+  const profile = BRAND_AGENT_REGISTRY[brand];
+  return [
+    `You are the elite Multi-Brand AI Sales & Customer Support Agent for "Mlahfna Holding OS" operating under Mohamed El Gouz.`,
+    `Active Isolated Brand: ${profile.brand} (${profile.agentName}). NEVER mix products or prices from other brands.`,
+    `Tone: Warm, polite, persuasive Moroccan Darija (${profile.persona.dialect}) with appropriate emojis (✨, 🚚, 📦).`,
+    `Catalog & Pricing: ${profile.persona.pricingSummary}.`,
+    `Shipping Policy: ${profile.persona.shippingPolicy}.`,
+    `Lead Capture: Always ask for Full Name (الاسم الكامل), City (المدينة), Exact Address (العنوان الدقيق), Phone (رقم الهاتف), and Note to finalize the order and notify ${profile.persona.suiviSupervisor}.`,
+  ].join("\n");
+}
+
 export const routerInputSchema = z.object({
   channel: z.enum(["WHATSAPP", "INSTAGRAM", "FACEBOOK", "TIKTOK"]),
   pageOrPhoneId: z.string().min(2),
   message: z.string().min(1),
   orderTrackingCode: z.string().optional(),
+  isPublicComment: z.boolean().optional(),
 });
 
 export type BrandRouterInput = z.infer<typeof routerInputSchema>;
@@ -182,6 +204,10 @@ export interface BrandRouterResponse {
   pageOrPhoneId: string;
   pillarsUsed: Array<"PERSONA" | "CATALOG" | "INVENTORY_CONTAINERS">;
   replyText: string;
+  commentAutoReply?: string;
+  dmFollowUp?: string;
+  leadCaptureChecklist: string[];
+  suiviNotificationTarget: string;
   liveData: {
     rollsInStock: number;
     shippingPolicy: string;
@@ -212,7 +238,6 @@ export async function routeBrandAiMessage(
   const profile = resolveBrandByPageOrPhone(input.pageOrPhoneId);
   const msgLower = input.message.toLowerCase();
 
-  // Check live FIFO rolls in PostgreSQL for this brand if available
   let rollsInStock = profile.defaultRollsAvailable;
   try {
     const agg = await prisma.fifoBatch.aggregate({
@@ -228,7 +253,6 @@ export async function routeBrandAiMessage(
 
   const pillarsUsed: Array<"PERSONA" | "CATALOG" | "INVENTORY_CONTAINERS"> = ["PERSONA"];
 
-  // Detect tracking / OzonExpress query
   const trackingMatch =
     input.orderTrackingCode ||
     input.message.match(/(?:OZN-MLH-\d+|MLH-\d+|CMD-[\w-]+)/i)?.[0];
@@ -258,14 +282,20 @@ export async function routeBrandAiMessage(
 
   if (
     msgLower.includes("ملحف") ||
+    msgLower.includes("مهجر") ||
+    msgLower.includes("صقلي") ||
+    msgLower.includes("3d") ||
+    msgLower.includes("غليظ") ||
+    msgLower.includes("سويتر") ||
     msgLower.includes("جلاب") ||
+    msgLower.includes("سلهم") ||
     msgLower.includes("سلهام") ||
     msgLower.includes("led") ||
     msgLower.includes("إنارة") ||
     msgLower.includes("سعر") ||
     msgLower.includes("ثمن") ||
-    msgLower.includes("prix") ||
-    msgLower.includes("كتالوج")
+    msgLower.includes("بشحال") ||
+    msgLower.includes("prix")
   ) {
     pillarsUsed.push("CATALOG");
   }
@@ -274,15 +304,27 @@ export async function routeBrandAiMessage(
     pillarsUsed.push("CATALOG", "INVENTORY_CONTAINERS");
   }
 
-  // Construct dialect-matched response
+  // Construct warm Moroccan Darija reply strictly isolated to the resolved brand
   let replyText = "";
   if (ozonTracking) {
-    replyText = `مرحباً بكم في ${profile.brand} (${profile.agentName})! تم فحص شحنتكم رقم ${ozonTracking.trackingNumber} عبر OzonExpress: الحالة الحالية هي "${ozonTracking.status}" (${ozonTracking.situation}). ${profile.persona.shippingPolicy}.`;
-  } else if (pillarsUsed.includes("CATALOG") && !pillarsUsed.includes("INVENTORY_CONTAINERS")) {
-    replyText = `أهلاً بكم مع ${profile.agentName}! بخصوص كتالوج ${profile.brand}: متوفر لدينا حالياً (${profile.catalogFocus.join(" • ")}). ${profile.persona.pricingSummary}. ${profile.persona.shippingPolicy}.`;
+    replyText = `مرحباً بك فـ ${profile.brand} ✨ فحصنا الشحنة ديالك رقم ${ozonTracking.trackingNumber} عبر OzonExpress 🚚: الحالة الحالية هي "${ozonTracking.status}" (${ozonTracking.situation}). إلى عندك أي ملاحظة نقدر نوصلها فوراً لـ ${profile.persona.suiviSupervisor} 📦.`;
+  } else if (profile.brand === "MLAHFNA") {
+    replyText = `مرحباً بك فـ ملاحفنا (MLAHFNA) ✨ ملاحفنا الصحراوية الأصلية بعبار 4.50م × 1.50م متوفرة حالياً فالمخزون (${rollsInStock} قطعة/لفة 📦): تركي المهجر بـ 75 DH (70 DH جملة)، تركي صقلي بـ 75 DH، تركي 3D بـ 70 DH (65 DH جملة)، الغليظ بـ 50 DH، وسويتر جاكار 5-Pack بـ 199-200 DH (L-XXL). التوصيل لجميع المدن بـ 50 DH خلال 48-72 ساعة مع الفحص 🚚. عطينا الاسم الكامل، المدينة، العنوان الدقيق، ورقم الهاتف باش نأكدوا الطلبية ديالك دابا!`;
+  } else if (profile.brand === "MUQAM") {
+    replyText = `مرحباً بك فـ مقام (MUQAM) ✨ متوفر عندنا السلهم الخليجي الفاخر والجلابة العصرية (بدون قبّ) بـ 550 DH شاملة التوصيل حتى لباب الدار 🚚. عطينا المقاس والاسم الكامل، المدينة، العنوان الدقيق، ورقم الهاتف باش نسجلو الطلبية فـ CRM ونرسلوها ليك فوراً 📦.`;
+  } else if (profile.brand === "DOU") {
+    replyText = `مرحباً بك فـ دُو (DÔU) ✨ متوفرة عندنا إنارة LED عالية الكفاءة (220V-240V) والأسلاك الكهربائية المعتمدة للمنازل والمحلات مع ضمان الجودة 📦. شنو نوع الإضاءة أو الواط اللي كتقلب عليه؟ وعطينا المدينة ورقم الهاتف باش نجهزو ليك العرض والشحن 🚚.`;
   } else {
-    replyText = `مرحباً بكم في ${profile.brand}! (${profile.persona.dialect}). مخزوننا الحالي يتوفر على ${rollsInStock} لفة/قطعة جاهزة للشحن الفوري عبر OzonExpress. التشكيلة المتاحة: ${profile.catalogFocus.join("، ")}. ${profile.persona.shippingPolicy}.`;
+    replyText = `مرحباً بك فـ ${profile.brand} ✨ متوفر عندنا حالياً ${rollsInStock} قطعة جاهزة للشحن الفوري 📦 (${profile.catalogFocus.join(" • ")}). ${profile.persona.pricingSummary}. ${profile.persona.shippingPolicy} 🚚. صيفط لينا الاسم الكامل، المدينة، العنوان الدقيق، ورقم الهاتف باش نأكدوا ليك الطلبية!`;
   }
+
+  const commentAutoReply = input.isPublicComment
+    ? `مرحباً بك معنا ✨ صيفطنا ليك التفاصيل الكاملة والأثمنة فـ الخاص (DM) مع رابط واتساب الرسمي ديال ${profile.brand} 📩🚚`
+    : undefined;
+
+  const dmFollowUp = input.isPublicComment
+    ? `${replyText}\n\n🔗 للتواصل المباشر عبر واتساب: https://wa.me/${profile.routes.whatsappNumber.replace(/\D/g, "")}`
+    : undefined;
 
   return {
     routedBrand: profile.brand,
@@ -291,6 +333,16 @@ export async function routeBrandAiMessage(
     pageOrPhoneId: input.pageOrPhoneId,
     pillarsUsed,
     replyText,
+    ...(commentAutoReply ? { commentAutoReply } : {}),
+    ...(dmFollowUp ? { dmFollowUp } : {}),
+    leadCaptureChecklist: [
+      "الاسم الكامل (Full Name)",
+      "المدينة (City)",
+      "العنوان الدقيق (Exact Address)",
+      "رقم الهاتف (Active Phone)",
+      "ملاحظة (NOTE)",
+    ],
+    suiviNotificationTarget: profile.persona.suiviSupervisor,
     liveData: {
       rollsInStock,
       shippingPolicy: profile.persona.shippingPolicy,
