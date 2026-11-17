@@ -18,6 +18,7 @@ import {
   Keyboard,
 } from "lucide-react";
 import { scanQrOrderAction } from "@/actions/orders";
+import { LaserScanLine } from "@/components/ui/MotionPrimitives";
 
 interface QrScannerModalProps {
   isOpen: boolean;
@@ -216,34 +217,34 @@ export function QrScannerModal({ isOpen, onClose, onScanSuccess }: QrScannerModa
         initial={{ opacity: 0, scale: 0.95, y: 15 }}
         animate={{ opacity: 1, scale: 1, y: 0 }}
         exit={{ opacity: 0, scale: 0.95, y: 15 }}
-        className="w-full max-w-xl rounded-3xl border border-[#384358] bg-[#0A0D17]/95 p-6 shadow-2xl relative overflow-hidden"
+        className="w-full max-w-xl rounded-2xl border border-white/[0.08] bg-[#0F1117]/95 p-6 shadow-2xl relative overflow-hidden text-white"
       >
         {/* Top Glowing Ambient Sheen */}
         <div
           className={`pointer-events-none absolute -top-20 left-1/4 w-80 h-32 blur-3xl transition-colors duration-500 ${
             feedback?.type === "SUCCESS"
-              ? "bg-emerald-500/30"
+              ? "bg-[#10B981]/30"
               : feedback?.type === "ERROR"
-              ? "bg-rose-500/30"
-              : "bg-[#FFA586]/20"
+              ? "bg-[#F43F5E]/30"
+              : "bg-[#FF3B1D]/20"
           }`}
         />
 
         {/* Header */}
-        <div className="flex items-center justify-between pb-4 border-b border-[#384358]/60">
+        <div className="flex items-center justify-between pb-4 border-b border-white/[0.08]">
           <div className="flex items-center gap-2.5">
-            <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-[#FFA586]/15 border border-[#FFA586]/30 text-[#FFA586]">
+            <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-[#FF3B1D]/15 border border-[#FF3B1D]/30 text-[#FF3B1D]">
               <Scan className="h-5 w-5" />
             </div>
             <div>
               <h2 className="text-base font-bold text-white flex items-center gap-2">
-                <span>Scanner WMS & Logistique</span>
-                <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
+                <span>Scanner WMS &amp; Logistique</span>
+                <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-[#10B981]/20 text-[#10B981] border border-[#10B981]/30">
                   Live COD Gateway
                 </span>
               </h2>
               <p className="text-xs text-slate-400">
-                Supporte douchette USB (clavier) & Caméra / Webcam
+                Supporte douchette USB (clavier) &amp; Caméra / Webcam
               </p>
             </div>
           </div>
@@ -342,18 +343,19 @@ export function QrScannerModal({ isOpen, onClose, onScanSuccess }: QrScannerModa
         {/* Camera Viewport or USB Scanner Indicator */}
         <div className="mt-4">
           {cameraActive ? (
-            <div className="relative overflow-hidden rounded-2xl border border-[#384358] bg-black">
+            <div className="relative overflow-hidden rounded-2xl border border-white/[0.1] bg-black">
+              <LaserScanLine />
               <div id={scannerContainerId} className="w-full h-64" />
               <button
                 type="button"
                 onClick={() => setCameraActive(false)}
-                className="absolute top-2 right-2 px-2.5 py-1 rounded-lg bg-black/70 border border-slate-700 text-xs text-white hover:bg-black"
+                className="absolute top-2 right-2 px-2.5 py-1 rounded-lg bg-black/70 border border-slate-700 text-xs text-white hover:bg-black z-30"
               >
                 Fermer Caméra
               </button>
             </div>
           ) : (
-            <div className="flex flex-col items-center justify-center p-6 rounded-2xl border-2 border-dashed border-[#384358] bg-[#1E2538]/30 text-center">
+            <div className="flex flex-col items-center justify-center p-6 rounded-2xl border-2 border-dashed border-white/[0.08] bg-white/[0.02] text-center">
               <Keyboard className="h-10 w-10 text-slate-500 mb-2" />
               <p className="text-xs font-semibold text-slate-200">
                 Prêt pour la douchette USB ou saisie manuelle
@@ -364,7 +366,7 @@ export function QrScannerModal({ isOpen, onClose, onScanSuccess }: QrScannerModa
               <button
                 type="button"
                 onClick={() => setCameraActive(true)}
-                className="mt-3 flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-800 border border-slate-700 text-xs text-[#FFA586] hover:bg-slate-700 font-semibold transition-all"
+                className="mt-3 flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/[0.06] border border-white/[0.1] text-xs text-[#FF3B1D] hover:bg-white/[0.1] font-semibold transition-all cursor-pointer"
               >
                 <Camera className="h-3.5 w-3.5" />
                 <span>Activer Webcam / Caméra</span>

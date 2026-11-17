@@ -154,12 +154,12 @@ export function NewOrderModal({ isOpen, onClose, onOrderCreated }: NewOrderModal
         initial={{ opacity: 0, scale: 0.95, y: 15 }}
         animate={{ opacity: 1, scale: 1, y: 0 }}
         exit={{ opacity: 0, scale: 0.95, y: 15 }}
-        className="w-full max-w-2xl rounded-3xl border border-[#384358] bg-[#0E1322] p-6 shadow-2xl my-8 relative overflow-hidden"
+        className="w-full max-w-2xl rounded-2xl border border-white/[0.08] bg-[#0F1117]/95 p-6 shadow-2xl my-8 relative overflow-hidden text-white"
       >
         {/* Header */}
-        <div className="flex items-center justify-between pb-4 border-b border-[#384358]/60">
+        <div className="flex items-center justify-between pb-4 border-b border-white/[0.08]">
           <div className="flex items-center gap-2.5">
-            <div className="h-10 w-10 rounded-2xl bg-[#FFA586]/15 border border-[#FFA586]/30 flex items-center justify-center text-[#FFA586]">
+            <div className="h-10 w-10 rounded-2xl bg-[#FF3B1D]/15 border border-[#FF3B1D]/30 flex items-center justify-center text-[#FF3B1D]">
               <ShoppingBag className="h-5 w-5" />
             </div>
             <div>
@@ -395,17 +395,18 @@ export function NewOrderModal({ isOpen, onClose, onOrderCreated }: NewOrderModal
           </div>
 
           {/* Financial Summary Pill Box */}
-          <div className="p-3 rounded-2xl bg-[#07090E] border border-[#384358] flex items-center justify-between font-mono">
+          <div className="p-4 rounded-2xl bg-[#0B0B0E] border border-white/[0.08] flex items-center justify-between font-mono">
             <div>
-              <span className="text-[10px] text-slate-400 block">Montant COD Total</span>
-              <span className="text-lg font-black text-[#FFA586]">
+              <span className="text-[10px] text-slate-400 block uppercase">Montant COD Total</span>
+              <span className="text-xl font-black text-[#FF3B1D]">
                 {totalCodMAD.toLocaleString("fr-FR")} MAD
               </span>
             </div>
             <div className="text-right">
-              <span className="text-[10px] text-slate-400 block">Marge Nette Estimée</span>
-              <span className="text-xs font-bold text-emerald-400">
-                +{estNetProfit.toLocaleString("fr-FR")} MAD
+              <span className="text-[10px] text-slate-400 block uppercase">Marge Nette Estimée</span>
+              <span className="text-sm font-bold text-[#10B981]">
+                +{estNetProfit.toLocaleString("fr-FR")} MAD (
+                {totalCodMAD > 0 ? Math.round((estNetProfit / totalCodMAD) * 100) : 0}%)
               </span>
             </div>
           </div>
@@ -417,7 +418,7 @@ export function NewOrderModal({ isOpen, onClose, onOrderCreated }: NewOrderModal
               id="manager-override"
               checked={managerOverride}
               onChange={(e) => setManagerOverride(e.target.checked)}
-              className="rounded border-slate-700 bg-slate-900 text-[#FFA586]"
+              className="rounded border-white/20 bg-black/40 text-[#FF3B1D] focus:ring-[#FF3B1D]"
             />
             <label htmlFor="manager-override" className="cursor-pointer">
               Dérogation Manager (Autoriser même si client Blacklisté ou avec LCN en cours)
@@ -425,18 +426,18 @@ export function NewOrderModal({ isOpen, onClose, onOrderCreated }: NewOrderModal
           </div>
 
           {/* Action buttons */}
-          <div className="flex items-center justify-end gap-3 pt-3 border-t border-[#384358]/50">
+          <div className="flex items-center justify-end gap-3 pt-3 border-t border-white/[0.08]">
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 rounded-xl border border-slate-700 text-slate-300 hover:text-white"
+              className="px-4 py-2 rounded-xl border border-white/[0.1] text-slate-300 hover:text-white hover:bg-white/[0.04]"
             >
               Annuler
             </button>
             <button
               type="submit"
               disabled={isSubmitting}
-              className="px-6 py-2.5 rounded-xl bg-gradient-to-r from-[#B51A2B] to-[#FFA586] text-white font-bold text-xs shadow-lg hover:brightness-110 disabled:opacity-50 flex items-center gap-2 cursor-pointer"
+              className="px-6 py-2.5 rounded-xl bg-[#FF3B1D] hover:bg-[#E02E12] text-white font-bold text-xs shadow-lg shadow-[#FF3B1D]/30 transition-all disabled:opacity-50 flex items-center gap-2 cursor-pointer"
             >
               {isSubmitting ? (
                 <>
@@ -444,7 +445,7 @@ export function NewOrderModal({ isOpen, onClose, onOrderCreated }: NewOrderModal
                   <span>Enregistrement...</span>
                 </>
               ) : (
-                <span>Confirmer & Émettre QR</span>
+                <span>Confirmer &amp; Émettre QR</span>
               )}
             </button>
           </div>

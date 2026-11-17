@@ -52,13 +52,14 @@ export default async function PublicTrackingPage({ params }: TrackingPageProps) 
     "$1 $2 •••• $3"
   );
 
-  // Moroccan Status Stages Mapping
+  // Moroccan Status Stages Mapping (6 Stages)
   const stages = [
-    { key: "A_CONFIRMER", label: "Commande Reçue", desc: "En attente de confirmation téléphonique" },
-    { key: "CONFIRME", label: "Validée & En Préparation", desc: "Affectée à l'équipe logistique" },
-    { key: "EMBALLE", label: "Colis Emballé", desc: "Vérifié et étiqueté au centre WMS" },
-    { key: "EN_COURS", label: "En Cours de Livraison", desc: "Remis au livreur / transporteur" },
-    { key: "LIVRE", label: "Colis Livré", desc: "Remis en main propre au destinataire" },
+    { key: "A_CONFIRMER", label: "1. Commande Reçue", desc: "En attente de confirmation téléphonique" },
+    { key: "CONFIRME", label: "2. Validée & Confirmée", desc: "Affectée à l'équipe logistique" },
+    { key: "EMBALLE", label: "3. Colis Emballé & QR Scanné", desc: "Vérifié et étiqueté au centre WMS" },
+    { key: "EN_TRANSIT", label: "4. En Transit Hub", desc: "Acheminement vers le hub régional" },
+    { key: "EN_COURS", label: "5. En Cours de Distribution", desc: "Remis au livreur de tournée" },
+    { key: "LIVRE", label: "6. Colis Livré & Encaissé", desc: "Remis en main propre au destinataire" },
   ];
 
   const getStageIndex = (status: string) => {
@@ -70,10 +71,11 @@ export default async function PublicTrackingPage({ params }: TrackingPageProps) 
       case "EMBALLE":
         return 2;
       case "EN_COURS":
+        return order.driverName ? 4 : 3;
       case "REPORTE":
-        return 3;
-      case "LIVRE":
         return 4;
+      case "LIVRE":
+        return 5;
       default:
         return 1;
     }
@@ -89,17 +91,17 @@ export default async function PublicTrackingPage({ params }: TrackingPageProps) 
   )}`;
 
   return (
-    <main className="min-h-screen bg-[#07090E] text-slate-100 p-4 sm:p-6 lg:p-10 flex flex-col items-center justify-center font-sans">
+    <main className="min-h-screen bg-[#0B0B0E] text-slate-100 p-4 sm:p-6 lg:p-10 flex flex-col items-center justify-center font-sans">
       {/* Background Gradients */}
       <div className="pointer-events-none fixed inset-0 overflow-hidden z-0">
-        <div className="absolute -top-32 left-1/4 w-96 h-96 rounded-full bg-[#FFA586]/10 blur-[130px]" />
-        <div className="absolute bottom-10 right-1/4 w-96 h-96 rounded-full bg-[#B51A2B]/10 blur-[140px]" />
+        <div className="absolute -top-32 left-1/4 w-96 h-96 rounded-full bg-[#FF3B1D]/10 blur-[130px]" />
+        <div className="absolute bottom-10 right-1/4 w-96 h-96 rounded-full bg-[#FF3B1D]/5 blur-[140px]" />
       </div>
 
       <div className="relative z-10 w-full max-w-2xl space-y-6">
         {/* Brand Header */}
         <div className="text-center space-y-2">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/5 border border-white/10 text-[#FFA586] text-xs font-mono font-semibold">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/5 border border-white/10 text-[#FF3B1D] text-xs font-mono font-semibold">
             <Building2 className="w-3.5 h-3.5" />
             <span>Mlahfna Holding • Suivi Logistique</span>
           </div>
@@ -112,7 +114,7 @@ export default async function PublicTrackingPage({ params }: TrackingPageProps) 
         </div>
 
         {/* Main Glassmorphic Tracking Card */}
-        <div className="rounded-3xl border border-[#384358]/80 bg-[#161B2A]/90 p-6 sm:p-8 shadow-2xl backdrop-blur-xl space-y-6">
+        <div className="rounded-2xl border border-white/[0.08] bg-[#121216]/90 p-6 sm:p-8 shadow-2xl backdrop-blur-xl space-y-6">
           {/* Status Alert Banner */}
           {isReturned ? (
             <div className="rounded-2xl border border-rose-500/40 bg-rose-500/15 p-4 flex items-center gap-3 text-rose-200">
@@ -148,7 +150,7 @@ export default async function PublicTrackingPage({ params }: TrackingPageProps) 
 
               <div className="text-right">
                 <span className="text-[10px] font-mono text-slate-400 block">Montant COD</span>
-                <span className="text-lg font-black font-mono text-[#FFA586]">
+                <span className="text-lg font-black font-mono text-[#FF3B1D]">
                   {Number(order.codAmountMAD).toLocaleString("fr-FR")} MAD
                 </span>
               </div>
@@ -158,10 +160,10 @@ export default async function PublicTrackingPage({ params }: TrackingPageProps) 
           {/* Stepper Timeline */}
           <div className="space-y-4 pt-2">
             <h3 className="text-xs font-mono font-bold uppercase text-slate-400 tracking-wider">
-              Chronologie de Livraison
+              Chronologie de Livraison (6 Étapes)
             </h3>
 
-            <div className="relative pl-6 space-y-6 before:absolute before:left-2.5 before:top-2 before:bottom-2 before:w-0.5 before:bg-[#384358]">
+            <div className="relative pl-6 space-y-6 before:absolute before:left-2.5 before:top-2 before:bottom-2 before:w-0.5 before:bg-white/[0.08]">
               {stages.map((stage, idx) => {
                 const isCompleted = idx <= currentIdx && !isReturned;
                 const isCurrent = idx === currentIdx && !isReturned;
@@ -171,10 +173,10 @@ export default async function PublicTrackingPage({ params }: TrackingPageProps) 
                     <span
                       className={`absolute -left-6 top-0.5 flex h-5 w-5 items-center justify-center rounded-full border text-[10px] font-mono font-bold transition-all ${
                         isCompleted
-                          ? "bg-emerald-500 border-emerald-400 text-black shadow-[0_0_12px_rgba(16,185,129,0.5)]"
+                          ? "bg-[#10B981] border-emerald-400 text-black shadow-[0_0_12px_rgba(16,185,129,0.5)]"
                           : isCurrent
-                          ? "bg-[#FFA586] border-[#FFA586] text-black animate-pulse"
-                          : "bg-[#1E2538] border-slate-700 text-slate-500"
+                          ? "bg-[#FF3B1D] border-[#FF3B1D] text-white animate-pulse"
+                          : "bg-[#1A1A22] border-white/[0.08] text-slate-500"
                       }`}
                     >
                       {isCompleted ? "✓" : idx + 1}
@@ -197,8 +199,8 @@ export default async function PublicTrackingPage({ params }: TrackingPageProps) 
           </div>
 
           {/* Delivery & Destination Details */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-4 border-t border-[#384358]/60 text-xs">
-            <div className="p-3.5 rounded-2xl bg-[#0F1320] border border-[#384358]/60 space-y-1.5">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-4 border-t border-white/[0.08] text-xs">
+            <div className="p-3.5 rounded-2xl bg-[#0B0B0E] border border-white/[0.08] space-y-1.5">
               <span className="text-[10px] font-mono uppercase text-slate-400 block font-bold">
                 Destinataire
               </span>
@@ -208,7 +210,7 @@ export default async function PublicTrackingPage({ params }: TrackingPageProps) 
                 <span>{maskedPhone}</span>
               </div>
               <div className="text-[11px] text-slate-400 flex items-center gap-1.5">
-                <MapPin className="w-3 h-3 text-[#FFA586]" />
+                <MapPin className="w-3 h-3 text-[#FF3B1D]" />
                 <span>Ville : {order.customer.city}</span>
               </div>
             </div>

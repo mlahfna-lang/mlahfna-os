@@ -42,7 +42,7 @@ export default async function CustomerDetailPage({ params }: CustomerDetailPageP
   const whatsappUrl = `https://wa.me/${customer.phone.replace(/\D/g, "")}`;
 
   return (
-    <div className="min-h-screen bg-[#07090E] p-4 sm:p-6 lg:p-8 text-white space-y-6">
+    <div className="min-h-screen bg-[#0B0B0E] p-4 sm:p-6 lg:p-8 text-white space-y-6">
       <div className="mx-auto max-w-5xl space-y-6">
         {/* Breadcrumb / Back button */}
         <div className="flex items-center justify-between">
@@ -56,17 +56,17 @@ export default async function CustomerDetailPage({ params }: CustomerDetailPageP
 
           <Link
             href="/orders"
-            className="px-3 py-1.5 rounded-xl border border-slate-700 bg-slate-800 text-xs font-semibold text-slate-300 hover:text-white"
+            className="px-3 py-1.5 rounded-xl border border-white/[0.1] bg-white/[0.04] text-xs font-semibold text-slate-300 hover:text-white"
           >
             Hub Commandes
           </Link>
         </div>
 
         {/* Customer 360 Header Card */}
-        <div className="rounded-3xl border border-[#384358] bg-[#161B2A]/90 p-6 sm:p-8 shadow-2xl backdrop-blur-xl relative overflow-hidden">
+        <div className="rounded-2xl border border-white/[0.08] bg-[#121216]/90 p-6 sm:p-8 shadow-2xl backdrop-blur-xl relative overflow-hidden">
           <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
             <div className="flex items-start gap-4">
-              <div className="h-16 w-16 rounded-2xl bg-gradient-to-br from-[#B51A2B] to-[#FFA586] flex items-center justify-center text-white text-2xl font-black shrink-0 shadow-lg">
+              <div className="h-16 w-16 rounded-2xl bg-gradient-to-br from-[#FF3B1D] to-[#B51A2B] flex items-center justify-center text-white text-2xl font-black shrink-0 shadow-lg shadow-[#FF3B1D]/25">
                 {customer.fullName ? customer.fullName.charAt(0).toUpperCase() : "C"}
               </div>
 
@@ -78,9 +78,9 @@ export default async function CustomerDetailPage({ params }: CustomerDetailPageP
                   <span
                     className={`px-2.5 py-0.5 rounded-full text-[11px] font-mono font-bold border ${
                       customer.riskTier === "VIP"
-                        ? "bg-emerald-500/15 border-emerald-500/40 text-emerald-300"
+                        ? "bg-[#10B981]/15 border-[#10B981]/40 text-[#10B981]"
                         : customer.riskTier === "BLACKLISTED"
-                        ? "bg-rose-500/20 border-rose-500/50 text-rose-300"
+                        ? "bg-[#F43F5E]/20 border-[#F43F5E]/50 text-[#F43F5E]"
                         : "bg-sky-500/15 border-sky-500/40 text-sky-300"
                     }`}
                   >
@@ -95,7 +95,7 @@ export default async function CustomerDetailPage({ params }: CustomerDetailPageP
                   </span>
                   <span>•</span>
                   <span className="flex items-center gap-1 text-slate-300">
-                    <MapPin className="w-3.5 h-3.5 text-[#FFA586]" />
+                    <MapPin className="w-3.5 h-3.5 text-[#FF3B1D]" />
                     {customer.city}
                   </span>
                   {customer.iceNumber && (

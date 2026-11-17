@@ -31,6 +31,13 @@ enum OrderPaymentStatus {
   REMBOURSE
 }
 
+enum OrderChannel {
+  COD_ECOM
+  WHOLESALE_B2B
+  POS_SHOP
+  WHATSAPP_AI
+}
+
 enum CarrierEnum {
   OZON_EXPRESS
   AMANA
@@ -60,10 +67,13 @@ model Order {
   qrToken              String              @unique @default(uuid()) // Public /track/[qrToken]
   trackingCode         String              @unique // MLH-XXXXXX
   brand                BrandEnum           @default(MLAHFNA)
+  channel              OrderChannel        @default(COD_ECOM)
   customerId           String
   stockLocationId      String
   status               OrderStatus         @default(A_CONFIRMER)
   paymentStatus        OrderPaymentStatus  @default(NON_PAYE)
+  subtotalMAD          Decimal             @default(0) @db.Decimal(10, 2)
+  discountMAD          Decimal             @default(0) @db.Decimal(10, 2)
   codAmountMAD         Decimal             @db.Decimal(10, 2)
   shippingFeeMAD       Decimal             @default(0) @db.Decimal(10, 2)
   carrierCommissionMAD Decimal             @default(0) @db.Decimal(10, 2)
@@ -74,6 +84,7 @@ model Order {
   carrierTrackingRef   String?
   driverName           String?
   driverPhone          String?
+  fleetTripId          String?
   packingClipId        String?             // AI-CCTV verification footage link
   confirmedById        String?
   suiviAgentId         String?
@@ -91,6 +102,8 @@ model Order {
   cashBarrierLogs      CodCashBarrierLog[]
   quarantineAudits     QuarantineAudit[]
   stockMovements       StockMovement[]
+  brandJournalEntries  BrandJournalEntry[]
+  commissionLedgers    CommissionLedger[]
 
   @@index([orderNumber])
   @@index([qrToken])
@@ -113,6 +126,7 @@ model OrderItem {
   qty              Int
   unitPriceMAD     Decimal              @db.Decimal(10, 2)
   unitCogsMAD      Decimal              @db.Decimal(10, 2)
+  fifoBatchId      String?
   reservationState ItemReservationState @default(NONE)
   createdAt        DateTime             @default(now())
   updatedAt        DateTime             @updatedAt
@@ -122,16 +136,18 @@ model OrderItem {
 
   @@index([orderId])
   @@index([sku])
+  @@index([fifoBatchId])
   @@index([reservationState])
 }
 
 model QrScanEvent {
-  id          String      @id @default(cuid())
-  orderId     String
-  scanStage   QrScanStage
-  scannedById String?
-  deviceInfo  String?
-  createdAt   DateTime    @default(now())
+  id           String      @id @default(cuid())
+  orderId      String
+  scanStage    QrScanStage
+  locationName String?     @default("HQ_LAAYOUNE")
+  scannedById  String?
+  deviceInfo   String?
+  createdAt    DateTime    @default(now())
 
   order       Order       @relation(fields: [orderId], references: [id], onDelete: Cascade)
 

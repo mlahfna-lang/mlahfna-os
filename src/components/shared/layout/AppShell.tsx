@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { usePathname } from "next/navigation";
-import { Sidebar } from "@/components/layout/Sidebar";
+import { FloatingSidebar } from "@/components/layout/FloatingSidebar";
 import { Header, type HeaderUser } from "@/components/shared/layout/Header";
 import { CommandPalette } from "@/components/shared/CommandPalette";
 
@@ -75,7 +75,7 @@ function RootShell({ children, user: initialUser }: AppShellProps) {
   if (isStandalone) {
     return (
       <ShellContext.Provider value={ctx}>
-        <div dir={isRtl ? "rtl" : "ltr"} className="min-h-screen bg-[#0b0f19] text-slate-100">
+        <div dir={isRtl ? "rtl" : "ltr"} className="min-h-screen bg-[#0B0B0E] text-slate-100">
           {children}
         </div>
       </ShellContext.Provider>
@@ -86,9 +86,9 @@ function RootShell({ children, user: initialUser }: AppShellProps) {
     <ShellContext.Provider value={ctx}>
       <div
         dir={isRtl ? "rtl" : "ltr"}
-        className="flex min-h-screen w-full bg-[#0b0f19] text-slate-100"
+        className="flex min-h-screen w-full bg-[#0B0B0E] text-slate-100"
       >
-        <Sidebar
+        <FloatingSidebar
           locale={locale}
           user={user}
           collapsed={collapsed}
@@ -107,7 +107,7 @@ function RootShell({ children, user: initialUser }: AppShellProps) {
             user={user}
             onOpenCommandPalette={() => setCommandPaletteOpen(true)}
           />
-          <main className="flex-1 p-4 lg:p-6 bg-[#0b0f19]">{children}</main>
+          <main className="flex-1 p-4 lg:p-6 bg-[#0B0B0E]">{children}</main>
         </div>
 
         {/* Global Command Palette */}

@@ -56,8 +56,12 @@ model Customer {
   totalOrders         Int              @default(0)
   deliveredCount      Int              @default(0)
   returnedCount       Int              @default(0)
+  postponedCount      Int              @default(0)
   totalSpentMAD       Decimal          @default(0) @db.Decimal(12, 2)
   unpaidLcnBalanceMAD Decimal          @default(0) @db.Decimal(12, 2)
+  preferredBrands     String[]         @default([])
+  whatsappOptIn       Boolean          @default(true)
+  notes               String?
   iceNumber           String?          // 15-digit Moroccan ICE
   ice                 String?          // Legacy alias
   email               String?

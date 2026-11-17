@@ -12,6 +12,7 @@ import {
   SortingState,
 } from "@tanstack/react-table";
 import { motion, AnimatePresence } from "framer-motion";
+import { SPRING_TAB_PILL } from "@/components/ui/MotionPrimitives";
 import {
   Search,
   Phone,
@@ -1173,11 +1174,11 @@ export function OrdersTable({
   return (
     <div className="space-y-4">
       {/* ==================================================================== */}
-      {/* BRAND FILTER PILLS                                                   */}
+      {/* BRAND FILTER PILLS (Sliding layoutId Tabs)                           */}
       {/* ==================================================================== */}
-      <div className="flex flex-wrap items-center gap-1.5 p-2 rounded-2xl bg-[#1E2538]/60 border border-[#384358] backdrop-blur-xl text-xs font-mono">
+      <div className="flex flex-wrap items-center gap-1.5 p-1.5 rounded-2xl bg-[#121216]/90 border border-white/[0.08] backdrop-blur-xl text-xs font-mono">
         <span className="text-[10px] text-slate-400 uppercase tracking-wider px-2 font-bold flex items-center gap-1">
-          <Building2 className="w-3 h-3 text-[#FFA586]" />
+          <Building2 className="w-3 h-3 text-[#FF3B1D]" />
           Marque :
         </span>
         {["Tous", "MLAHFNA", "MUQAM", "LE REEM", "SABR", "ARZI", "DÔU", "CERVID"].map((b) => {
@@ -1191,32 +1192,84 @@ export function OrdersTable({
               key={b}
               type="button"
               onClick={() => onSelectBrand?.(b === "Tous" ? "ALL" : b.replace(/\s+/g, "_"))}
-              className={`px-3 py-1 rounded-xl transition-all ${
+              className={`relative px-3 py-1.5 rounded-xl transition-all cursor-pointer ${
                 isSelected
-                  ? "bg-[#FFA586] text-[#1B1E2F] font-bold shadow-sm"
-                  : "text-slate-300 hover:text-white hover:bg-white/5"
+                  ? "text-white font-bold"
+                  : "text-slate-400 hover:text-white hover:bg-white/[0.04]"
               }`}
             >
-              {b}
+              {isSelected && (
+                <motion.div
+                  layoutId="brand-filter-pill"
+                  transition={SPRING_TAB_PILL}
+                  className="absolute inset-0 rounded-xl bg-[#FF3B1D] shadow-md shadow-[#FF3B1D]/25"
+                />
+              )}
+              <span className="relative z-10">{b}</span>
             </button>
           );
         })}
       </div>
 
       {/* ==================================================================== */}
-      {/* BULK SELECTION ACTION BAR (Visible when checkboxes are selected)     */}
+      {/* QUICK STATUS FILTERS BAR (Obsidian Glassmorphism Pills)              */}
+      {/* ==================================================================== */}
+      <div className="flex flex-wrap items-center gap-1.5 p-1.5 rounded-2xl bg-[#121216]/90 border border-white/[0.08] backdrop-blur-xl">
+        {filterPills.map((pill) => {
+          const isActive = activeFilterPill === pill.id;
+          return (
+            <button
+              key={pill.id}
+              type="button"
+              onClick={() => setActiveFilterPill(pill.id)}
+              className={`relative flex items-center gap-2 rounded-xl px-3 py-1.5 text-xs font-mono font-semibold transition-all cursor-pointer ${
+                isActive
+                  ? "text-white font-bold"
+                  : "text-slate-400 hover:text-white hover:bg-white/[0.04]"
+              }`}
+            >
+              {isActive && (
+                <motion.div
+                  layoutId="status-filter-pill"
+                  transition={SPRING_TAB_PILL}
+                  className="absolute inset-0 rounded-xl bg-white/[0.08] border border-white/[0.12] shadow-sm"
+                />
+              )}
+              <span className="relative z-10 flex items-center gap-1.5">
+                {isActive && <span className="h-1.5 w-1.5 rounded-full bg-[#FF3B1D]" />}
+                <span>{pill.label}</span>
+              </span>
+              <span
+                className={`relative z-10 rounded-full px-1.5 py-0.2 text-[10px] ${
+                  isActive
+                    ? "bg-[#FF3B1D]/20 text-[#FF3B1D] font-bold border border-[#FF3B1D]/30"
+                    : "bg-white/[0.05] text-slate-400"
+                }`}
+              >
+                {pill.count}
+              </span>
+            </button>
+          );
+        })}
+      </div>
+
+      {/* ==================================================================== */}
+      {/* FLOATING BULK SELECTION ACTION BAR (Slide-up from screen bottom)      */}
       {/* ==================================================================== */}
       <AnimatePresence>
         {selectedCount > 0 && (
           <motion.div
-            initial={{ opacity: 0, y: -8 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -8 }}
-            className="flex flex-wrap items-center justify-between gap-3 p-3.5 rounded-2xl bg-gradient-to-r from-[#B51A2B]/30 via-[#242F49] to-[#1E2538] border border-[#FFA586]/40 shadow-xl backdrop-blur-xl"
+            initial={{ opacity: 0, y: 50, x: "-50%" }}
+            animate={{ opacity: 1, y: 0, x: "-50%" }}
+            exit={{ opacity: 0, y: 50, x: "-50%" }}
+            transition={SPRING_TAB_PILL}
+            className="fixed bottom-6 left-1/2 z-50 flex flex-wrap items-center justify-between gap-3 p-3.5 px-5 rounded-2xl bg-[#0F1117]/95 border border-white/[0.15] shadow-2xl backdrop-blur-2xl w-[92%] max-w-4xl"
           >
-            <div className="flex items-center gap-2 text-xs font-mono font-bold text-white">
-              <CheckSquare className="h-4 w-4 text-[#FFA586]" />
-              <span>{selectedCount} commande(s) sélectionnée(s)</span>
+            <div className="flex items-center gap-2.5 text-xs font-mono font-bold text-white">
+              <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-[#FF3B1D] text-white text-[11px]">
+                {selectedCount}
+              </span>
+              <span>commande(s) sélectionnée(s)</span>
             </div>
 
             <div className="flex flex-wrap items-center gap-2">
@@ -1226,10 +1279,10 @@ export function OrdersTable({
                   const first = orders.find((o) => selectedIds[o.id]);
                   if (first) onPrintThermalLabel?.(first);
                 }}
-                className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-900 border border-slate-700 text-xs font-semibold text-slate-200 hover:text-white hover:border-[#FFA586] transition-all cursor-pointer"
+                className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] border border-white/[0.1] text-xs font-semibold text-white transition-all cursor-pointer"
               >
-                <Printer className="h-3.5 w-3.5 text-[#FFA586]" />
-                <span>Imprimer Étiquettes QR (PDF)</span>
+                <Printer className="h-3.5 w-3.5 text-[#FF3B1D]" />
+                <span>Imprimer QR (PDF)</span>
               </button>
 
               <button
@@ -1238,10 +1291,10 @@ export function OrdersTable({
                   const first = orders.find((o) => selectedIds[o.id]);
                   if (first) setAssigningOrder(first);
                 }}
-                className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-900 border border-slate-700 text-xs font-semibold text-slate-200 hover:text-white hover:border-[#FFA586] transition-all cursor-pointer"
+                className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] border border-white/[0.1] text-xs font-semibold text-white transition-all cursor-pointer"
               >
                 <Truck className="h-3.5 w-3.5 text-sky-400" />
-                <span>Assigner Transporteur / Livreur</span>
+                <span>Assigner Livreur</span>
               </button>
 
               <button
@@ -1253,10 +1306,10 @@ export function OrdersTable({
                     window.open(`https://wa.me/212${cleanPhone.slice(1)}`, "_blank");
                   }
                 }}
-                className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-600/30 border border-emerald-500/40 text-xs font-semibold text-emerald-300 hover:bg-emerald-600/50 transition-all cursor-pointer"
+                className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#10B981]/20 hover:bg-[#10B981]/30 border border-[#10B981]/30 text-xs font-semibold text-[#10B981] transition-all cursor-pointer"
               >
                 <MessageCircle className="h-3.5 w-3.5" />
-                <span>Envoyer WhatsApp</span>
+                <span>Relance WhatsApp</span>
               </button>
 
               <button
@@ -1264,47 +1317,15 @@ export function OrdersTable({
                 onClick={() => {
                   alert(`Manifeste d'expédition généré pour ${selectedCount} colis.`);
                 }}
-                className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-900 border border-slate-700 text-xs font-semibold text-slate-200 hover:text-white transition-all cursor-pointer"
+                className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] border border-white/[0.1] text-xs font-semibold text-white transition-all cursor-pointer"
               >
                 <FileSpreadsheet className="h-3.5 w-3.5 text-amber-400" />
-                <span>Exporter Manifeste CSV</span>
+                <span>Exporter CSV</span>
               </button>
             </div>
           </motion.div>
         )}
       </AnimatePresence>
-
-      {/* ==================================================================== */}
-      {/* QUICK STATUS FILTERS BAR (Obsidian Glassmorphism Pills)              */}
-      {/* ==================================================================== */}
-      <div className="flex flex-wrap items-center gap-2 p-1.5 rounded-2xl bg-[#242F49]/60 border border-[#384358] backdrop-blur-xl">
-        {filterPills.map((pill) => {
-          const isActive = activeFilterPill === pill.id;
-          return (
-            <button
-              key={pill.id}
-              type="button"
-              onClick={() => setActiveFilterPill(pill.id)}
-              className={`flex items-center gap-2 rounded-xl px-3.5 py-1.5 text-xs font-mono font-semibold transition-all ${
-                isActive
-                  ? "bg-[#FFA586] text-[#1B1E2F] shadow-lg shadow-[#FFA586]/25 font-bold"
-                  : "text-slate-300 hover:bg-white/5 hover:text-white"
-              }`}
-            >
-              <span>{pill.label}</span>
-              <span
-                className={`rounded-full px-1.5 py-0.2 text-[10px] ${
-                  isActive
-                    ? "bg-[#1B1E2F]/20 text-[#1B1E2F] font-bold"
-                    : "bg-[#1B1E2F] text-slate-400"
-                }`}
-              >
-                {pill.count}
-              </span>
-            </button>
-          );
-        })}
-      </div>
 
       {/* Table Top Search & Row Count Controls */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
@@ -1315,7 +1336,7 @@ export function OrdersTable({
             placeholder="Rechercher par client, livreur, ville..."
             value={globalFilter ?? ""}
             onChange={(e) => setGlobalFilter(e.target.value)}
-            className="w-full rounded-2xl border border-[#384358] bg-[#1B1E2F] py-2 pl-9 pr-3 text-xs text-white placeholder-slate-500 focus:border-[#FFA586] focus:outline-none focus:ring-1 focus:ring-[#FFA586]"
+            className="w-full rounded-2xl border border-white/[0.08] bg-[#121216] py-2 pl-9 pr-3 text-xs text-white placeholder-slate-500 focus:border-[#FF3B1D] focus:outline-none focus:ring-1 focus:ring-[#FF3B1D]"
           />
         </div>
 
@@ -1327,7 +1348,7 @@ export function OrdersTable({
       </div>
 
       {/* Main Glassmorphism Table Container with STICKY HEADER */}
-      <div className="overflow-hidden rounded-3xl border border-[#384358] bg-[#242F49]/80 shadow-2xl backdrop-blur-xl">
+      <div className="overflow-hidden rounded-2xl border border-white/[0.08] bg-[#121216]/90 shadow-2xl backdrop-blur-xl">
         <div className="overflow-x-auto max-h-[620px] scrollbar-thin scrollbar-thumb-slate-700">
           <table className="w-full text-left border-collapse">
             {/* Sticky Table Header */}

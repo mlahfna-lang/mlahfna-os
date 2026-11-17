@@ -1,0 +1,29 @@
+// ============================================================================
+// DOMAIN: HR & COMMISSIONS (prisma/schema/hr.prisma)
+// Zero-Debt Rule: Commission Credited ONLY on LIVRE + ENCAISSE
+// ============================================================================
+
+enum CommissionStatus {
+  ELIGIBLE_PAID
+  CANCELLED_RETURN
+  PENDING_DELIVERY
+}
+
+model CommissionLedger {
+  id          String           @id @default(cuid())
+  orderId     String
+  agentId     String?
+  role        String           @default("CLOSER") // CLOSER, SUIVI, LIVREUR
+  amountMAD   Decimal          @db.Decimal(10, 2)
+  status      CommissionStatus @default(PENDING_DELIVERY)
+  settledAt   DateTime?
+  note        String?
+  createdAt   DateTime         @default(now())
+
+  order       Order            @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  @@index([orderId])
+  @@index([agentId])
+  @@index([status])
+  @@index([createdAt])
+}

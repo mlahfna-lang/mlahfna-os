@@ -26,3 +26,22 @@ model CodCashBarrierLog {
   @@index([stage])
   @@index([verifiedAt])
 }
+
+model BrandJournalEntry {
+  id          String    @id @default(cuid())
+  orderId     String?
+  brand       BrandEnum
+  cgncAccount String    // 7111 (Vente de marchandises), 6111 (Achats revendus), 3421 (Clients)
+  description String
+  debitMAD    Decimal   @default(0) @db.Decimal(10, 2)
+  creditMAD   Decimal   @default(0) @db.Decimal(10, 2)
+  postedAt    DateTime  @default(now())
+  createdAt   DateTime  @default(now())
+
+  order       Order?    @relation(fields: [orderId], references: [id], onDelete: SetNull)
+
+  @@index([orderId])
+  @@index([brand])
+  @@index([cgncAccount])
+  @@index([postedAt])
+}

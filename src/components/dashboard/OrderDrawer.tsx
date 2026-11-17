@@ -15,11 +15,11 @@ import {
   Coins,
   QrCode,
   Printer,
-  CheckCircle2,
   Package,
 } from "lucide-react";
 import type { Order, OrderNote } from "@/types/orders";
 import { reconcileOrderDeliveredPaidAction } from "@/actions/orders";
+import { SPRING_TAB_PILL, AnimatedCashBarrier } from "@/components/ui/MotionPrimitives";
 
 export interface OrderDrawerProps {
   order: Order | null;
@@ -182,27 +182,37 @@ function OrderDrawerContent({
       {/* ============================================================ */}
       {/* 5-TAB NAVIGATION BAR                                         */}
       {/* ============================================================ */}
-      <div className="flex items-center gap-1 px-4 py-2 bg-[#121624] border-b border-[#384358]/80 overflow-x-auto text-xs font-mono shrink-0">
+      <div className="flex items-center gap-1.5 px-4 py-2 bg-[#0B0B0E] border-b border-white/[0.08] overflow-x-auto text-xs font-mono shrink-0">
         {[
           { id: "APERÇU", label: "1. Aperçu & Articles" },
           { id: "QR_CODE", label: "2. QR Code & Suivi" },
           { id: "CLIENT_RISK", label: "3. Client & Risque IA" },
           { id: "CASH_BARRIER", label: "4. Cash Barrier (5 St.)" },
           { id: "WHATSAPP", label: "5. WhatsApp & Suivi" },
-        ].map((tab) => (
-          <button
-            key={tab.id}
-            type="button"
-            onClick={() => setActiveTab(tab.id as DrawerTab)}
-            className={`px-3 py-1.5 rounded-xl transition-all whitespace-nowrap ${
-              activeTab === tab.id
-                ? "bg-[#FFA586] text-[#0D111E] font-bold shadow"
-                : "text-slate-400 hover:text-white hover:bg-white/5"
-            }`}
-          >
-            {tab.label}
-          </button>
-        ))}
+        ].map((tab) => {
+          const isActive = activeTab === tab.id;
+          return (
+            <button
+              key={tab.id}
+              type="button"
+              onClick={() => setActiveTab(tab.id as DrawerTab)}
+              className={`relative px-3 py-1.5 rounded-xl transition-all whitespace-nowrap cursor-pointer ${
+                isActive
+                  ? "text-white font-bold"
+                  : "text-slate-400 hover:text-white hover:bg-white/[0.04]"
+              }`}
+            >
+              {isActive && (
+                <motion.div
+                  layoutId="drawer-tab-pill"
+                  transition={SPRING_TAB_PILL}
+                  className="absolute inset-0 rounded-xl bg-[#FF3B1D] shadow-md shadow-[#FF3B1D]/25"
+                />
+              )}
+              <span className="relative z-10">{tab.label}</span>
+            </button>
+          );
+        })}
       </div>
 
       {/* ============================================================ */}
@@ -441,50 +451,13 @@ function OrderDrawerContent({
         {/* TAB 4: CASH BARRIER & COMPTA */}
         {activeTab === "CASH_BARRIER" && (
           <div className="space-y-4">
-            <div className="p-4 rounded-2xl bg-[#161B2A] border border-[#384358] space-y-4">
-              <span className="text-xs font-bold text-white flex items-center justify-between">
-                <span>Barrière de Sécurité COD (5 Étapes)</span>
-                <span className="text-[10px] font-mono text-emerald-400">Audit CGNC 5141</span>
-              </span>
-
-              {/* Visual 5-Stage Stepper */}
-              <div className="space-y-2">
-                {[
-                  { stage: "Stage 1", name: "Client a Payé en Espèces", completed: true },
-                  { stage: "Stage 2", name: "En Main Propre du Livreur", completed: true },
-                  { stage: "Stage 3", name: "Dépôt Agence Transporteur", completed: order.status === "Livré" || order.status === "Payé" },
-                  { stage: "Stage 4", name: "Virement Bancaire CIH Reçu", completed: reconciled },
-                  { stage: "Stage 5", name: "Rapprochement Trésorerie Clôturé", completed: reconciled },
-                ].map((st, i) => (
-                  <div
-                    key={i}
-                    className={`p-2.5 rounded-xl border flex items-center justify-between font-mono text-[11px] ${
-                      st.completed
-                        ? "bg-emerald-500/15 border-emerald-500/40 text-emerald-200"
-                        : "bg-[#0F1320] border-slate-800 text-slate-500"
-                    }`}
-                  >
-                    <span className="flex items-center gap-2">
-                      <span className={`h-2 w-2 rounded-full ${st.completed ? "bg-emerald-400" : "bg-slate-600"}`} />
-                      <strong>{st.stage} :</strong> {st.name}
-                    </span>
-                    <span>{st.completed ? "VALIDÉ ✓" : "EN ATTENTE"}</span>
-                  </div>
-                ))}
-              </div>
-
-              {!reconciled && (
-                <button
-                  type="button"
-                  onClick={handleReconcilePaid}
-                  disabled={isReconciling}
-                  className="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs flex items-center justify-center gap-2 transition-all cursor-pointer shadow"
-                >
-                  <CheckCircle2 className="w-4 h-4" />
-                  <span>Marquer Encaissé &amp; Rapproché en Trésorerie</span>
-                </button>
-              )}
-            </div>
+            <AnimatedCashBarrier
+              currentStageNumber={
+                reconciled ? 5 : order.status === "Livré" || order.status === "Payé" ? 4 : 2
+              }
+              onReconcile={handleReconcilePaid}
+              isReconciling={isReconciling}
+            />
           </div>
         )}
 

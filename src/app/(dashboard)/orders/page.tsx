@@ -28,6 +28,7 @@ import { NewOrderModal } from "@/components/orders/NewOrderModal";
 import { QuarantineAuditModal } from "@/components/orders/QuarantineAuditModal";
 import type { Order, MoroccanOrderStatus } from "@/types/orders";
 import { getOrdersListAction, getOrdersKpiSummaryAction } from "@/actions/orders";
+import { AnimatedNumber, PulsingStatusDot } from "@/components/ui/MotionPrimitives";
 
 export default function UnifiedOrderHubPage() {
   const [orders, setOrders] = useState<Order[]>(MOCK_ORDERS);
@@ -344,7 +345,7 @@ export default function UnifiedOrderHubPage() {
   }, [orders]);
 
   return (
-    <div className="min-h-screen bg-[#07090E] p-4 lg:p-8 text-white space-y-6">
+    <div className="min-h-screen bg-[#0B0B0E] p-4 lg:p-8 text-white space-y-6">
       {/* Toast Notification */}
       <AnimatePresence>
         {toastMessage && (
@@ -371,12 +372,10 @@ export default function UnifiedOrderHubPage() {
               animate={{ y: 0, opacity: 1 }}
               exit={{ y: -25, opacity: 0 }}
               transition={{ duration: 0.35, ease: "easeOut" }}
-              className="flex items-center justify-between gap-4 rounded-3xl border border-emerald-500/30 bg-gradient-to-r from-emerald-500/15 via-[#161B2A]/90 to-[#07090E] p-3.5 px-5 shadow-xl backdrop-blur-xl"
+              className="flex items-center justify-between gap-4 rounded-2xl border border-emerald-500/30 bg-gradient-to-r from-emerald-500/15 via-[#121216]/90 to-[#0B0B0E] p-3.5 px-5 shadow-xl backdrop-blur-xl"
             >
               <div className="flex items-center gap-3 text-xs">
-                <span className="flex h-3 w-3 items-center justify-center">
-                  <span className="h-2 w-2 rounded-full bg-emerald-400 animate-ping" />
-                </span>
+                <PulsingStatusDot color="emerald" size="sm" />
                 <span className="font-semibold text-emerald-300">
                   Synchronisation WMS &amp; WhatsApp Cloud active
                 </span>
@@ -415,13 +414,13 @@ export default function UnifiedOrderHubPage() {
         {/* ==================================================================== */}
         <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-center">
           <div className="flex items-center gap-3">
-            <div className="flex h-12 w-12 items-center justify-center rounded-2xl border border-[#FFA586]/20 bg-[#FFA586]/10 text-[#FFA586] shadow-lg">
+            <div className="flex h-12 w-12 items-center justify-center rounded-2xl border border-[#FF3B1D]/30 bg-[#FF3B1D]/15 text-[#FF3B1D] shadow-lg shadow-[#FF3B1D]/20">
               <ShoppingBag className="h-6 w-6" />
             </div>
             <div>
               <h1 className="text-2xl font-bold tracking-tight text-white lg:text-3xl flex items-center gap-2">
                 <span>Unified Order Hub</span>
-                <span className="text-xs font-mono px-2.5 py-0.5 rounded-full bg-[#FFA586]/15 border border-[#FFA586]/30 text-[#FFA586]">
+                <span className="text-xs font-mono px-2.5 py-0.5 rounded-full bg-[#FF3B1D]/20 border border-[#FF3B1D]/40 text-[#FF3B1D]">
                   v4.0 Central Nervous System
                 </span>
               </h1>
@@ -437,7 +436,7 @@ export default function UnifiedOrderHubPage() {
             <button
               type="button"
               onClick={() => setIsNewOrderOpen(true)}
-              className="flex items-center gap-1.5 px-4 py-2 rounded-2xl bg-gradient-to-r from-[#B51A2B] via-[#E24E42] to-[#FFA586] text-white text-xs font-bold shadow-lg shadow-[#FFA586]/20 hover:brightness-110 transition-all cursor-pointer"
+              className="flex items-center gap-1.5 px-4 py-2 rounded-2xl bg-[#FF3B1D] hover:bg-[#E02E12] text-white text-xs font-bold shadow-lg shadow-[#FF3B1D]/30 transition-all cursor-pointer"
             >
               <Plus className="h-4 w-4" />
               <span>+ Nouvelle Commande</span>
@@ -447,9 +446,9 @@ export default function UnifiedOrderHubPage() {
             <button
               type="button"
               onClick={() => setIsScannerOpen(true)}
-              className="flex items-center gap-1.5 px-3.5 py-2 rounded-2xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-white transition-all cursor-pointer"
+              className="flex items-center gap-1.5 px-3.5 py-2 rounded-2xl bg-white/[0.06] hover:bg-white/[0.1] border border-white/[0.1] text-xs font-bold text-white transition-all cursor-pointer"
             >
-              <Scan className="h-4 w-4 text-[#FFA586]" />
+              <Scan className="h-4 w-4 text-[#FF3B1D]" />
               <span>Scanner QR</span>
             </button>
 
@@ -457,12 +456,12 @@ export default function UnifiedOrderHubPage() {
             <button
               type="button"
               onClick={() => setIsQuarantineOpen(true)}
-              className="flex items-center gap-1.5 px-3.5 py-2 rounded-2xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/30 text-xs font-bold text-rose-300 transition-all cursor-pointer"
+              className="flex items-center gap-1.5 px-3.5 py-2 rounded-2xl bg-[#F43F5E]/15 hover:bg-[#F43F5E]/25 border border-[#F43F5E]/30 text-xs font-bold text-[#F43F5E] transition-all cursor-pointer"
             >
-              <RotateCcw className="h-4 w-4 text-rose-400" />
+              <RotateCcw className="h-4 w-4 text-[#F43F5E]" />
               <span>Quarantaine Retours</span>
               {pendingQuarantineCount > 0 && (
-                <span className="h-4 w-4 rounded-full bg-rose-500 text-white text-[10px] flex items-center justify-center font-mono">
+                <span className="h-4 w-4 rounded-full bg-[#F43F5E] text-white text-[10px] flex items-center justify-center font-mono">
                   {pendingQuarantineCount}
                 </span>
               )}
@@ -471,20 +470,20 @@ export default function UnifiedOrderHubPage() {
             {/* Primary Action 4: Customers CRM Directory Link */}
             <Link
               href="/customers"
-              className="flex items-center gap-1.5 px-3.5 py-2 rounded-2xl bg-slate-800/80 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-slate-300 hover:text-white transition-all"
+              className="flex items-center gap-1.5 px-3.5 py-2 rounded-2xl bg-white/[0.06] hover:bg-white/[0.1] border border-white/[0.1] text-xs font-semibold text-slate-300 hover:text-white transition-all"
             >
               <Users className="h-4 w-4 text-cyan-400" />
               <span>Annuaire Clients</span>
             </Link>
 
             {/* View Toggle */}
-            <div className="flex items-center gap-1 rounded-2xl border border-[#384358] bg-[#161B2A]/90 p-1 shadow-xl">
+            <div className="flex items-center gap-1 rounded-2xl border border-white/[0.08] bg-[#121216]/90 p-1 shadow-xl">
               <button
                 type="button"
                 onClick={() => setViewMode("TABLE")}
                 className={`flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-semibold transition-all ${
                   viewMode === "TABLE"
-                    ? "bg-[#FFA586] text-[#07090E] font-bold shadow"
+                    ? "bg-[#FF3B1D] text-white font-bold shadow"
                     : "text-slate-400 hover:text-white"
                 }`}
               >
@@ -497,7 +496,7 @@ export default function UnifiedOrderHubPage() {
                 onClick={() => setViewMode("KANBAN")}
                 className={`flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-semibold transition-all ${
                   viewMode === "KANBAN"
-                    ? "bg-[#FFA586] text-[#07090E] font-bold shadow"
+                    ? "bg-[#FF3B1D] text-white font-bold shadow"
                     : "text-slate-400 hover:text-white"
                 }`}
               >
@@ -513,53 +512,53 @@ export default function UnifiedOrderHubPage() {
         {/* ==================================================================== */}
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6" dir="ltr">
           {/* Card 1: Total Orders */}
-          <div className="rounded-3xl border border-[#384358] bg-[#161B2A]/90 p-4 backdrop-blur-xl">
+          <div className="rounded-2xl border border-white/[0.08] bg-[#121216]/90 p-4 backdrop-blur-xl shadow-lg">
             <div className="flex items-center justify-between text-xs text-slate-400">
               <span>Total Commandes</span>
               <ShoppingBag className="h-4 w-4 text-slate-500" />
             </div>
             <div className="mt-2 text-2xl font-bold font-mono text-white tabular-nums">
-              {kpis.totalCount}
+              <AnimatedNumber value={kpis.totalCount} />
             </div>
             <div className="mt-0.5 text-[10px] text-slate-500 font-mono">Période active</div>
           </div>
 
           {/* Card 2: Confirmation Rate */}
-          <div className="rounded-3xl border border-[#384358] bg-[#161B2A]/90 p-4 backdrop-blur-xl">
+          <div className="rounded-2xl border border-white/[0.08] bg-[#121216]/90 p-4 backdrop-blur-xl shadow-lg">
             <div className="flex items-center justify-between text-xs text-slate-400">
               <span>Taux Confirmation</span>
-              <Percent className="h-4 w-4 text-amber-400" />
+              <Percent className="h-4 w-4 text-[#F59E0B]" />
             </div>
-            <div className="mt-2 text-2xl font-bold font-mono text-amber-400 tabular-nums">
-              {kpis.confirmationRate}%
+            <div className="mt-2 text-2xl font-bold font-mono text-[#F59E0B] tabular-nums">
+              <AnimatedNumber value={kpis.confirmationRate} suffix="%" />
             </div>
             <div className="mt-0.5 text-[10px] text-amber-500/80 font-mono">Validation vocale</div>
           </div>
 
           {/* Card 3: Delivery Rate */}
-          <div className="rounded-3xl border border-[#384358] bg-[#161B2A]/90 p-4 backdrop-blur-xl">
+          <div className="rounded-2xl border border-white/[0.08] bg-[#121216]/90 p-4 backdrop-blur-xl shadow-lg">
             <div className="flex items-center justify-between text-xs text-slate-400">
               <span>Taux de Livraison</span>
-              <Truck className="h-4 w-4 text-emerald-400" />
+              <Truck className="h-4 w-4 text-[#10B981]" />
             </div>
-            <div className="mt-2 text-2xl font-bold font-mono text-emerald-400 tabular-nums">
-              {kpis.deliveryRate}%
+            <div className="mt-2 text-2xl font-bold font-mono text-[#10B981] tabular-nums">
+              <AnimatedNumber value={kpis.deliveryRate} suffix="%" />
             </div>
             <div className="mt-0.5 text-[10px] text-emerald-500/80 font-mono">Taux de réussite</div>
           </div>
 
           {/* Card 4: Return Rate */}
-          <div className="rounded-3xl border border-[#384358] bg-[#161B2A]/90 p-4 backdrop-blur-xl">
+          <div className="rounded-2xl border border-white/[0.08] bg-[#121216]/90 p-4 backdrop-blur-xl shadow-lg">
             <div className="flex items-center justify-between text-xs text-slate-400">
               <span>Taux de Retour</span>
-              <RotateCcw className="h-4 w-4 text-rose-400" />
+              <RotateCcw className="h-4 w-4 text-[#F43F5E]" />
             </div>
             <div
               className={`mt-2 text-2xl font-bold font-mono tabular-nums ${
-                kpis.returnRate > 25 ? "text-rose-400 animate-pulse" : "text-slate-300"
+                kpis.returnRate > 25 ? "text-[#F43F5E] animate-pulse" : "text-slate-300"
               }`}
             >
-              {kpis.returnRate}%
+              <AnimatedNumber value={kpis.returnRate} suffix="%" />
             </div>
             <div className="mt-0.5 text-[10px] text-slate-500 font-mono">
               {kpis.returnRate > 25 ? "Alerte seuil > 25%" : "Sous contrôle"}
@@ -567,25 +566,25 @@ export default function UnifiedOrderHubPage() {
           </div>
 
           {/* Card 5: COD in Transit */}
-          <div className="rounded-3xl border border-[#384358] bg-[#161B2A]/90 p-4 backdrop-blur-xl">
+          <div className="rounded-2xl border border-white/[0.08] bg-[#121216]/90 p-4 backdrop-blur-xl shadow-lg">
             <div className="flex items-center justify-between text-xs text-slate-400">
               <span>COD en Transit</span>
               <DollarSign className="h-4 w-4 text-sky-400" />
             </div>
             <div className="mt-2 text-xl font-bold font-mono text-sky-400 tabular-nums truncate">
-              {kpis.codInTransit.toLocaleString("fr-FR")} <span className="text-xs">MAD</span>
+              <AnimatedNumber value={kpis.codInTransit} suffix=" MAD" />
             </div>
             <div className="mt-0.5 text-[10px] text-sky-500/80 font-mono">Étapes 1 à 4</div>
           </div>
 
           {/* Card 6: Real Net Profit */}
-          <div className="rounded-3xl border border-[#384358] bg-[#161B2A]/90 p-4 backdrop-blur-xl">
+          <div className="rounded-2xl border border-white/[0.08] bg-[#121216]/90 p-4 backdrop-blur-xl shadow-lg">
             <div className="flex items-center justify-between text-xs text-slate-400">
               <span>Bénéfice Net Réel</span>
-              <Coins className="h-4 w-4 text-[#FFA586]" />
+              <Coins className="h-4 w-4 text-[#10B981]" />
             </div>
-            <div className="mt-2 text-xl font-bold font-mono text-[#FFA586] tabular-nums truncate">
-              +{kpis.netProfitDelivered.toLocaleString("fr-FR")} <span className="text-xs">MAD</span>
+            <div className="mt-2 text-xl font-bold font-mono text-[#10B981] tabular-nums truncate">
+              +<AnimatedNumber value={kpis.netProfitDelivered} suffix=" MAD" />
             </div>
             <div className="mt-0.5 text-[10px] text-slate-500 font-mono">Commandes livrées</div>
           </div>

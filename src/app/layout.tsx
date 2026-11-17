@@ -1,11 +1,23 @@
 import type { Metadata } from "next";
-import { Inter } from "next/font/google";
+import { IBM_Plex_Sans_Arabic, IBM_Plex_Mono } from "next/font/google";
 import { Suspense } from "react";
 import "@/app/globals.css";
 import { AppShell } from "@/components/shared/layout/AppShell";
 import { auth } from "@/lib/auth";
 
-const inter = Inter({ subsets: ["latin"], display: "swap" });
+const ibmPlexSansArabic = IBM_Plex_Sans_Arabic({
+  subsets: ["arabic", "latin"],
+  weight: ["100", "300", "400", "500", "600", "700"],
+  variable: "--font-sans",
+  display: "swap",
+});
+
+const ibmPlexMono = IBM_Plex_Mono({
+  subsets: ["latin"],
+  weight: ["300", "400", "500", "600", "700"],
+  variable: "--font-mono",
+  display: "swap",
+});
 
 export const metadata: Metadata = {
   title: "Mlahfna Holding OS",
@@ -19,8 +31,10 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="ar" dir="rtl" className="dark h-full antialiased">
-      <body className={`${inter.className} min-h-full bg-[#08080a] text-white`}>
-        <Suspense fallback={<div className="min-h-screen bg-[#08080a]" />}>
+      <body
+        className={`${ibmPlexSansArabic.variable} ${ibmPlexMono.variable} font-sans min-h-full bg-[#0B0B0E] text-white selection:bg-[#FF3B1D]/30 selection:text-white`}
+      >
+        <Suspense fallback={<div className="min-h-screen bg-[#0B0B0E]" />}>
           <AuthenticatedAppShell>{children}</AuthenticatedAppShell>
         </Suspense>
       </body>

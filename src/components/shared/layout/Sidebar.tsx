@@ -1,9 +1,9 @@
 "use client";
 
 export {
-  Sidebar,
-  SIDEBAR_NAVIGATION,
-  type LocaleDir,
-  type SidebarProps,
+  FloatingSidebar as Sidebar,
+  FloatingSidebar,
+  NAVIGATION_PILLARS as SIDEBAR_NAVIGATION,
+  type FloatingSidebarProps as SidebarProps,
   type SidebarUser,
-} from "@/components/layout/Sidebar";
+} from "@/components/layout/FloatingSidebar";

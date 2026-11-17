@@ -233,11 +233,23 @@ export async function createOrderAction(rawInput: CreateOrderInput) {
       });
     }
 
-    // Step B: Calculate financial totals
-    const itemsTotal = input.items.reduce(
+    // Step B: Calculate financial totals & Tiered Pricing
+    const totalQty = input.items.reduce((s, it) => s + it.qty, 0);
+    let tierDiscountPercent = 0;
+    if (input.customer.customerType === "FACTORY" || totalQty >= 25) {
+      tierDiscountPercent = 0.25; // 25% Factory/Roll tier
+    } else if (input.customer.customerType === "WHOLESALE_MERCHANT" || totalQty >= 10) {
+      tierDiscountPercent = 0.15; // 15% Wholesale tier
+    } else if (totalQty >= 2) {
+      tierDiscountPercent = 0.05; // 5% Retail tier (>=2 pcs)
+    }
+
+    const subtotalMAD = input.items.reduce(
       (sum, it) => sum + it.qty * it.unitPriceMAD,
       0
     );
+    const discountMAD = Number((subtotalMAD * tierDiscountPercent).toFixed(2));
+    const itemsTotal = subtotalMAD - discountMAD;
     const cogsTotal = input.items.reduce(
       (sum, it) => sum + it.qty * it.unitCogsMAD,
       0
@@ -255,16 +267,52 @@ export async function createOrderAction(rawInput: CreateOrderInput) {
 
     // Step C: Atomic Transaction
     const newOrder = await prisma.$transaction(async (tx) => {
+      // Allocate FIFO Batches for items
+      const itemsToCreate = [];
+      for (const it of input.items) {
+        const oldestBatch = await tx.fifoBatch.findFirst({
+          where: {
+            stockLocationId: stockLoc.id,
+            sku: it.sku,
+            remainingQty: { gt: 0 },
+            qcAbarVerified: true,
+          },
+          orderBy: { receivedAt: "asc" },
+        });
+
+        const effectiveCogs = oldestBatch ? Number(oldestBatch.unitCogsMAD) : it.unitCogsMAD;
+        if (oldestBatch) {
+          await tx.fifoBatch.update({
+            where: { id: oldestBatch.id },
+            data: { remainingQty: { decrement: Math.min(oldestBatch.remainingQty, it.qty) } },
+          });
+        }
+
+        itemsToCreate.push({
+          variantId: it.variantId,
+          sku: it.sku,
+          productName: it.productName,
+          qty: it.qty,
+          unitPriceMAD: Number((it.unitPriceMAD * (1 - tierDiscountPercent)).toFixed(2)),
+          unitCogsMAD: effectiveCogs,
+          fifoBatchId: oldestBatch?.id ?? null,
+          reservationState: "RESERVED" as const,
+        });
+      }
+
       // Create Order
       const order = await tx.order.create({
         data: {
           orderNumber,
           trackingCode,
           brand: input.brand,
+          channel: "COD_ECOM",
           customerId: customer.id,
           stockLocationId: stockLoc.id,
           status: "A_CONFIRMER",
           paymentStatus: "NON_PAYE",
+          subtotalMAD,
+          discountMAD,
           codAmountMAD: codAmount,
           shippingFeeMAD: input.shippingFeeMAD,
           carrierCommissionMAD: carrierCommission,
@@ -273,15 +321,7 @@ export async function createOrderAction(rawInput: CreateOrderInput) {
           netProfitMAD: netProfit,
           carrier: input.carrier,
           items: {
-            create: input.items.map((it) => ({
-              variantId: it.variantId,
-              sku: it.sku,
-              productName: it.productName,
-              qty: it.qty,
-              unitPriceMAD: it.unitPriceMAD,
-              unitCogsMAD: it.unitCogsMAD,
-              reservationState: "RESERVED",
-            })),
+            create: itemsToCreate,
           },
           cashBarrierLogs: {
             create: {
@@ -676,6 +716,41 @@ export async function reconcileOrderDeliveredPaidAction(input: {
         data: {
           deliveredCount: { increment: 1 },
           totalSpentMAD: { increment: order.codAmountMAD },
+        },
+      });
+
+      // Post CGNC BrandJournalEntry (7111 Vente de marchandises, 3421 Clients)
+      await tx.brandJournalEntry.create({
+        data: {
+          orderId: order.id,
+          brand: order.brand,
+          cgncAccount: "7111",
+          description: `Vente ${order.brand} - Commande ${order.orderNumber}`,
+          creditMAD: order.codAmountMAD,
+          debitMAD: 0,
+        },
+      });
+
+      await tx.brandJournalEntry.create({
+        data: {
+          orderId: order.id,
+          brand: order.brand,
+          cgncAccount: "3421",
+          description: `Règlement Client - Commande ${order.orderNumber}`,
+          creditMAD: 0,
+          debitMAD: order.codAmountMAD,
+        },
+      });
+
+      // Credit HR CommissionLedger (Zero-Debt rule: ONLY on LIVRE + ENCAISSE)
+      await tx.commissionLedger.create({
+        data: {
+          orderId: order.id,
+          role: "CLOSER",
+          amountMAD: order.closerCommissionMAD,
+          status: "ELIGIBLE_PAID",
+          settledAt: new Date(),
+          note: `Commission validée livraison & encaissement ${order.orderNumber}`,
         },
       });
     });

@@ -33,6 +33,8 @@ model StockLocation {
 
   orders         Order[]
   stockMovements StockMovement[]
+  wmsStockLevels WmsStockLevel[]
+  fifoBatches    FifoBatch[]
 
   @@index([code])
   @@index([city])
@@ -81,4 +83,41 @@ model QuarantineAudit {
   @@index([condition])
   @@index([sku])
   @@index([createdAt])
+}
+
+model WmsStockLevel {
+  id              String        @id @default(cuid())
+  variantId       String?
+  sku             String
+  stockLocationId String
+  onHandQty       Int           @default(0)
+  reservedQty     Int           @default(0)
+  availableQty    Int           @default(0)
+  updatedAt       DateTime      @updatedAt
+
+  stockLocation   StockLocation @relation(fields: [stockLocationId], references: [id], onDelete: Cascade)
+
+  @@unique([sku, stockLocationId])
+  @@index([sku])
+  @@index([stockLocationId])
+}
+
+model FifoBatch {
+  id              String        @id @default(cuid())
+  variantId       String?
+  sku             String
+  stockLocationId String
+  containerRef    String?
+  unitCogsMAD     Decimal       @db.Decimal(10, 2)
+  initialQty      Int
+  remainingQty    Int
+  qcAbarVerified  Boolean       @default(true) // 4.50m x 1.50m / 100% cotton
+  receivedAt      DateTime      @default(now())
+
+  stockLocation   StockLocation @relation(fields: [stockLocationId], references: [id], onDelete: Cascade)
+
+  @@index([sku])
+  @@index([stockLocationId])
+  @@index([receivedAt])
+  @@index([qcAbarVerified])
 }
