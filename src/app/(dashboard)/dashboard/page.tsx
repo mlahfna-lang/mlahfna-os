@@ -26,6 +26,7 @@ import { WmsBarcodeScannerPanel } from "@/components/dashboard/WmsBarcodeScanner
 import { MultiBrandPnlPanel } from "@/components/dashboard/MultiBrandPnlPanel";
 import { OrderPipelineControlBar } from "@/components/dashboard/OrderPipelineControlBar";
 import { IntegrationsHealthPulsePanel } from "@/components/dashboard/IntegrationsHealthPulsePanel";
+import { OzonExpressWorkspace } from "@/components/logistics/OzonExpressWorkspace";
 import { AnimatedNumber } from "@/components/ui/MotionPrimitives";
 import type { Order } from "@/types/orders";
 
@@ -402,6 +403,11 @@ export default function CommandCenterDashboardPage() {
       {/* MODULE 4: LIVE API & WEBHOOKS HEALTH PULSE + MAKER-CHECKER */}
       <section className="w-full">
         <IntegrationsHealthPulsePanel />
+      </section>
+
+      {/* OZON EXPRESS API & 4-STEP BL WORKSPACE */}
+      <section className="w-full">
+        <OzonExpressWorkspace />
       </section>
 
       {/* PREDICTIVE INVENTORY ENGINE */}
