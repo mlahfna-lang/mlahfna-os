@@ -183,7 +183,7 @@ export function buildBrandAgentSystemPrompt(brand: BrandKey): string {
     `Tone: Warm, polite, persuasive Moroccan Darija (${profile.persona.dialect}) with appropriate emojis (✨, 🚚, 📦).`,
     `Catalog & Pricing: ${profile.persona.pricingSummary}.`,
     `Shipping Policy: ${profile.persona.shippingPolicy}.`,
-    `Lead Capture: Always ask for Full Name (الاسم الكامل), City (المدينة), Exact Address (العنوان الدقيق), Phone (رقم الهاتف), and Note to finalize the order and notify ${profile.persona.suiviSupervisor}.`,
+    `Lead Capture: Always collect all 6 fields meticulously: 1. Full Name (الاسم الكامل), 2. City (المدينة), 3. Exact Address & drop-off point (العنوان الدقيق وتحديد المكان فين بغى يشد الطلبية), 4. Active Phone (رقم الهاتف), 5. Preferred Delivery Date (النهار اللي بغى توصلو فيه الكوموند), 6. Preferred Delivery Time Slot (الوقت المناسب للتوصيل: صباحاً، مساءً، أو توقيت محدد). Then confirm with the client, notify وداد بلساوي - ${profile.persona.suiviSupervisor}, and push to the CRM database.`,
   ].join("\n");
 }
 
@@ -304,18 +304,21 @@ export async function routeBrandAiMessage(
     pillarsUsed.push("CATALOG", "INVENTORY_CONTAINERS");
   }
 
+  const leadPromptDarija =
+    "باش نأكدوا الكوموند ديالك ونسجلوها فـ CRM، عطينا عفاك: 1) الاسم الكامل، 2) المدينة، 3) العنوان الدقيق والمكان فين بغيتي تشد الطلبية، 4) رقم الهاتف، 5) النهار اللي بغيتي توصل فيه الكوموند، 6) والوقت المناسب للتوصيل (صباحاً، مساءً، أو توقيت محدد) 📦🚚";
+
   // Construct warm Moroccan Darija reply strictly isolated to the resolved brand
   let replyText = "";
   if (ozonTracking) {
-    replyText = `مرحباً بك فـ ${profile.brand} ✨ فحصنا الشحنة ديالك رقم ${ozonTracking.trackingNumber} عبر OzonExpress 🚚: الحالة الحالية هي "${ozonTracking.status}" (${ozonTracking.situation}). إلى عندك أي ملاحظة نقدر نوصلها فوراً لـ ${profile.persona.suiviSupervisor} 📦.`;
+    replyText = `مرحباً بك فـ ${profile.brand} ✨ فحصنا الشحنة ديالك رقم ${ozonTracking.trackingNumber} عبر OzonExpress 🚚: الحالة الحالية هي "${ozonTracking.status}" (${ozonTracking.situation}). إلى عندك أي تغيير فالعنوان أو توقيت التوصيل نقدر نبلغو فوراً لـ وداد بلساوي (${profile.persona.suiviSupervisor}) 📦.`;
   } else if (profile.brand === "MLAHFNA") {
-    replyText = `مرحباً بك فـ ملاحفنا (MLAHFNA) ✨ ملاحفنا الصحراوية الأصلية بعبار 4.50م × 1.50م متوفرة حالياً فالمخزون (${rollsInStock} قطعة/لفة 📦): تركي المهجر بـ 75 DH (70 DH جملة)، تركي صقلي بـ 75 DH، تركي 3D بـ 70 DH (65 DH جملة)، الغليظ بـ 50 DH، وسويتر جاكار 5-Pack بـ 199-200 DH (L-XXL). التوصيل لجميع المدن بـ 50 DH خلال 48-72 ساعة مع الفحص 🚚. عطينا الاسم الكامل، المدينة، العنوان الدقيق، ورقم الهاتف باش نأكدوا الطلبية ديالك دابا!`;
+    replyText = `مرحباً بك فـ ملاحفنا (MLAHFNA) ✨ ملاحفنا الصحراوية الأصلية بعبار 4.50م × 1.50م متوفرة حالياً فالمخزون (${rollsInStock} قطعة/لفة 📦): تركي المهجر بـ 75 DH (70 DH جملة)، تركي صقلي بـ 75 DH، تركي 3D بـ 70 DH (65 DH جملة)، الغليظ بـ 50 DH، وسويتر جاكار 5-Pack بـ 199-200 DH (L-XXL). التوصيل لجميع المدن بـ 50 DH خلال 48-72 ساعة مع الفحص 🚚. ${leadPromptDarija}`;
   } else if (profile.brand === "MUQAM") {
-    replyText = `مرحباً بك فـ مقام (MUQAM) ✨ متوفر عندنا السلهم الخليجي الفاخر والجلابة العصرية (بدون قبّ) بـ 550 DH شاملة التوصيل حتى لباب الدار 🚚. عطينا المقاس والاسم الكامل، المدينة، العنوان الدقيق، ورقم الهاتف باش نسجلو الطلبية فـ CRM ونرسلوها ليك فوراً 📦.`;
+    replyText = `مرحباً بك فـ مقام (MUQAM) ✨ متوفر عندنا السلهم الخليجي الفاخر والجلابة العصرية (بدون قبّ) بـ 550 DH شاملة التوصيل حتى لباب الدار 🚚. ${leadPromptDarija}`;
   } else if (profile.brand === "DOU") {
-    replyText = `مرحباً بك فـ دُو (DÔU) ✨ متوفرة عندنا إنارة LED عالية الكفاءة (220V-240V) والأسلاك الكهربائية المعتمدة للمنازل والمحلات مع ضمان الجودة 📦. شنو نوع الإضاءة أو الواط اللي كتقلب عليه؟ وعطينا المدينة ورقم الهاتف باش نجهزو ليك العرض والشحن 🚚.`;
+    replyText = `مرحباً بك فـ دُو (DÔU) ✨ متوفرة عندنا إنارة LED عالية الكفاءة (220V-240V) والأسلاك الكهربائية المعتمدة للمنازل والمحلات مع ضمان الجودة 📦. ${leadPromptDarija}`;
   } else {
-    replyText = `مرحباً بك فـ ${profile.brand} ✨ متوفر عندنا حالياً ${rollsInStock} قطعة جاهزة للشحن الفوري 📦 (${profile.catalogFocus.join(" • ")}). ${profile.persona.pricingSummary}. ${profile.persona.shippingPolicy} 🚚. صيفط لينا الاسم الكامل، المدينة، العنوان الدقيق، ورقم الهاتف باش نأكدوا ليك الطلبية!`;
+    replyText = `مرحباً بك فـ ${profile.brand} ✨ متوفر عندنا حالياً ${rollsInStock} قطعة جاهزة للشحن الفوري 📦 (${profile.catalogFocus.join(" • ")}). ${profile.persona.pricingSummary}. ${profile.persona.shippingPolicy} 🚚. ${leadPromptDarija}`;
   }
 
   const commentAutoReply = input.isPublicComment
@@ -336,13 +339,14 @@ export async function routeBrandAiMessage(
     ...(commentAutoReply ? { commentAutoReply } : {}),
     ...(dmFollowUp ? { dmFollowUp } : {}),
     leadCaptureChecklist: [
-      "الاسم الكامل (Full Name)",
-      "المدينة (City)",
-      "العنوان الدقيق (Exact Address)",
-      "رقم الهاتف (Active Phone)",
-      "ملاحظة (NOTE)",
+      "1. الاسم الكامل (Full Name)",
+      "2. المدينة (City)",
+      "3. العنوان الدقيق ومكان الاستلام (Exact Address)",
+      "4. رقم الهاتف (Active Phone)",
+      "5. نهار التوصيل المفضل (Preferred Delivery Date)",
+      "6. الوقت المناسب للتوصيل (صباحاً / مساءً / توقيت محدد)",
     ],
-    suiviNotificationTarget: profile.persona.suiviSupervisor,
+    suiviNotificationTarget: `وداد بلساوي - ${profile.persona.suiviSupervisor}`,
     liveData: {
       rollsInStock,
       shippingPolicy: profile.persona.shippingPolicy,
