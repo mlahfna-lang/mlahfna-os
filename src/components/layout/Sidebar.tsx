@@ -25,6 +25,7 @@ import {
   Factory,
   Package,
   ShoppingBag,
+  Store,
   Building2,
   Headphones,
   Sparkles,
@@ -87,6 +88,7 @@ interface NavLeaf {
   id: string;
   href: string;
   label: Record<Locale, string>;
+  dotColor?: string;
 }
 
 interface NavGroup {
@@ -182,19 +184,26 @@ export const SIDEBAR_NAVIGATION: readonly NavGroup[] = [
     ],
   },
   {
-    id: "customer-service-pos",
+    id: "customer-service",
     href: "/omnichannel",
-    aliases: ["/ai-agents", "/pos"],
+    aliases: ["/ai-agents"],
     icon: Headphones,
-    label: { ar: "خدمة العملاء ونقاط البيع", fr: "Service Client & Points de Vente" },
+    label: { ar: "خدمة العملاء", fr: "Service Client" },
     children: [
-      { id: "channel-whatsapp", href: "/omnichannel?channel=WHATSAPP", label: { ar: "واتساب (WhatsApp Business AI)", fr: "WhatsApp Business AI" } },
-      { id: "channel-instagram", href: "/omnichannel?channel=INSTAGRAM", label: { ar: "إنستغرام (Instagram Direct & DMs)", fr: "Instagram Direct & DMs" } },
-      { id: "channel-facebook", href: "/omnichannel?channel=FACEBOOK", label: { ar: "فيسبوك ماسنجر (Facebook Messenger)", fr: "Facebook Messenger" } },
-      { id: "channel-tiktok", href: "/omnichannel?channel=TIKTOK", label: { ar: "تيك توك شوب والرسائل (TikTok Shop)", fr: "TikTok Shop & Messages" } },
-      { id: "pos-network", href: "/pos", label: { ar: "شبكة الفروع ونقاط البيع (POS)", fr: "Réseau Boutiques & POS" } },
-      { id: "brand-ai-agents", href: "/ai-agents", label: { ar: "موزع البراندات ومحرك الـ AI", fr: "Routeur AI Multi-Marques" } },
+      { id: "channel-whatsapp", href: "/omnichannel?channel=WHATSAPP", label: { ar: "واتساب (WhatsApp)", fr: "WhatsApp" }, dotColor: "#25D366" },
+      { id: "channel-instagram", href: "/omnichannel?channel=INSTAGRAM", label: { ar: "إنستغرام (Instagram)", fr: "Instagram" }, dotColor: "#E1306C" },
+      { id: "channel-tiktok", href: "/omnichannel?channel=TIKTOK", label: { ar: "تيك توك (TikTok)", fr: "TikTok" }, dotColor: "#00F2FE" },
+      { id: "channel-facebook", href: "/omnichannel?channel=FACEBOOK", label: { ar: "فيسبوك (Facebook)", fr: "Facebook" }, dotColor: "#1877F2" },
+      { id: "channel-messenger", href: "/omnichannel?channel=MESSENGER", label: { ar: "ميسنجر (Messenger)", fr: "Messenger" }, dotColor: "#00B2FF" },
+      { id: "channel-snapchat", href: "/omnichannel?channel=SNAPCHAT", label: { ar: "سناب شات (Snapchat)", fr: "Snapchat" }, dotColor: "#FFFC00" },
+      { id: "channel-x", href: "/omnichannel?channel=X", label: { ar: "X", fr: "X" }, dotColor: "#FFFFFF" },
     ],
+  },
+  {
+    id: "multi-branch-pos",
+    href: "/pos",
+    icon: Store,
+    label: { ar: "شبكة الفروع ونقاط البيع", fr: "Réseau Boutiques POS" },
   },
   {
     id: "b2b-wholesale",
@@ -603,7 +612,7 @@ export function Sidebar({
 
                 {/* Submenu Children */}
                 {hasChildren && !isCollapsed && isOpen && (
-                  <div className="ms-6 space-y-0.5 border-s border-slate-700/60 ps-2 py-1">
+                  <div className="ms-6 space-y-0.5 border-s border-[#242F49] ps-2 py-1">
                     {group.children?.map((child) => {
                       const isChildActive = activeId === child.id;
                       return (
@@ -614,11 +623,17 @@ export function Sidebar({
                           className={cn(
                             "relative flex h-8 items-center rounded-lg px-2 text-[11px] font-medium transition-colors",
                             isChildActive
-                              ? "text-[#EF4444] font-bold bg-[#EF4444]/10"
-                              : "text-slate-400 hover:text-white hover:bg-slate-800/40"
+                              ? "text-[#EF4444] font-bold bg-[#EF4444]/15 border border-[#EF4444]/30"
+                              : "text-slate-300 hover:text-white hover:bg-[#1B1E2F]/60"
                           )}
                         >
-                          {child.label[effectiveLocale]}
+                          {child.dotColor && (
+                            <span
+                              className="me-2 h-1.5 w-1.5 rounded-full shrink-0 shadow-sm"
+                              style={{ backgroundColor: child.dotColor }}
+                            />
+                          )}
+                          <span className="truncate">{child.label[effectiveLocale]}</span>
                         </Link>
                       );
                     })}

@@ -1,4 +1,11 @@
-export type SocialChannel = "WHATSAPP" | "INSTAGRAM" | "FACEBOOK" | "TIKTOK";
+export type SocialChannel =
+  | "WHATSAPP"
+  | "INSTAGRAM"
+  | "TIKTOK"
+  | "FACEBOOK"
+  | "MESSENGER"
+  | "SNAPCHAT"
+  | "X";
 
 export type BrandKey =
   | "MLAHFNA"
@@ -15,8 +22,11 @@ export interface BrandAgentProfile {
   routes: {
     whatsappNumber: string;
     instagramHandle: string;
-    facebookPageId: string;
     tiktokHandle: string;
+    facebookPageId: string;
+    messengerId?: string;
+    snapchatHandle?: string;
+    xHandle?: string;
   };
   persona: {
     dialect: string;

@@ -25,12 +25,16 @@ import { AiOrderCaptureForm } from "@/components/ai/AiOrderCaptureForm";
 const CHANNEL_LIST: Array<{
   id: SocialChannel;
   labelAr: string;
+  dotColor: string;
   icon: React.ComponentType<{ className?: string }>;
 }> = [
-  { id: "WHATSAPP", labelAr: "واتساب", icon: MessageCircle },
-  { id: "INSTAGRAM", labelAr: "إنستغرام", icon: Camera },
-  { id: "FACEBOOK", labelAr: "فيسبوك", icon: Share2 },
-  { id: "TIKTOK", labelAr: "تيك توك", icon: Video },
+  { id: "WHATSAPP", labelAr: "واتساب (WhatsApp)", dotColor: "#25D366", icon: MessageCircle },
+  { id: "INSTAGRAM", labelAr: "إنستغرام (Instagram)", dotColor: "#E1306C", icon: Camera },
+  { id: "TIKTOK", labelAr: "تيك توك (TikTok)", dotColor: "#00F2FE", icon: Video },
+  { id: "FACEBOOK", labelAr: "فيسبوك (Facebook)", dotColor: "#1877F2", icon: Share2 },
+  { id: "MESSENGER", labelAr: "ميسنجر (Messenger)", dotColor: "#00B2FF", icon: MessageCircle },
+  { id: "SNAPCHAT", labelAr: "سناب شات (Snapchat)", dotColor: "#FFFC00", icon: Sparkles },
+  { id: "X", labelAr: "X", dotColor: "#FFFFFF", icon: Share2 },
 ];
 
 export function BrandAiRouterHub({
@@ -58,10 +62,16 @@ export function BrandAiRouterHub({
         return routes.whatsappNumber;
       case "INSTAGRAM":
         return routes.instagramHandle;
-      case "FACEBOOK":
-        return routes.facebookPageId;
       case "TIKTOK":
         return routes.tiktokHandle;
+      case "FACEBOOK":
+        return routes.facebookPageId;
+      case "MESSENGER":
+        return routes.messengerId ?? routes.facebookPageId;
+      case "SNAPCHAT":
+        return routes.snapchatHandle ?? `@${brand.toLowerCase()}`;
+      case "X":
+        return routes.xHandle ?? `@${brand.toLowerCase()}`;
     }
   };
 
@@ -114,8 +124,8 @@ export function BrandAiRouterHub({
           </span>
         </div>
 
-        {/* Tier 1: Omnichannel Sources */}
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+        {/* Tier 1: Omnichannel Sources (7 Connected Channels) */}
+        <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2.5">
           {CHANNEL_LIST.map((ch) => {
             const Icon = ch.icon;
             const active = selectedChannel === ch.id;
@@ -124,17 +134,23 @@ export function BrandAiRouterHub({
                 key={ch.id}
                 type="button"
                 onClick={() => setSelectedChannel(ch.id)}
-                className={`rounded-xl p-3.5 border text-left transition-all cursor-pointer flex items-center justify-between ${
+                className={`rounded-xl p-2.5 border text-left transition-all cursor-pointer flex items-center justify-between gap-2 ${
                   active
-                    ? "bg-[#EF4444] border-[#EF4444] text-white"
-                    : "bg-[#121418] border-white/10 text-slate-300 hover:border-[#EF4444]/50"
+                    ? "bg-[#EF4444] border-[#EF4444] text-white shadow-lg shadow-[#EF4444]/25"
+                    : "bg-[#1B1E2F] border-[#242F49] text-slate-300 hover:border-[#EF4444]/50 hover:text-white"
                 }`}
               >
-                <div>
-                  <p className="text-xs font-bold">{ch.labelAr}</p>
-                  <p className="text-[10px] font-mono opacity-80 mt-0.5">{ch.id}</p>
+                <div className="flex items-center gap-2 min-w-0">
+                  <span
+                    className="h-2 w-2 rounded-full shrink-0 shadow-sm"
+                    style={{ backgroundColor: ch.dotColor }}
+                  />
+                  <div className="min-w-0">
+                    <p className="text-xs font-bold truncate">{ch.labelAr}</p>
+                    <p className="text-[10px] font-mono opacity-80 mt-0.5">{ch.id}</p>
+                  </div>
                 </div>
-                <Icon className="h-4 w-4 shrink-0" />
+                <Icon className="h-4 w-4 shrink-0 opacity-80" />
               </button>
             );
           })}

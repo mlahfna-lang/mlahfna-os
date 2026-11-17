@@ -36,13 +36,17 @@ interface OrderLine {
 const CHANNEL_OPTIONS: Array<{
   id: OmnichannelSource;
   labelAr: string;
+  dotColor: string;
   icon: React.ComponentType<{ className?: string }>;
 }> = [
-  { id: "WHATSAPP", labelAr: "واتساب", icon: MessageCircle },
-  { id: "INSTAGRAM", labelAr: "إنستغرام", icon: Camera },
-  { id: "FACEBOOK", labelAr: "فيسبوك", icon: Share2 },
-  { id: "TIKTOK", labelAr: "تيك توك", icon: Video },
-  { id: "POS", labelAr: "نقطة بيع POS", icon: Store },
+  { id: "WHATSAPP", labelAr: "واتساب", dotColor: "#25D366", icon: MessageCircle },
+  { id: "INSTAGRAM", labelAr: "إنستغرام", dotColor: "#E1306C", icon: Camera },
+  { id: "TIKTOK", labelAr: "تيك توك", dotColor: "#00F2FE", icon: Video },
+  { id: "FACEBOOK", labelAr: "فيسبوك", dotColor: "#1877F2", icon: Share2 },
+  { id: "MESSENGER", labelAr: "ميسنجر", dotColor: "#00B2FF", icon: MessageCircle },
+  { id: "SNAPCHAT", labelAr: "سناب شات", dotColor: "#FFFC00", icon: ClipboardCheck },
+  { id: "X", labelAr: "X", dotColor: "#FFFFFF", icon: Share2 },
+  { id: "POS", labelAr: "نقطة بيع POS", dotColor: "#EF4444", icon: Store },
 ];
 
 const inputCls =
@@ -158,10 +162,10 @@ export function AiOrderCaptureForm({
   return (
     <form
       onSubmit={handleSubmit}
-      className="rounded-2xl bg-[#121418] border border-white/10 p-5 space-y-5 shadow-2xl"
+      className="rounded-2xl bg-[#121418] border border-[#242F49] p-5 space-y-5 shadow-2xl"
     >
       {/* Header with Title and Channel Switcher */}
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 pb-4">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#242F49] pb-4">
         <div className="flex items-center gap-2.5">
           <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#EF4444]/15 border border-[#EF4444]/30 text-[#EF4444]">
             <ClipboardCheck className="h-4 w-4" />
@@ -186,13 +190,17 @@ export function AiOrderCaptureForm({
                 key={ch.id}
                 type="button"
                 onClick={() => setActiveChannel(ch.id)}
-                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+                className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
                   isSelected
                     ? "bg-[#EF4444] text-white shadow-lg shadow-[#EF4444]/25"
-                    : "bg-[#121418] border border-white/15 text-slate-300 hover:border-[#EF4444]/50 hover:text-white"
+                    : "bg-[#1B1E2F] border border-[#242F49] text-slate-300 hover:border-[#EF4444]/50 hover:text-white"
                 }`}
               >
-                <Icon className="h-3.5 w-3.5" />
+                <span
+                  className="h-1.5 w-1.5 rounded-full shrink-0 shadow-sm"
+                  style={{ backgroundColor: ch.dotColor }}
+                />
+                <Icon className="h-3 w-3" />
                 <span>{ch.labelAr}</span>
               </button>
             );

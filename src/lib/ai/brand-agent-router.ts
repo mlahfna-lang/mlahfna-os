@@ -31,7 +31,15 @@ export function buildBrandAgentSystemPrompt(brand: BrandKey): string {
 }
 
 export const routerInputSchema = z.object({
-  channel: z.enum(["WHATSAPP", "INSTAGRAM", "FACEBOOK", "TIKTOK"]),
+  channel: z.enum([
+    "WHATSAPP",
+    "INSTAGRAM",
+    "TIKTOK",
+    "FACEBOOK",
+    "MESSENGER",
+    "SNAPCHAT",
+    "X",
+  ]),
   pageOrPhoneId: z.string().min(2),
   message: z.string().min(1),
   orderTrackingCode: z.string().optional(),
@@ -46,8 +54,11 @@ export function resolveBrandByPageOrPhone(pageOrPhoneId: string): BrandAgentProf
     (profile) =>
       profile.routes.whatsappNumber.toLowerCase() === clean ||
       profile.routes.instagramHandle.toLowerCase() === clean ||
-      profile.routes.facebookPageId.toLowerCase() === clean ||
       profile.routes.tiktokHandle.toLowerCase() === clean ||
+      profile.routes.facebookPageId.toLowerCase() === clean ||
+      profile.routes.messengerId?.toLowerCase() === clean ||
+      profile.routes.snapchatHandle?.toLowerCase() === clean ||
+      profile.routes.xHandle?.toLowerCase() === clean ||
       profile.brand.toLowerCase() === clean
   );
   return matched ?? BRAND_AGENT_REGISTRY.MLAHFNA;

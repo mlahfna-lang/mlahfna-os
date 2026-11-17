@@ -13,7 +13,7 @@ import {
 } from "./brand-agent-registry";
 
 const BRAND_KEYS = ["MLAHFNA", "MUQAM", "SABR", "LE_REEM", "ARZI", "DOU", "CERVID"] as const;
-const CHANNELS = ["WHATSAPP", "INSTAGRAM", "FACEBOOK", "TIKTOK", "POS"] as const;
+const CHANNELS = ["WHATSAPP", "INSTAGRAM", "TIKTOK", "FACEBOOK", "MESSENGER", "SNAPCHAT", "X", "POS"] as const;
 
 /** The 6 mandatory order-finalization fields + selected items. */
 export const aiOrderCaptureSchema = z
