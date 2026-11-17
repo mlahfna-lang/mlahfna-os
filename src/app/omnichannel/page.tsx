@@ -150,8 +150,11 @@ export default async function OmnichannelPage({
         </div>
       </div>
 
-      {/* Flagship Split-Screen Live Control Center & Manual Override */}
-      <OmnichannelLiveControlCenter initialChannel={initialChannel} />
+      {/* Flagship 80% Slide-Over Command Drawer & Control Center */}
+      <OmnichannelLiveControlCenter
+        initialChannel={initialChannel}
+        defaultDrawerOpen={Boolean(channel)}
+      />
 
       {/* Omnichannel AI Agent Hub & Simulator */}
       <BrandAiRouterHub initialChannel={initialChannel} />

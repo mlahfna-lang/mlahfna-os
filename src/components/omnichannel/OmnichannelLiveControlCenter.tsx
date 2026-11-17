@@ -1,6 +1,7 @@
 "use client";
 
-import React, { useState, useMemo } from "react";
+import React, { useState, useMemo, useEffect } from "react";
+import { motion, AnimatePresence } from "framer-motion";
 import {
   Bot,
   Play,
@@ -13,11 +14,15 @@ import {
   CheckCircle2,
   Clock,
   Sparkles,
-  ChevronRight,
   User,
   MapPin,
   Phone,
   Truck,
+  Search,
+  X,
+  Maximize2,
+  Radio,
+  PanelLeftClose,
 } from "lucide-react";
 import {
   BRAND_AGENT_REGISTRY,
@@ -68,15 +73,16 @@ export interface OmnichannelTicket {
 const CHANNELS_ORDER: Array<{
   id: SocialChannel;
   label: string;
+  shortLabel: string;
   brandIconKey: BrandSocialIconKey;
 }> = [
-  { id: "WHATSAPP", label: "واتساب (WhatsApp)", brandIconKey: "WHATSAPP" },
-  { id: "INSTAGRAM", label: "إنستغرام (Instagram)", brandIconKey: "INSTAGRAM" },
-  { id: "TIKTOK", label: "تيك توك (TikTok)", brandIconKey: "TIKTOK" },
-  { id: "FACEBOOK", label: "فيسبوك (Facebook)", brandIconKey: "FACEBOOK" },
-  { id: "MESSENGER", label: "ميسنجر (Messenger)", brandIconKey: "MESSENGER" },
-  { id: "SNAPCHAT", label: "سناب شات (Snapchat)", brandIconKey: "SNAPCHAT" },
-  { id: "X", label: "X", brandIconKey: "X" },
+  { id: "WHATSAPP", label: "واتساب (WhatsApp)", shortLabel: "واتساب", brandIconKey: "WHATSAPP" },
+  { id: "INSTAGRAM", label: "إنستغرام (Instagram)", shortLabel: "إنستغرام", brandIconKey: "INSTAGRAM" },
+  { id: "TIKTOK", label: "تيك توك (TikTok)", shortLabel: "تيك توك", brandIconKey: "TIKTOK" },
+  { id: "FACEBOOK", label: "فيسبوك (Facebook)", shortLabel: "فيسبوك", brandIconKey: "FACEBOOK" },
+  { id: "MESSENGER", label: "ميسنجر (Messenger)", shortLabel: "ميسنجر", brandIconKey: "MESSENGER" },
+  { id: "SNAPCHAT", label: "سناب شات (Snapchat)", shortLabel: "سناب شات", brandIconKey: "SNAPCHAT" },
+  { id: "X", label: "X", shortLabel: "X", brandIconKey: "X" },
 ];
 
 const HOLDING_BRANDS: BrandKey[] = [
@@ -95,7 +101,7 @@ function tomorrowIso(): string {
   return d.toISOString().slice(0, 10);
 }
 
-// Initial realistic live Moroccan COD customer inbox records
+// Realistic live Moroccan COD customer inbox records across all 7 channels
 const INITIAL_TICKETS: OmnichannelTicket[] = [
   {
     id: "tck-01",
@@ -110,7 +116,7 @@ const INITIAL_TICKETS: OmnichannelTicket[] = [
     brand: "MLAHFNA",
     status: "A_CONFIRMER",
     items: [{ sku: "MLH-MHJ-450", qty: 2 }],
-    lastActivity: "منذ 2 دقيقة",
+    lastActivity: "منذ 2د",
     unreadCount: 1,
     messages: [
       {
@@ -122,7 +128,7 @@ const INITIAL_TICKETS: OmnichannelTicket[] = [
       {
         id: "m-2",
         sender: "ai",
-        text: "مرحباً بك لالة مريم فـ ملاحفنا ✨ ملحفة تركي المهجر متوفرة فالمخزون بـ 75 DH. باش نأكدوا الطلبية عطينا عفاك: الاسم الكامل، رقم الهاتف، المدينة، العنوان، نهار والتوقيت المفضل للتوصيل 🚚📦.",
+        text: "مرحباً بك لالة مريم فـ ملاحفنا ✨ ملحفة تركي المهجر (4.50م × 1.50م) متوفرة فالمخزون بـ 75 DH. باش نأكدوا الطلبية عطينا عفاك: الاسم الكامل، رقم الهاتف، المدينة، العنوان، نهار والتوقيت المفضل للتوصيل 🚚📦.",
         timestamp: "10:14",
         slaLatency: "0.4s",
       },
@@ -147,7 +153,8 @@ const INITIAL_TICKETS: OmnichannelTicket[] = [
     brand: "MUQAM",
     status: "ACTIVE_AI",
     items: [{ sku: "MQM-SLH-GLF", qty: 1 }],
-    lastActivity: "منذ 5 دقائق",
+    lastActivity: "منذ 5د",
+    unreadCount: 2,
     messages: [
       {
         id: "m-4",
@@ -177,7 +184,8 @@ const INITIAL_TICKETS: OmnichannelTicket[] = [
     brand: "MLAHFNA",
     status: "A_CONFIRMER",
     items: [{ sku: "MLH-SWT-5PK", qty: 1 }],
-    lastActivity: "منذ 8 دقائق",
+    lastActivity: "منذ 8د",
+    unreadCount: 1,
     messages: [
       {
         id: "m-6",
@@ -214,7 +222,7 @@ const INITIAL_TICKETS: OmnichannelTicket[] = [
     brand: "DOU",
     status: "ACTIVE_AI",
     items: [],
-    lastActivity: "منذ 15 دقيقة",
+    lastActivity: "منذ 15د",
     messages: [
       {
         id: "m-9",
@@ -231,6 +239,96 @@ const INITIAL_TICKETS: OmnichannelTicket[] = [
       },
     ],
   },
+  {
+    id: "tck-05",
+    ticketNumber: "TCK-8495",
+    customerName: "خديجة السوسي",
+    phone: "0678901234",
+    city: "أكادير",
+    address: "حي السلام، شارع الحسن الأول رقم 45",
+    deliveryDate: tomorrowIso(),
+    timeSlot: "MATIN",
+    channel: "MESSENGER",
+    brand: "MLAHFNA",
+    status: "A_CONFIRMER",
+    items: [{ sku: "MLH-TRK-3D", qty: 3 }],
+    lastActivity: "منذ 18د",
+    messages: [
+      {
+        id: "m-11",
+        sender: "customer",
+        text: "سلام بغيت 3 ملاحف تركي 3D للألوان الغامقة لأكادير.",
+        timestamp: "09:42",
+      },
+      {
+        id: "m-12",
+        sender: "ai",
+        text: "مرحباً لالة خديجة ✨ تركي 3D متوفرة بـ 70 DH للوحدة (4.50م × 1.50م). سجلنا ليك البيانات ووداد بلساوي غاتتواصل معاك للتأكيد 🚚.",
+        timestamp: "09:42",
+        slaLatency: "0.3s",
+      },
+    ],
+  },
+  {
+    id: "tck-06",
+    ticketNumber: "TCK-8496",
+    customerName: "سلمى الإدريسي",
+    phone: "0611223344",
+    city: "العيون",
+    address: "شارع مكة، تجزئة الوفاق رقم 12",
+    deliveryDate: tomorrowIso(),
+    timeSlot: "SOIR",
+    channel: "SNAPCHAT",
+    brand: "MLAHFNA",
+    status: "ACTIVE_AI",
+    items: [{ sku: "MLH-SQL-450", qty: 2 }],
+    lastActivity: "منذ 22د",
+    messages: [
+      {
+        id: "m-13",
+        sender: "customer",
+        text: "عجبوني الملاحف فسناب، واش كتوصلو للعيون؟",
+        timestamp: "09:35",
+      },
+      {
+        id: "m-14",
+        sender: "ai",
+        text: "أهلاً بأهل العيون ✨ نعم كنوصلو للعيون وجميع المدن بـ 50 DH عبر Ozon Express خلال 48-72 ساعة 📦.",
+        timestamp: "09:35",
+        slaLatency: "0.4s",
+      },
+    ],
+  },
+  {
+    id: "tck-07",
+    ticketNumber: "TCK-8497",
+    customerName: "عمر المنصوري",
+    phone: "0644556677",
+    city: "الرباط",
+    address: "أكدال، شارع فرنسا رقم 18",
+    deliveryDate: tomorrowIso(),
+    timeSlot: "APRES_MIDI",
+    channel: "X",
+    brand: "MUQAM",
+    status: "ACTIVE_AI",
+    items: [{ sku: "MQM-JLB-MOD", qty: 1 }],
+    lastActivity: "منذ 30د",
+    messages: [
+      {
+        id: "m-15",
+        sender: "customer",
+        text: "تواصلت معاكم هنا على X بخصوص الجلابة العصرية ديال مقام.",
+        timestamp: "09:20",
+      },
+      {
+        id: "m-16",
+        sender: "ai",
+        text: "مرحباً سي عمر ✨ جلابة مقام العصرية متوفرة بـ 550 DH شاملة التوصيل للرباط حتى لباب الدار 🚚.",
+        timestamp: "09:20",
+        slaLatency: "0.3s",
+      },
+    ],
+  },
 ];
 
 const inputCls =
@@ -238,22 +336,71 @@ const inputCls =
 
 export function OmnichannelLiveControlCenter({
   initialChannel = "WHATSAPP",
+  defaultDrawerOpen = false,
 }: {
   initialChannel?: SocialChannel;
+  defaultDrawerOpen?: boolean;
 }) {
+  const [drawerOpen, setDrawerOpen] = useState<boolean>(defaultDrawerOpen);
   const [selectedBrand, setSelectedBrand] = useState<BrandKey>("MLAHFNA");
+  const [filterByBrand, setFilterByBrand] = useState<boolean>(false);
   const [selectedChannel, setSelectedChannel] = useState<SocialChannel>(initialChannel);
+  const [searchQuery, setSearchQuery] = useState("");
   const [tickets, setTickets] = useState<OmnichannelTicket[]>(INITIAL_TICKETS);
   const [selectedTicketId, setSelectedTicketId] = useState<string>("tck-01");
   const [isAiPaused, setIsAiPaused] = useState(false);
   const [manualMessage, setManualMessage] = useState("");
 
-  // Direct 6-Field editing state
+  // Sync URL channel change & open drawer when navigated via sidebar
+  const [prevInitialChannel, setPrevInitialChannel] = useState(initialChannel);
+  if (prevInitialChannel !== initialChannel) {
+    setPrevInitialChannel(initialChannel);
+    setSelectedChannel(initialChannel);
+    const matching = tickets.find((t) => t.channel === initialChannel);
+    if (matching) {
+      setSelectedTicketId(matching.id);
+    }
+  }
+
+  // Close drawer on Escape key
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape" && drawerOpen) {
+        setDrawerOpen(false);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [drawerOpen]);
+
+  // Filtered tickets by channel, optional brand filter, and search query
+  const filteredTickets = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    return tickets.filter((t) => {
+      if (t.channel !== selectedChannel) return false;
+      if (filterByBrand && t.brand !== selectedBrand) return false;
+      if (q) {
+        return (
+          t.customerName.toLowerCase().includes(q) ||
+          t.phone.toLowerCase().includes(q) ||
+          t.city.toLowerCase().includes(q) ||
+          t.ticketNumber.toLowerCase().includes(q)
+        );
+      }
+      return true;
+    });
+  }, [tickets, selectedChannel, filterByBrand, selectedBrand, searchQuery]);
+
   const activeTicket = useMemo(
-    () => tickets.find((t) => t.id === selectedTicketId) ?? tickets[0],
-    [tickets, selectedTicketId]
+    () =>
+      filteredTickets.find((t) => t.id === selectedTicketId) ??
+      filteredTickets[0] ??
+      tickets.find((t) => t.id === selectedTicketId) ??
+      tickets[0],
+    [filteredTickets, tickets, selectedTicketId]
   );
 
+  // Form state for Column C (Docked 6-Field Instant Editor)
   const [formName, setFormName] = useState(activeTicket?.customerName ?? "");
   const [formPhone, setFormPhone] = useState(activeTicket?.phone ?? "");
   const [formCity, setFormCity] = useState(activeTicket?.city ?? "");
@@ -264,10 +411,10 @@ export function OmnichannelLiveControlCenter({
   const [formNote, setFormNote] = useState(activeTicket?.note ?? "");
   const [formItems, setFormItems] = useState(activeTicket?.items ?? []);
 
-  // Sync form when active ticket changes
-  const [syncedTicketId, setSyncedTicketId] = useState(selectedTicketId);
-  if (syncedTicketId !== selectedTicketId && activeTicket) {
-    setSyncedTicketId(selectedTicketId);
+  // Synchronize form when active ticket changes
+  const [syncedTicketId, setSyncedTicketId] = useState(activeTicket?.id);
+  if (syncedTicketId !== activeTicket?.id && activeTicket) {
+    setSyncedTicketId(activeTicket.id);
     setFormName(activeTicket.customerName);
     setFormPhone(activeTicket.phone);
     setFormCity(activeTicket.city);
@@ -295,10 +442,14 @@ export function OmnichannelLiveControlCenter({
   const subtotal = formItems.reduce((sum, l) => sum + priceFor(l.sku, l.qty) * l.qty, 0);
   const total = formItems.length > 0 ? subtotal + shippingFee : 0;
 
-  // Filtered tickets by channel and brand
-  const filteredTickets = useMemo(() => {
-    return tickets.filter((t) => t.channel === selectedChannel);
-  }, [tickets, selectedChannel]);
+  const openChannelDrawer = (channelId: SocialChannel) => {
+    setSelectedChannel(channelId);
+    const matching = tickets.find((t) => t.channel === channelId);
+    if (matching) {
+      setSelectedTicketId(matching.id);
+    }
+    setDrawerOpen(true);
+  };
 
   const handleSendManualReply = (e: React.FormEvent) => {
     e.preventDefault();
@@ -362,7 +513,6 @@ export function OmnichannelLiveControlCenter({
 
       if (json.success) {
         setPushSuccess(json.data);
-        // Update ticket status in list
         setTickets((prev) =>
           prev.map((t) =>
             t.id === activeTicket?.id
@@ -388,17 +538,41 @@ export function OmnichannelLiveControlCenter({
   };
 
   return (
-    <div className="space-y-6 text-white animate-in fade-in duration-300">
-      {/* 1. Persistent Top Brand Switcher Pills */}
-      <div className="rounded-2xl bg-[#1B1E2F] border border-[#242F49] p-4 shadow-xl">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-2">
-            <span className="text-xs font-bold text-slate-300">سياق العلامة التجارية (Brand Context):</span>
-            <span className="text-[10px] font-mono text-[#EF4444] bg-[#EF4444]/15 border border-[#EF4444]/30 px-2 py-0.5 rounded-full">
-              عزل تام للأسعار والكتالوج
-            </span>
+    <div className="space-y-6 text-white">
+      {/* ===================================================================== */}
+      {/* OVERVIEW COMMAND BAR: Launch 80% Slide-Over Drawer for Any 7 Channels */}
+      {/* ===================================================================== */}
+      <div className="rounded-2xl bg-[#1B1E2F] border border-[#242F49] p-5 shadow-2xl space-y-5">
+        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#242F49] pb-4">
+          <div className="flex items-center gap-3">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#22C55E]/15 border border-[#22C55E]/40 text-[#22C55E] shadow-[0_0_15px_rgba(34,197,94,0.25)]">
+              <Radio className="h-5 w-5 animate-pulse" />
+            </div>
+            <div>
+              <h2 className="text-sm font-bold text-white flex items-center gap-2">
+                <span>مركز القيادة السريع للقنوات السبع (Beast-Mode Command Hub)</span>
+                <span className="text-[10px] font-mono bg-[#22C55E]/15 border border-[#22C55E]/40 text-[#22C55E] px-2 py-0.5 rounded-full">
+                  Ozon Express Ready
+                </span>
+              </h2>
+              <p className="text-xs text-slate-400 mt-0.5">
+                اضغط على أي قناة لفتح نافذة التحكم المنبثقة بـ 80% من الشاشة (3 أعمدة متكاملة + تدخل بشري فوري)
+              </p>
+            </div>
           </div>
 
+          <button
+            type="button"
+            onClick={() => setDrawerOpen(true)}
+            className="inline-flex items-center gap-2 rounded-xl bg-[#EF4444] hover:bg-[#DC2626] px-4 py-2.5 text-xs font-bold text-white cursor-pointer shadow-lg shadow-[#EF4444]/30 transition-all"
+          >
+            <Maximize2 className="h-4 w-4" />
+            <span>فتح لوحة التحكم المنبثقة (80% Drawer)</span>
+          </button>
+        </div>
+
+        {/* Persistent Brand Selector Pills */}
+        <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-wrap gap-1.5">
             {HOLDING_BRANDS.map((brandKey) => {
               const profile = BRAND_AGENT_REGISTRY[brandKey];
@@ -410,494 +584,600 @@ export function OmnichannelLiveControlCenter({
                   onClick={() => setSelectedBrand(brandKey)}
                   className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-mono font-bold transition-all cursor-pointer ${
                     isSelected
-                      ? "bg-[#EF4444] text-white shadow-lg shadow-[#EF4444]/25 scale-105"
+                      ? "bg-[#EF4444] text-white shadow-lg shadow-[#EF4444]/25"
                       : "bg-[#121418] border border-[#242F49] text-slate-400 hover:text-white hover:border-[#EF4444]/50"
                   }`}
                 >
                   <span>{brandKey}</span>
-                  <span className="text-[10px] opacity-80 font-normal">
-                    ({profile?.defaultRollsAvailable ?? 0} Rolls)
+                  <span className="text-[10px] opacity-80 font-normal tabular-nums">
+                    ({profile?.defaultRollsAvailable ?? 0})
                   </span>
                 </button>
               );
             })}
           </div>
+          <span className="text-[11px] font-mono text-slate-400">
+            المشرفة: <strong className="text-white">وداد بلساوي (Suivi CRM)</strong>
+          </span>
         </div>
 
-        {/* Brand Active Spec Banner */}
-        <div className="mt-3 pt-3 border-t border-[#242F49] flex flex-wrap items-center justify-between gap-3 text-xs text-slate-300">
-          <div className="flex items-center gap-2">
-            <span className="h-2 w-2 rounded-full bg-emerald-400 animate-pulse" />
-            <strong className="text-white">{BRAND_AGENT_REGISTRY[selectedBrand].agentName}</strong>
-            <span className="text-slate-400">|</span>
-            <span className="text-slate-300">{BRAND_AGENT_REGISTRY[selectedBrand].persona.pricingSummary}</span>
-          </div>
-          <div className="flex items-center gap-3 text-[11px] font-mono">
-            <span>سياسة الشحن: {BRAND_AGENT_REGISTRY[selectedBrand].persona.shippingPolicy}</span>
-            <span className="text-[#EF4444] font-bold">
-              المتابعة ➔ {BRAND_AGENT_REGISTRY[selectedBrand].persona.suiviSupervisor}
-            </span>
-          </div>
-        </div>
-      </div>
-
-      {/* 2. Omnichannel 7-Channels Bar (Exact Fixed Order) */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2.5">
-        {CHANNELS_ORDER.map((ch) => {
-          const isSelected = selectedChannel === ch.id;
-          const ticketCount = tickets.filter((t) => t.channel === ch.id).length;
-          return (
-            <button
-              key={ch.id}
-              type="button"
-              onClick={() => setSelectedChannel(ch.id)}
-              className={`flex items-center justify-between p-3 rounded-2xl border text-xs font-bold transition-all cursor-pointer ${
-                isSelected
-                  ? "bg-[#EF4444] border-[#EF4444] text-white shadow-xl shadow-[#EF4444]/25"
-                  : "bg-[#1B1E2F] border-[#242F49] text-slate-300 hover:border-[#EF4444]/50 hover:text-white"
-              }`}
-            >
-              <div className="flex items-center gap-2 min-w-0">
-                <BrandSocialIcon name={ch.brandIconKey} className="h-4 w-4 shrink-0 shadow-sm" />
-                <span className="truncate">{ch.label}</span>
-              </div>
-              {ticketCount > 0 && (
-                <span
-                  className={`text-[10px] font-mono px-1.5 py-0.5 rounded-full font-bold ${
-                    isSelected ? "bg-white text-[#EF4444]" : "bg-[#EF4444]/20 text-[#EF4444]"
-                  }`}
-                >
-                  {ticketCount}
-                </span>
-              )}
-            </button>
-          );
-        })}
-      </div>
-
-      {/* 3. Split-Screen Control Interface */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        {/* LEFT PANEL: Live Inbox & Conversational Stream (7 cols on lg) */}
-        <div className="lg:col-span-7 space-y-4">
-          <div className="rounded-2xl bg-[#1B1E2F] border border-[#242F49] p-5 shadow-2xl space-y-4">
-            {/* Inbox Header with AI Pause/Override Button */}
-            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#242F49] pb-4">
-              <div className="flex items-center gap-2.5">
-                <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#EF4444]/15 border border-[#EF4444]/30 text-[#EF4444]">
-                  <Bot className="h-5 w-5" />
-                </div>
-                <div>
-                  <h3 className="text-sm font-bold text-white flex items-center gap-2">
-                    <span>محادثات {selectedChannel} المباشرة</span>
-                    <span className="text-[10px] font-mono bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 px-2 py-0.5 rounded-full">
-                      SLA &lt; 1s
-                    </span>
-                  </h3>
-                  <p className="text-[11px] text-slate-400">
-                    تدفق الردود الذكية بالدارجة مع خيار التدخل البشري الفوري
-                  </p>
-                </div>
-              </div>
-
-              {/* Single-Click AI Pause / Manual Override Button */}
+        {/* 7 Omnichannel Feed Cards (Click triggers 80% Slide-Over Drawer) */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-7 gap-3">
+          {CHANNELS_ORDER.map((ch, idx) => {
+            const count = tickets.filter((t) => t.channel === ch.id).length;
+            const isSelected = selectedChannel === ch.id;
+            return (
               <button
+                key={ch.id}
                 type="button"
-                onClick={() => setIsAiPaused((prev) => !prev)}
-                className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
-                  isAiPaused
-                    ? "bg-amber-500 text-black shadow-lg shadow-amber-500/30 animate-pulse"
-                    : "bg-[#121418] border border-[#242F49] text-slate-300 hover:border-amber-500/50 hover:text-white"
+                onClick={() => openChannelDrawer(ch.id)}
+                className={`group rounded-2xl p-3.5 border text-right transition-all cursor-pointer flex flex-col justify-between gap-3 ${
+                  isSelected
+                    ? "bg-[#121418] border-[#EF4444] shadow-lg shadow-[#EF4444]/15"
+                    : "bg-[#121418] border-[#242F49] hover:border-[#EF4444]/60 hover:bg-[#1B1E2F]/60"
                 }`}
               >
-                {isAiPaused ? (
-                  <>
-                    <Play className="h-3.5 w-3.5" />
-                    <span>استئناف الـ AI التلقائي (&lt;1s)</span>
-                  </>
-                ) : (
-                  <>
-                    <Pause className="h-3.5 w-3.5 text-[#EF4444]" />
-                    <span>إيقاف الـ AI مؤقتاً (تدخل بشري)</span>
-                  </>
-                )}
-              </button>
-            </div>
-
-            {/* Warning Banner When AI is Paused */}
-            {isAiPaused && (
-              <div className="flex items-center gap-2.5 rounded-xl border border-amber-500/40 bg-amber-500/10 p-3 text-xs text-amber-300">
-                <AlertCircle className="h-4 w-4 shrink-0 text-amber-400" />
-                <span className="font-medium">
-                  ⚠️ تم إيقاف الذكاء الاصطناعي مؤقتاً — التدخل البشري مفعّل الآن للرد على الزبون يدوياً.
-                </span>
-              </div>
-            )}
-
-            {/* Ticket Selector Strip */}
-            <div className="flex gap-2 overflow-x-auto pb-2 scrollbar-thin">
-              {filteredTickets.map((t) => {
-                const isSelected = t.id === selectedTicketId;
-                return (
-                  <button
-                    key={t.id}
-                    type="button"
-                    onClick={() => setSelectedTicketId(t.id)}
-                    className={`flex items-center gap-2.5 px-3 py-2 rounded-xl text-left border text-xs whitespace-nowrap transition-all cursor-pointer ${
-                      isSelected
-                        ? "bg-[#121418] border-[#EF4444] text-white shadow-md shadow-[#EF4444]/20"
-                        : "bg-[#121418]/60 border-[#242F49] text-slate-400 hover:border-slate-600 hover:text-white"
-                    }`}
-                  >
-                    <User className="h-3.5 w-3.5 text-[#EF4444]" />
-                    <div>
-                      <p className="font-bold">{t.customerName}</p>
-                      <p className="text-[10px] font-mono opacity-80">{t.ticketNumber} • {t.city}</p>
-                    </div>
-                    <ChevronRight className="h-3 w-3 opacity-60" />
-                  </button>
-                );
-              })}
-            </div>
-
-            {/* Message Thread Viewer */}
-            <div className="rounded-xl bg-[#121418] border border-[#242F49] p-4 space-y-3 min-h-[320px] max-h-[420px] overflow-y-auto">
-              {activeTicket?.messages.map((m) => {
-                const isCustomer = m.sender === "customer";
-                const isAgent = m.sender === "agent";
-                return (
-                  <div
-                    key={m.id}
-                    className={`flex flex-col ${isCustomer ? "items-start" : "items-end"} space-y-1`}
-                  >
-                    <div className="flex items-center gap-1.5 text-[10px] text-slate-400 px-1 font-mono">
-                      <span>{isCustomer ? activeTicket.customerName : isAgent ? "ممثل خدمة العملاء (بشري)" : "Mlahfna AI Agent"}</span>
-                      <span>•</span>
-                      <span>{m.timestamp}</span>
-                      {m.slaLatency && (
-                        <span className="text-[#EF4444] font-bold">({m.slaLatency})</span>
-                      )}
-                    </div>
-                    <div
-                      className={`max-w-[85%] rounded-2xl p-3 text-xs leading-relaxed ${
-                        isCustomer
-                          ? "bg-[#1B1E2F] border border-[#242F49] text-slate-100 rounded-tr-none"
-                          : isAgent
-                          ? "bg-amber-500/20 border border-amber-500/40 text-amber-200 rounded-tl-none font-medium"
-                          : "bg-[#EF4444]/15 border border-[#EF4444]/30 text-white rounded-tl-none"
-                      }`}
-                    >
-                      {m.text}
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-
-            {/* Manual Operator Reply Box */}
-            <form onSubmit={handleSendManualReply} className="flex gap-2 pt-2 border-t border-[#242F49]">
-              <input
-                type="text"
-                value={manualMessage}
-                onChange={(e) => setManualMessage(e.target.value)}
-                placeholder={
-                  isAiPaused
-                    ? "اكتب رداً يدوياً للزبون بالدارجة (التدخل البشري مفعّل)..."
-                    : "الـ AI مفعل تلقائياً. اكتب هنا إذا أردت الرد بنفسك يدوياً..."
-                }
-                className="flex-1 rounded-xl bg-[#121418] border border-[#242F49] px-4 py-2.5 text-xs text-white placeholder:text-slate-500 focus:border-[#EF4444] focus:outline-none"
-              />
-              <button
-                type="submit"
-                disabled={!manualMessage.trim()}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-[#EF4444] hover:bg-[#DC2626] px-4 py-2.5 text-xs font-bold text-white cursor-pointer disabled:opacity-50 transition-colors shadow-lg shadow-[#EF4444]/20"
-              >
-                <Send className="h-3.5 w-3.5" />
-                <span>إرسال</span>
-              </button>
-            </form>
-          </div>
-        </div>
-
-        {/* RIGHT PANEL: Direct 6-Field Editing Form & Direct CRM Push (5 cols on lg) */}
-        <div className="lg:col-span-5 space-y-4">
-          <form
-            onSubmit={handleConfirmAndPushToCrm}
-            className="rounded-2xl bg-[#1B1E2F] border border-[#242F49] p-5 shadow-2xl space-y-4"
-          >
-            {/* Header */}
-            <div className="flex items-center justify-between border-b border-[#242F49] pb-3">
-              <div className="flex items-center gap-2">
-                <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#EF4444]/15 border border-[#EF4444]/30 text-[#EF4444]">
-                  <ClipboardCheck className="h-4 w-4" />
+                <div className="flex items-center justify-between w-full">
+                  <BrandSocialIcon name={ch.brandIconKey} className="h-5 w-5 shrink-0 shadow-sm" />
+                  <span className="text-[10px] font-mono text-slate-500 tabular-nums">
+                    0{idx + 1}
+                  </span>
                 </div>
                 <div>
-                  <h3 className="text-xs font-bold text-white">استمارة التعديل الفوري وتأكيد الطلبية فـ CRM</h3>
-                  <p className="text-[10px] text-slate-400">تطبيق حقول جمع البيانات الـ 6 الإلزامية</p>
-                </div>
-              </div>
-              <span className="text-[10px] font-mono text-[#EF4444] font-bold">
-                {selectedBrand}
-              </span>
-            </div>
-
-            {/* Catalog Items Selector */}
-            <div className="space-y-2">
-              <div className="flex items-center justify-between text-xs">
-                <span className="font-bold text-white">منتجات كتالوج {selectedBrand}:</span>
-                <span className="text-[10px] font-mono text-slate-400">
-                  الجملة من {WHOLESALE_MIN_PIECES} قطع
-                </span>
-              </div>
-
-              <div className="flex flex-wrap gap-1.5">
-                {catalog.map((p) => (
-                  <button
-                    key={p.sku}
-                    type="button"
-                    onClick={() =>
-                      setFormItems((prev) =>
-                        prev.some((l) => l.sku === p.sku)
-                          ? prev.map((l) => (l.sku === p.sku ? { ...l, qty: l.qty + 1 } : l))
-                          : [...prev, { sku: p.sku, qty: 1 }]
-                      )
-                    }
-                    className="inline-flex items-center gap-1.5 rounded-lg bg-[#121418] border border-[#242F49] hover:border-[#EF4444] px-2.5 py-1.5 text-[11px] text-white cursor-pointer transition-colors"
-                  >
-                    <Plus className="h-3 w-3 text-[#EF4444]" />
-                    <span className="truncate max-w-[140px]">{p.name}</span>
-                    <span dir="ltr" className="font-mono text-[#EF4444] font-bold">
-                      {p.retailPriceMAD} DH
+                  <p className="text-xs font-bold text-white group-hover:text-[#EF4444] transition-colors truncate">
+                    {ch.shortLabel}
+                  </p>
+                  <div className="flex items-center justify-between mt-1.5">
+                    <span className="inline-flex items-center gap-1 text-[10px] font-mono text-[#22C55E]">
+                      <span className="h-1.5 w-1.5 rounded-full bg-[#22C55E]" />
+                      Live
                     </span>
-                  </button>
-                ))}
-              </div>
+                    <span className="text-[10px] font-mono font-bold text-white bg-[#1B1E2F] border border-[#242F49] px-1.5 py-0.5 rounded-md tabular-nums">
+                      {count} تذاكر
+                    </span>
+                  </div>
+                </div>
+              </button>
+            );
+          })}
+        </div>
+      </div>
 
-              {/* Selected Order Lines */}
-              {formItems.length > 0 && (
-                <div className="rounded-xl bg-[#121418] border border-[#242F49] p-2.5 space-y-1.5">
-                  {formItems.map((l) => {
-                    const p = catalog.find((c) => c.sku === l.sku);
-                    const unitPrice = priceFor(l.sku, l.qty);
-                    return (
-                      <div key={l.sku} className="flex items-center gap-2 text-xs">
-                        <span className="font-mono text-[#EF4444] font-bold w-24 shrink-0 truncate">
-                          {l.sku}
-                        </span>
-                        <span className="flex-1 text-white truncate text-[11px]">{p?.name}</span>
-                        <input
-                          type="number"
-                          min={1}
-                          value={l.qty}
-                          onChange={(e) => {
-                            const qty = Math.max(1, Number(e.target.value) || 1);
-                            setFormItems((prev) =>
-                              prev.map((x) => (x.sku === l.sku ? { ...x, qty } : x))
-                            );
-                          }}
-                          className="w-14 rounded-lg bg-[#1B1E2F] border border-[#242F49] px-2 py-0.5 font-mono text-center text-white text-xs"
-                        />
-                        <span dir="ltr" className="w-16 text-right font-mono font-bold text-white text-xs">
-                          {unitPrice * l.qty} DH
-                        </span>
+      {/* ===================================================================== */}
+      {/* THE 80% SLIDE-OVER COMMAND DRAWER (3-COLUMN IMMERSIVE WORKSPACE)      */}
+      {/* ===================================================================== */}
+      <AnimatePresence>
+        {drawerOpen && (
+          <div className="fixed inset-0 z-50 flex justify-end" role="dialog" aria-modal="true">
+            {/* Glassmorphic Backdrop */}
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.2 }}
+              onClick={() => setDrawerOpen(false)}
+              className="fixed inset-0 bg-black/65 backdrop-blur-md"
+            />
+
+            {/* 80% Slide-Over Drawer Panel */}
+            <motion.div
+              initial={{ x: "-100%" }}
+              animate={{ x: 0 }}
+              exit={{ x: "-100%" }}
+              transition={{ type: "spring", stiffness: 320, damping: 32 }}
+              className="relative z-10 w-full lg:w-[80vw] max-w-[1600px] h-full bg-[#121418] border-e border-[#242F49] shadow-2xl flex flex-col overflow-hidden"
+            >
+              {/* DRAWER TOP BAR */}
+              <div className="shrink-0 bg-[#1B1E2F] border-b border-[#242F49] px-5 py-3.5 space-y-3">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div className="flex items-center gap-3">
+                    <button
+                      type="button"
+                      onClick={() => setDrawerOpen(false)}
+                      className="inline-flex items-center gap-1.5 rounded-xl bg-[#121418] border border-[#242F49] hover:border-[#EF4444] px-3 py-1.5 text-xs font-bold text-slate-300 hover:text-white cursor-pointer transition-colors"
+                      title="إغلاق النافذة (ESC)"
+                    >
+                      <PanelLeftClose className="h-4 w-4 text-[#EF4444]" />
+                      <span>إغلاق (ESC)</span>
+                    </button>
+
+                    <div className="flex items-center gap-2">
+                      <BrandSocialIcon name={selectedChannel} className="h-5 w-5 shrink-0" />
+                      <h2 className="text-sm font-bold text-white">
+                        مركز القيادة الموحد — {CHANNELS_ORDER.find((c) => c.id === selectedChannel)?.label}
+                      </h2>
+                    </div>
+
+                    <span className="hidden sm:inline-flex items-center gap-1.5 rounded-full bg-[#22C55E]/15 border border-[#22C55E]/40 px-2.5 py-0.5 text-[10px] font-mono font-bold text-[#22C55E] shadow-[0_0_10px_rgba(34,197,94,0.2)]">
+                      <span className="h-1.5 w-1.5 rounded-full bg-[#22C55E] animate-ping" />
+                      Ozon-Ready Sync Active
+                    </span>
+                  </div>
+
+                  {/* Persistent Holding Brand Pills */}
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    {HOLDING_BRANDS.map((brandKey) => {
+                      const isSelected = selectedBrand === brandKey;
+                      return (
                         <button
+                          key={brandKey}
                           type="button"
-                          onClick={() => setFormItems((prev) => prev.filter((x) => x.sku !== l.sku))}
-                          className="text-slate-400 hover:text-[#EF4444] p-1"
+                          onClick={() => setSelectedBrand(brandKey)}
+                          className={`px-2.5 py-1 rounded-lg text-[11px] font-mono font-bold transition-all cursor-pointer ${
+                            isSelected
+                              ? "bg-[#EF4444] text-white shadow-md shadow-[#EF4444]/30"
+                              : "bg-[#121418] border border-[#242F49] text-slate-400 hover:text-white"
+                          }`}
                         >
-                          <Trash2 className="h-3 w-3" />
+                          {brandKey}
                         </button>
-                      </div>
+                      );
+                    })}
+                    <button
+                      type="button"
+                      onClick={() => setDrawerOpen(false)}
+                      className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-[#121418] cursor-pointer"
+                      aria-label="Close"
+                    >
+                      <X className="h-4 w-4" />
+                    </button>
+                  </div>
+                </div>
+
+                {/* 7-Channel Switcher Strip inside Drawer */}
+                <div className="flex items-center gap-1.5 overflow-x-auto pb-1">
+                  {CHANNELS_ORDER.map((ch) => {
+                    const isSelected = selectedChannel === ch.id;
+                    const count = tickets.filter((t) => t.channel === ch.id).length;
+                    return (
+                      <button
+                        key={ch.id}
+                        type="button"
+                        onClick={() => openChannelDrawer(ch.id)}
+                        className={`flex items-center gap-2 px-3 py-1.5 rounded-xl border text-xs font-bold whitespace-nowrap transition-all cursor-pointer ${
+                          isSelected
+                            ? "bg-[#EF4444] border-[#EF4444] text-white shadow-md shadow-[#EF4444]/20"
+                            : "bg-[#121418] border-[#242F49] text-slate-300 hover:border-[#EF4444]/50"
+                        }`}
+                      >
+                        <BrandSocialIcon name={ch.brandIconKey} className="h-3.5 w-3.5 shrink-0" />
+                        <span>{ch.shortLabel}</span>
+                        <span className="font-mono text-[10px] opacity-80 tabular-nums">({count})</span>
+                      </button>
                     );
                   })}
                 </div>
-              )}
-            </div>
-
-            {/* The 6 Mandatory Fields in Exact Order */}
-            <div className="space-y-3 pt-2 border-t border-[#242F49]">
-              {/* Field 1: Full Name */}
-              <div className="space-y-1">
-                <label className="text-[11px] font-bold text-slate-300 flex items-center gap-1.5">
-                  <User className="h-3 w-3 text-[#EF4444]" />
-                  <span>1. الاسم الكامل (Full Name)</span>
-                  <span className="text-[#EF4444]">*</span>
-                </label>
-                <input
-                  className={inputCls}
-                  placeholder="الاسم الكامل للعميل"
-                  value={formName}
-                  onChange={(e) => setFormName(e.target.value)}
-                  required
-                />
               </div>
 
-              {/* Field 2: Active Phone Number */}
-              <div className="space-y-1">
-                <label className="text-[11px] font-bold text-slate-300 flex items-center gap-1.5">
-                  <Phone className="h-3 w-3 text-[#EF4444]" />
-                  <span>2. رقم الهاتف النشط (Active Phone Number)</span>
-                  <span className="text-[#EF4444]">*</span>
-                </label>
-                <input
-                  className={`${inputCls} font-mono`}
-                  dir="ltr"
-                  placeholder="06XXXXXXXX / 07XXXXXXXX"
-                  value={formPhone}
-                  onChange={(e) => setFormPhone(e.target.value)}
-                  required
-                />
-              </div>
+              {/* IMMERSIVE 3-COLUMN SPLIT WORKSPACE */}
+              <div className="flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-12 overflow-hidden">
+                {/* ========================================================= */}
+                {/* COLUMN A: Live Ticket Stream (3 cols on lg)               */}
+                {/* ========================================================= */}
+                <div className="lg:col-span-3 border-e border-[#242F49] bg-[#121418] flex flex-col min-h-0">
+                  <div className="p-3.5 border-b border-[#242F49] space-y-2.5">
+                    <div className="relative">
+                      <Search className="h-3.5 w-3.5 text-slate-400 absolute start-3 top-1/2 -translate-y-1/2" />
+                      <input
+                        type="text"
+                        value={searchQuery}
+                        onChange={(e) => setSearchQuery(e.target.value)}
+                        placeholder="بحث بالاسم، الهاتف، المدينة..."
+                        className="w-full rounded-xl bg-[#1B1E2F] border border-[#242F49] ps-8 pe-3 py-2 text-xs text-white placeholder:text-slate-500 focus:border-[#EF4444] focus:outline-none"
+                      />
+                    </div>
+                    <div className="flex items-center justify-between text-[11px]">
+                      <label className="inline-flex items-center gap-1.5 text-slate-400 cursor-pointer">
+                        <input
+                          type="checkbox"
+                          checked={filterByBrand}
+                          onChange={(e) => setFilterByBrand(e.target.checked)}
+                          className="accent-[#EF4444] rounded"
+                        />
+                        <span>تصفية بـ {selectedBrand} فقط</span>
+                      </label>
+                      <span className="font-mono text-slate-400 tabular-nums">
+                        {filteredTickets.length} محادثات
+                      </span>
+                    </div>
+                  </div>
 
-              {/* Field 3: City */}
-              <div className="space-y-1">
-                <label className="text-[11px] font-bold text-slate-300 flex items-center gap-1.5">
-                  <MapPin className="h-3 w-3 text-[#EF4444]" />
-                  <span>3. المدينة (City)</span>
-                  <span className="text-[#EF4444]">*</span>
-                </label>
-                <input
-                  className={inputCls}
-                  placeholder="الدار البيضاء، مراكش، طنجة..."
-                  value={formCity}
-                  onChange={(e) => setFormCity(e.target.value)}
-                  required
-                />
-              </div>
+                  {/* Ticket List */}
+                  <div className="flex-1 overflow-y-auto p-2.5 space-y-2">
+                    {filteredTickets.length === 0 ? (
+                      <div className="p-6 text-center text-xs text-slate-500">
+                        لا توجد محادثات مطابقة في هذه القناة.
+                      </div>
+                    ) : (
+                      filteredTickets.map((t) => {
+                        const isSelected = t.id === activeTicket?.id;
+                        return (
+                          <button
+                            key={t.id}
+                            type="button"
+                            onClick={() => setSelectedTicketId(t.id)}
+                            className={`w-full rounded-xl p-3 border text-right transition-all cursor-pointer space-y-1.5 ${
+                              isSelected
+                                ? "bg-[#1B1E2F] border-[#EF4444] shadow-lg shadow-[#EF4444]/10"
+                                : "bg-[#1B1E2F]/50 border-[#242F49] hover:border-slate-600"
+                            }`}
+                          >
+                            <div className="flex items-center justify-between gap-2">
+                              <span className="text-xs font-bold text-white truncate">{t.customerName}</span>
+                              <span className="text-[10px] font-mono text-slate-400 tabular-nums shrink-0">
+                                {t.lastActivity}
+                              </span>
+                            </div>
+                            <div className="flex items-center justify-between text-[10px] font-mono">
+                              <span dir="ltr" className="text-slate-300 tabular-nums">
+                                {t.phone}
+                              </span>
+                              <span className="text-[#EF4444] font-bold">{t.brand}</span>
+                            </div>
+                            <div className="flex items-center justify-between pt-1">
+                              <span className="text-[10px] text-slate-400 truncate">
+                                {t.city} • {t.ticketNumber}
+                              </span>
+                              <span
+                                className={`text-[9px] font-mono font-bold px-1.5 py-0.5 rounded-full ${
+                                  t.status === "CONFIRMED_CRM"
+                                    ? "bg-[#22C55E]/20 text-[#22C55E]"
+                                    : t.status === "HUMAN_OVERRIDE"
+                                    ? "bg-amber-500/20 text-amber-400"
+                                    : "bg-[#EF4444]/20 text-[#EF4444]"
+                                }`}
+                              >
+                                {t.status}
+                              </span>
+                            </div>
+                          </button>
+                        );
+                      })
+                    )}
+                  </div>
+                </div>
 
-              {/* Field 4: Exact Address & Location */}
-              <div className="space-y-1">
-                <label className="text-[11px] font-bold text-slate-300 flex items-center gap-1.5">
-                  <Truck className="h-3 w-3 text-[#EF4444]" />
-                  <span>4. العنوان الدقيق ومكان الاستلام</span>
-                  <span className="text-[#EF4444]">*</span>
-                </label>
-                <input
-                  className={inputCls}
-                  placeholder="الحي، الشارع، رقم الإقامة أو مكان اللقاء"
-                  value={formAddress}
-                  onChange={(e) => setFormAddress(e.target.value)}
-                  required
-                />
-              </div>
+                {/* ========================================================= */}
+                {/* COLUMN B: Live Conversational Stream (5 cols on lg)       */}
+                {/* ========================================================= */}
+                <div className="lg:col-span-5 border-e border-[#242F49] bg-[#121418] flex flex-col min-h-0">
+                  {/* Conversation Header + AI-to-Human Override Toggle */}
+                  <div className="p-3.5 bg-[#1B1E2F]/70 border-b border-[#242F49] flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex items-center gap-2.5">
+                      <div
+                        className={`flex h-8 w-8 items-center justify-center rounded-xl border ${
+                          isAiPaused
+                            ? "bg-[#EF4444]/20 border-[#EF4444] text-[#EF4444] shadow-[0_0_12px_rgba(239,68,68,0.4)]"
+                            : "bg-[#22C55E]/20 border-[#22C55E] text-[#22C55E] shadow-[0_0_12px_rgba(34,197,94,0.4)]"
+                        }`}
+                      >
+                        <Bot className="h-4 w-4" />
+                      </div>
+                      <div>
+                        <p className="text-xs font-bold text-white">{activeTicket?.customerName}</p>
+                        <p className="text-[10px] font-mono text-slate-400 tabular-nums">
+                          {activeTicket?.ticketNumber} • {isAiPaused ? "HUMAN OVERRIDE" : "AI AUTOPILOT (<1s)"}
+                        </p>
+                      </div>
+                    </div>
 
-              {/* Field 5: Preferred Delivery Date */}
-              <div className="space-y-1">
-                <label className="text-[11px] font-bold text-slate-300 flex items-center gap-1.5">
-                  <Clock className="h-3 w-3 text-[#EF4444]" />
-                  <span>5. نهار التوصيل المفضل (Delivery Date)</span>
-                  <span className="text-[#EF4444]">*</span>
-                </label>
-                <input
-                  type="date"
-                  className={`${inputCls} font-mono`}
-                  value={formDate}
-                  min={new Date().toISOString().slice(0, 10)}
-                  onChange={(e) => setFormDate(e.target.value)}
-                  required
-                />
-              </div>
+                    <button
+                      type="button"
+                      onClick={() => setIsAiPaused((p) => !p)}
+                      className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-bold transition-all cursor-pointer ${
+                        isAiPaused
+                          ? "bg-[#22C55E] text-black shadow-[0_0_12px_rgba(34,197,94,0.45)]"
+                          : "bg-[#121418] border border-[#EF4444] text-[#EF4444] hover:bg-[#EF4444] hover:text-white shadow-[0_0_12px_rgba(239,68,68,0.25)]"
+                      }`}
+                    >
+                      {isAiPaused ? (
+                        <>
+                          <Play className="h-3.5 w-3.5" />
+                          <span>تشغيل الـ AI التلقائي</span>
+                        </>
+                      ) : (
+                        <>
+                          <Pause className="h-3.5 w-3.5" />
+                          <span>إيقاف الـ AI للتدخل البشري</span>
+                        </>
+                      )}
+                    </button>
+                  </div>
 
-              {/* Field 6: Preferred Time Slot */}
-              <div className="space-y-1">
-                <label className="text-[11px] font-bold text-slate-300 flex items-center gap-1.5">
-                  <Sparkles className="h-3 w-3 text-[#EF4444]" />
-                  <span>6. الوقت المناسب للتوصيل (Time Slot)</span>
-                  <span className="text-[#EF4444]">*</span>
-                </label>
-                <div className="flex gap-2">
-                  <select
-                    className={inputCls}
-                    value={formTimeSlot}
-                    onChange={(e) => setFormTimeSlot(e.target.value as DeliveryTimeSlot)}
-                  >
-                    {TIME_SLOTS.map((s) => (
-                      <option key={s} value={s} className="bg-[#121418] text-white">
-                        {TIME_SLOT_LABELS[s]}
-                      </option>
-                    ))}
-                  </select>
-                  {formTimeSlot === "PRECIS" && (
-                    <input
-                      type="time"
-                      className={`${inputCls} font-mono w-28`}
-                      value={formExactTime}
-                      onChange={(e) => setFormExactTime(e.target.value)}
-                      required
-                    />
+                  {/* AI Override Status Alert */}
+                  {isAiPaused && (
+                    <div className="mx-3.5 mt-3 flex items-center gap-2 rounded-xl border border-[#EF4444] bg-[#EF4444]/15 px-3 py-2 text-[11px] text-white">
+                      <AlertCircle className="h-4 w-4 shrink-0 text-[#EF4444]" />
+                      <span>تم إيقاف الـ AI مؤقتاً — يمكنك الرد والتدخل يدوياً مع الزبون الآن.</span>
+                    </div>
                   )}
+
+                  {/* Chat History */}
+                  <div className="flex-1 overflow-y-auto p-4 space-y-3">
+                    {activeTicket?.messages.map((m) => {
+                      const isCustomer = m.sender === "customer";
+                      const isAgent = m.sender === "agent";
+                      return (
+                        <div
+                          key={m.id}
+                          className={`flex flex-col ${isCustomer ? "items-start" : "items-end"} space-y-1`}
+                        >
+                          <div className="flex items-center gap-1.5 text-[10px] text-slate-400 px-1 font-mono tabular-nums">
+                            <span>
+                              {isCustomer
+                                ? activeTicket.customerName
+                                : isAgent
+                                ? "المشرف (تدخل بشري)"
+                                : "Mlahfna AI"}
+                            </span>
+                            <span>•</span>
+                            <span>{m.timestamp}</span>
+                            {m.slaLatency && (
+                              <span className="text-[#22C55E] font-bold">({m.slaLatency})</span>
+                            )}
+                          </div>
+                          <div
+                            className={`max-w-[85%] rounded-2xl p-3 text-xs leading-relaxed ${
+                              isCustomer
+                                ? "bg-[#1B1E2F] border border-[#242F49] text-slate-100 rounded-tr-none"
+                                : isAgent
+                                ? "bg-[#EF4444]/20 border border-[#EF4444]/40 text-white rounded-tl-none"
+                                : "bg-[#1B1E2F] border border-[#22C55E]/30 text-white rounded-tl-none"
+                            }`}
+                          >
+                            {m.text}
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+
+                  {/* Manual Reply Bar */}
+                  <form
+                    onSubmit={handleSendManualReply}
+                    className="p-3.5 bg-[#1B1E2F]/70 border-t border-[#242F49] flex gap-2"
+                  >
+                    <input
+                      type="text"
+                      value={manualMessage}
+                      onChange={(e) => setManualMessage(e.target.value)}
+                      placeholder="اكتب رداً بالدارجة لإرساله للزبون..."
+                      className="flex-1 rounded-xl bg-[#121418] border border-[#242F49] px-3.5 py-2 text-xs text-white placeholder:text-slate-500 focus:border-[#EF4444] focus:outline-none"
+                    />
+                    <button
+                      type="submit"
+                      disabled={!manualMessage.trim()}
+                      className="inline-flex items-center gap-1.5 rounded-xl bg-[#EF4444] hover:bg-[#DC2626] px-4 py-2 text-xs font-bold text-white cursor-pointer disabled:opacity-50"
+                    >
+                      <Send className="h-3.5 w-3.5" />
+                      <span>إرسال</span>
+                    </button>
+                  </form>
+                </div>
+
+                {/* ========================================================= */}
+                {/* COLUMN C: Docked 6-Field Instant CRM Editor (4 cols on lg)*/}
+                {/* ========================================================= */}
+                <div className="lg:col-span-4 bg-[#1B1E2F]/50 flex flex-col min-h-0 overflow-y-auto p-4 space-y-4">
+                  <form onSubmit={handleConfirmAndPushToCrm} className="space-y-4">
+                    <div className="flex items-center justify-between border-b border-[#242F49] pb-3">
+                      <div className="flex items-center gap-2">
+                        <ClipboardCheck className="h-4 w-4 text-[#EF4444]" />
+                        <h3 className="text-xs font-bold text-white">تعديل وتأكيد الطلبية (6 حقول)</h3>
+                      </div>
+                      <span className="text-[10px] font-mono text-[#EF4444] font-bold">
+                        {selectedBrand}
+                      </span>
+                    </div>
+
+                    {/* Product Picker */}
+                    <div className="space-y-2">
+                      <div className="flex flex-wrap gap-1.5">
+                        {catalog.map((p) => (
+                          <button
+                            key={p.sku}
+                            type="button"
+                            onClick={() =>
+                              setFormItems((prev) =>
+                                prev.some((l) => l.sku === p.sku)
+                                  ? prev.map((l) => (l.sku === p.sku ? { ...l, qty: l.qty + 1 } : l))
+                                  : [...prev, { sku: p.sku, qty: 1 }]
+                              )
+                            }
+                            className="inline-flex items-center gap-1 rounded-lg bg-[#121418] border border-[#242F49] hover:border-[#EF4444] px-2 py-1 text-[10px] text-white cursor-pointer"
+                          >
+                            <Plus className="h-3 w-3 text-[#EF4444]" />
+                            <span className="truncate max-w-[110px]">{p.name}</span>
+                            <span dir="ltr" className="font-mono text-[#22C55E] font-bold tabular-nums">
+                              {p.retailPriceMAD} MAD
+                            </span>
+                          </button>
+                        ))}
+                      </div>
+
+                      {formItems.length > 0 && (
+                        <div className="rounded-xl bg-[#121418] border border-[#242F49] p-2 space-y-1.5">
+                          {formItems.map((l) => {
+                            const p = catalog.find((c) => c.sku === l.sku);
+                            const unitPrice = priceFor(l.sku, l.qty);
+                            return (
+                              <div key={l.sku} className="flex items-center gap-2 text-[11px]">
+                                <span className="font-mono text-[#EF4444] font-bold truncate flex-1">
+                                  {p?.name ?? l.sku}
+                                </span>
+                                <input
+                                  type="number"
+                                  min={1}
+                                  value={l.qty}
+                                  onChange={(e) => {
+                                    const qty = Math.max(1, Number(e.target.value) || 1);
+                                    setFormItems((prev) =>
+                                      prev.map((x) => (x.sku === l.sku ? { ...x, qty } : x))
+                                    );
+                                  }}
+                                  className="w-12 rounded-lg bg-[#1B1E2F] border border-[#242F49] px-1.5 py-0.5 font-mono text-center text-white tabular-nums"
+                                />
+                                <span dir="ltr" className="font-mono font-bold text-white tabular-nums w-16 text-right">
+                                  {unitPrice * l.qty} MAD
+                                </span>
+                                <button
+                                  type="button"
+                                  onClick={() => setFormItems((prev) => prev.filter((x) => x.sku !== l.sku))}
+                                  className="text-slate-400 hover:text-[#EF4444]"
+                                >
+                                  <Trash2 className="h-3 w-3" />
+                                </button>
+                              </div>
+                            );
+                          })}
+                        </div>
+                      )}
+                    </div>
+
+                    {/* 6 Mandatory Fields */}
+                    <div className="space-y-2.5 pt-2 border-t border-[#242F49]">
+                      <div>
+                        <label className="text-[10px] font-bold text-slate-300 flex items-center gap-1 mb-1">
+                          <User className="h-3 w-3 text-[#EF4444]" />
+                          <span>1. الاسم الكامل (Full Name)</span>
+                        </label>
+                        <input className={inputCls} value={formName} onChange={(e) => setFormName(e.target.value)} required />
+                      </div>
+
+                      <div>
+                        <label className="text-[10px] font-bold text-slate-300 flex items-center gap-1 mb-1">
+                          <Phone className="h-3 w-3 text-[#EF4444]" />
+                          <span>2. رقم الهاتف النشط (Active Phone)</span>
+                        </label>
+                        <input
+                          className={`${inputCls} font-mono tabular-nums`}
+                          dir="ltr"
+                          value={formPhone}
+                          onChange={(e) => setFormPhone(e.target.value)}
+                          required
+                        />
+                      </div>
+
+                      <div>
+                        <label className="text-[10px] font-bold text-slate-300 flex items-center gap-1 mb-1">
+                          <MapPin className="h-3 w-3 text-[#EF4444]" />
+                          <span>3. المدينة (City)</span>
+                        </label>
+                        <input className={inputCls} value={formCity} onChange={(e) => setFormCity(e.target.value)} required />
+                      </div>
+
+                      <div>
+                        <label className="text-[10px] font-bold text-slate-300 flex items-center gap-1 mb-1">
+                          <Truck className="h-3 w-3 text-[#EF4444]" />
+                          <span>4. العنوان الدقيق وتحديد المكان</span>
+                        </label>
+                        <input className={inputCls} value={formAddress} onChange={(e) => setFormAddress(e.target.value)} required />
+                      </div>
+
+                      <div className="grid grid-cols-2 gap-2">
+                        <div>
+                          <label className="text-[10px] font-bold text-slate-300 flex items-center gap-1 mb-1">
+                            <Clock className="h-3 w-3 text-[#EF4444]" />
+                            <span>5. تاريخ التوصيل</span>
+                          </label>
+                          <input
+                            type="date"
+                            className={`${inputCls} font-mono tabular-nums`}
+                            value={formDate}
+                            min={new Date().toISOString().slice(0, 10)}
+                            onChange={(e) => setFormDate(e.target.value)}
+                            required
+                          />
+                        </div>
+                        <div>
+                          <label className="text-[10px] font-bold text-slate-300 flex items-center gap-1 mb-1">
+                            <Sparkles className="h-3 w-3 text-[#EF4444]" />
+                            <span>6. وقت التوصيل</span>
+                          </label>
+                          <select
+                            className={inputCls}
+                            value={formTimeSlot}
+                            onChange={(e) => setFormTimeSlot(e.target.value as DeliveryTimeSlot)}
+                          >
+                            {TIME_SLOTS.map((s) => (
+                              <option key={s} value={s} className="bg-[#121418] text-white">
+                                {TIME_SLOT_LABELS[s]}
+                              </option>
+                            ))}
+                          </select>
+                        </div>
+                      </div>
+
+                      {formTimeSlot === "PRECIS" && (
+                        <input
+                          type="time"
+                          className={`${inputCls} font-mono tabular-nums`}
+                          value={formExactTime}
+                          onChange={(e) => setFormExactTime(e.target.value)}
+                          required
+                        />
+                      )}
+
+                      <input
+                        className={inputCls}
+                        placeholder="ملاحظة التوصيل (اختياري)"
+                        value={formNote}
+                        onChange={(e) => setFormNote(e.target.value)}
+                      />
+                    </div>
+
+                    {/* Total & 1-Click CRM Push */}
+                    <div className="pt-3 border-t border-[#242F49] space-y-3">
+                      <div className="flex items-center justify-between text-xs">
+                        <span className="text-slate-400">المجموع COD:</span>
+                        <span dir="ltr" className="font-mono font-bold text-white text-sm tabular-nums">
+                          {total} MAD{" "}
+                          <span className="text-[10px] font-normal text-[#22C55E]">
+                            ({shippingFee > 0 ? `+${shippingFee} MAD Ozon` : "توصيل مجاني"})
+                          </span>
+                        </span>
+                      </div>
+
+                      <button
+                        type="submit"
+                        disabled={isSubmitting}
+                        className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-[#EF4444] hover:bg-[#DC2626] py-3 text-xs font-bold text-white cursor-pointer shadow-lg shadow-[#EF4444]/30 transition-all disabled:opacity-50"
+                      >
+                        <ClipboardCheck className="h-4 w-4" />
+                        <span>
+                          {isSubmitting
+                            ? "جاري الإرسال فـ CRM..."
+                            : "تأكيد الطلبية فـ CRM (وداد بلساوي)"}
+                        </span>
+                      </button>
+                    </div>
+
+                    {pushError && (
+                      <div className="flex items-start gap-2 rounded-xl border border-[#EF4444] bg-[#EF4444]/15 p-2.5 text-[11px] text-[#EF4444]">
+                        <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" />
+                        <span>{pushError}</span>
+                      </div>
+                    )}
+
+                    {pushSuccess && (
+                      <div className="rounded-xl border border-[#22C55E]/40 bg-[#121418] p-3 space-y-1.5 text-[11px]">
+                        <div className="flex items-center justify-between font-mono tabular-nums">
+                          <span className="flex items-center gap-1 font-bold text-[#22C55E]">
+                            <CheckCircle2 className="h-3.5 w-3.5" />
+                            <span>{pushSuccess.orderNumber}</span>
+                          </span>
+                          <span className="text-slate-400">{pushSuccess.trackingCode}</span>
+                        </div>
+                        <p className="text-slate-300 leading-relaxed">{pushSuccess.confirmationText}</p>
+                      </div>
+                    )}
+                  </form>
                 </div>
               </div>
-
-              {/* Optional Notes */}
-              <div className="space-y-1">
-                <label className="text-[11px] font-medium text-slate-400">ملاحظات إضافية للتوصيل</label>
-                <input
-                  className={inputCls}
-                  placeholder="كود الباب، الاتصال المسبق، تفضيل ألوان..."
-                  value={formNote}
-                  onChange={(e) => setFormNote(e.target.value)}
-                />
-              </div>
-            </div>
-
-            {/* Total and Direct CRM Push Action */}
-            <div className="pt-3 border-t border-[#242F49] space-y-3">
-              <div className="flex items-center justify-between text-xs">
-                <span className="text-slate-400">المجموع الصافي (COD):</span>
-                <span dir="ltr" className="font-mono font-bold text-white text-base">
-                  {total} MAD{" "}
-                  <span className="text-xs font-normal text-slate-400">
-                    ({shippingFee > 0 ? `${shippingFee} DH Ozon` : "توصيل مجاني"})
-                  </span>
-                </span>
-              </div>
-
-              <button
-                type="submit"
-                disabled={isSubmitting}
-                className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-[#EF4444] hover:bg-[#DC2626] py-3 text-xs font-bold text-white cursor-pointer shadow-lg shadow-[#EF4444]/25 transition-all disabled:opacity-50"
-              >
-                <ClipboardCheck className="h-4 w-4" />
-                <span>
-                  {isSubmitting
-                    ? "جاري الحفظ فـ CRM وتعيين التتبع لوداد..."
-                    : "تأكيد الطلبية وإرسالها فـ CRM لـ وداد بلساوي (A_CONFIRMER)"}
-                </span>
-              </button>
-            </div>
-
-            {/* Error Message */}
-            {pushError && (
-              <div className="flex items-start gap-2 rounded-xl border border-[#EF4444] bg-[#EF4444]/15 p-3 text-xs text-[#EF4444]">
-                <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" />
-                <span>{pushError}</span>
-              </div>
-            )}
-
-            {/* Success Card with Order Voucher */}
-            {pushSuccess && (
-              <div className="rounded-xl border border-[#EF4444]/40 bg-[#121418] p-3.5 space-y-2 text-xs">
-                <div className="flex items-center justify-between font-mono">
-                  <span className="flex items-center gap-1.5 font-bold text-white">
-                    <CheckCircle2 className="h-4 w-4 text-[#EF4444]" />
-                    <span className="text-[#EF4444]">{pushSuccess.orderNumber}</span>
-                  </span>
-                  <span className="text-slate-400">• {pushSuccess.trackingCode}</span>
-                </div>
-                <p className="text-[11px] text-slate-300 leading-relaxed font-sans">
-                  {pushSuccess.confirmationText}
-                </p>
-                <div className="flex items-center justify-between pt-2 border-t border-[#242F49] text-[10px] font-mono">
-                  <span className="text-slate-400">الشحن: Ozon Express (48-72h)</span>
-                  <span className="text-[#EF4444] font-bold">
-                    المسؤول: {pushSuccess.suiviAssignee}
-                  </span>
-                </div>
-              </div>
-            )}
-          </form>
-        </div>
-      </div>
+            </motion.div>
+          </div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }
