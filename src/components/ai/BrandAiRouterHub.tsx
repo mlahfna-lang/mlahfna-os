@@ -4,8 +4,8 @@ import React, { useState } from "react";
 import {
   Bot,
   MessageCircle,
-  Instagram,
-  Facebook,
+  Camera,
+  Share2,
   Video,
   ArrowDown,
   UserCheck,
@@ -27,8 +27,8 @@ const CHANNEL_LIST: Array<{
   icon: React.ComponentType<{ className?: string }>;
 }> = [
   { id: "WHATSAPP", labelAr: "واتساب", icon: MessageCircle },
-  { id: "INSTAGRAM", labelAr: "إنستغرام", icon: Instagram },
-  { id: "FACEBOOK", labelAr: "فيسبوك", icon: Facebook },
+  { id: "INSTAGRAM", labelAr: "إنستغرام", icon: Camera },
+  { id: "FACEBOOK", labelAr: "فيسبوك", icon: Share2 },
   { id: "TIKTOK", labelAr: "تيك توك", icon: Video },
 ];
 
