@@ -21,6 +21,7 @@ import { KpiGrid } from "@/components/dashboard/KpiGrid";
 import { OrdersTable } from "@/components/dashboard/OrdersTable";
 import { OrderDrawer } from "@/components/dashboard/OrderDrawer";
 import { PredictiveStock } from "@/components/dashboard/PredictiveStock";
+import { MoroccanLogisticsMap } from "@/components/dashboard/MoroccanLogisticsMap";
 import { AnimatedNumber } from "@/components/ui/MotionPrimitives";
 import type { Order } from "@/types/orders";
 
@@ -384,6 +385,11 @@ export default function CommandCenterDashboardPage() {
         <div className="w-full">
           <LiveActivityFeed isPrivacyMode={isPrivacyMode} />
         </div>
+      </section>
+
+      {/* NATIONAL MOROCCAN VECTOR LOGISTICS MAP */}
+      <section className="w-full">
+        <MoroccanLogisticsMap />
       </section>
 
       {/* COD ORDERS TABLE & MANAGEMENT PANEL */}
