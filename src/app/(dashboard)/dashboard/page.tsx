@@ -24,6 +24,7 @@ import { PredictiveStock } from "@/components/dashboard/PredictiveStock";
 import { MoroccanLogisticsMap } from "@/components/dashboard/MoroccanLogisticsMap";
 import { WmsBarcodeScannerPanel } from "@/components/dashboard/WmsBarcodeScannerPanel";
 import { MultiBrandPnlPanel } from "@/components/dashboard/MultiBrandPnlPanel";
+import { MlahfnaFinancialDashboard } from "@/components/dashboard/MlahfnaFinancialDashboard";
 import { OrderPipelineControlBar } from "@/components/dashboard/OrderPipelineControlBar";
 import { IntegrationsHealthPulsePanel } from "@/components/dashboard/IntegrationsHealthPulsePanel";
 import { OzonExpressWorkspace } from "@/components/logistics/OzonExpressWorkspace";
@@ -398,6 +399,11 @@ export default function CommandCenterDashboardPage() {
       {/* MODULE C: MULTI-BRAND P&L & TEAM PERFORMANCE */}
       <section className="w-full">
         <MultiBrandPnlPanel />
+      </section>
+
+      {/* 10 FINANCIAL & LOGISTICS DRILL-DOWN CARDS */}
+      <section className="w-full">
+        <MlahfnaFinancialDashboard />
       </section>
 
       {/* MODULE 4: LIVE API & WEBHOOKS HEALTH PULSE + MAKER-CHECKER */}
