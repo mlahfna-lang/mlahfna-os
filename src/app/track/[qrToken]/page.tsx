@@ -91,17 +91,17 @@ export default async function PublicTrackingPage({ params }: TrackingPageProps) 
   )}`;
 
   return (
-    <main className="min-h-screen bg-[#0B0B0E] text-slate-100 p-4 sm:p-6 lg:p-10 flex flex-col items-center justify-center font-sans">
+    <main className="min-h-screen bg-[#0F1115] text-slate-100 p-4 sm:p-6 lg:p-10 flex flex-col items-center justify-center font-sans">
       {/* Background Gradients */}
       <div className="pointer-events-none fixed inset-0 overflow-hidden z-0">
-        <div className="absolute -top-32 left-1/4 w-96 h-96 rounded-full bg-[#FF3B1D]/10 blur-[130px]" />
-        <div className="absolute bottom-10 right-1/4 w-96 h-96 rounded-full bg-[#FF3B1D]/5 blur-[140px]" />
+        <div className="absolute -top-32 left-1/4 w-96 h-96 rounded-full bg-[#EF4444]/10 blur-[130px]" />
+        <div className="absolute bottom-10 right-1/4 w-96 h-96 rounded-full bg-[#EF4444]/5 blur-[140px]" />
       </div>
 
       <div className="relative z-10 w-full max-w-2xl space-y-6">
         {/* Brand Header */}
         <div className="text-center space-y-2">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/5 border border-white/10 text-[#FF3B1D] text-xs font-mono font-semibold">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/5 border border-white/10 text-[#EF4444] text-xs font-mono font-semibold">
             <Building2 className="w-3.5 h-3.5" />
             <span>Mlahfna Holding • Suivi Logistique</span>
           </div>
@@ -114,7 +114,7 @@ export default async function PublicTrackingPage({ params }: TrackingPageProps) 
         </div>
 
         {/* Main Glassmorphic Tracking Card */}
-        <div className="rounded-2xl border border-white/[0.08] bg-[#121216]/90 p-6 sm:p-8 shadow-2xl backdrop-blur-xl space-y-6">
+        <div className="rounded-2xl border border-white/15 bg-[#121418]/90 p-6 sm:p-8 shadow-2xl backdrop-blur-xl space-y-6">
           {/* Status Alert Banner */}
           {isReturned ? (
             <div className="rounded-2xl border border-rose-500/40 bg-rose-500/15 p-4 flex items-center gap-3 text-rose-200">
@@ -150,7 +150,7 @@ export default async function PublicTrackingPage({ params }: TrackingPageProps) 
 
               <div className="text-right">
                 <span className="text-[10px] font-mono text-slate-400 block">Montant COD</span>
-                <span className="text-lg font-black font-mono text-[#FF3B1D]">
+                <span className="text-lg font-black font-mono text-[#EF4444]">
                   {Number(order.codAmountMAD).toLocaleString("fr-FR")} MAD
                 </span>
               </div>
@@ -175,8 +175,8 @@ export default async function PublicTrackingPage({ params }: TrackingPageProps) 
                         isCompleted
                           ? "bg-[#10B981] border-emerald-400 text-black shadow-[0_0_12px_rgba(16,185,129,0.5)]"
                           : isCurrent
-                          ? "bg-[#FF3B1D] border-[#FF3B1D] text-white animate-pulse"
-                          : "bg-[#1A1A22] border-white/[0.08] text-slate-500"
+                          ? "bg-[#EF4444] border-[#EF4444] text-white animate-pulse"
+                          : "bg-[#1A1A22] border-white/15 text-slate-500"
                       }`}
                     >
                       {isCompleted ? "✓" : idx + 1}
@@ -199,8 +199,8 @@ export default async function PublicTrackingPage({ params }: TrackingPageProps) 
           </div>
 
           {/* Delivery & Destination Details */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-4 border-t border-white/[0.08] text-xs">
-            <div className="p-3.5 rounded-2xl bg-[#0B0B0E] border border-white/[0.08] space-y-1.5">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-4 border-t border-white/15 text-xs">
+            <div className="p-3.5 rounded-2xl bg-[#0F1115] border border-white/15 space-y-1.5">
               <span className="text-[10px] font-mono uppercase text-slate-400 block font-bold">
                 Destinataire
               </span>
@@ -210,7 +210,7 @@ export default async function PublicTrackingPage({ params }: TrackingPageProps) 
                 <span>{maskedPhone}</span>
               </div>
               <div className="text-[11px] text-slate-400 flex items-center gap-1.5">
-                <MapPin className="w-3 h-3 text-[#FF3B1D]" />
+                <MapPin className="w-3 h-3 text-[#EF4444]" />
                 <span>Ville : {order.customer.city}</span>
               </div>
             </div>

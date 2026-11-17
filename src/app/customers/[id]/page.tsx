@@ -42,7 +42,7 @@ export default async function CustomerDetailPage({ params }: CustomerDetailPageP
   const whatsappUrl = `https://wa.me/${customer.phone.replace(/\D/g, "")}`;
 
   return (
-    <div className="min-h-screen bg-[#0B0B0E] p-4 sm:p-6 lg:p-8 text-white space-y-6">
+    <div className="min-h-screen bg-[#0F1115] p-4 sm:p-6 lg:p-8 text-white space-y-6">
       <div className="mx-auto max-w-5xl space-y-6">
         {/* Breadcrumb / Back button */}
         <div className="flex items-center justify-between">
@@ -63,10 +63,10 @@ export default async function CustomerDetailPage({ params }: CustomerDetailPageP
         </div>
 
         {/* Customer 360 Header Card */}
-        <div className="rounded-2xl border border-white/[0.08] bg-[#121216]/90 p-6 sm:p-8 shadow-2xl backdrop-blur-xl relative overflow-hidden">
+        <div className="rounded-2xl border border-white/15 bg-[#121418]/90 p-6 sm:p-8 shadow-2xl backdrop-blur-xl relative overflow-hidden">
           <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
             <div className="flex items-start gap-4">
-              <div className="h-16 w-16 rounded-2xl bg-gradient-to-br from-[#FF3B1D] to-[#B51A2B] flex items-center justify-center text-white text-2xl font-black shrink-0 shadow-lg shadow-[#FF3B1D]/25">
+              <div className="h-16 w-16 rounded-2xl bg-gradient-to-br from-[#EF4444] to-[#B51A2B] flex items-center justify-center text-white text-2xl font-black shrink-0 shadow-lg shadow-[#EF4444]/25">
                 {customer.fullName ? customer.fullName.charAt(0).toUpperCase() : "C"}
               </div>
 
@@ -95,7 +95,7 @@ export default async function CustomerDetailPage({ params }: CustomerDetailPageP
                   </span>
                   <span>•</span>
                   <span className="flex items-center gap-1 text-slate-300">
-                    <MapPin className="w-3.5 h-3.5 text-[#FF3B1D]" />
+                    <MapPin className="w-3.5 h-3.5 text-[#EF4444]" />
                     {customer.city}
                   </span>
                   {customer.iceNumber && (

@@ -142,14 +142,14 @@ export function PulsingStatusDot({
     emerald: "bg-[#10B981]",
     amber: "bg-[#F59E0B]",
     rose: "bg-[#F43F5E]",
-    vermilion: "bg-[#FF3B1D]",
+    vermilion: "bg-[#EF4444]",
   };
 
   const pingMap = {
     emerald: "bg-[#10B981]/50",
     amber: "bg-[#F59E0B]/50",
     rose: "bg-[#F43F5E]/50",
-    vermilion: "bg-[#FF3B1D]/50",
+    vermilion: "bg-[#EF4444]/50",
   };
 
   const sizeClass = size === "sm" ? "h-2 w-2" : size === "lg" ? "h-3.5 w-3.5" : "h-2.5 w-2.5";
@@ -174,7 +174,7 @@ export function LaserScanLine() {
         duration: 2.2,
         ease: "easeInOut",
       }}
-      className="absolute left-0 right-0 h-1 bg-gradient-to-r from-transparent via-[#FF3B1D] to-transparent shadow-[0_0_12px_#FF3B1D] pointer-events-none z-20"
+      className="absolute left-0 right-0 h-1 bg-gradient-to-r from-transparent via-[#EF4444] to-transparent shadow-[0_0_12px_#EF4444] pointer-events-none z-20"
     />
   );
 }
@@ -202,7 +202,7 @@ export function AnimatedCashBarrier({
   const percent = Math.min(100, Math.max(0, (currentStageNumber / 5) * 100));
 
   return (
-    <div className="p-4 rounded-2xl bg-[#121216] border border-white/[0.08] space-y-4">
+    <div className="p-4 rounded-2xl bg-[#121418] border border-white/15 space-y-4">
       <div className="flex items-center justify-between">
         <div>
           <h4 className="text-xs font-semibold uppercase tracking-wider text-slate-300">
@@ -215,7 +215,7 @@ export function AnimatedCashBarrier({
 
         <span
           dir="ltr"
-          className="text-xs font-bold font-mono px-2.5 py-1 rounded-full bg-[#FF3B1D]/15 text-[#FF3B1D] border border-[#FF3B1D]/30"
+          className="text-xs font-bold font-mono px-2.5 py-1 rounded-full bg-[#EF4444]/15 text-[#EF4444] border border-[#EF4444]/30"
         >
           {percent}% Sécurisé
         </span>
@@ -227,7 +227,7 @@ export function AnimatedCashBarrier({
           initial={{ width: 0 }}
           animate={{ width: `${percent}%` }}
           transition={{ duration: 0.8, ease: "easeOut" }}
-          className="h-full bg-gradient-to-r from-[#FF3B1D] via-[#F59E0B] to-[#10B981] rounded-full"
+          className="h-full bg-gradient-to-r from-[#EF4444] via-[#F59E0B] to-[#10B981] rounded-full"
         />
       </div>
 
@@ -243,7 +243,7 @@ export function AnimatedCashBarrier({
               className={`p-2 rounded-xl transition-all border ${
                 isDone
                   ? isCurrent
-                    ? "bg-[#FF3B1D]/15 border-[#FF3B1D]/50 text-white shadow-[0_0_15px_rgba(255,59,29,0.2)]"
+                    ? "bg-[#EF4444]/15 border-[#EF4444]/50 text-white shadow-[0_0_15px_rgba(255,59,29,0.2)]"
                     : "bg-[#10B981]/10 border-[#10B981]/30 text-emerald-300"
                   : "bg-white/[0.02] border-white/[0.04] text-slate-500"
               }`}
@@ -251,8 +251,8 @@ export function AnimatedCashBarrier({
               <div className="flex items-center justify-center gap-1">
                 {isCurrent && (
                   <span className="relative flex h-2 w-2">
-                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#FF3B1D] opacity-75" />
-                    <span className="relative inline-flex rounded-full h-2 w-2 bg-[#FF3B1D]" />
+                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#EF4444] opacity-75" />
+                    <span className="relative inline-flex rounded-full h-2 w-2 bg-[#EF4444]" />
                   </span>
                 )}
                 <span className="text-[10px] font-bold block">{st.title}</span>

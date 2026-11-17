@@ -182,7 +182,7 @@ function OrderDrawerContent({
       {/* ============================================================ */}
       {/* 5-TAB NAVIGATION BAR                                         */}
       {/* ============================================================ */}
-      <div className="flex items-center gap-1.5 px-4 py-2 bg-[#0B0B0E] border-b border-white/[0.08] overflow-x-auto text-xs font-mono shrink-0">
+      <div className="flex items-center gap-1.5 px-4 py-2 bg-[#0F1115] border-b border-white/15 overflow-x-auto text-xs font-mono shrink-0">
         {[
           { id: "APERÇU", label: "1. Aperçu & Articles" },
           { id: "QR_CODE", label: "2. QR Code & Suivi" },
@@ -206,7 +206,7 @@ function OrderDrawerContent({
                 <motion.div
                   layoutId="drawer-tab-pill"
                   transition={SPRING_TAB_PILL}
-                  className="absolute inset-0 rounded-xl bg-[#FF3B1D] shadow-md shadow-[#FF3B1D]/25"
+                  className="absolute inset-0 rounded-xl bg-[#EF4444] shadow-md shadow-[#EF4444]/25"
                 />
               )}
               <span className="relative z-10">{tab.label}</span>

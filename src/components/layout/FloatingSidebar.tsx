@@ -354,6 +354,7 @@ export function FloatingSidebar({
   const [openGroups, setOpenGroups] = React.useState<Record<string, boolean>>({});
   const [hoveredTooltip, setHoveredTooltip] = React.useState<{ text: string; top: number } | null>(null);
   const [showQuickActions, setShowQuickActions] = React.useState(false);
+  const [selectedBrand, setSelectedBrand] = React.useState<string>("MLAHFNA");
 
   // Active check helper
   const isItemActive = React.useCallback(
@@ -411,7 +412,7 @@ export function FloatingSidebar({
           width: collapsed ? 76 : 276,
         }}
         transition={SPRING_TRANSITION}
-        className={`fixed lg:sticky top-3 bottom-3 z-40 flex flex-col m-3 rounded-2xl bg-[#0F1117]/95 backdrop-blur-2xl border border-white/[0.08] shadow-2xl overflow-hidden text-white transition-all ${
+        className={`fixed lg:sticky top-3 bottom-3 z-40 flex flex-col m-3 rounded-2xl bg-[#121418]/95 backdrop-blur-2xl border border-white/15 shadow-2xl overflow-hidden text-white transition-all ${
           mobileOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0"
         }`}
         style={{ height: "calc(100vh - 24px)" }}
@@ -419,7 +420,7 @@ export function FloatingSidebar({
         {/* Top Header & Brand */}
         <div className="flex items-center justify-between p-3.5 border-b border-white/[0.06]">
           <Link href="/dashboard" className="flex items-center gap-2.5 overflow-hidden">
-            <div className="h-10 w-10 shrink-0 rounded-xl bg-gradient-to-br from-[#FF3B1D] to-[#B51A2B] flex items-center justify-center font-black text-white text-base shadow-lg shadow-[#FF3B1D]/25">
+            <div className="h-10 w-10 shrink-0 rounded-xl bg-gradient-to-br from-[#EF4444] to-[#B51A2B] flex items-center justify-center font-black text-white text-base shadow-lg shadow-[#EF4444]/25">
               M
             </div>
             {!collapsed && (
@@ -431,7 +432,7 @@ export function FloatingSidebar({
               >
                 <div className="font-black text-sm tracking-wide text-white flex items-center gap-1.5">
                   <span>MLAHFNA</span>
-                  <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-[#FF3B1D]/20 text-[#FF3B1D] border border-[#FF3B1D]/30">
+                  <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-[#EF4444]/20 text-[#EF4444] border border-[#EF4444]/30">
                     HOLDING
                   </span>
                 </div>
@@ -464,6 +465,35 @@ export function FloatingSidebar({
           </button>
         </div>
 
+        {/* Multi-Brand Switcher */}
+        {!collapsed && (
+          <div className="px-3 pt-3 pb-1">
+            <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1.5 px-1">
+              {locale === "ar" ? "العلامة التجارية النشطة" : "Marque Active"}
+            </div>
+            <div className="grid grid-cols-4 gap-1 bg-white/[0.03] p-1 rounded-xl border border-white/10">
+              {["MLAHFNA", "MUQAM", "SABR", "LE_REEM", "ARZI", "DOU", "CERVID", "ALL"].map((brandKey) => {
+                const isSelected = selectedBrand === brandKey;
+                const label = brandKey === "LE_REEM" ? "REEM" : brandKey === "ALL" ? "TOUS" : brandKey;
+                return (
+                  <button
+                    key={brandKey}
+                    type="button"
+                    onClick={() => setSelectedBrand(brandKey)}
+                    className={`px-1.5 py-1 rounded-lg text-[10px] font-bold tracking-wide transition-all truncate ${
+                      isSelected
+                        ? "bg-[#EF4444] text-white shadow-sm shadow-[#EF4444]/40"
+                        : "text-slate-400 hover:text-white hover:bg-white/[0.06]"
+                    }`}
+                  >
+                    {label}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        )}
+
         {/* Quick Search Trigger */}
         {!collapsed && onOpenCommandPalette && (
           <div className="p-3 pb-1">
@@ -473,7 +503,7 @@ export function FloatingSidebar({
               className="w-full flex items-center justify-between px-3 py-2 rounded-xl bg-white/[0.03] hover:bg-white/[0.07] border border-white/[0.06] text-xs text-slate-400 hover:text-slate-200 transition-all group"
             >
               <div className="flex items-center gap-2">
-                <Command className="h-3.5 w-3.5 text-[#FF3B1D]" />
+                <Command className="h-3.5 w-3.5 text-[#EF4444]" />
                 <span>{locale === "ar" ? "البحث السريع والتنقل..." : "Recherche rapide..."}</span>
               </div>
               <kbd className="px-1.5 py-0.5 rounded bg-white/[0.08] text-[10px] font-mono text-slate-300">
@@ -535,7 +565,7 @@ export function FloatingSidebar({
                           <motion.div
                             layoutId="sidebar-active-pill"
                             transition={SPRING_TAB_PILL}
-                            className="absolute inset-0 rounded-xl bg-[#FF3B1D] shadow-lg shadow-[#FF3B1D]/30"
+                            className="absolute inset-0 rounded-xl bg-[#EF4444] shadow-lg shadow-[#EF4444]/30"
                           />
                         )}
 
@@ -583,7 +613,7 @@ export function FloatingSidebar({
                                   onClick={onCloseMobile}
                                   className={`flex items-center h-8 px-2.5 rounded-lg text-xs transition-all ${
                                     childActive
-                                      ? "bg-[#FF3B1D]/20 text-[#FF3B1D] font-bold border border-[#FF3B1D]/30"
+                                      ? "bg-[#EF4444]/20 text-[#EF4444] font-bold border border-[#EF4444]/30"
                                       : "text-slate-300 hover:text-white hover:bg-white/[0.04]"
                                   }`}
                                 >
@@ -616,7 +646,7 @@ export function FloatingSidebar({
         <div className="p-2.5 border-t border-white/[0.06] bg-black/20">
           <div className="flex items-center justify-between relative">
             <div className="flex items-center gap-2.5 overflow-hidden">
-              <div className="h-8 w-8 rounded-full bg-gradient-to-tr from-[#FF3B1D] to-orange-400 flex items-center justify-center font-bold text-xs text-white shrink-0 shadow-md">
+              <div className="h-8 w-8 rounded-full bg-gradient-to-tr from-[#EF4444] to-orange-400 flex items-center justify-center font-bold text-xs text-white shrink-0 shadow-md">
                 SA
               </div>
               {!collapsed && (
@@ -652,7 +682,7 @@ export function FloatingSidebar({
                   onClick={() => setShowQuickActions(false)}
                   className="flex items-center gap-2 px-2.5 py-1.5 rounded-lg hover:bg-white/[0.06] text-slate-200"
                 >
-                  <ShoppingBag className="h-3.5 w-3.5 text-[#FF3B1D]" />
+                  <ShoppingBag className="h-3.5 w-3.5 text-[#EF4444]" />
                   <span>Nouvelle Commande</span>
                 </Link>
                 <Link

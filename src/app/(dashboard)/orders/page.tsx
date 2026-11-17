@@ -345,7 +345,7 @@ export default function UnifiedOrderHubPage() {
   }, [orders]);
 
   return (
-    <div className="min-h-screen bg-[#0B0B0E] p-4 lg:p-8 text-white space-y-6">
+    <div className="min-h-screen bg-[#0F1115] p-4 lg:p-8 text-white space-y-6">
       {/* Toast Notification */}
       <AnimatePresence>
         {toastMessage && (
@@ -372,7 +372,7 @@ export default function UnifiedOrderHubPage() {
               animate={{ y: 0, opacity: 1 }}
               exit={{ y: -25, opacity: 0 }}
               transition={{ duration: 0.35, ease: "easeOut" }}
-              className="flex items-center justify-between gap-4 rounded-2xl border border-emerald-500/30 bg-gradient-to-r from-emerald-500/15 via-[#121216]/90 to-[#0B0B0E] p-3.5 px-5 shadow-xl backdrop-blur-xl"
+              className="flex items-center justify-between gap-4 rounded-2xl border border-emerald-500/30 bg-gradient-to-r from-emerald-500/15 via-[#121418]/90 to-[#0F1115] p-3.5 px-5 shadow-xl backdrop-blur-xl"
             >
               <div className="flex items-center gap-3 text-xs">
                 <PulsingStatusDot color="emerald" size="sm" />
@@ -414,13 +414,13 @@ export default function UnifiedOrderHubPage() {
         {/* ==================================================================== */}
         <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-center">
           <div className="flex items-center gap-3">
-            <div className="flex h-12 w-12 items-center justify-center rounded-2xl border border-[#FF3B1D]/30 bg-[#FF3B1D]/15 text-[#FF3B1D] shadow-lg shadow-[#FF3B1D]/20">
+            <div className="flex h-12 w-12 items-center justify-center rounded-2xl border border-[#EF4444]/30 bg-[#EF4444]/15 text-[#EF4444] shadow-lg shadow-[#EF4444]/20">
               <ShoppingBag className="h-6 w-6" />
             </div>
             <div>
               <h1 className="text-2xl font-bold tracking-tight text-white lg:text-3xl flex items-center gap-2">
                 <span>Unified Order Hub</span>
-                <span className="text-xs font-mono px-2.5 py-0.5 rounded-full bg-[#FF3B1D]/20 border border-[#FF3B1D]/40 text-[#FF3B1D]">
+                <span className="text-xs font-mono px-2.5 py-0.5 rounded-full bg-[#EF4444]/20 border border-[#EF4444]/40 text-[#EF4444]">
                   v4.0 Central Nervous System
                 </span>
               </h1>
@@ -436,7 +436,7 @@ export default function UnifiedOrderHubPage() {
             <button
               type="button"
               onClick={() => setIsNewOrderOpen(true)}
-              className="flex items-center gap-1.5 px-4 py-2 rounded-2xl bg-[#FF3B1D] hover:bg-[#E02E12] text-white text-xs font-bold shadow-lg shadow-[#FF3B1D]/30 transition-all cursor-pointer"
+              className="flex items-center gap-1.5 px-4 py-2 rounded-2xl bg-[#EF4444] hover:bg-[#DC2626] text-white text-xs font-bold shadow-lg shadow-[#EF4444]/30 transition-all cursor-pointer"
             >
               <Plus className="h-4 w-4" />
               <span>+ Nouvelle Commande</span>
@@ -448,7 +448,7 @@ export default function UnifiedOrderHubPage() {
               onClick={() => setIsScannerOpen(true)}
               className="flex items-center gap-1.5 px-3.5 py-2 rounded-2xl bg-white/[0.06] hover:bg-white/[0.1] border border-white/[0.1] text-xs font-bold text-white transition-all cursor-pointer"
             >
-              <Scan className="h-4 w-4 text-[#FF3B1D]" />
+              <Scan className="h-4 w-4 text-[#EF4444]" />
               <span>Scanner QR</span>
             </button>
 
@@ -477,13 +477,13 @@ export default function UnifiedOrderHubPage() {
             </Link>
 
             {/* View Toggle */}
-            <div className="flex items-center gap-1 rounded-2xl border border-white/[0.08] bg-[#121216]/90 p-1 shadow-xl">
+            <div className="flex items-center gap-1 rounded-2xl border border-white/15 bg-[#121418]/90 p-1 shadow-xl">
               <button
                 type="button"
                 onClick={() => setViewMode("TABLE")}
                 className={`flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-semibold transition-all ${
                   viewMode === "TABLE"
-                    ? "bg-[#FF3B1D] text-white font-bold shadow"
+                    ? "bg-[#EF4444] text-white font-bold shadow"
                     : "text-slate-400 hover:text-white"
                 }`}
               >
@@ -496,7 +496,7 @@ export default function UnifiedOrderHubPage() {
                 onClick={() => setViewMode("KANBAN")}
                 className={`flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-semibold transition-all ${
                   viewMode === "KANBAN"
-                    ? "bg-[#FF3B1D] text-white font-bold shadow"
+                    ? "bg-[#EF4444] text-white font-bold shadow"
                     : "text-slate-400 hover:text-white"
                 }`}
               >
@@ -512,7 +512,7 @@ export default function UnifiedOrderHubPage() {
         {/* ==================================================================== */}
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6" dir="ltr">
           {/* Card 1: Total Orders */}
-          <div className="rounded-2xl border border-white/[0.08] bg-[#121216]/90 p-4 backdrop-blur-xl shadow-lg">
+          <div className="rounded-2xl border border-white/15 bg-[#121418]/90 p-4 backdrop-blur-xl shadow-lg">
             <div className="flex items-center justify-between text-xs text-slate-400">
               <span>Total Commandes</span>
               <ShoppingBag className="h-4 w-4 text-slate-500" />
@@ -524,7 +524,7 @@ export default function UnifiedOrderHubPage() {
           </div>
 
           {/* Card 2: Confirmation Rate */}
-          <div className="rounded-2xl border border-white/[0.08] bg-[#121216]/90 p-4 backdrop-blur-xl shadow-lg">
+          <div className="rounded-2xl border border-white/15 bg-[#121418]/90 p-4 backdrop-blur-xl shadow-lg">
             <div className="flex items-center justify-between text-xs text-slate-400">
               <span>Taux Confirmation</span>
               <Percent className="h-4 w-4 text-[#F59E0B]" />
@@ -536,7 +536,7 @@ export default function UnifiedOrderHubPage() {
           </div>
 
           {/* Card 3: Delivery Rate */}
-          <div className="rounded-2xl border border-white/[0.08] bg-[#121216]/90 p-4 backdrop-blur-xl shadow-lg">
+          <div className="rounded-2xl border border-white/15 bg-[#121418]/90 p-4 backdrop-blur-xl shadow-lg">
             <div className="flex items-center justify-between text-xs text-slate-400">
               <span>Taux de Livraison</span>
               <Truck className="h-4 w-4 text-[#10B981]" />
@@ -548,7 +548,7 @@ export default function UnifiedOrderHubPage() {
           </div>
 
           {/* Card 4: Return Rate */}
-          <div className="rounded-2xl border border-white/[0.08] bg-[#121216]/90 p-4 backdrop-blur-xl shadow-lg">
+          <div className="rounded-2xl border border-white/15 bg-[#121418]/90 p-4 backdrop-blur-xl shadow-lg">
             <div className="flex items-center justify-between text-xs text-slate-400">
               <span>Taux de Retour</span>
               <RotateCcw className="h-4 w-4 text-[#F43F5E]" />
@@ -566,7 +566,7 @@ export default function UnifiedOrderHubPage() {
           </div>
 
           {/* Card 5: COD in Transit */}
-          <div className="rounded-2xl border border-white/[0.08] bg-[#121216]/90 p-4 backdrop-blur-xl shadow-lg">
+          <div className="rounded-2xl border border-white/15 bg-[#121418]/90 p-4 backdrop-blur-xl shadow-lg">
             <div className="flex items-center justify-between text-xs text-slate-400">
               <span>COD en Transit</span>
               <DollarSign className="h-4 w-4 text-sky-400" />
@@ -578,7 +578,7 @@ export default function UnifiedOrderHubPage() {
           </div>
 
           {/* Card 6: Real Net Profit */}
-          <div className="rounded-2xl border border-white/[0.08] bg-[#121216]/90 p-4 backdrop-blur-xl shadow-lg">
+          <div className="rounded-2xl border border-white/15 bg-[#121418]/90 p-4 backdrop-blur-xl shadow-lg">
             <div className="flex items-center justify-between text-xs text-slate-400">
               <span>Bénéfice Net Réel</span>
               <Coins className="h-4 w-4 text-[#10B981]" />

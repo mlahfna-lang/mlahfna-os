@@ -94,12 +94,12 @@ export default function CustomersDirectoryPage() {
   const totalRevenueMAD = customers.reduce((sum, c) => sum + Number(c.totalSpentMAD), 0);
 
   return (
-    <div className="min-h-screen bg-[#0B0B0E] p-4 sm:p-6 lg:p-8 text-white space-y-6">
+    <div className="min-h-screen bg-[#0F1115] p-4 sm:p-6 lg:p-8 text-white space-y-6">
       <div className="mx-auto max-w-7xl space-y-6">
         {/* Header */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="flex items-center gap-3">
-            <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#FF3B1D]/15 border border-[#FF3B1D]/30 text-[#FF3B1D]">
+            <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#EF4444]/15 border border-[#EF4444]/30 text-[#EF4444]">
               <Users className="h-6 w-6" />
             </div>
             <div>
@@ -117,7 +117,7 @@ export default function CustomersDirectoryPage() {
 
           <Link
             href="/orders"
-            className="flex items-center gap-2 px-4 py-2 rounded-xl border border-white/[0.1] bg-white/[0.04] text-xs font-semibold text-slate-200 hover:text-white hover:border-[#FF3B1D]/60 transition-all self-start sm:self-auto cursor-pointer"
+            className="flex items-center gap-2 px-4 py-2 rounded-xl border border-white/[0.1] bg-white/[0.04] text-xs font-semibold text-slate-200 hover:text-white hover:border-[#EF4444]/60 transition-all self-start sm:self-auto cursor-pointer"
           >
             <span>Retour aux Commandes</span>
             <ArrowRight className="h-4 w-4" />
@@ -126,7 +126,7 @@ export default function CustomersDirectoryPage() {
 
         {/* Top KPI Cards */}
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-4" dir="ltr">
-          <div className="rounded-2xl border border-white/[0.08] bg-[#121216]/90 p-4 shadow-lg">
+          <div className="rounded-2xl border border-white/15 bg-[#121418]/90 p-4 shadow-lg">
             <div className="text-xs text-slate-400">Total Clients Enregistrés</div>
             <div className="mt-2 text-2xl font-mono font-bold text-white tabular-nums">
               <AnimatedNumber value={totalClients} />
@@ -134,7 +134,7 @@ export default function CustomersDirectoryPage() {
             <div className="text-[11px] text-slate-500 font-mono">Multi-marques holding</div>
           </div>
 
-          <div className="rounded-2xl border border-white/[0.08] bg-[#121216]/90 p-4 shadow-lg">
+          <div className="rounded-2xl border border-white/15 bg-[#121418]/90 p-4 shadow-lg">
             <div className="text-xs text-slate-400">Clients VIP (≥ 3 Livraisons)</div>
             <div className="mt-2 text-2xl font-mono font-bold text-[#10B981] tabular-nums">
               <AnimatedNumber value={vipClients} />
@@ -142,7 +142,7 @@ export default function CustomersDirectoryPage() {
             <div className="text-[11px] text-emerald-500/80 font-mono">Taux de retour &lt; 10%</div>
           </div>
 
-          <div className="rounded-2xl border border-white/[0.08] bg-[#121216]/90 p-4 shadow-lg">
+          <div className="rounded-2xl border border-white/15 bg-[#121418]/90 p-4 shadow-lg">
             <div className="text-xs text-slate-400">Liste Noire (Blacklist)</div>
             <div className="mt-2 text-2xl font-mono font-bold text-[#F43F5E] tabular-nums">
               <AnimatedNumber value={blacklistedClients} />
@@ -150,9 +150,9 @@ export default function CustomersDirectoryPage() {
             <div className="text-[11px] text-rose-500/80 font-mono">Refus automatique COD</div>
           </div>
 
-          <div className="rounded-2xl border border-white/[0.08] bg-[#121216]/90 p-4 shadow-lg">
+          <div className="rounded-2xl border border-white/15 bg-[#121418]/90 p-4 shadow-lg">
             <div className="text-xs text-slate-400">Chiffre d&apos;Affaires Encaissé</div>
-            <div className="mt-2 text-2xl font-mono font-bold text-[#FF3B1D] tabular-nums">
+            <div className="mt-2 text-2xl font-mono font-bold text-[#EF4444] tabular-nums">
               <AnimatedNumber value={totalRevenueMAD} suffix=" MAD" />
             </div>
             <div className="text-[11px] text-slate-500 font-mono">Cumul réel livré</div>
@@ -160,7 +160,7 @@ export default function CustomersDirectoryPage() {
         </div>
 
         {/* Filter & Search Bar */}
-        <div className="flex flex-col sm:flex-row gap-3 items-center justify-between p-2 rounded-2xl bg-[#121216]/90 border border-white/[0.08]">
+        <div className="flex flex-col sm:flex-row gap-3 items-center justify-between p-2 rounded-2xl bg-[#121418]/90 border border-white/15">
           {/* Risk Tier Filter Pills */}
           <div className="flex flex-wrap gap-1.5 w-full sm:w-auto">
             {(
@@ -189,7 +189,7 @@ export default function CustomersDirectoryPage() {
                     <motion.div
                       layoutId="customer-risk-pill"
                       transition={SPRING_TAB_PILL}
-                      className="absolute inset-0 rounded-xl bg-[#FF3B1D] shadow-sm shadow-[#FF3B1D]/30"
+                      className="absolute inset-0 rounded-xl bg-[#EF4444] shadow-sm shadow-[#EF4444]/30"
                     />
                   )}
                   <span className="relative z-10">{pill.label}</span>
@@ -206,13 +206,13 @@ export default function CustomersDirectoryPage() {
               placeholder="Nom, téléphone, ville, ICE..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="w-full pl-9 pr-3 py-2 rounded-xl bg-[#0B0B0E] border border-white/[0.08] text-xs text-white placeholder-slate-500 focus:border-[#FF3B1D] focus:outline-none"
+              className="w-full pl-9 pr-3 py-2 rounded-xl bg-[#0F1115] border border-white/15 text-xs text-white placeholder-slate-500 focus:border-[#EF4444] focus:outline-none"
             />
           </form>
         </div>
 
         {/* Customers Table */}
-        <div className="overflow-hidden rounded-2xl border border-white/[0.08] bg-[#121216]/90 shadow-2xl backdrop-blur-xl">
+        <div className="overflow-hidden rounded-2xl border border-white/15 bg-[#121418]/90 shadow-2xl backdrop-blur-xl">
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>

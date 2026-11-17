@@ -154,12 +154,12 @@ export function NewOrderModal({ isOpen, onClose, onOrderCreated }: NewOrderModal
         initial={{ opacity: 0, scale: 0.95, y: 15 }}
         animate={{ opacity: 1, scale: 1, y: 0 }}
         exit={{ opacity: 0, scale: 0.95, y: 15 }}
-        className="w-full max-w-2xl rounded-2xl border border-white/[0.08] bg-[#0F1117]/95 p-6 shadow-2xl my-8 relative overflow-hidden text-white"
+        className="w-full max-w-2xl rounded-2xl border border-white/15 bg-[#121418]/95 p-6 shadow-2xl my-8 relative overflow-hidden text-white"
       >
         {/* Header */}
-        <div className="flex items-center justify-between pb-4 border-b border-white/[0.08]">
+        <div className="flex items-center justify-between pb-4 border-b border-white/15">
           <div className="flex items-center gap-2.5">
-            <div className="h-10 w-10 rounded-2xl bg-[#FF3B1D]/15 border border-[#FF3B1D]/30 flex items-center justify-center text-[#FF3B1D]">
+            <div className="h-10 w-10 rounded-2xl bg-[#EF4444]/15 border border-[#EF4444]/30 flex items-center justify-center text-[#EF4444]">
               <ShoppingBag className="h-5 w-5" />
             </div>
             <div>
@@ -395,10 +395,10 @@ export function NewOrderModal({ isOpen, onClose, onOrderCreated }: NewOrderModal
           </div>
 
           {/* Financial Summary Pill Box */}
-          <div className="p-4 rounded-2xl bg-[#0B0B0E] border border-white/[0.08] flex items-center justify-between font-mono">
+          <div className="p-4 rounded-2xl bg-[#0F1115] border border-white/15 flex items-center justify-between font-mono">
             <div>
               <span className="text-[10px] text-slate-400 block uppercase">Montant COD Total</span>
-              <span className="text-xl font-black text-[#FF3B1D]">
+              <span className="text-xl font-black text-[#EF4444]">
                 {totalCodMAD.toLocaleString("fr-FR")} MAD
               </span>
             </div>
@@ -418,7 +418,7 @@ export function NewOrderModal({ isOpen, onClose, onOrderCreated }: NewOrderModal
               id="manager-override"
               checked={managerOverride}
               onChange={(e) => setManagerOverride(e.target.checked)}
-              className="rounded border-white/20 bg-black/40 text-[#FF3B1D] focus:ring-[#FF3B1D]"
+              className="rounded border-white/20 bg-black/40 text-[#EF4444] focus:ring-[#EF4444]"
             />
             <label htmlFor="manager-override" className="cursor-pointer">
               Dérogation Manager (Autoriser même si client Blacklisté ou avec LCN en cours)
@@ -426,7 +426,7 @@ export function NewOrderModal({ isOpen, onClose, onOrderCreated }: NewOrderModal
           </div>
 
           {/* Action buttons */}
-          <div className="flex items-center justify-end gap-3 pt-3 border-t border-white/[0.08]">
+          <div className="flex items-center justify-end gap-3 pt-3 border-t border-white/15">
             <button
               type="button"
               onClick={onClose}
@@ -437,7 +437,7 @@ export function NewOrderModal({ isOpen, onClose, onOrderCreated }: NewOrderModal
             <button
               type="submit"
               disabled={isSubmitting}
-              className="px-6 py-2.5 rounded-xl bg-[#FF3B1D] hover:bg-[#E02E12] text-white font-bold text-xs shadow-lg shadow-[#FF3B1D]/30 transition-all disabled:opacity-50 flex items-center gap-2 cursor-pointer"
+              className="px-6 py-2.5 rounded-xl bg-[#EF4444] hover:bg-[#DC2626] text-white font-bold text-xs shadow-lg shadow-[#EF4444]/30 transition-all disabled:opacity-50 flex items-center gap-2 cursor-pointer"
             >
               {isSubmitting ? (
                 <>
