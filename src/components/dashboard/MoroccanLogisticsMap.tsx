@@ -1,114 +1,185 @@
 "use client";
 
 import React from "react";
-import { Truck, MapPin, Navigation } from "lucide-react";
+import { Truck, MapPin, PackageCheck, Clock, ShieldCheck } from "lucide-react";
 
-interface LogisticsNode {
+interface CityLogisticsMetric {
+  hubCode: string;
   city: string;
-  status: string;
-  top: string;
-  left: string;
-  color: string;
+  region: string;
+  carrier: "Ozon Express" | "Digylog";
+  activeShipments: number;
+  deliveredRate: string;
+  avgTransit: string;
+  shippingFeeMad: number;
+  status: "Actif" | "En Transit" | "Prioritaire";
 }
 
+const CITY_LOGISTICS_METRICS: CityLogisticsMetric[] = [
+  {
+    hubCode: "MLH-CAS-01",
+    city: "Casablanca",
+    region: "Grand Casablanca • Crossdock",
+    carrier: "Digylog",
+    activeShipments: 142,
+    deliveredRate: "89.4%",
+    avgTransit: "24h",
+    shippingFeeMad: 50,
+    status: "Actif",
+  },
+  {
+    hubCode: "MLH-LAY-02",
+    city: "Laayoune",
+    region: "Sahara Hub • Siège Central",
+    carrier: "Ozon Express",
+    activeShipments: 98,
+    deliveredRate: "94.2%",
+    avgTransit: "48h",
+    shippingFeeMad: 50,
+    status: "Prioritaire",
+  },
+  {
+    hubCode: "MLH-RAK-03",
+    city: "Marrakesh",
+    region: "Marrakech-Safi • Atelier",
+    carrier: "Ozon Express",
+    activeShipments: 76,
+    deliveredRate: "86.1%",
+    avgTransit: "24h",
+    shippingFeeMad: 50,
+    status: "En Transit",
+  },
+  {
+    hubCode: "MLH-TNG-04",
+    city: "Tangier",
+    region: "Tanger-Tétouan • Port Hub",
+    carrier: "Digylog",
+    activeShipments: 64,
+    deliveredRate: "85.0%",
+    avgTransit: "36h",
+    shippingFeeMad: 50,
+    status: "En Transit",
+  },
+  {
+    hubCode: "MLH-KNT-05",
+    city: "Kenitra",
+    region: "Rabat-Salé-Kénitra • Relais",
+    carrier: "Ozon Express",
+    activeShipments: 51,
+    deliveredRate: "87.8%",
+    avgTransit: "24h",
+    shippingFeeMad: 50,
+    status: "Actif",
+  },
+];
+
 export function MoroccanLogisticsMap() {
-  const logisticsNodes: LogisticsNode[] = [
-    { city: "طنجة (Tanger Hub)", status: "نشط - انطلاق", top: "15%", left: "45%", color: "#EF4444" },
-    { city: "الرباط (Rabat)", status: "تمرير شحنات", top: "35%", left: "40%", color: "#EF4444" },
-    { city: "الدار البيضاء (Casablanca Crossdock)", status: "مركز التوزيع الرئيسي", top: "48%", left: "35%", color: "#EF4444" },
-    { city: "مراكش (Marrakech Atelier)", status: "معالجة الطلبيات", top: "65%", left: "30%", color: "#EF4444" },
-    { city: "العيون (Laayoune High Delivery)", status: "توصيل نهائي 48h", top: "85%", left: "20%", color: "#EF4444" },
-  ];
+  const totalActive = CITY_LOGISTICS_METRICS.reduce((sum, item) => sum + item.activeShipments, 0);
 
   return (
-    <div className="rounded-2xl bg-[#121418]/80 backdrop-blur-xl border border-white/15 p-6 shadow-2xl relative overflow-hidden transition-all duration-300 hover:border-[#EF4444]/40 hover:shadow-[0_0_25px_rgba(239,68,68,0.12)]">
+    <div className="rounded-2xl bg-[#121418] border border-white/10 p-6 shadow-xl flex flex-col justify-between h-full">
       {/* Header */}
-      <div className="flex flex-wrap justify-between items-center gap-3 mb-6">
+      <div className="flex flex-wrap items-start justify-between gap-3 mb-5 pb-4 border-b border-white/10">
         <div className="flex items-center gap-3">
           <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#EF4444]/15 border border-[#EF4444]/30 text-[#EF4444]">
-            <Navigation className="h-5 w-5" />
+            <Truck className="h-5 w-5" />
           </div>
           <div>
-            <h3 className="text-lg font-semibold text-white">
-              الخريطة اللوجستية الوطنية (Morocco Vector Map)
+            <h3 className="text-base font-bold text-white tracking-tight">
+              Performance Logistique &amp; Villes (Maroc)
             </h3>
-            <p className="text-xs text-slate-400 mt-1">
-              تتبع مسار شحنات Mlahfna Holding عبر الأقاليم والمدن
+            <p className="text-xs text-slate-400 mt-0.5">
+              Suivi structuré des hubs régionaux • Ozon Express &amp; Digylog
             </p>
           </div>
         </div>
-        <span className="text-xs text-[#EF4444] bg-[#EF4444]/10 px-3 py-1 rounded-full border border-[#EF4444]/20 font-medium flex items-center gap-1.5">
+
+        <span className="inline-flex items-center gap-1.5 rounded-full bg-[#EF4444]/15 border border-[#EF4444]/30 px-3 py-1 text-[11px] font-mono font-semibold text-[#EF4444]">
           <span className="h-1.5 w-1.5 rounded-full bg-[#EF4444] animate-ping" />
-          بيانات حية (Live GPS)
+          <span>{totalActive} Colis Actifs</span>
         </span>
       </div>
 
-      {/* Morocco SVG Vector Map */}
-      <div className="relative h-96 w-full rounded-xl bg-white/[0.02] border border-white/10 flex items-center justify-center p-4 overflow-hidden">
-        {/* Grid Background */}
-        <div className="absolute inset-0 bg-[linear-gradient(to_right,#ffffff05_1px,transparent_1px),linear-gradient(to_bottom,#ffffff05_1px,transparent_1px)] bg-[size:2rem_2rem]" />
-
-        {/* Morocco Outline & Route */}
-        <svg
-          viewBox="0 0 400 500"
-          className="absolute h-full w-full opacity-35 stroke-[#EF4444] fill-white/[0.03]"
-          strokeWidth="2"
-        >
-          <path d="M 180 40 L 220 50 L 250 90 L 230 140 L 190 180 L 170 220 L 150 270 L 120 330 L 90 400 L 70 460 L 110 430 L 140 370 L 170 310 L 200 250 L 210 180 L 190 120 Z" />
-          <path
-            d="M 190 80 Q 180 150 160 230 T 100 420"
-            fill="none"
-            stroke="#EF4444"
-            strokeWidth="3"
-            strokeDasharray="6 6"
-            className="animate-pulse"
-          />
-        </svg>
-
-        {/* Active City Nodes */}
-        {logisticsNodes.map((node) => (
-          <div
-            key={node.city}
-            className="absolute flex items-center gap-2 group cursor-pointer"
-            style={{ top: node.top, left: node.left }}
-          >
-            <div className="relative flex h-4 w-4 items-center justify-center">
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#EF4444] opacity-75" />
-              <span className="relative inline-flex h-3 w-3 rounded-full bg-[#EF4444]" />
-            </div>
-
-            <div className="bg-[#121418]/90 backdrop-blur-md border border-white/15 px-3 py-1.5 rounded-xl shadow-xl group-hover:border-[#EF4444]/50 transition-colors">
-              <p className="text-xs font-bold text-white whitespace-nowrap flex items-center gap-1">
-                <MapPin className="h-3 w-3 text-[#EF4444] shrink-0" />
-                <span>{node.city}</span>
-              </p>
-              <p className="text-[10px] text-slate-400 whitespace-nowrap">{node.status}</p>
-            </div>
-          </div>
-        ))}
-      </div>
-
-      {/* Bottom Telemetry Bar */}
-      <div className="mt-4 grid grid-cols-1 sm:grid-cols-3 gap-4 pt-4 border-t border-white/10 text-center">
-        <div>
-          <p className="text-xs text-slate-400 flex items-center justify-center gap-1">
-            <Truck className="h-3.5 w-3.5 text-[#EF4444]" />
-            <span>شركاء التوصيل</span>
-          </p>
+      {/* Summary KPI Strip */}
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-5">
+        <div className="rounded-xl bg-[#121418] border border-white/10 p-3.5">
+          <p className="text-[11px] text-slate-400 font-medium">Partenaires Agréés</p>
           <p className="text-sm font-bold text-white mt-1">Ozon Express &amp; Digylog</p>
         </div>
-        <div>
-          <p className="text-xs text-slate-400">مدة التوصيل المتوسطة</p>
+        <div className="rounded-xl bg-[#121418] border border-white/10 p-3.5">
+          <p className="text-[11px] text-slate-400 font-medium flex items-center gap-1">
+            <Clock className="h-3 w-3 text-[#EF4444]" />
+            <span>Délai Moyen National</span>
+          </p>
           <p dir="ltr" className="text-sm font-bold text-white tabular-nums mt-1">
-            48h (Maroc)
+            24h – 48h
           </p>
         </div>
-        <div>
-          <p className="text-xs text-slate-400">رسوم الشحن الموحدة</p>
-          <p dir="ltr" className="text-sm font-bold text-[#EF4444] tabular-nums mt-1">
+        <div className="rounded-xl bg-[#121418] border border-white/10 p-3.5">
+          <p className="text-[11px] text-slate-400 font-medium flex items-center gap-1">
+            <ShieldCheck className="h-3 w-3 text-[#EF4444]" />
+            <span>Tarif Fixe National</span>
+          </p>
+          <p dir="ltr" className="text-sm font-bold text-white tabular-nums mt-1">
             50 MAD
           </p>
         </div>
+      </div>
+
+      {/* Structured City & Carrier Data Table */}
+      <div className="overflow-x-auto rounded-xl border border-white/10 bg-[#121418]">
+        <table className="w-full text-left border-collapse">
+          <thead>
+            <tr className="border-b border-white/10 text-[11px] font-mono uppercase tracking-wider text-slate-400 bg-white/[0.02]">
+              <th className="px-4 py-3">Hub ID</th>
+              <th className="px-4 py-3">Ville</th>
+              <th className="px-4 py-3">Transporteur</th>
+              <th className="px-4 py-3">Colis</th>
+              <th className="px-4 py-3">Succès</th>
+              <th className="px-4 py-3">Tarif</th>
+              <th className="px-4 py-3">Statut</th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-white/10 text-xs">
+            {CITY_LOGISTICS_METRICS.map((row) => (
+              <tr
+                key={row.hubCode}
+                className="even:bg-white/[0.025] odd:bg-transparent hover:bg-white/[0.05] transition-colors"
+              >
+                <td className="px-4 py-3 font-mono font-bold text-[#EF4444] whitespace-nowrap">
+                  {row.hubCode}
+                </td>
+                <td className="px-4 py-3">
+                  <div className="flex items-center gap-1.5 font-semibold text-white">
+                    <MapPin className="h-3.5 w-3.5 text-[#EF4444] shrink-0" />
+                    <span>{row.city}</span>
+                  </div>
+                  <div className="text-[10px] text-slate-400 mt-0.5">{row.region}</div>
+                </td>
+                <td className="px-4 py-3 font-medium text-white whitespace-nowrap">
+                  {row.carrier}
+                </td>
+                <td dir="ltr" className="px-4 py-3 font-mono font-bold text-white tabular-nums">
+                  {row.activeShipments}
+                </td>
+                <td dir="ltr" className="px-4 py-3 font-mono font-bold text-white tabular-nums">
+                  <span className="inline-flex items-center gap-1">
+                    <PackageCheck className="h-3.5 w-3.5 text-[#EF4444]" />
+                    {row.deliveredRate}
+                  </span>
+                </td>
+                <td dir="ltr" className="px-4 py-3 font-mono font-bold text-white tabular-nums whitespace-nowrap">
+                  {row.shippingFeeMad} MAD
+                </td>
+                <td className="px-4 py-3 whitespace-nowrap">
+                  <span className="inline-flex items-center rounded-full bg-[#EF4444]/15 border border-[#EF4444]/30 px-2.5 py-0.5 text-[10px] font-mono font-bold text-[#EF4444]">
+                    {row.status}
+                  </span>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
       </div>
     </div>
   );

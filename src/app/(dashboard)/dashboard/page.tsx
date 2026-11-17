@@ -25,21 +25,6 @@ import { MoroccanLogisticsMap } from "@/components/dashboard/MoroccanLogisticsMa
 import { AnimatedNumber } from "@/components/ui/MotionPrimitives";
 import type { Order } from "@/types/orders";
 
-const Maps = dynamic(
-  () => import("@/components/dashboard/Maps").then((mod) => mod.Maps),
-  {
-    ssr: false,
-    loading: () => (
-      <div className="w-full h-[320px] rounded-2xl bg-[#121418]/80 backdrop-blur-xl border border-white/15 flex items-center justify-center animate-pulse">
-        <div className="flex flex-col items-center gap-2 text-slate-400">
-          <div className="w-8 h-8 rounded-full border-2 border-[#EF4444] border-t-transparent animate-spin" />
-          <span className="text-xs font-mono text-slate-400">Chargement carte satellite...</span>
-        </div>
-      </div>
-    ),
-  }
-);
-
 const AdvancedCharts = dynamic(
   () => import("@/components/dashboard/AdvancedCharts").then((mod) => mod.AdvancedCharts),
   {
@@ -377,19 +362,14 @@ export default function CommandCenterDashboardPage() {
         <KpiGrid isPrivacyMode={isPrivacyMode} />
       </section>
 
-      {/* 2-COLUMN BENTO GRID: MAPS & LIVE ORDERS */}
+      {/* 2-COLUMN BENTO GRID: LOGISTICS MATRIX & LIVE ORDERS */}
       <section className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-stretch">
         <div className="w-full">
-          <Maps isPrivacyMode={isPrivacyMode} />
+          <MoroccanLogisticsMap />
         </div>
         <div className="w-full">
           <LiveActivityFeed isPrivacyMode={isPrivacyMode} />
         </div>
-      </section>
-
-      {/* NATIONAL MOROCCAN VECTOR LOGISTICS MAP */}
-      <section className="w-full">
-        <MoroccanLogisticsMap />
       </section>
 
       {/* COD ORDERS TABLE & MANAGEMENT PANEL */}
