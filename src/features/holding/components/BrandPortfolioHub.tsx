@@ -9,6 +9,11 @@ import {
   ArrowUpRight,
 } from "lucide-react";
 import type { BrandIdentityConfig, HoldingBrandId } from "../types/brands";
+import { BrandLegalDocumentsPanel } from "./BrandLegalDocumentsPanel";
+import {
+  StaggeredContainer,
+  StaggeredItem,
+} from "@/components/ui/StaggeredAnimationEngine";
 
 const HOLDING_BRANDS: BrandIdentityConfig[] = [
   {
@@ -451,6 +456,13 @@ export function BrandPortfolioHub() {
           </div>
         </div>
 
+        {/* LEGAL & OMPIC PDF DOCUMENTS MANAGEMENT MODULE */}
+        <BrandLegalDocumentsPanel
+          brandId={currentBrand.id}
+          brandName={currentBrand.name}
+          brandNameAr={currentBrand.nameAr}
+        />
+
         {/* Hero Product Catalog Section */}
         <div className="space-y-4">
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
@@ -471,31 +483,25 @@ export function BrandPortfolioHub() {
                 value={searchFilter}
                 onChange={(e) => setSearchFilter(e.target.value)}
                 placeholder="Search brand products..."
-                className="w-full ps-9 pe-3 py-1.5 rounded-xl bg-[#0b0f19] border border-slate-700 text-xs text-white placeholder:text-slate-500 focus:outline-none focus:border-[#EF4444] font-mono"
+                className="w-full ps-9 pe-3 py-1.5 rounded-xl bg-[#121418] border border-[#242F49] text-xs text-white placeholder:text-slate-500 focus:outline-none focus:border-[#EF4444] font-mono"
               />
             </div>
           </div>
 
-          {/* Product Cards */}
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          {/* Product Cards (Staggered 80ms - Strictly Name, Dimensions & Wholesale/Retail Pricing) */}
+          <StaggeredContainer className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             {filteredProducts.map((product) => (
-              <div
+              <StaggeredItem
                 key={product.id}
-                className="p-5 rounded-2xl bg-[#0b0f19] border border-slate-700/80 shadow-md hover:border-slate-600 transition-all space-y-4 flex flex-col justify-between"
+                className="p-5 rounded-2xl bg-[#1B1E2F] border border-[#242F49] shadow-md hover:border-[#EF4444]/60 transition-all space-y-4 flex flex-col justify-between"
               >
-                <div className="space-y-2">
+                <div className="space-y-3">
                   <div className="flex items-start justify-between gap-2">
-                    <span className="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-[#EF4444]/10 text-[#EF4444] border border-[#EF4444]/30">
+                    <span className="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-[#EF4444]/15 text-[#EF4444] border border-[#EF4444]/30 tabular-nums">
                       {product.sku}
                     </span>
-                    <span
-                      className={`px-2 py-0.5 rounded text-[10px] font-mono font-bold ${
-                        product.status === "ACTIVE"
-                          ? "bg-emerald-500/15 text-emerald-400 border border-emerald-500/30"
-                          : "bg-[#EF4444]/15 text-[#EF4444] border border-[#EF4444]/30"
-                      }`}
-                    >
-                      {product.status === "ACTIVE" ? "ACTIVE" : "LOW STOCK"}
+                    <span className="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-[#22C55E]/15 text-[#22C55E] border border-[#22C55E]/30">
+                      CATALOG VERIFIED
                     </span>
                   </div>
 
@@ -506,17 +512,17 @@ export function BrandPortfolioHub() {
                   </div>
 
                   {product.featuredOffer && (
-                    <div className="p-2 rounded-lg bg-emerald-500/10 border border-emerald-500/30 text-[11px] font-mono font-bold text-emerald-400 flex items-center gap-1.5">
+                    <div className="p-2 rounded-lg bg-[#22C55E]/10 border border-[#22C55E]/30 text-[11px] font-mono font-bold text-[#22C55E] flex items-center gap-1.5 tabular-nums">
                       <Sparkles className="h-3.5 w-3.5 shrink-0" />
                       <span>{product.featuredOffer}</span>
                     </div>
                   )}
 
-                  {/* Pricing Matrix */}
-                  <div className="grid grid-cols-2 gap-2 p-2.5 rounded-xl bg-[#111827] border border-slate-800 text-xs font-mono">
+                  {/* Pricing Matrix (Strict Monospace Numerals) */}
+                  <div className="grid grid-cols-2 gap-2 p-2.5 rounded-xl bg-[#121418] border border-[#242F49] text-xs font-mono tabular-nums">
                     <div>
                       <span className="text-[10px] text-slate-400 block uppercase">Wholesale (Gros)</span>
-                      <span className="text-sm font-bold text-emerald-400">{product.wholesalePriceMad} MAD</span>
+                      <span className="text-sm font-bold text-[#22C55E]">{product.wholesalePriceMad} MAD</span>
                     </div>
                     <div>
                       <span className="text-[10px] text-slate-400 block uppercase">Retail (Détail)</span>
@@ -524,11 +530,11 @@ export function BrandPortfolioHub() {
                     </div>
                   </div>
 
-                  {/* Technical Specifications */}
-                  <div className="space-y-1 pt-1 font-mono text-[11px]">
-                    <span className="text-[10px] uppercase text-slate-400 font-bold block">Specs &amp; Rules:</span>
+                  {/* Standardized Dimensions & Specifications */}
+                  <div className="space-y-1 pt-1 font-mono text-[11px] tabular-nums">
+                    <span className="text-[10px] uppercase text-slate-400 font-bold block">Dimensions &amp; Specs:</span>
                     {Object.entries(product.specifications).map(([key, val]) => (
-                      <div key={key} className="flex justify-between text-slate-300 py-0.5 border-b border-slate-800/40">
+                      <div key={key} className="flex justify-between text-slate-300 py-0.5 border-b border-[#242F49]/60">
                         <span className="text-slate-400">{key}:</span>
                         <span className="font-semibold text-white">{val}</span>
                       </div>
@@ -536,21 +542,18 @@ export function BrandPortfolioHub() {
                   </div>
                 </div>
 
-                <div className="pt-2 border-t border-slate-800 flex items-center justify-between text-xs font-mono">
-                  <span className="text-slate-400">
-                    Stock: <strong className="text-white">{product.stockAvailableUnits} units</strong>
-                  </span>
+                <div className="pt-2 border-t border-[#242F49] flex items-center justify-end text-xs font-mono">
                   <button
                     onClick={() => handleApplyPricingAdjustment(product.sku)}
-                    className="flex items-center gap-1 text-[11px] text-[#EF4444] hover:text-[#EF4444] font-bold cursor-pointer"
+                    className="flex items-center gap-1 text-[11px] text-[#EF4444] hover:text-white font-bold cursor-pointer transition-colors"
                   >
                     <span>Recalculate</span>
                     <ArrowUpRight className="h-3 w-3" />
                   </button>
                 </div>
-              </div>
+              </StaggeredItem>
             ))}
-          </div>
+          </StaggeredContainer>
         </div>
       </div>
     </div>
