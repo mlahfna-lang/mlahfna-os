@@ -1,0 +1,281 @@
+import type { BrandKey } from "@/lib/ai/brand-agent-registry";
+
+export interface BrandCatalogProduct {
+  sku: string;
+  name: string;
+  nameAr: string;
+  dimensions: string;
+  wholesalePriceMAD: number;
+  retailPriceMAD: number;
+  notes?: string;
+}
+
+export interface HoldingBrandRecord {
+  slug: string;
+  name: string;
+  nameAr: string;
+  dotColor: string;
+  logoInitials: string;
+  industry: string;
+  tagline: string;
+  taglineAr: string;
+  shippingRuleAr: string;
+  shippingFeeMAD: number;
+  aiBrandKey?: BrandKey;
+  products: BrandCatalogProduct[];
+}
+
+export const CORE_HOLDING_BRANDS: readonly HoldingBrandRecord[] = [
+  {
+    slug: "mlahfna",
+    name: "Mlahfna",
+    nameAr: "ملاحفنا",
+    dotColor: "#EF4444",
+    logoInitials: "ML",
+    industry: "Authentic Sahrawi Malhfas & Winter Apparel",
+    tagline: "Haute Couture Sahraouie & Tissus d'Exception",
+    taglineAr: "الملاحف الصحراوية الأصيلة بمقاس 4.50م × 1.50م",
+    shippingRuleAr: "50 MAD عبر Ozon Express (48-72 ساعة مع المعاينة)",
+    shippingFeeMAD: 50,
+    aiBrandKey: "MLAHFNA",
+    products: [
+      {
+        sku: "MLH-MHJ-450",
+        name: "Turki Mahjar (100% Cotton + Permanent Crystals)",
+        nameAr: "ملحفة تركي المهجر (كريستال ثابت)",
+        dimensions: "4.50m x 1.50m",
+        wholesalePriceMAD: 70,
+        retailPriceMAD: 75,
+        notes: "قطن 100% مع كريستال دائم",
+      },
+      {
+        sku: "MLH-SQL-450",
+        name: "Turki Saqli (100% Pure Cotton)",
+        nameAr: "ملحفة تركي صقلي",
+        dimensions: "4.50m x 1.50m",
+        wholesalePriceMAD: 75,
+        retailPriceMAD: 75,
+        notes: "قطن 100% صافي",
+      },
+      {
+        sku: "MLH-TRK-3D",
+        name: "Turki 3D (100% Cotton, 3D Printed)",
+        nameAr: "ملحفة تركي 3D",
+        dimensions: "4.50m x 1.50m",
+        wholesalePriceMAD: 65,
+        retailPriceMAD: 70,
+        notes: "طباعة ثلاثية الأبعاد عالية الدقة",
+      },
+      {
+        sku: "MLH-GHZ-50",
+        name: "Thick Ghaz (Ghaz Ghlid)",
+        nameAr: "ملحفة قاز غليظ",
+        dimensions: "4.50m x 1.50m",
+        wholesalePriceMAD: 50,
+        retailPriceMAD: 50,
+        notes: "ثوب سميك ومريح",
+      },
+      {
+        sku: "MLH-SWT-5PK",
+        name: "Jacquard Sweater 5-Pack (L-XXL)",
+        nameAr: "باك سويترات جاكار (5 قطع)",
+        dimensions: "L - XXL",
+        wholesalePriceMAD: 199,
+        retailPriceMAD: 200,
+        notes: "باك 5 قطع متكامل",
+      },
+    ],
+  },
+  {
+    slug: "muqam",
+    name: "Muqam",
+    nameAr: "مقام",
+    dotColor: "#3B82F6",
+    logoInitials: "MQ",
+    industry: "Luxury Gulf Selhams & Modern Djellabas",
+    tagline: "L'Élégance Royale Sans Capuche",
+    taglineAr: "السلهم الخليجي الفاخر والجلابة العصرية (بدون قب)",
+    shippingRuleAr: "توصيل مجاني شامل حتى لباب المنزل (Ozon Express)",
+    shippingFeeMAD: 0,
+    aiBrandKey: "MUQAM",
+    products: [
+      {
+        sku: "MQM-SLH-GLF",
+        name: "Luxury Gulf Selham (Hoodless)",
+        nameAr: "السلهم الخليجي الفاخر (بدون قب)",
+        dimensions: "Standard Royale",
+        wholesalePriceMAD: 550,
+        retailPriceMAD: 550,
+        notes: "سعر ثابت شامل التوصيل المجاني",
+      },
+      {
+        sku: "MQM-JLB-MOD",
+        name: "Modern Tailor Djellaba (Hoodless)",
+        nameAr: "الجلابة العصرية الفاخرة (بدون قب)",
+        dimensions: "M - XXL",
+        wholesalePriceMAD: 550,
+        retailPriceMAD: 550,
+        notes: "سعر ثابت شامل التوصيل المجاني",
+      },
+    ],
+  },
+  {
+    slug: "dou",
+    name: "Dôu",
+    nameAr: "دُو",
+    dotColor: "#22C55E",
+    logoInitials: "DÔ",
+    industry: "Home LED Lighting & Electrical Wiring",
+    tagline: "Éclairage LED & Câblage Certifié 220V-240V",
+    taglineAr: "الإنارة الكهربائية LED والأسلاك المعتمدة في المغرب",
+    shippingRuleAr: "50 MAD عبر Ozon Express أو شحن مخصص للمحلات",
+    shippingFeeMAD: 50,
+    aiBrandKey: "DOU",
+    products: [
+      {
+        sku: "DOU-LED-220",
+        name: "High-Efficiency Architectural LED Panel",
+        nameAr: "لوحة إنارة LED معمارية عالية الكفاءة",
+        dimensions: "60cm x 60cm (220V-240V)",
+        wholesalePriceMAD: 140,
+        retailPriceMAD: 185,
+        notes: "ضمان رسمي لمدة سنتين",
+      },
+      {
+        sku: "DOU-WIR-25",
+        name: "Certified Electrical Copper Wiring Roll",
+        nameAr: "لفة أسلاك كهربائية نحاسية معتمدة (2.5mm)",
+        dimensions: "100m Roll",
+        wholesalePriceMAD: 320,
+        retailPriceMAD: 380,
+        notes: "مطابق لمعايير السلامة الكهربائية",
+      },
+    ],
+  },
+  {
+    slug: "le-reem",
+    name: "Le Reem",
+    nameAr: "لو ريم",
+    dotColor: "#A855F7",
+    logoInitials: "LR",
+    industry: "Haute Couture & Premium Silk Collections",
+    tagline: "Prêt-à-Porter & Soie Naturelle",
+    taglineAr: "أزياء السهرة الراقية والحرير الطبيعي",
+    shippingRuleAr: "50 MAD عبر Ozon Express (48-72 ساعة)",
+    shippingFeeMAD: 50,
+    aiBrandKey: "LE_REEM",
+    products: [
+      {
+        sku: "LRM-SLK-01",
+        name: "Le Reem Signature Silk Kaftan Set",
+        nameAr: "طقم قفطان حرير لو ريم الفاخر",
+        dimensions: "S - XL",
+        wholesalePriceMAD: 420,
+        retailPriceMAD: 490,
+      },
+    ],
+  },
+  {
+    slug: "sabr",
+    name: "Sabr",
+    nameAr: "صبر",
+    dotColor: "#F97316",
+    logoInitials: "SB",
+    industry: "Daily Essentials & Heritage Textiles",
+    tagline: "Confort Quotidien & Qualité Durable",
+    taglineAr: "منسوجات يومية عملية بجودة عالية",
+    shippingRuleAr: "50 MAD عبر Ozon Express (48-72 ساعة)",
+    shippingFeeMAD: 50,
+    aiBrandKey: "SABR",
+    products: [
+      {
+        sku: "SBR-COT-01",
+        name: "Sabr Essential Cotton Daily Tunic",
+        nameAr: "تشكيلة صبر القطنية اليومية",
+        dimensions: "M - XXL",
+        wholesalePriceMAD: 110,
+        retailPriceMAD: 145,
+      },
+    ],
+  },
+  {
+    slug: "arzi",
+    name: "Arzi",
+    nameAr: "أرزي",
+    dotColor: "#A16207",
+    logoInitials: "AZ",
+    industry: "Moroccan Artisan Craftsmanship & Heritage",
+    tagline: "Artisanat Marocain & Cèdre de l'Atlas",
+    taglineAr: "الحرف اليدوية المغربية الأصيلة ومنتجات الأرز",
+    shippingRuleAr: "50 MAD عبر Ozon Express (48-72 ساعة)",
+    shippingFeeMAD: 50,
+    aiBrandKey: "ARZI",
+    products: [
+      {
+        sku: "ARZ-CDR-01",
+        name: "Atlas Cedar Artisan Decorative Box",
+        nameAr: "صندوق خشب الأرز الأطلسي المنقوش",
+        dimensions: "40cm x 25cm x 15cm",
+        wholesalePriceMAD: 210,
+        retailPriceMAD: 260,
+      },
+    ],
+  },
+  {
+    slug: "cervid",
+    name: "Cervid",
+    nameAr: "سيرفيد",
+    dotColor: "#64748B",
+    logoInitials: "CV",
+    industry: "Executive Leather Goods & Accessories",
+    tagline: "Maroquinerie Exécutive & Accessoires",
+    taglineAr: "المنتجات الجلدية الفاخرة والإكسسوارات",
+    shippingRuleAr: "50 MAD عبر Ozon Express (48-72 ساعة)",
+    shippingFeeMAD: 50,
+    aiBrandKey: "CERVID",
+    products: [
+      {
+        sku: "CRV-LTH-01",
+        name: "Cervid Executive Full-Grain Leather Briefcase",
+        nameAr: "حقيبة جلدية تنفيذية من سيرفيد",
+        dimensions: "42cm x 30cm x 10cm",
+        wholesalePriceMAD: 650,
+        retailPriceMAD: 780,
+      },
+    ],
+  },
+];
+
+const CUSTOM_BRANDS_STORAGE_KEY = "mlahfna_custom_brands_v1";
+export const BRANDS_UPDATED_EVENT = "mlahfna:brands-updated";
+
+export function loadCustomBrands(): HoldingBrandRecord[] {
+  if (typeof window === "undefined") return [];
+  try {
+    const raw = window.localStorage.getItem(CUSTOM_BRANDS_STORAGE_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw) as unknown;
+    return Array.isArray(parsed) ? (parsed as HoldingBrandRecord[]) : [];
+  } catch {
+    return [];
+  }
+}
+
+export function getAllHoldingBrands(): HoldingBrandRecord[] {
+  const custom = loadCustomBrands();
+  const seen = new Set(CORE_HOLDING_BRANDS.map((b) => b.slug));
+  return [...CORE_HOLDING_BRANDS, ...custom.filter((b) => !seen.has(b.slug))];
+}
+
+export function registerCustomBrand(brand: HoldingBrandRecord): void {
+  if (typeof window === "undefined") return;
+  const existing = loadCustomBrands();
+  const updated = [...existing.filter((b) => b.slug !== brand.slug), brand];
+  window.localStorage.setItem(CUSTOM_BRANDS_STORAGE_KEY, JSON.stringify(updated));
+  window.dispatchEvent(new CustomEvent(BRANDS_UPDATED_EVENT));
+}
+
+export function findBrandBySlug(slug: string): HoldingBrandRecord | undefined {
+  const clean = slug.trim().toLowerCase();
+  return getAllHoldingBrands().find((b) => b.slug.toLowerCase() === clean);
+}

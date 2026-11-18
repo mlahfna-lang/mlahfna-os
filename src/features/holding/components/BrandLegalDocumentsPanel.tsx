@@ -12,7 +12,6 @@ import {
   AlertCircle,
   Download,
 } from "lucide-react";
-import type { HoldingBrandId } from "../types/brands";
 import {
   StaggeredContainer,
   StaggeredItem,
@@ -27,7 +26,7 @@ export type LegalDocCategory =
 
 export interface BrandLegalDocument {
   id: string;
-  brandId: HoldingBrandId;
+  brandId: string;
   category: LegalDocCategory;
   titleAr: string;
   titleFr: string;
@@ -47,7 +46,7 @@ const CATEGORY_LABELS: Record<LegalDocCategory, { ar: string; fr: string }> = {
   PROCURATION: { ar: "الوكالة القانونية", fr: "Procuration / Pouvoir" },
 };
 
-const INITIAL_LEGAL_DOCS: Record<HoldingBrandId, BrandLegalDocument[]> = {
+const INITIAL_LEGAL_DOCS: Record<string, BrandLegalDocument[]> = {
   mlahfna: [
     {
       id: "doc-mlh-1",
@@ -201,12 +200,12 @@ export function BrandLegalDocumentsPanel({
   brandName,
   brandNameAr,
 }: {
-  brandId: HoldingBrandId;
+  brandId: string;
   brandName: string;
   brandNameAr: string;
 }) {
   const [docsByBrand, setDocsByBrand] =
-    useState<Record<HoldingBrandId, BrandLegalDocument[]>>(INITIAL_LEGAL_DOCS);
+    useState<Record<string, BrandLegalDocument[]>>(INITIAL_LEGAL_DOCS);
   const [showUploadForm, setShowUploadForm] = useState(false);
   const [uploadCategory, setUploadCategory] = useState<LegalDocCategory>("OMPIC");
   const [uploadRef, setUploadRef] = useState("");

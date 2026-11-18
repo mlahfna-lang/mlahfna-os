@@ -9,7 +9,6 @@ import {
 } from "framer-motion";
 import {
   LayoutDashboard,
-  Boxes,
   LineChart,
   Scissors,
   Ship,
@@ -44,10 +43,18 @@ import {
   X,
   Command,
   ShieldCheck,
+  Plus,
   type LucideIcon,
 } from "lucide-react";
 import { BrandSocialIcon, type BrandSocialIconKey } from "@/components/ui/BrandSocialIcons";
 import { SPRING_TRANSITION, SPRING_TAB_PILL } from "@/components/ui/MotionPrimitives";
+import { AddBrandModal } from "@/components/brands/AddBrandModal";
+import {
+  BRANDS_UPDATED_EVENT,
+  CORE_HOLDING_BRANDS,
+  loadCustomBrands,
+  type HoldingBrandRecord,
+} from "@/lib/brands/holding-brands-store";
 
 export type Locale = "ar" | "fr";
 
@@ -105,11 +112,18 @@ export const NAVIGATION_PILLARS: readonly NavGroup[] = [
     allowedRoles: ["SUPER_ADMIN", "ADMIN"],
   },
   {
-    id: "multi-brand-holding",
+    id: "brands-master",
     href: "/holding",
-    icon: Boxes,
-    label: { ar: "إدارة العلامات القابضة", fr: "Holding Multi-Marques" },
+    aliases: ["/brands"],
+    icon: Layers,
+    label: { ar: "العلامات التجارية (Brands)", fr: "Brands" },
     allowedRoles: ["SUPER_ADMIN"],
+    children: CORE_HOLDING_BRANDS.map((b) => ({
+      id: `brand-${b.slug}`,
+      href: `/brands/${b.slug}`,
+      label: { ar: `${b.nameAr} (${b.name})`, fr: b.name },
+      dotColor: b.dotColor,
+    })),
   },
   {
     id: "business-intelligence",
@@ -364,6 +378,15 @@ export function FloatingSidebar({
   const [hoveredTooltip, setHoveredTooltip] = React.useState<{ text: string; top: number } | null>(null);
   const [showQuickActions, setShowQuickActions] = React.useState(false);
   const [selectedBrand, setSelectedBrand] = React.useState<string>("MLAHFNA");
+  const [customBrands, setCustomBrands] = React.useState<HoldingBrandRecord[]>([]);
+  const [addBrandOpen, setAddBrandOpen] = React.useState(false);
+
+  React.useEffect(() => {
+    const sync = () => setCustomBrands(loadCustomBrands());
+    sync();
+    window.addEventListener(BRANDS_UPDATED_EVENT, sync);
+    return () => window.removeEventListener(BRANDS_UPDATED_EVENT, sync);
+  }, []);
 
   // Active check helper
   const isItemActive = React.useCallback(
@@ -613,7 +636,19 @@ export function FloatingSidebar({
                             transition={SPRING_TRANSITION}
                             className="overflow-hidden mt-1 mx-1.5 p-1.5 rounded-xl bg-[#1B1E2F]/80 border border-[#242F49] space-y-0.5"
                           >
-                            {item.children!.map((child) => {
+                            {(item.id === "brands-master"
+                              ? [
+                                  ...(item.children ?? []),
+                                  ...customBrands.map((b) => ({
+                                    id: `brand-${b.slug}`,
+                                    href: `/brands/${b.slug}`,
+                                    label: { ar: `${b.nameAr} (${b.name})`, fr: b.name },
+                                    dotColor: b.dotColor,
+                                    brandIconKey: undefined,
+                                  })),
+                                ]
+                              : item.children!
+                            ).map((child) => {
                               const childActive = pathname === child.href;
                               return (
                                 <Link
@@ -633,7 +668,7 @@ export function FloatingSidebar({
                                     />
                                   ) : child.dotColor ? (
                                     <span
-                                      className="me-2 h-1.5 w-1.5 rounded-full shrink-0 shadow-sm"
+                                      className="me-2 h-2 w-2 rounded-full shrink-0 shadow-sm"
                                       style={{ backgroundColor: child.dotColor }}
                                     />
                                   ) : null}
@@ -641,6 +676,16 @@ export function FloatingSidebar({
                                 </Link>
                               );
                             })}
+                            {item.id === "brands-master" && (
+                              <button
+                                type="button"
+                                onClick={() => setAddBrandOpen(true)}
+                                className="flex items-center gap-2 w-full h-8 px-2.5 rounded-lg text-xs font-bold text-[#EF4444] hover:bg-[#EF4444]/15 border border-dashed border-[#EF4444]/40 transition-all cursor-pointer mt-1"
+                              >
+                                <Plus className="h-3.5 w-3.5 shrink-0" />
+                                <span>{locale === "ar" ? "+ إضافة براند (+ Add Brand)" : "+ Add Brand"}</span>
+                              </button>
+                            )}
                           </motion.div>
                         )}
                       </AnimatePresence>
@@ -726,6 +771,8 @@ export function FloatingSidebar({
           </div>
         </div>
       </motion.aside>
+
+      <AddBrandModal open={addBrandOpen} onClose={() => setAddBrandOpen(false)} />
     </>
   );
 }
