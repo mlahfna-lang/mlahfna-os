@@ -21,6 +21,10 @@ import {
   BrandSocialIcon,
   type BrandSocialIconKey,
 } from "@/components/ui/BrandSocialIcons";
+import {
+  StaggeredContainer,
+  StaggeredItem,
+} from "@/components/ui/StaggeredAnimationEngine";
 
 const CHANNEL_LIST: Array<{
   id: SocialChannel;
@@ -123,32 +127,33 @@ export function BrandAiRouterHub({
           </span>
         </div>
 
-        {/* Tier 1: Omnichannel Sources (7 Connected Channels) */}
-        <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2.5">
+        {/* Tier 1: Omnichannel Sources (7 Connected Channels - Staggered 80ms) */}
+        <StaggeredContainer className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2.5">
           {CHANNEL_LIST.map((ch) => {
             const active = selectedChannel === ch.id;
             return (
-              <button
-                key={ch.id}
-                type="button"
-                onClick={() => setSelectedChannel(ch.id)}
-                className={`rounded-xl p-2.5 border text-left transition-all cursor-pointer flex items-center justify-between gap-2 ${
-                  active
-                    ? "bg-[#EF4444] border-[#EF4444] text-white shadow-lg shadow-[#EF4444]/25"
-                    : "bg-[#1B1E2F] border-[#242F49] text-slate-300 hover:border-[#EF4444]/50 hover:text-white"
-                }`}
-              >
-                <div className="flex items-center gap-2 min-w-0">
-                  <BrandSocialIcon name={ch.brandIconKey} className="h-4 w-4 shrink-0 shadow-sm" />
-                  <div className="min-w-0">
-                    <p className="text-xs font-bold truncate">{ch.labelAr}</p>
-                    <p className="text-[10px] font-mono opacity-80 mt-0.5">{ch.id}</p>
+              <StaggeredItem key={ch.id}>
+                <button
+                  type="button"
+                  onClick={() => setSelectedChannel(ch.id)}
+                  className={`w-full rounded-xl p-2.5 border text-left transition-all cursor-pointer flex items-center justify-between gap-2 ${
+                    active
+                      ? "bg-[#EF4444] border-[#EF4444] text-white shadow-lg shadow-[#EF4444]/25"
+                      : "bg-[#1B1E2F] border-[#242F49] text-slate-300 hover:border-[#EF4444]/50 hover:text-white"
+                  }`}
+                >
+                  <div className="flex items-center gap-2 min-w-0">
+                    <BrandSocialIcon name={ch.brandIconKey} className="h-4 w-4 shrink-0 shadow-sm" />
+                    <div className="min-w-0">
+                      <p className="text-xs font-bold truncate">{ch.labelAr}</p>
+                      <p className="text-[10px] font-mono opacity-80 mt-0.5">{ch.id}</p>
+                    </div>
                   </div>
-                </div>
-              </button>
+                </button>
+              </StaggeredItem>
             );
           })}
-        </div>
+        </StaggeredContainer>
 
         {/* Router Connector */}
         <div className="flex flex-col items-center justify-center gap-1.5 py-1">

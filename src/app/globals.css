@@ -108,3 +108,30 @@
 ::-webkit-scrollbar-thumb:hover {
   background: rgba(239, 68, 68, 0.5);
 }
+
+/* Staggered List Animation Engine (80ms interval, 60/120 FPS GPU-composited) */
+@keyframes mlahfna-stagger-enter {
+  0% {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.stagger-item {
+  opacity: 0;
+  animation: mlahfna-stagger-enter 0.36s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation-delay: calc(var(--stagger-index, 0) * 80ms);
+  will-change: transform, opacity;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stagger-item {
+    opacity: 1;
+    animation: none;
+    transform: none;
+  }
+}

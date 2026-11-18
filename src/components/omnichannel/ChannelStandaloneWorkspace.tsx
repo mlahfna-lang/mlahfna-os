@@ -38,6 +38,10 @@ import {
   BrandSocialIcon,
   type BrandSocialIconKey,
 } from "@/components/ui/BrandSocialIcons";
+import {
+  StaggeredContainer,
+  StaggeredItem,
+} from "@/components/ui/StaggeredAnimationEngine";
 
 export interface ChannelMessage {
   id: string;
@@ -714,10 +718,10 @@ export function ChannelStandaloneWorkspace({ channel }: { channel: SocialChannel
           </div>
         </div>
 
-        {/* Native Platform KPIs */}
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 pt-4 border-t border-[#242F49]">
+        {/* Native Platform KPIs (Staggered 80ms) */}
+        <StaggeredContainer className="grid grid-cols-2 lg:grid-cols-4 gap-3 pt-4 border-t border-[#242F49]">
           {meta.kpis.map((kpi) => (
-            <div
+            <StaggeredItem
               key={kpi.labelAr}
               className="rounded-xl bg-[#121418] border border-[#242F49] p-3.5 space-y-1"
             >
@@ -728,9 +732,9 @@ export function ChannelStandaloneWorkspace({ channel }: { channel: SocialChannel
                 </span>
                 <span className="text-[10px] font-mono text-[#22C55E]">{kpi.sub}</span>
               </div>
-            </div>
+            </StaggeredItem>
           ))}
-        </div>
+        </StaggeredContainer>
       </div>
 
       {/* =================================================================== */}
@@ -772,58 +776,59 @@ export function ChannelStandaloneWorkspace({ channel }: { channel: SocialChannel
           </div>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+        <StaggeredContainer className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
           {filteredTickets.map((t) => {
             const lastMsg = t.messages[t.messages.length - 1];
             return (
-              <button
-                key={t.id}
-                type="button"
-                onClick={() => setModalTicketId(t.id)}
-                className="group rounded-2xl bg-[#121418] border border-[#242F49] hover:border-[#EF4444] p-4 text-right transition-all cursor-pointer space-y-3 shadow-lg hover:shadow-[#EF4444]/10"
-              >
-                <div className="flex items-center justify-between gap-2">
-                  <div className="flex items-center gap-2">
-                    <BrandSocialIcon name={meta.brandIconKey} className="h-4 w-4 shrink-0" />
-                    <span className="text-xs font-bold text-white group-hover:text-[#EF4444] transition-colors">
-                      {t.customerName}
+              <StaggeredItem key={t.id}>
+                <button
+                  type="button"
+                  onClick={() => setModalTicketId(t.id)}
+                  className="w-full group rounded-2xl bg-[#121418] border border-[#242F49] hover:border-[#EF4444] p-4 text-right transition-all cursor-pointer space-y-3 shadow-lg hover:shadow-[#EF4444]/10"
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-2">
+                      <BrandSocialIcon name={meta.brandIconKey} className="h-4 w-4 shrink-0" />
+                      <span className="text-xs font-bold text-white group-hover:text-[#EF4444] transition-colors">
+                        {t.customerName}
+                      </span>
+                    </div>
+                    <span
+                      className={`text-[10px] font-mono font-bold px-2 py-0.5 rounded-full ${
+                        t.status === "CONFIRMED_CRM"
+                          ? "bg-[#22C55E]/20 text-[#22C55E]"
+                          : t.status === "HUMAN_OVERRIDE"
+                          ? "bg-amber-500/20 text-amber-400"
+                          : "bg-[#EF4444]/20 text-[#EF4444]"
+                      }`}
+                    >
+                      {t.status}
                     </span>
                   </div>
-                  <span
-                    className={`text-[10px] font-mono font-bold px-2 py-0.5 rounded-full ${
-                      t.status === "CONFIRMED_CRM"
-                        ? "bg-[#22C55E]/20 text-[#22C55E]"
-                        : t.status === "HUMAN_OVERRIDE"
-                        ? "bg-amber-500/20 text-amber-400"
-                        : "bg-[#EF4444]/20 text-[#EF4444]"
-                    }`}
-                  >
-                    {t.status}
-                  </span>
-                </div>
 
-                <div className="flex items-center justify-between text-[11px] font-mono text-slate-400 tabular-nums">
-                  <span dir="ltr">{t.phone}</span>
-                  <span>
-                    {t.city} • <strong className="text-white">{t.brand}</strong>
-                  </span>
-                </div>
+                  <div className="flex items-center justify-between text-[11px] font-mono text-slate-400 tabular-nums">
+                    <span dir="ltr">{t.phone}</span>
+                    <span>
+                      {t.city} • <strong className="text-white">{t.brand}</strong>
+                    </span>
+                  </div>
 
-                <p className="text-xs text-slate-300 line-clamp-2 leading-relaxed bg-[#1B1E2F]/60 border border-[#242F49] rounded-xl p-2.5">
-                  {lastMsg?.text}
-                </p>
+                  <p className="text-xs text-slate-300 line-clamp-2 leading-relaxed bg-[#1B1E2F]/60 border border-[#242F49] rounded-xl p-2.5">
+                    {lastMsg?.text}
+                  </p>
 
-                <div className="flex items-center justify-between text-[10px] font-mono text-slate-400 pt-1">
-                  <span>{t.sourceContext}</span>
-                  <span className="inline-flex items-center gap-1 text-[#EF4444] font-bold">
-                    <span>فتح التحكم (3 أعمدة)</span>
-                    <ArrowUpRight className="h-3 w-3" />
-                  </span>
-                </div>
-              </button>
+                  <div className="flex items-center justify-between text-[10px] font-mono text-slate-400 pt-1">
+                    <span>{t.sourceContext}</span>
+                    <span className="inline-flex items-center gap-1 text-[#EF4444] font-bold">
+                      <span>فتح التحكم (3 أعمدة)</span>
+                      <ArrowUpRight className="h-3 w-3" />
+                    </span>
+                  </div>
+                </button>
+              </StaggeredItem>
             );
           })}
-        </div>
+        </StaggeredContainer>
       </div>
 
       {/* =================================================================== */}

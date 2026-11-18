@@ -11,6 +11,12 @@ import {
   Sparkles,
 } from "lucide-react";
 import type { CorePillarConfig } from "@/lib/pillars-data";
+import {
+  StaggeredContainer,
+  StaggeredItem,
+  StaggeredTableBody,
+  StaggeredTableRow,
+} from "@/components/ui/StaggeredAnimationEngine";
 
 export interface PillarModuleViewProps {
   pillar: CorePillarConfig;
@@ -113,12 +119,12 @@ export function PillarModuleView({ pillar }: PillarModuleViewProps) {
         </div>
       </div>
 
-      {/* 4 EXECUTIVE KPI CARDS */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      {/* 4 EXECUTIVE KPI CARDS (Staggered 80ms) */}
+      <StaggeredContainer className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {pillar.metrics.map((metric, idx) => (
-          <div
+          <StaggeredItem
             key={idx}
-            className="p-4 sm:p-5 rounded-2xl bg-[#111827] border border-slate-700/80 shadow-lg hover:border-slate-600 transition-all flex flex-col justify-between"
+            className="p-4 sm:p-5 rounded-2xl bg-[#1B1E2F] border border-[#242F49] shadow-lg hover:border-[#EF4444]/40 transition-all flex flex-col justify-between"
           >
             <div className="space-y-1">
               <div className="flex items-center justify-between gap-2">
@@ -136,10 +142,10 @@ export function PillarModuleView({ pillar }: PillarModuleViewProps) {
               </div>
             </div>
 
-            <div className="flex items-center justify-between pt-3 border-t border-slate-800/80 mt-3 text-xs font-mono">
+            <div className="flex items-center justify-between pt-3 border-t border-[#242F49] mt-3 text-xs font-mono">
               <span
-                className={`flex items-center gap-1 font-semibold ${
-                  metric.isPositive ? "text-emerald-400" : "text-rose-400"
+                className={`flex items-center gap-1 font-semibold tabular-nums ${
+                  metric.isPositive ? "text-[#22C55E]" : "text-[#EF4444]"
                 }`}
               >
                 {metric.trend === "up" ? (
@@ -151,14 +157,14 @@ export function PillarModuleView({ pillar }: PillarModuleViewProps) {
               </span>
               <span className="text-[10px] text-slate-400">Validated Real-Time</span>
             </div>
-          </div>
+          </StaggeredItem>
         ))}
-      </div>
+      </StaggeredContainer>
 
       {/* TABBED INTERFACE */}
-      <div className="rounded-2xl bg-[#111827] border border-slate-700/80 shadow-xl overflow-hidden">
+      <div className="rounded-2xl bg-[#1B1E2F] border border-[#242F49] shadow-xl overflow-hidden">
         {/* Tab Headers */}
-        <div className="flex items-center gap-1 p-2 bg-[#0b0f19] border-b border-slate-700/60 overflow-x-auto">
+        <div className="flex items-center gap-1 p-2 bg-[#121418] border-b border-[#242F49] overflow-x-auto">
           {pillar.tabs.map((tab) => {
             const isActive = activeTab === tab.id;
             return (
@@ -167,8 +173,8 @@ export function PillarModuleView({ pillar }: PillarModuleViewProps) {
                 onClick={() => setActiveTab(tab.id)}
                 className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition-all whitespace-nowrap cursor-pointer ${
                   isActive
-                    ? "bg-[#111827] text-[#EF4444] border border-slate-700 shadow-sm"
-                    : "text-slate-400 hover:text-slate-200 hover:bg-slate-800/50"
+                    ? "bg-[#1B1E2F] text-[#EF4444] border border-[#EF4444]/40 shadow-sm"
+                    : "text-slate-400 hover:text-white hover:bg-[#1B1E2F]/60"
                 }`}
               >
                 <span>{tab.label}</span>
@@ -186,7 +192,7 @@ export function PillarModuleView({ pillar }: PillarModuleViewProps) {
         <div className="p-4 sm:p-6 space-y-4">
           {/* Executive Brief Box if available */}
           {pillar.executiveBrief && (
-            <div className="p-4 rounded-xl bg-[#0b0f19] border border-[#EF4444]/20 text-xs space-y-2">
+            <div className="p-4 rounded-xl bg-[#121418] border border-[#242F49] text-xs space-y-2">
               <div className="flex items-center gap-2 font-mono font-bold text-[#EF4444] uppercase tracking-wide">
                 <ShieldCheck className="h-4 w-4 text-[#EF4444]" />
                 <span>Executive Operational Intelligence</span>
@@ -211,19 +217,19 @@ export function PillarModuleView({ pillar }: PillarModuleViewProps) {
                 value={tableSearch}
                 onChange={(e) => setTableSearch(e.target.value)}
                 placeholder="Filter table records..."
-                className="w-full ps-9 pe-3 py-2 rounded-xl bg-[#0b0f19] border border-slate-700 text-xs text-white placeholder:text-slate-500 focus:outline-none focus:border-[#EF4444]"
+                className="w-full ps-9 pe-3 py-2 rounded-xl bg-[#121418] border border-[#242F49] text-xs text-white placeholder:text-slate-500 focus:outline-none focus:border-[#EF4444]"
               />
             </div>
 
-            <div className="flex items-center gap-2 text-xs font-mono text-slate-400">
+            <div className="flex items-center gap-2 text-xs font-mono text-slate-400 tabular-nums">
               <span>Showing {filteredRows.length} of {pillar.tableRows.length} records</span>
             </div>
           </div>
 
           {/* Master Operational Table */}
-          <div className="overflow-x-auto rounded-xl border border-slate-700/80 bg-[#0b0f19]">
-            <table className="w-full text-start text-xs font-mono">
-              <thead className="bg-[#111827] text-slate-400 uppercase text-[10px] tracking-wider border-b border-slate-700/80">
+          <div className="overflow-x-auto rounded-xl border border-[#242F49] bg-[#121418]">
+            <table className="w-full text-start text-xs font-mono tabular-nums">
+              <thead className="bg-[#1B1E2F] text-slate-400 uppercase text-[10px] tracking-wider border-b border-[#242F49]">
                 <tr>
                   {pillar.tableHeaders.map((hdr) => (
                     <th key={hdr.key} className="px-4 py-3 text-start font-bold">
@@ -233,7 +239,7 @@ export function PillarModuleView({ pillar }: PillarModuleViewProps) {
                   ))}
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-800 text-slate-300">
+              <StaggeredTableBody className="divide-y divide-[#242F49] text-slate-300">
                 {filteredRows.length === 0 ? (
                   <tr>
                     <td
@@ -245,19 +251,19 @@ export function PillarModuleView({ pillar }: PillarModuleViewProps) {
                   </tr>
                 ) : (
                   filteredRows.map((row, rIdx) => (
-                    <tr
+                    <StaggeredTableRow
                       key={String(row.id ?? rIdx)}
-                      className="hover:bg-slate-800/40 transition-colors"
+                      className="hover:bg-[#1B1E2F]/60 transition-colors"
                     >
                       {pillar.tableHeaders.map((hdr) => (
                         <td key={hdr.key} className="px-4 py-3 whitespace-nowrap">
                           {String(row[hdr.key] ?? "—")}
                         </td>
                       ))}
-                    </tr>
+                    </StaggeredTableRow>
                   ))
                 )}
-              </tbody>
+              </StaggeredTableBody>
             </table>
           </div>
         </div>
