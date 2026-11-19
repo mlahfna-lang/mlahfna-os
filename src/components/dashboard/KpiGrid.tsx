@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import {
   TrendingUp,
   TrendingDown,
@@ -110,22 +110,22 @@ const GoalRing = ({ percent, color }: { percent: number; color: string }) => {
 
 const KPI_SEMANTIC_META: Record<
   string,
-  { tone: "red" | "amber" | "green"; shortAr: string; shortFr: string }
+  { tone: "red" | "amber" | "green"; shortAr: string; shortFr: string; shortSub: string }
 > = {
-  "daily-revenue": { tone: "green", shortAr: "إيرادات اليوم", shortFr: "Revenu Jour" },
-  "confirmation-rate": { tone: "amber", shortAr: "تأكيد الطلبات", shortFr: "Confirmation" },
-  "delivery-success": { tone: "amber", shortAr: "نسبة التسليم", shortFr: "Livraison" },
-  "shipping-costs": { tone: "red", shortAr: "تكلفة الشحن", shortFr: "Frais Livraison" },
-  "gross-revenue": { tone: "green", shortAr: "رقم المعاملات", shortFr: "CA Brut" },
-  "net-profit": { tone: "green", shortAr: "صافي التشغيل", shortFr: "Bénéfice Net" },
-  "operating-expenses": { tone: "red", shortAr: "مصاريف التشغيل", shortFr: "Charges Op." },
-  "return-rate": { tone: "red", shortAr: "نسبة المرتجعات", shortFr: "Retours" },
-  "active-containers": { tone: "amber", shortAr: "الحاويات النشطة", shortFr: "Conteneurs" },
-  "cod-collected": { tone: "green", shortAr: "تحصيل COD", shortFr: "COD Encaissé" },
-  "avg-order-value": { tone: "green", shortAr: "متوسط الطلب", shortFr: "Panier Moyen" },
-  "inventory-turnover": { tone: "amber", shortAr: "دوران المخزون", shortFr: "Rotation Stock" },
-  "customs-velocity": { tone: "amber", shortAr: "سرعة الجمارك", shortFr: "Dédouanement" },
-  "customer-ltv": { tone: "green", shortAr: "قيمة العميل", shortFr: "LTV Client" },
+  "daily-revenue": { tone: "green", shortAr: "إيرادات اليوم", shortFr: "Revenu Jour", shortSub: "7 علامات" },
+  "confirmation-rate": { tone: "amber", shortAr: "تأكيد الطلبات", shortFr: "Confirmation", shortSub: "واتساب والاتصال" },
+  "delivery-success": { tone: "amber", shortAr: "نسبة التسليم", shortFr: "Livraison", shortSub: "تسليم وتحصيل" },
+  "shipping-costs": { tone: "red", shortAr: "تكلفة الشحن", shortFr: "Frais Livraison", shortSub: "نقل ومرتجعات" },
+  "gross-revenue": { tone: "green", shortAr: "رقم المعاملات", shortFr: "CA Brut", shortSub: "مقارنة M-1" },
+  "net-profit": { tone: "green", shortAr: "صافي التشغيل", shortFr: "Bénéfice Net", shortSub: "هامش 26.1%" },
+  "operating-expenses": { tone: "red", shortAr: "مصاريف التشغيل", shortFr: "Charges Op.", shortSub: "إعلانات وشحن" },
+  "return-rate": { tone: "red", shortAr: "نسبة المرتجعات", shortFr: "Retours", shortSub: "الهدف < 8%" },
+  "active-containers": { tone: "amber", shortAr: "الحاويات النشطة", shortFr: "Conteneurs", shortSub: "طنجة المتوسط" },
+  "cod-collected": { tone: "green", shortAr: "تحصيل COD", shortFr: "COD Encaissé", shortSub: "مطابقة 5141" },
+  "avg-order-value": { tone: "green", shortAr: "متوسط الطلب", shortFr: "Panier Moyen", shortSub: "طلب مزدوج" },
+  "inventory-turnover": { tone: "amber", shortAr: "دوران المخزون", shortFr: "Rotation Stock", shortSub: "كل 43 يوم" },
+  "customs-velocity": { tone: "amber", shortAr: "سرعة الجمارك", shortFr: "Dédouanement", shortSub: "متوسط التخليص" },
+  "customer-ltv": { tone: "green", shortAr: "قيمة العميل", shortFr: "LTV Client", shortSub: "ولاء وتكرار" },
 };
 
 const KPI_TONE_COLORS: Record<
@@ -153,6 +153,7 @@ const emptySubscribe = () => () => {};
 
 export const KpiGrid: React.FC<KpiGridProps> = ({ isPrivacyMode = false }) => {
   const [selectedKpi, setSelectedKpi] = useState<KpiStat | null>(null);
+  const prefersReducedMotion = useReducedMotion();
   const isMounted = React.useSyncExternalStore(
     emptySubscribe,
     () => true,
@@ -182,6 +183,7 @@ export const KpiGrid: React.FC<KpiGridProps> = ({ isPrivacyMode = false }) => {
             tone: kpi.isPositive ? ("green" as const) : ("red" as const),
             shortAr: kpi.titleAr,
             shortFr: kpi.title,
+            shortSub: kpi.timeframe,
           };
           const toneStyle = KPI_TONE_COLORS[meta.tone];
           const primaryColor = toneStyle.hex;
@@ -189,11 +191,11 @@ export const KpiGrid: React.FC<KpiGridProps> = ({ isPrivacyMode = false }) => {
           return (
             <motion.div
               key={kpi.id}
-              initial={{ opacity: 0, y: 15 }}
+              initial={prefersReducedMotion ? false : { opacity: 0, y: 15 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: index * 0.04, duration: 0.3 }}
-              whileHover={{ y: -4, scale: 1.012, transition: { duration: 0.15 } }}
-              whileTap={{ scale: 0.985 }}
+              whileHover={prefersReducedMotion ? undefined : { y: -4, scale: 1.012, transition: { duration: 0.15 } }}
+              whileTap={prefersReducedMotion ? undefined : { scale: 0.985 }}
               onClick={() => setSelectedKpi(kpi)}
               className={`group relative flex flex-col justify-between overflow-hidden rounded-3xl bg-[#121418]/80 backdrop-blur-xl border border-white/15 p-4 sm:p-5 shadow-xl cursor-pointer transition-colors duration-300 ${toneStyle.hoverCls}`}
             >
@@ -225,14 +227,25 @@ export const KpiGrid: React.FC<KpiGridProps> = ({ isPrivacyMode = false }) => {
                       <Icon className="h-5 w-5" />
                     </div>
                     <div className="min-w-0">
-                      {/* Arabic Primary Title */}
-                      <p
-                        title={kpi.titleAr}
-                        className="text-xs font-bold text-white tracking-wide text-right truncate"
-                        dir="rtl"
-                      >
-                        {meta.shortAr}
-                      </p>
+                      {/* Arabic Primary Title + Live Beacon */}
+                      <div className="flex items-center justify-end gap-1.5" dir="rtl">
+                        <span className="relative flex h-2 w-2 shrink-0">
+                          <span
+                            className="kpi-beacon-ping absolute inline-flex h-full w-full rounded-full"
+                            style={{ backgroundColor: primaryColor }}
+                          />
+                          <span
+                            className="relative inline-flex rounded-full h-2 w-2"
+                            style={{ backgroundColor: primaryColor }}
+                          />
+                        </span>
+                        <p
+                          title={kpi.titleAr}
+                          className="text-xs font-bold text-white tracking-wide truncate"
+                        >
+                          {meta.shortAr}
+                        </p>
+                      </div>
                       {/* French Subtitle */}
                       <p
                         title={kpi.title}
@@ -290,7 +303,7 @@ export const KpiGrid: React.FC<KpiGridProps> = ({ isPrivacyMode = false }) => {
                     </div>
 
                     <span title={kpi.timeframe} className="text-slate-400 truncate text-[10px]">
-                      {kpi.timeframe}
+                      {meta.shortSub}
                     </span>
                   </div>
                 </div>

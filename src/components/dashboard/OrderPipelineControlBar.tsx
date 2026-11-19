@@ -211,35 +211,60 @@ export function OrderPipelineControlBar() {
           {PIPELINE_STAGES.map((stage, idx) => {
             const Icon = stage.icon;
             const isSelected = selectedStage === stage.id;
+            const stageTone =
+              stage.id === "RETURNED"
+                ? { hex: "#EF4444", textCls: "text-[#EF4444]", borderCls: "border-[#EF4444]/50 hover:border-[#EF4444]" }
+                : stage.id === "CONFIRMED" || stage.id === "DELIVERED"
+                ? { hex: "#10B981", textCls: "text-emerald-400", borderCls: "border-white/15 hover:border-emerald-400/60" }
+                : { hex: "#F59E0B", textCls: "text-amber-300", borderCls: "border-white/15 hover:border-amber-400/60" };
+
             return (
               <div key={stage.id} className="relative flex items-center gap-2">
                 <button
                   type="button"
                   onClick={() => setSelectedStage(stage.id)}
-                  className={`w-full text-left rounded-xl p-3.5 border transition-all cursor-pointer ${
+                  className={`group relative overflow-hidden w-full text-left rounded-2xl p-4 border bg-[#121418]/80 backdrop-blur-xl transition-all duration-300 hover:-translate-y-0.5 cursor-pointer ${
                     isSelected
-                      ? "bg-[#121418] border-[#EF4444] shadow-[0_0_20px_rgba(239,68,68,0.18)]"
-                      : "bg-[#121418] border-white/10 hover:border-white/25"
+                      ? "border-[#EF4444] shadow-[0_0_22px_rgba(239,68,68,0.2)]"
+                      : stageTone.borderCls
                   }`}
                 >
-                  <div className="flex items-center justify-between">
-                    <span className="text-xs font-bold text-white">{stage.label}</span>
+                  <div
+                    aria-hidden="true"
+                    className="kpi-shimmer-sweep pointer-events-none absolute inset-y-0 w-1/3 bg-gradient-to-r from-transparent via-white/[0.05] to-transparent"
+                    style={{ animationDelay: `${idx * 0.6}s` }}
+                  />
+                  <div className="relative z-10 flex items-center justify-between">
+                    <div className="flex items-center gap-2 min-w-0">
+                      <span className="relative flex h-2 w-2 shrink-0">
+                        <span
+                          className="kpi-beacon-ping absolute inline-flex h-full w-full rounded-full"
+                          style={{ backgroundColor: stageTone.hex }}
+                        />
+                        <span
+                          className="relative inline-flex rounded-full h-2 w-2"
+                          style={{ backgroundColor: stageTone.hex }}
+                        />
+                      </span>
+                      <span className="text-xs font-bold text-white truncate">{stage.label}</span>
+                    </div>
                     <div
-                      className={`flex h-7 w-7 items-center justify-center rounded-lg ${
-                        isSelected
-                          ? "bg-[#EF4444] text-white"
-                          : "bg-white/5 text-[#EF4444]"
-                      }`}
+                      className="flex h-7 w-7 items-center justify-center rounded-lg border shrink-0"
+                      style={{
+                        backgroundColor: `${stageTone.hex}18`,
+                        borderColor: `${stageTone.hex}40`,
+                        color: stageTone.hex,
+                      }}
                     >
                       <Icon className="h-3.5 w-3.5" />
                     </div>
                   </div>
-                  <p dir="ltr" className="text-xl font-bold text-white tabular-nums mt-2">
+                  <p dir="ltr" className="relative z-10 text-xl font-bold text-white tabular-nums mt-2 font-mono">
                     {stage.count}
                   </p>
-                  <div className="mt-1 flex items-center justify-between text-[10px] font-mono">
-                    <span className="text-slate-400">{stage.sublabel}</span>
-                    <span dir="ltr" className="text-[#EF4444] font-bold tabular-nums">
+                  <div className="relative z-10 mt-1 flex items-center justify-between text-[10px] font-mono">
+                    <span className="text-[#94A3B8] truncate">{stage.sublabel}</span>
+                    <span dir="ltr" className={`${stageTone.textCls} font-bold tabular-nums shrink-0`}>
                       {stage.amountMad.toLocaleString("fr-FR")} MAD
                     </span>
                   </div>
