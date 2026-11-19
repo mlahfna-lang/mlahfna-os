@@ -130,6 +130,167 @@ function renderArabicBlockToPng(
   return { dataUrl: canvas.toDataURL("image/png"), heightMm };
 }
 
+function formatCompactTick(val: number): string {
+  if (val >= 1_000_000) return `${(val / 1_000_000).toFixed(1)}M`;
+  if (val >= 1_000) return `${(val / 1_000).toFixed(0)}K`;
+  if (Number.isInteger(val)) return String(val);
+  return val.toFixed(1);
+}
+
+/**
+ * Render a crisp Time-Linked Grouped Vertical Column Chart (Actual vs Target)
+ * with horizontal gridlines, Y-axis numeric ticks, X-axis time periods, and Arabic legend.
+ */
+function renderTimeLinkedGroupedColumnChart(params: {
+  sparkline: Array<{ period: string; value: number }>;
+  goalPercent: number;
+  tone: "red" | "amber" | "green";
+  accentHex: string;
+}): { dataUrl: string; heightMm: number } | null {
+  if (typeof document === "undefined" || params.sparkline.length < 2) return null;
+
+  const widthPx = 1120;
+  const heightPx = 430;
+  const canvas = document.createElement("canvas");
+  canvas.width = widthPx;
+  canvas.height = heightPx;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return null;
+
+  // Card background
+  ctx.fillStyle = "#F8FAFC";
+  ctx.fillRect(0, 0, widthPx, heightPx);
+  ctx.strokeStyle = "#E2E8F0";
+  ctx.lineWidth = 2;
+  ctx.strokeRect(1, 1, widthPx - 2, heightPx - 2);
+
+  // Top Legend (Arabic RTL labels + color swatches)
+  ctx.font = "700 19px 'IBM Plex Sans Arabic', 'Segoe UI', Tahoma, sans-serif";
+  ctx.textBaseline = "middle";
+
+  // Legend item 1: Actual
+  ctx.fillStyle = params.accentHex;
+  ctx.fillRect(widthPx - 44, 24, 18, 18);
+  ctx.fillStyle = "#121418";
+  ctx.direction = "rtl";
+  ctx.textAlign = "right";
+  ctx.fillText("القيمة الفعلية", widthPx - 54, 33);
+
+  // Legend item 2: Target / Reference
+  const targetHex = "#38BDF8";
+  ctx.fillStyle = targetHex;
+  ctx.fillRect(widthPx - 240, 24, 18, 18);
+  ctx.fillStyle = "#334155";
+  ctx.fillText("المستهدف المرجعي", widthPx - 250, 33);
+
+  // Chart Title (left side)
+  ctx.direction = "ltr";
+  ctx.textAlign = "left";
+  ctx.fillStyle = "#475569";
+  ctx.font = "700 17px monospace";
+  ctx.fillText("TIME-LINKED COLUMN COMPARISON", 32, 33);
+
+  // Compute data series (Actual vs Target)
+  const factor =
+    params.tone === "red"
+      ? 0.85
+      : params.goalPercent > 0
+      ? Math.max(0.85, Math.min(1.4, 100 / params.goalPercent))
+      : 1.1;
+
+  const series = params.sparkline.map((pt) => ({
+    period: pt.period,
+    actual: pt.value,
+    target: Number((pt.value * factor).toFixed(2)),
+  }));
+
+  const maxVal = Math.max(
+    1,
+    ...series.flatMap((s) => [s.actual, s.target])
+  ) * 1.15;
+
+  const plotLeft = 86;
+  const plotRight = widthPx - 36;
+  const plotTop = 74;
+  const plotBottom = heightPx - 58;
+  const plotW = plotRight - plotLeft;
+  const plotH = plotBottom - plotTop;
+
+  // Horizontal Gridlines + Y-axis Ticks
+  const steps = 4;
+  ctx.font = "600 16px monospace";
+  ctx.textAlign = "right";
+  ctx.textBaseline = "middle";
+  for (let i = 0; i <= steps; i += 1) {
+    const ratio = i / steps;
+    const y = plotBottom - ratio * plotH;
+    const tickVal = maxVal * ratio;
+
+    ctx.strokeStyle = i === 0 ? "#CBD5E1" : "rgba(148, 163, 184, 0.28)";
+    ctx.lineWidth = i === 0 ? 2 : 1.2;
+    ctx.beginPath();
+    ctx.moveTo(plotLeft, y);
+    ctx.lineTo(plotRight, y);
+    ctx.stroke();
+
+    ctx.fillStyle = "#64748B";
+    ctx.fillText(formatCompactTick(tickVal), plotLeft - 12, y);
+  }
+
+  // Grouped Dual Vertical Bars
+  const groupW = plotW / series.length;
+  const barW = Math.min(34, Math.max(18, groupW * 0.28));
+  const gapBetweenBars = 8;
+
+  series.forEach((item, idx) => {
+    const centerX = plotLeft + groupW * idx + groupW / 2;
+    const actualH = Math.max(4, (item.actual / maxVal) * plotH);
+    const targetH = Math.max(4, (item.target / maxVal) * plotH);
+
+    const actualX = centerX - barW - gapBetweenBars / 2;
+    const targetX = centerX + gapBetweenBars / 2;
+
+    // Actual Bar
+    ctx.fillStyle = params.accentHex;
+    ctx.beginPath();
+    ctx.roundRect(actualX, plotBottom - actualH, barW, actualH, [6, 6, 0, 0]);
+    ctx.fill();
+
+    // Target Bar
+    ctx.fillStyle = targetHex;
+    ctx.beginPath();
+    ctx.roundRect(targetX, plotBottom - targetH, barW, targetH, [6, 6, 0, 0]);
+    ctx.fill();
+
+    // Value Labels above bars
+    ctx.font = "700 14px monospace";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "bottom";
+    ctx.fillStyle = "#121418";
+    ctx.fillText(
+      formatCompactTick(item.actual),
+      actualX + barW / 2,
+      plotBottom - actualH - 4
+    );
+    ctx.fillStyle = "#0284C7";
+    ctx.fillText(
+      formatCompactTick(item.target),
+      targetX + barW / 2,
+      plotBottom - targetH - 4
+    );
+
+    // X-axis Period Label
+    ctx.font = "700 16px 'IBM Plex Sans Arabic', monospace";
+    ctx.textBaseline = "top";
+    ctx.fillStyle = "#334155";
+    ctx.fillText(item.period, centerX, plotBottom + 14);
+  });
+
+  const widthMm = 182;
+  const heightMm = Math.round((heightPx / widthPx) * widthMm * 10) / 10;
+  return { dataUrl: canvas.toDataURL("image/png"), heightMm };
+}
+
 function openOrDownloadPdf(doc: jsPDF, fileName: string): void {
   const blob = doc.output("blob");
   const blobUrl = URL.createObjectURL(blob);
@@ -409,55 +570,33 @@ export async function exportSingleMetricReportPdf(params: {
   doc.text("100% Target", 180, y);
   y += 9;
 
-  // 2. Large Sparkline Trajectory Chart (if sparkline points exist)
+  // 2. Time-Linked Grouped Vertical Column Chart (Actual vs Target)
   if (report.sparkline && report.sparkline.length >= 2) {
-    y = ensureSpace(doc, y, 48);
-    doc.setFont("helvetica", "bold");
-    doc.setFontSize(11);
-    doc.setTextColor(18, 20, 24);
-    doc.text("2. HISTORICAL TRAJECTORY & TREND CURVE", 14, y);
-    y += 5;
-
-    const chartX = 14;
-    const chartY = y;
-    const chartW = 182;
-    const chartH = 30;
-    doc.setFillColor(248, 250, 252);
-    doc.setDrawColor(226, 232, 240);
-    doc.roundedRect(chartX, chartY, chartW, chartH, 2, 2, "FD");
-
-    const vals = report.sparkline.map((p) => p.value);
-    const minV = Math.min(...vals);
-    const maxV = Math.max(...vals);
-    const span = maxV - minV || 1;
-    const padX = 10;
-    const padY = 6;
-    const innerW = chartW - padX * 2;
-    const innerH = chartH - padY * 2 - 4;
-
-    const pts = report.sparkline.map((p, i) => ({
-      x: chartX + padX + (i / (report.sparkline!.length - 1)) * innerW,
-      y: chartY + padY + innerH - ((p.value - minV) / span) * innerH,
-      label: toPdfAscii(p.period),
-      val: p.value,
-    }));
-
-    doc.setDrawColor(tr, tg, tb);
-    doc.setLineWidth(0.9);
-    for (let i = 0; i < pts.length - 1; i += 1) {
-      doc.line(pts[i].x, pts[i].y, pts[i + 1].x, pts[i + 1].y);
-    }
-
-    pts.forEach((pt) => {
-      doc.setFillColor(tr, tg, tb);
-      doc.circle(pt.x, pt.y, 1.4, "F");
-      doc.setFont("helvetica", "normal");
-      doc.setFontSize(7.5);
-      doc.setTextColor(100, 116, 139);
-      doc.text(pt.label, pt.x - 3, chartY + chartH - 2);
+    const columnChart = renderTimeLinkedGroupedColumnChart({
+      sparkline: report.sparkline,
+      goalPercent: report.goalPercent,
+      tone: report.tone,
+      accentHex,
     });
 
-    y += chartH + 10;
+    if (columnChart) {
+      y = ensureSpace(doc, y, columnChart.heightMm + 14);
+      doc.setFont("helvetica", "bold");
+      doc.setFontSize(11);
+      doc.setTextColor(18, 20, 24);
+      doc.text("2. TIME-LINKED GROUPED COLUMN CHART (ACTUAL vs TARGET)", 14, y);
+      y += 5;
+
+      doc.addImage(
+        columnChart.dataUrl,
+        "PNG",
+        14,
+        y,
+        182,
+        columnChart.heightMm
+      );
+      y += columnChart.heightMm + 9;
+    }
   }
 
   // 3. Larger Horizontal Comparison Bars (Top vs Lagging)
