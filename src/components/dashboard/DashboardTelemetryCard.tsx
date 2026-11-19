@@ -45,10 +45,10 @@ export const TELEMETRY_TONE_STYLES: Record<
       "hover:border-[#EF4444]/70 hover:shadow-[0_12px_32px_rgba(239,68,68,0.16)]",
   },
   amber: {
-    hex: "#F59E0B",
-    badgeCls: "bg-amber-400/15 text-amber-300 border-amber-400/35",
+    hex: "#FACC15",
+    badgeCls: "bg-yellow-400/15 text-yellow-300 border-yellow-400/35",
     hoverCls:
-      "hover:border-amber-400/60 hover:shadow-[0_12px_32px_rgba(245,158,11,0.14)]",
+      "hover:border-yellow-400/60 hover:shadow-[0_12px_32px_rgba(250,204,21,0.14)]",
   },
   green: {
     hex: "#10B981",
@@ -251,9 +251,9 @@ export const DashboardTelemetryCard: React.FC<DashboardTelemetryCardProps> = ({
         </div>
       </div>
 
-      {/* CARD FOOTER: RECHARTS SPARKLINE */}
-      <div className="relative z-10 mt-3 -mx-2 -mb-2 pt-1 border-t border-white/15/40">
-        <div className="h-10 w-full">
+      {/* CARD FOOTER: RECHARTS WAVE + LIVE HORIZONTAL TRACK */}
+      <div className="relative z-10 mt-3 pt-2 border-t border-white/10 space-y-2">
+        <div className="h-10 w-full -mx-1">
           {isMounted ? (
             <ResponsiveContainer width="100%" height="100%">
               <AreaChart
@@ -298,6 +298,20 @@ export const DashboardTelemetryCard: React.FC<DashboardTelemetryCardProps> = ({
           ) : (
             <div className="h-full w-full rounded bg-white/[0.03] animate-pulse" />
           )}
+        </div>
+
+        {/* Crisp Horizontal Progress / Telemetry Bar Track */}
+        <div className="h-1.5 w-full rounded-full bg-white/[0.06] overflow-hidden">
+          <motion.div
+            initial={prefersReducedMotion ? false : { width: 0 }}
+            animate={{ width: `${Math.max(6, Math.min(goalPercent, 100))}%` }}
+            transition={{ delay: index * 0.04 + 0.15, duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
+            className="h-full rounded-full"
+            style={{
+              backgroundColor: primaryColor,
+              boxShadow: `0 0 10px ${primaryColor}80`,
+            }}
+          />
         </div>
       </div>
     </motion.div>
