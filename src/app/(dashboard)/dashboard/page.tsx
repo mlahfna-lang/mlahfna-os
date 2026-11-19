@@ -10,10 +10,6 @@ import {
   Truck,
   ArrowUpRight,
   ShieldCheck,
-  TrendingUp,
-  PackageCheck,
-  PhoneCall,
-  Coins,
 } from "lucide-react";
 import dynamic from "next/dynamic";
 import { Header } from "@/components/dashboard/Header";
@@ -29,7 +25,6 @@ import { OrderPipelineControlBar } from "@/components/dashboard/OrderPipelineCon
 import { IntegrationsHealthPulsePanel } from "@/components/dashboard/IntegrationsHealthPulsePanel";
 import { OzonExpressWorkspace } from "@/components/logistics/OzonExpressWorkspace";
 import { BrandAiRouterHub } from "@/components/ai/BrandAiRouterHub";
-import { AnimatedNumber } from "@/components/ui/MotionPrimitives";
 import type { Order } from "@/types/orders";
 
 const AdvancedCharts = dynamic(
@@ -127,51 +122,6 @@ const MOCK_LIVE_ORDERS: LiveOrder[] = [
     timeAgo: "Il y a 31 min",
     status: "EXPÉDIÉ",
     carrier: "Flotte Spéciale Sud",
-  },
-];
-
-const CORE_DASHBOARD_SUMMARY = [
-  {
-    id: "daily-revenue",
-    label: "Revenu du Jour",
-    sublabel: "Chiffre d'affaires consolidé (7 marques)",
-    value: 148250,
-    suffix: " MAD",
-    trend: "+18.4%",
-    icon: Coins,
-    highlight: true,
-  },
-  {
-    id: "confirmation-rate",
-    label: "Taux de Confirmation",
-    sublabel: "Centre d'appel & WhatsApp AI",
-    value: 78.4,
-    suffix: "%",
-    decimals: 1,
-    trend: "+3.2%",
-    icon: PhoneCall,
-    highlight: false,
-  },
-  {
-    id: "delivery-success",
-    label: "Taux de Livraison",
-    sublabel: "Colis livrés & encaissés",
-    value: 84.9,
-    suffix: "%",
-    decimals: 1,
-    trend: "+1.9%",
-    icon: PackageCheck,
-    highlight: false,
-  },
-  {
-    id: "shipping-costs",
-    label: "Coûts de Livraison",
-    sublabel: "Frais transporteurs & retours",
-    value: 12450,
-    suffix: " MAD",
-    trend: "-4.1%",
-    icon: Truck,
-    highlight: false,
   },
 ];
 
@@ -320,56 +270,7 @@ export default function CommandCenterDashboardPage() {
         <OrderPipelineControlBar />
       </section>
 
-      {/* CORE EXECUTIVE 4-KPI SUMMARY CARDS */}
-      <section className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
-        {CORE_DASHBOARD_SUMMARY.map((kpi) => {
-          const Icon = kpi.icon;
-          return (
-            <div
-              key={kpi.id}
-              className="group relative overflow-hidden rounded-2xl bg-[#121418]/80 backdrop-blur-xl border border-white/15 p-5 shadow-2xl transition-all duration-300 hover:border-[#EF4444]/50 hover:shadow-[0_0_28px_rgba(239,68,68,0.16)]"
-            >
-              <div className="flex items-start justify-between gap-3">
-                <div>
-                  <p className="text-xs font-semibold uppercase tracking-wider text-slate-400">
-                    {kpi.label}
-                  </p>
-                  <p
-                    dir="ltr"
-                    className={`mt-2 text-2xl sm:text-3xl font-bold text-white tabular-nums tracking-tight ${
-                      isPrivacyMode ? "blur-sm select-none" : ""
-                    }`}
-                  >
-                    <AnimatedNumber
-                      value={kpi.value}
-                      decimals={kpi.decimals ?? 0}
-                      suffix={kpi.suffix}
-                    />
-                  </p>
-                </div>
-                <div
-                  className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border ${
-                    kpi.highlight
-                      ? "bg-[#EF4444] border-[#EF4444] text-white shadow-lg shadow-[#EF4444]/30"
-                      : "bg-white/5 border-white/15 text-[#EF4444] group-hover:bg-[#EF4444] group-hover:text-white transition-colors"
-                  }`}
-                >
-                  <Icon className="h-5 w-5" />
-                </div>
-              </div>
-              <div className="mt-4 pt-3 border-t border-white/10 flex items-center justify-between text-xs">
-                <span className="text-slate-400">{kpi.sublabel}</span>
-                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#EF4444]/15 text-[#EF4444] font-mono font-bold border border-[#EF4444]/30">
-                  <TrendingUp className="h-3 w-3" />
-                  {kpi.trend}
-                </span>
-              </div>
-            </div>
-          );
-        })}
-      </section>
-
-      {/* EXTENDED KPI TELEMETRY */}
+      {/* UNIFIED KPI TELEMETRY GRID */}
       <section className="w-full">
         <KpiGrid isPrivacyMode={isPrivacyMode} />
       </section>

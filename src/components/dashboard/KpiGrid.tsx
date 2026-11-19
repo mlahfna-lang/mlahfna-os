@@ -19,6 +19,9 @@ import {
   ArrowUpRight,
   ChevronRight,
   ShieldAlert,
+  PhoneCall,
+  PackageCheck,
+  Truck,
 } from "lucide-react";
 import {
   ResponsiveContainer,
@@ -35,6 +38,14 @@ export interface KpiGridProps {
 // Map each KPI id to an appropriate Lucide icon
 function getKpiIcon(id: string) {
   switch (id) {
+    case "daily-revenue":
+      return Coins;
+    case "confirmation-rate":
+      return PhoneCall;
+    case "delivery-success":
+      return PackageCheck;
+    case "shipping-costs":
+      return Truck;
     case "gross-revenue":
       return Coins;
     case "net-profit":
