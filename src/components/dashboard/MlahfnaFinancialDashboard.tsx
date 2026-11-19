@@ -22,6 +22,8 @@ import {
   DashboardMetricReportModal,
   type UnifiedMetricReportData,
 } from "./DashboardMetricReportModal";
+import { DASHBOARD_KPIS } from "./MockData";
+import { exportDashboardSummaryPdf } from "@/lib/dashboard/dashboard-pdf-export";
 
 interface DetailedReport {
   title: string;
@@ -237,6 +239,7 @@ const METRIC_META: Record<
 export const MlahfnaFinancialDashboard: React.FC = () => {
   const [selectedReport, setSelectedReport] =
     useState<UnifiedMetricReportData | null>(null);
+  const [isExportingPdf, setIsExportingPdf] = useState(false);
   const isMounted = React.useSyncExternalStore(
     emptySubscribe,
     () => true,
@@ -448,8 +451,30 @@ export const MlahfnaFinancialDashboard: React.FC = () => {
     },
   ];
 
-  const handlePrintPDF = () => {
-    window.print();
+  const handlePrintPDF = async () => {
+    if (isExportingPdf) return;
+    setIsExportingPdf(true);
+    try {
+      const combined = [
+        ...newMetrics.map((m) => ({
+          id: m.id,
+          label: METRIC_META[m.id]?.shortFr ?? m.subtitle,
+          value: m.value,
+          achievement: m.report.achievementRate,
+          tone: METRIC_META[m.id]?.tone ?? ("green" as const),
+        })),
+        ...DASHBOARD_KPIS.map((k) => ({
+          id: k.id,
+          label: k.title,
+          value: `${k.value} ${k.currency}`,
+          achievement: `${k.goalPercent}%`,
+          tone: k.isPositive ? ("green" as const) : ("red" as const),
+        })),
+      ];
+      await exportDashboardSummaryPdf(combined);
+    } finally {
+      setIsExportingPdf(false);
+    }
   };
 
   return (
@@ -457,10 +482,13 @@ export const MlahfnaFinancialDashboard: React.FC = () => {
       <div className="flex justify-end px-1 print:hidden">
         <button
           type="button"
+          disabled={isExportingPdf}
           onClick={handlePrintPDF}
-          className="bg-[#EF4444] hover:bg-[#DC2626] text-white px-4 py-2 rounded-xl text-xs font-bold transition-all shadow-lg shadow-[#EF4444]/20 cursor-pointer"
+          className="bg-[#EF4444] hover:bg-[#DC2626] disabled:opacity-60 text-white px-4 py-2 rounded-xl text-xs font-bold transition-all shadow-lg shadow-[#EF4444]/20 cursor-pointer"
         >
-          طباعة تقرير الداشبورد PDF
+          {isExportingPdf
+            ? "جاري إنشاء التقرير PDF..."
+            : "طباعة تقرير الداشبورد PDF"}
         </button>
       </div>
 

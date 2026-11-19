@@ -18,6 +18,7 @@ import {
   type TelemetrySemanticTone,
   type TelemetrySparkPoint,
 } from "./DashboardTelemetryCard";
+import { exportSingleMetricReportPdf } from "@/lib/dashboard/dashboard-pdf-export";
 
 export interface ReportSegmentItem {
   name: string;
@@ -248,7 +249,14 @@ export const DashboardMetricReportModal: React.FC<{
                 <div className="flex items-center gap-2">
                   <button
                     type="button"
-                    onClick={() => window.print()}
+                    onClick={() => {
+                      if (!report) return;
+                      void exportSingleMetricReportPdf({
+                        report,
+                        reportCode,
+                        justifications,
+                      });
+                    }}
                     className="inline-flex items-center gap-1.5 rounded-xl bg-[#EF4444] hover:bg-[#DC2626] px-3.5 py-1.5 text-xs font-bold text-white cursor-pointer"
                   >
                     <Printer className="h-3.5 w-3.5" />
