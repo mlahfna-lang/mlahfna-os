@@ -134,4 +134,68 @@
     animation: none;
     transform: none;
   }
+  .kpi-shimmer-sweep,
+  .kpi-wave-flow,
+  .kpi-beacon-ping {
+    animation: none !important;
+  }
+}
+
+/* Live Dashboard Telemetry Motion (GPU-composited) */
+@keyframes kpi-shimmer-sweep {
+  0% {
+    transform: translateX(-140%) skewX(-18deg);
+    opacity: 0;
+  }
+  20% {
+    opacity: 0.45;
+  }
+  50% {
+    transform: translateX(240%) skewX(-18deg);
+    opacity: 0;
+  }
+  100% {
+    transform: translateX(240%) skewX(-18deg);
+    opacity: 0;
+  }
+}
+
+.kpi-shimmer-sweep {
+  animation: kpi-shimmer-sweep 7.5s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+  will-change: transform, opacity;
+}
+
+@keyframes kpi-wave-flow {
+  0% {
+    stroke-dashoffset: 64;
+  }
+  100% {
+    stroke-dashoffset: 0;
+  }
+}
+
+.kpi-wave-flow {
+  stroke-dasharray: 12 4;
+  animation: kpi-wave-flow 2.8s linear infinite;
+  will-change: stroke-dashoffset;
+}
+
+@keyframes kpi-beacon-ping {
+  0% {
+    transform: scale(0.95);
+    opacity: 0.85;
+  }
+  70% {
+    transform: scale(2.1);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(2.1);
+    opacity: 0;
+  }
+}
+
+.kpi-beacon-ping {
+  animation: kpi-beacon-ping 2.2s cubic-bezier(0, 0, 0.2, 1) infinite;
+  will-change: transform, opacity;
 }

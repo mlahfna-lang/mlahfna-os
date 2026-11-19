@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import { motion, useReducedMotion } from "framer-motion";
 
 interface DetailedReport {
   title: string;
@@ -13,6 +14,7 @@ interface DetailedReport {
 
 export const MlahfnaFinancialDashboard: React.FC = () => {
   const [selectedReport, setSelectedReport] = useState<DetailedReport | null>(null);
+  const prefersReducedMotion = useReducedMotion();
 
   const newMetrics: {
     id: string;
@@ -242,25 +244,64 @@ export const MlahfnaFinancialDashboard: React.FC = () => {
         </button>
       </div>
 
-      {/* 10 Financial & Logistics Telemetry Cards (Unified KPI Card Style) */}
+      {/* 10 Financial & Logistics Telemetry Cards (Unified KPI Card Style + Live Motion) */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
-        {newMetrics.map((metric) => {
+        {newMetrics.map((metric, index) => {
           const isAlert = metric.id === "returns_pending";
+          const accent = isAlert ? "#EF4444" : "#10B981";
+          const wavePath =
+            index % 3 === 0
+              ? "M 0 22 Q 22 8, 44 16 T 88 10 T 132 15 T 160 6"
+              : index % 3 === 1
+              ? "M 0 18 Q 24 24, 48 12 T 96 16 T 136 8 T 160 11"
+              : "M 0 24 Q 26 14, 52 18 T 104 9 T 140 13 T 160 5";
+          const endY = index % 3 === 0 ? 6 : index % 3 === 1 ? 11 : 5;
+
           return (
-            <div
+            <motion.div
               key={metric.id}
+              initial={prefersReducedMotion ? false : { opacity: 0, y: 16, scale: 0.98 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              transition={{ delay: index * 0.045, duration: 0.34, ease: [0.16, 1, 0.3, 1] }}
+              whileHover={prefersReducedMotion ? undefined : { y: -4, scale: 1.012 }}
+              whileTap={prefersReducedMotion ? undefined : { scale: 0.985 }}
               onClick={() => setSelectedReport(metric.report)}
-              className={`group relative flex flex-col justify-between overflow-hidden rounded-3xl bg-[#121418]/80 backdrop-blur-xl border p-4 sm:p-5 shadow-xl cursor-pointer transition-all duration-300 hover:-translate-y-1 ${
+              className={`group relative flex flex-col justify-between overflow-hidden rounded-3xl bg-[#121418]/80 backdrop-blur-xl border p-4 sm:p-5 shadow-xl cursor-pointer transition-colors duration-300 ${
                 isAlert
-                  ? "border-[#EF4444]/50 hover:border-[#EF4444] hover:shadow-[#DC2626]/15"
-                  : "border-white/15 hover:border-[#EF4444]/60 hover:shadow-[#DC2626]/10"
+                  ? "border-[#EF4444]/50 hover:border-[#EF4444] hover:shadow-[0_12px_32px_rgba(239,68,68,0.18)]"
+                  : "border-white/15 hover:border-[#EF4444]/60 hover:shadow-[0_12px_32px_rgba(239,68,68,0.12)]"
               }`}
             >
-              <div className="space-y-2.5">
+              {/* Soft Ambient Corner Glow */}
+              <div
+                className="pointer-events-none absolute -top-12 -end-12 h-24 w-24 rounded-full blur-2xl opacity-20 group-hover:opacity-45 transition-opacity duration-300"
+                style={{ backgroundColor: accent }}
+              />
+
+              {/* Occasional Light-Sweep Shimmer */}
+              <div
+                aria-hidden="true"
+                className="kpi-shimmer-sweep pointer-events-none absolute inset-y-0 w-1/3 bg-gradient-to-r from-transparent via-white/[0.06] to-transparent"
+                style={{ animationDelay: `${index * 0.65}s` }}
+              />
+
+              <div className="relative z-10 space-y-2.5">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-xs font-bold text-white group-hover:text-slate-100 transition-colors">
-                    {metric.title}
-                  </span>
+                  <div className="flex items-center gap-2 min-w-0">
+                    <span className="relative flex h-2 w-2 shrink-0">
+                      <span
+                        className="kpi-beacon-ping absolute inline-flex h-full w-full rounded-full"
+                        style={{ backgroundColor: accent }}
+                      />
+                      <span
+                        className="relative inline-flex rounded-full h-2 w-2"
+                        style={{ backgroundColor: accent }}
+                      />
+                    </span>
+                    <span className="text-xs font-bold text-white group-hover:text-slate-100 transition-colors truncate">
+                      {metric.title}
+                    </span>
+                  </div>
                   <span
                     dir="ltr"
                     className="px-2 py-0.5 rounded-lg text-[10px] font-mono font-semibold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 tabular-nums shrink-0"
@@ -277,15 +318,58 @@ export const MlahfnaFinancialDashboard: React.FC = () => {
                 </div>
               </div>
 
-              <div className="mt-3 pt-2.5 border-t border-white/10 flex items-center justify-between gap-2 text-[11px]">
-                <span className={`font-medium truncate ${isAlert ? "text-[#EF4444]" : "text-[#94A3B8]"}`}>
-                  {metric.subtitle}
-                </span>
-                {isAlert && (
-                  <span className="h-2 w-2 rounded-full bg-[#EF4444] shrink-0 animate-pulse" />
-                )}
+              {/* Continuous Live Animated Sparkline Wave */}
+              <div className="relative z-10 mt-3 pt-2 border-t border-white/10 space-y-1.5">
+                <svg
+                  viewBox="0 0 164 28"
+                  className="w-full h-7 overflow-visible"
+                  preserveAspectRatio="none"
+                  aria-hidden="true"
+                >
+                  <defs>
+                    <linearGradient id={`fin-grad-${metric.id}`} x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stopColor={accent} stopOpacity="0.35" />
+                      <stop offset="100%" stopColor={accent} stopOpacity="0.0" />
+                    </linearGradient>
+                  </defs>
+                  <path
+                    d={`${wavePath} L 160 28 L 0 28 Z`}
+                    fill={`url(#fin-grad-${metric.id})`}
+                  />
+                  <path
+                    d={wavePath}
+                    fill="none"
+                    stroke={accent}
+                    strokeWidth="1.75"
+                    strokeLinecap="round"
+                    className="opacity-40"
+                  />
+                  <path
+                    d={wavePath}
+                    fill="none"
+                    stroke={accent}
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    className="kpi-wave-flow"
+                  />
+                  <circle cx="160" cy={endY} r="3" fill={accent} />
+                  <circle
+                    cx="160"
+                    cy={endY}
+                    r="6"
+                    fill={accent}
+                    className="kpi-beacon-ping opacity-60"
+                    style={{ transformOrigin: `160px ${endY}px` }}
+                  />
+                </svg>
+
+                <div className="flex items-center justify-between gap-2 text-[11px]">
+                  <span className={`font-medium truncate ${isAlert ? "text-[#EF4444]" : "text-[#94A3B8]"}`}>
+                    {metric.subtitle}
+                  </span>
+                </div>
               </div>
-            </div>
+            </motion.div>
           );
         })}
       </div>

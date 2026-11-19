@@ -155,14 +155,22 @@ export const KpiGrid: React.FC<KpiGridProps> = ({ isPrivacyMode = false }) => {
               initial={{ opacity: 0, y: 15 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: index * 0.04, duration: 0.3 }}
-              whileHover={{ y: -4, transition: { duration: 0.15 } }}
+              whileHover={{ y: -4, scale: 1.012, transition: { duration: 0.15 } }}
+              whileTap={{ scale: 0.985 }}
               onClick={() => setSelectedKpi(kpi)}
-              className="group relative flex flex-col justify-between overflow-hidden rounded-3xl bg-[#121418]/80 backdrop-blur-xl border border-white/15 hover:border-[#EF4444]/60 p-4 sm:p-5 shadow-xl hover:shadow-[#DC2626]/10 cursor-pointer transition-all duration-300"
+              className="group relative flex flex-col justify-between overflow-hidden rounded-3xl bg-[#121418]/80 backdrop-blur-xl border border-white/15 hover:border-[#EF4444]/60 p-4 sm:p-5 shadow-xl hover:shadow-[0_12px_32px_rgba(239,68,68,0.12)] cursor-pointer transition-colors duration-300"
             >
               {/* Subtle top ambient glow */}
               <div
-                className="absolute -top-12 -right-12 h-24 w-24 rounded-full blur-2xl opacity-20 group-hover:opacity-40 transition-opacity pointer-events-none"
+                className="absolute -top-12 -right-12 h-24 w-24 rounded-full blur-2xl opacity-20 group-hover:opacity-45 transition-opacity pointer-events-none"
                 style={{ backgroundColor: primaryColor }}
+              />
+
+              {/* Occasional Light-Sweep Shimmer */}
+              <div
+                aria-hidden="true"
+                className="kpi-shimmer-sweep pointer-events-none absolute inset-y-0 w-1/3 bg-gradient-to-r from-transparent via-white/[0.06] to-transparent"
+                style={{ animationDelay: `${index * 0.55}s` }}
               />
 
               {/* CARD HEADER: ICON + TITLE + GOAL RING */}
