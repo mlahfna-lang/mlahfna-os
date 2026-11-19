@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect, useMemo } from "react";
+import React, { useState, useEffect, useMemo, useRef } from "react";
 import Link from "next/link";
 import {
   Tag,
@@ -20,11 +20,17 @@ import {
   AlertTriangle,
   QrCode,
   Printer,
+  Upload,
+  Save,
+  Check,
+  RotateCcw,
 } from "lucide-react";
 import {
   BRANDS_UPDATED_EVENT,
   CORE_HOLDING_BRANDS,
+  extractDetailsFromBrandDescription,
   findBrandBySlug,
+  updateBrandProfile,
   type HoldingBrandRecord,
 } from "@/lib/brands/holding-brands-store";
 import { BrandLegalDocumentsPanel } from "@/features/holding/components/BrandLegalDocumentsPanel";
@@ -165,13 +171,52 @@ export function BrandStandaloneWorkspace({ brandSlug }: { brandSlug: string }) {
   const [statusFilter, setStatusFilter] = useState<OrderDeliveryStatus | "ALL">("ALL");
   const [inspectedOrder, setInspectedOrder] = useState<ReadOnlyBrandOrder | null>(null);
 
+  const logoInputRef = useRef<HTMLInputElement | null>(null);
+
+  const initialBrand = brand;
+  const [descriptionDraft, setDescriptionDraft] = useState<string>(
+    () => initialBrand?.description ?? initialBrand?.taglineAr ?? ""
+  );
+  const [taglineDraft, setTaglineDraft] = useState<string>(
+    () => initialBrand?.taglineAr ?? ""
+  );
+  const [dimensionsDraft, setDimensionsDraft] = useState<string>(
+    () =>
+      initialBrand?.extractedDimensions ??
+      extractDetailsFromBrandDescription(
+        initialBrand?.description ?? initialBrand?.taglineAr ?? ""
+      ).dimensions
+  );
+  const [notesDraft, setNotesDraft] = useState<string>(
+    () =>
+      initialBrand?.extractedNotes ??
+      extractDetailsFromBrandDescription(
+        initialBrand?.description ?? initialBrand?.taglineAr ?? ""
+      ).keyNotes
+  );
+  const [manualOverrides, setManualOverrides] = useState<{
+    tagline: boolean;
+    dimensions: boolean;
+    notes: boolean;
+  }>({ tagline: false, dimensions: false, notes: false });
+  const [profileSavedToast, setProfileSavedToast] = useState(false);
+
   const [prevBrandSlug, setPrevBrandSlug] = useState(brandSlug);
   if (prevBrandSlug !== brandSlug) {
     setPrevBrandSlug(brandSlug);
-    setBrand(findBrandBySlug(brandSlug));
+    const nextBrand = findBrandBySlug(brandSlug);
+    setBrand(nextBrand);
     setActiveTab("IDENTITY_CATALOG");
     setStatusFilter("ALL");
     setInspectedOrder(null);
+    const nextDesc = nextBrand?.description ?? nextBrand?.taglineAr ?? "";
+    const parsed = extractDetailsFromBrandDescription(nextDesc);
+    setDescriptionDraft(nextDesc);
+    setTaglineDraft(nextBrand?.taglineAr ?? parsed.summarySnippet);
+    setDimensionsDraft(nextBrand?.extractedDimensions ?? parsed.dimensions);
+    setNotesDraft(nextBrand?.extractedNotes ?? parsed.keyNotes);
+    setManualOverrides({ tagline: false, dimensions: false, notes: false });
+    setProfileSavedToast(false);
   }
 
   useEffect(() => {
@@ -231,31 +276,101 @@ export function BrandStandaloneWorkspace({ brandSlug }: { brandSlug: string }) {
 
   const urgentReturnsCount = orders.filter((o) => o.status === "RETOUR_URGENT").length;
 
+  const handleLogoUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (typeof reader.result === "string") {
+        updateBrandProfile(brand.slug, { logoDataUrl: reader.result });
+      }
+    };
+    reader.readAsDataURL(file);
+    if (logoInputRef.current) logoInputRef.current.value = "";
+  };
+
+  const handleResetLogo = () => {
+    updateBrandProfile(brand.slug, { logoDataUrl: undefined });
+  };
+
+  const handleDescriptionChange = (val: string) => {
+    setDescriptionDraft(val);
+    const extracted = extractDetailsFromBrandDescription(val);
+    if (!manualOverrides.tagline) {
+      setTaglineDraft(extracted.summarySnippet);
+    }
+    if (!manualOverrides.dimensions) {
+      setDimensionsDraft(extracted.dimensions);
+    }
+    if (!manualOverrides.notes) {
+      setNotesDraft(extracted.keyNotes);
+    }
+  };
+
+  const handleResyncFromDescription = () => {
+    const extracted = extractDetailsFromBrandDescription(descriptionDraft);
+    setTaglineDraft(extracted.summarySnippet);
+    setDimensionsDraft(extracted.dimensions);
+    setNotesDraft(extracted.keyNotes);
+    setManualOverrides({ tagline: false, dimensions: false, notes: false });
+  };
+
+  const handleSaveDescriptionProfile = (e: React.FormEvent) => {
+    e.preventDefault();
+    updateBrandProfile(brand.slug, {
+      description: descriptionDraft.trim(),
+      taglineAr: taglineDraft.trim() || brand.taglineAr,
+      extractedDimensions: dimensionsDraft.trim(),
+      extractedNotes: notesDraft.trim(),
+    });
+    setProfileSavedToast(true);
+    setTimeout(() => setProfileSavedToast(false), 2500);
+  };
+
   return (
     <div className="min-h-screen bg-[#121418] p-4 sm:p-6 lg:p-8 space-y-6 text-white">
       {/* 1. CALM ERGONOMIC BRAND HEADER */}
       <div className="rounded-2xl bg-[#121418] border border-white/10 p-6 space-y-5">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-center gap-4">
-            {brand.logoDataUrl ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img
-                src={brand.logoDataUrl}
-                alt={brand.name}
-                className="h-14 w-14 rounded-2xl object-cover border border-white/15 shrink-0 shadow-md"
+            <div className="relative group shrink-0">
+              {brand.logoDataUrl ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img
+                  src={brand.logoDataUrl}
+                  alt={brand.name}
+                  className="h-14 w-14 rounded-2xl object-cover border border-white/15 shrink-0 shadow-md"
+                />
+              ) : (
+                <div
+                  className="flex items-center justify-center h-14 w-14 rounded-2xl text-xl font-black shrink-0"
+                  style={{
+                    backgroundColor: `${brand.dotColor}20`,
+                    color: brand.dotColor,
+                    border: `1px solid ${brand.dotColor}50`,
+                  }}
+                >
+                  {brand.logoInitials}
+                </div>
+              )}
+              <input
+                ref={logoInputRef}
+                type="file"
+                accept="image/*"
+                onChange={handleLogoUpload}
+                className="hidden"
               />
-            ) : (
-              <div
-                className="flex items-center justify-center h-14 w-14 rounded-2xl text-xl font-black shrink-0"
-                style={{
-                  backgroundColor: `${brand.dotColor}20`,
-                  color: brand.dotColor,
-                  border: `1px solid ${brand.dotColor}50`,
-                }}
-              >
-                {brand.logoInitials}
-              </div>
-            )}
+              {brand.logoDataUrl && (
+                <button
+                  type="button"
+                  onClick={handleResetLogo}
+                  title="استرجاع الشعار الافتراضي"
+                  className="absolute -top-1.5 -end-1.5 h-5 w-5 rounded-full bg-[#121418] border border-white/20 text-slate-300 hover:text-[#EF4444] flex items-center justify-center cursor-pointer shadow"
+                >
+                  <X className="h-3 w-3" />
+                </button>
+              )}
+            </div>
             <div className="space-y-1">
               <div className="flex flex-wrap items-center gap-2.5">
                 <h1 className="text-xl font-bold text-white tracking-tight">{brand.name}</h1>
@@ -265,6 +380,14 @@ export function BrandStandaloneWorkspace({ brandSlug }: { brandSlug: string }) {
                 <span className="px-2.5 py-0.5 rounded-full text-[11px] font-mono bg-white/5 border border-white/10 text-slate-300">
                   {brand.industry}
                 </span>
+                <button
+                  type="button"
+                  onClick={() => logoInputRef.current?.click()}
+                  className="inline-flex items-center gap-1 rounded-full bg-white/[0.04] hover:bg-white/[0.08] border border-white/10 hover:border-[#EF4444]/60 px-2.5 py-0.5 text-[11px] font-semibold text-slate-200 cursor-pointer transition-colors"
+                >
+                  <Upload className="h-3 w-3 text-[#EF4444]" />
+                  <span>{brand.logoDataUrl ? "تغيير الشعار" : "رفع شعار"}</span>
+                </button>
               </div>
               <p className="text-xs text-slate-400">
                 {brand.tagline} • <span dir="rtl">{brand.taglineAr}</span>
@@ -326,7 +449,126 @@ export function BrandStandaloneWorkspace({ brandSlug }: { brandSlug: string }) {
 
       {/* TAB 1: IDENTITY & ISOLATED CATALOG SPECS (READ-ONLY) */}
       {activeTab === "IDENTITY_CATALOG" && (
-        <div className="rounded-2xl bg-[#121418] border border-white/10 p-6 space-y-5">
+        <div className="space-y-6">
+          {/* Brand Description & Auto-Extracted Details */}
+          <form
+            onSubmit={handleSaveDescriptionProfile}
+            className="rounded-2xl bg-[#121418] border border-white/10 p-6 space-y-4"
+          >
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 pb-3">
+              <div>
+                <h2 className="text-sm font-bold text-white">
+                  وصف العلامة التجارية والبيانات المستخلصة تلقائياً (Description)
+                </h2>
+                <p className="text-xs text-slate-400 mt-0.5">
+                  كتابة أو تعديل الوصف يستخرج تلقائياً المقاسات، الملخص التعريفي، والملاحظات الرئيسية
+                </p>
+              </div>
+              <div className="flex items-center gap-2">
+                {profileSavedToast && (
+                  <span className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-400">
+                    <Check className="h-3.5 w-3.5" />
+                    <span>تم الحفظ والمزامنة</span>
+                  </span>
+                )}
+                <button
+                  type="button"
+                  onClick={handleResyncFromDescription}
+                  className="inline-flex items-center gap-1 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/10 px-3 py-1.5 text-[11px] font-semibold text-slate-300 hover:text-white cursor-pointer"
+                >
+                  <RotateCcw className="h-3 w-3" />
+                  <span>إعادة الاستخلاص</span>
+                </button>
+                <button
+                  type="submit"
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-[#EF4444] hover:bg-[#DC2626] px-4 py-1.5 text-xs font-bold text-white cursor-pointer"
+                >
+                  <Save className="h-3.5 w-3.5" />
+                  <span>حفظ الوصف</span>
+                </button>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
+              <div className="lg:col-span-5">
+                <label className="block text-[11px] font-bold text-slate-300 mb-1.5">
+                  وصف البراند (Description)
+                </label>
+                <textarea
+                  rows={4}
+                  value={descriptionDraft}
+                  onChange={(e) => handleDescriptionChange(e.target.value)}
+                  placeholder="مثال: الملاحف الصحراوية الأصيلة بمقاس 4.50m × 1.50m، قطن 100% مع كريستال ثابت، توصيل سريع عبر Ozon Express..."
+                  className="w-full rounded-xl bg-white/[0.02] border border-white/10 px-3.5 py-2.5 text-xs text-white placeholder:text-slate-500 focus:border-[#EF4444] focus:outline-none transition-colors leading-relaxed"
+                />
+              </div>
+
+              <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div className="sm:col-span-2">
+                  <div className="flex items-center justify-between mb-1">
+                    <label className="text-[11px] font-bold text-slate-300">
+                      الملخص / الشعار النصي (Tagline)
+                    </label>
+                    <span className="text-[10px] font-mono text-emerald-400">
+                      {manualOverrides.tagline ? "تعديل يدوي" : "مستخلص تلقائياً"}
+                    </span>
+                  </div>
+                  <input
+                    value={taglineDraft}
+                    onChange={(e) => {
+                      setManualOverrides((prev) => ({ ...prev, tagline: true }));
+                      setTaglineDraft(e.target.value);
+                    }}
+                    className="w-full rounded-xl bg-white/[0.02] border border-white/10 px-3 py-2 text-xs text-white focus:border-[#EF4444] focus:outline-none"
+                  />
+                </div>
+
+                <div>
+                  <div className="flex items-center justify-between mb-1">
+                    <label className="text-[11px] font-bold text-slate-300">
+                      المقاسات المستخلصة (Dimensions)
+                    </label>
+                    <span className="text-[10px] font-mono text-emerald-400">
+                      {manualOverrides.dimensions ? "يدوي" : "تلقائي"}
+                    </span>
+                  </div>
+                  <input
+                    dir="ltr"
+                    value={dimensionsDraft}
+                    onChange={(e) => {
+                      setManualOverrides((prev) => ({ ...prev, dimensions: true }));
+                      setDimensionsDraft(e.target.value);
+                    }}
+                    placeholder="4.50m × 1.50m"
+                    className="w-full rounded-xl bg-white/[0.02] border border-white/10 px-3 py-2 text-xs font-mono tabular-nums text-white focus:border-[#EF4444] focus:outline-none"
+                  />
+                </div>
+
+                <div>
+                  <div className="flex items-center justify-between mb-1">
+                    <label className="text-[11px] font-bold text-slate-300">
+                      ملاحظات ومواصفات رئيسية (Key Notes)
+                    </label>
+                    <span className="text-[10px] font-mono text-emerald-400">
+                      {manualOverrides.notes ? "يدوي" : "تلقائي"}
+                    </span>
+                  </div>
+                  <input
+                    value={notesDraft}
+                    onChange={(e) => {
+                      setManualOverrides((prev) => ({ ...prev, notes: true }));
+                      setNotesDraft(e.target.value);
+                    }}
+                    placeholder="قطن 100% • توصيل Ozon Express"
+                    className="w-full rounded-xl bg-white/[0.02] border border-white/10 px-3 py-2 text-xs text-white focus:border-[#EF4444] focus:outline-none"
+                  />
+                </div>
+              </div>
+            </div>
+          </form>
+
+          {/* Catalog Grid */}
+          <div className="rounded-2xl bg-[#121418] border border-white/10 p-6 space-y-5">
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 pb-4">
             <div>
               <h2 className="text-sm font-bold text-white">
@@ -399,6 +641,7 @@ export function BrandStandaloneWorkspace({ brandSlug }: { brandSlug: string }) {
               </StaggeredItem>
             ))}
           </StaggeredContainer>
+          </div>
         </div>
       )}
 

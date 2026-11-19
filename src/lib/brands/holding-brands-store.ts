@@ -32,6 +32,9 @@ export interface HoldingBrandRecord {
   industry: string;
   tagline: string;
   taglineAr: string;
+  description?: string;
+  extractedDimensions?: string;
+  extractedNotes?: string;
   shippingRuleAr: string;
   shippingFeeMAD: number;
   aiBrandKey?: BrandKey;
@@ -260,7 +263,88 @@ export const CORE_HOLDING_BRANDS: readonly HoldingBrandRecord[] = [
 ];
 
 const CUSTOM_BRANDS_STORAGE_KEY = "mlahfna_custom_brands_v1";
+const BRAND_OVERRIDES_STORAGE_KEY = "mlahfna_brand_overrides_v1";
 export const BRANDS_UPDATED_EVENT = "mlahfna:brands-updated";
+
+export type BrandProfileOverride = Partial<
+  Pick<
+    HoldingBrandRecord,
+    | "logoDataUrl"
+    | "tagline"
+    | "taglineAr"
+    | "description"
+    | "extractedDimensions"
+    | "extractedNotes"
+  >
+>;
+
+export function loadBrandOverrides(): Record<string, BrandProfileOverride> {
+  if (typeof window === "undefined") return {};
+  try {
+    const raw = window.localStorage.getItem(BRAND_OVERRIDES_STORAGE_KEY);
+    if (!raw) return {};
+    const parsed = JSON.parse(raw) as unknown;
+    return parsed && typeof parsed === "object"
+      ? (parsed as Record<string, BrandProfileOverride>)
+      : {};
+  } catch {
+    return {};
+  }
+}
+
+export function updateBrandProfile(
+  slug: string,
+  patch: BrandProfileOverride
+): void {
+  if (typeof window === "undefined") return;
+  const clean = slug.trim().toLowerCase();
+  const overrides = loadBrandOverrides();
+  const current = overrides[clean] ?? {};
+  overrides[clean] = { ...current, ...patch };
+  window.localStorage.setItem(
+    BRAND_OVERRIDES_STORAGE_KEY,
+    JSON.stringify(overrides)
+  );
+  window.dispatchEvent(new CustomEvent(BRANDS_UPDATED_EVENT));
+}
+
+export interface ExtractedDescriptionDetails {
+  dimensions: string;
+  summarySnippet: string;
+  keyNotes: string;
+}
+
+/** Parse dimensions, summary snippet, and key notes from a brand description string. */
+export function extractDetailsFromBrandDescription(
+  description: string
+): ExtractedDescriptionDetails {
+  const clean = description.trim();
+  if (!clean) {
+    return { dimensions: "", summarySnippet: "", keyNotes: "" };
+  }
+
+  // Match dimensions such as 4.50m x 1.50m, 4.50م × 1.50م, 85×55mm, 40cm x 25cm x 15cm
+  const dimRegex =
+    /\b\d+(?:[.,]\d+)?\s*(?:m|cm|mm|م|سم)?\s*[x×*]\s*\d+(?:[.,]\d+)?\s*(?:m|cm|mm|م|سم)?(?:\s*[x×*]\s*\d+(?:[.,]\d+)?\s*(?:m|cm|mm|م|سم)?)?/i;
+  const dimMatch = clean.match(dimRegex);
+  const dimensions = dimMatch ? dimMatch[0].replace(/\s+/g, " ").trim() : "";
+
+  // Summary snippet: first sentence or line (up to 110 chars)
+  const firstSegment = clean.split(/[\n.!؟•|]/)[0]?.trim() ?? clean;
+  const summarySnippet =
+    firstSegment.length > 110
+      ? `${firstSegment.slice(0, 107).trim()}...`
+      : firstSegment;
+
+  // Key notes: remaining segments or material/shipping keywords
+  const segments = clean
+    .split(/[\n،,;•|]+/)
+    .map((s) => s.trim())
+    .filter((s) => s.length > 2 && s !== firstSegment);
+  const keyNotes = segments.slice(0, 3).join(" • ");
+
+  return { dimensions, summarySnippet, keyNotes };
+}
 
 export function loadCustomBrands(): HoldingBrandRecord[] {
   if (typeof window === "undefined") return [];
@@ -276,8 +360,16 @@ export function loadCustomBrands(): HoldingBrandRecord[] {
 
 export function getAllHoldingBrands(): HoldingBrandRecord[] {
   const custom = loadCustomBrands();
+  const overrides = loadBrandOverrides();
   const seen = new Set(CORE_HOLDING_BRANDS.map((b) => b.slug));
-  return [...CORE_HOLDING_BRANDS, ...custom.filter((b) => !seen.has(b.slug))];
+  const combined = [
+    ...CORE_HOLDING_BRANDS,
+    ...custom.filter((b) => !seen.has(b.slug)),
+  ];
+  return combined.map((brand) => {
+    const ov = overrides[brand.slug.toLowerCase()];
+    return ov ? { ...brand, ...ov } : brand;
+  });
 }
 
 export function registerCustomBrand(brand: HoldingBrandRecord): void {

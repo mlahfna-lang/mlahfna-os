@@ -698,10 +698,10 @@ export function BrandQrStudioPanel({ brand }: { brand: HoldingBrandRecord }) {
                   <div className="flex items-start justify-between gap-4">
                     <div className="space-y-2 flex-1 min-w-0">
                       <div className="flex items-center gap-2.5">
-                        {bundle.logoDataUrl ? (
+                        {(brand.logoDataUrl ?? bundle.logoDataUrl) ? (
                           // eslint-disable-next-line @next/next/no-img-element
                           <img
-                            src={bundle.logoDataUrl}
+                            src={brand.logoDataUrl ?? bundle.logoDataUrl}
                             alt={bundle.brandName}
                             className="h-10 w-10 rounded-xl object-cover border border-slate-200 shrink-0"
                           />
