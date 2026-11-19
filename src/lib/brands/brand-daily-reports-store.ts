@@ -283,13 +283,18 @@ async function generateReportAssets(params: {
   doc.setFont("helvetica", "normal");
   doc.setFontSize(9.5);
   doc.setTextColor(148, 163, 184);
+  const exactStamp = generatedAt.slice(0, 19).replace("T", " ");
+  const triggerReason =
+    trigger === "MIDNIGHT_AUTO"
+      ? "Auto 00:00 Midnight Rollover (Daily Zero Reset)"
+      : "Manual Daily Close Snapshot";
   doc.text(
     `Brand: ${toPdfSafeText(brand.name)} (${brand.slug})   |   Date: ${reportDate}   |   Code: ${reportCode}`,
     14,
     24
   );
   doc.text(
-    `Generated: ${generatedAt.slice(0, 19).replace("T", " ")} UTC   |   Trigger: ${trigger}`,
+    `Exact Timestamp: ${exactStamp} UTC   |   Why: ${triggerReason}`,
     14,
     30
   );
@@ -344,7 +349,7 @@ async function generateReportAssets(params: {
   );
   y += 3.5;
   doc.setFillColor(226, 232, 240);
-  doc.roundedRect(14, y, 182, 4.5, 1.5, 1.5, "F");
+  doc.roundedRect(14, y, 182, 7, 2, 2, "F");
   if (deliveryPct >= 88) {
     doc.setFillColor(16, 185, 129);
   } else if (deliveryPct >= 70) {
@@ -355,15 +360,15 @@ async function generateReportAssets(params: {
   doc.roundedRect(
     14,
     y,
-    Math.max(3, (Math.min(100, deliveryPct) / 100) * 182),
-    4.5,
-    1.5,
-    1.5,
+    Math.max(4, (Math.min(100, deliveryPct) / 100) * 182),
+    7,
+    2,
+    2,
     "F"
   );
 
   // Follow-Up & Carrier Coordination
-  y += 12;
+  y += 14;
   doc.setFont("helvetica", "bold");
   doc.setFontSize(11.5);
   doc.text("2. FOLLOW-UP & OZON EXPRESS COORDINATION", 14, y);
