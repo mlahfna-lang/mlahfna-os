@@ -18,6 +18,10 @@ import {
   type TelemetrySemanticTone,
   type TelemetrySparkPoint,
 } from "./DashboardTelemetryCard";
+import {
+  DashboardMetricReportModal,
+  type UnifiedMetricReportData,
+} from "./DashboardMetricReportModal";
 
 interface DetailedReport {
   title: string;
@@ -231,7 +235,8 @@ const METRIC_META: Record<
 };
 
 export const MlahfnaFinancialDashboard: React.FC = () => {
-  const [selectedReport, setSelectedReport] = useState<DetailedReport | null>(null);
+  const [selectedReport, setSelectedReport] =
+    useState<UnifiedMetricReportData | null>(null);
   const isMounted = React.useSyncExternalStore(
     emptySubscribe,
     () => true,
@@ -493,116 +498,41 @@ export const MlahfnaFinancialDashboard: React.FC = () => {
               isPositiveTrend={meta?.tone !== "red"}
               sparkline={meta?.sparkline ?? []}
               isMounted={isMounted}
-              onClick={() => setSelectedReport(metric.report)}
+              onClick={() =>
+                setSelectedReport({
+                  id: metric.id,
+                  category: "FINANCE & LOGISTICS",
+                  title: metric.subtitle,
+                  titleAr: metric.title,
+                  value: num,
+                  currency,
+                  achievementRate: metric.report.achievementRate,
+                  goalPercent: meta?.goalPercent ?? 90,
+                  tone: meta?.tone ?? "green",
+                  analysis: metric.report.analysis,
+                  segments: metric.report.segments.map((s) => ({
+                    name: s.name,
+                    nameAr: s.name,
+                    value: s.value,
+                    badge: s.percentage,
+                  })),
+                  geography: metric.report.geography.map((g) => ({
+                    label: g.city,
+                    amount: g.amount,
+                    numericAmount: Number(g.amount.replace(/[^0-9.]/g, "")) || 0,
+                  })),
+                  sparkline: meta?.sparkline,
+                })
+              }
             />
           );
         })}
       </div>
 
-      {/* Slide-Over Detailed Drill-Down Report Drawer */}
-      {selectedReport && (
-        <div className="fixed inset-0 z-50 flex justify-end bg-black/75 backdrop-blur-md">
-          <div className="w-full max-w-2xl h-full bg-[#121418] border-s border-white/10 shadow-2xl overflow-y-auto text-white p-6 relative print:bg-white print:text-black print:border-none">
-            <div className="flex justify-between items-center border-b border-white/10 pb-4 mb-6 print:hidden">
-              <span className="px-3 py-1 bg-white/[0.04] border border-white/10 text-slate-300 text-xs font-mono font-bold rounded-full uppercase tracking-wider">
-                RAPPORT DÉTAILLÉ
-              </span>
-              <div className="flex items-center gap-3">
-                <button
-                  type="button"
-                  onClick={handlePrintPDF}
-                  className="flex items-center gap-2 bg-[#EF4444] hover:bg-[#DC2626] text-white px-4 py-2 rounded-xl text-xs font-semibold transition-all cursor-pointer"
-                >
-                  طباعة التقرير PDF
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setSelectedReport(null)}
-                  className="w-9 h-9 flex items-center justify-center rounded-xl bg-white/[0.04] border border-white/10 hover:border-white/30 text-slate-400 hover:text-white transition-all text-base font-bold cursor-pointer"
-                >
-                  ✕
-                </button>
-              </div>
-            </div>
-
-            <div className="mb-6">
-              <h2 className="text-base font-bold text-slate-400 mb-1">
-                {selectedReport.title}
-              </h2>
-              <div dir="ltr" className="text-3xl font-extrabold text-white font-mono tabular-nums print:text-black">
-                {selectedReport.value}
-              </div>
-              <div className="mt-2 text-xs text-slate-300 font-medium">
-                معدل تحقيق المؤشر:{" "}
-                <span dir="ltr" className="font-bold font-mono tabular-nums text-emerald-400">
-                  {selectedReport.achievementRate}
-                </span>
-              </div>
-            </div>
-
-            <div className="bg-white/[0.02] border border-white/10 rounded-xl p-4 mb-6 print:bg-gray-100 print:border-gray-300">
-              <h4 className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">
-                ANALYSE DÉCISIONNELLE &amp; IMPACT OPÉRATIONNEL
-              </h4>
-              <p className="text-sm text-slate-200 print:text-gray-800 leading-relaxed">
-                {selectedReport.analysis}
-              </p>
-            </div>
-
-            <div className="mb-6">
-              <h4 className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-3">
-                DÉCOMPOSITION PAR SEGMENT
-              </h4>
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                {selectedReport.segments.map((seg, idx) => (
-                  <div
-                    key={idx}
-                    className="bg-white/[0.02] border border-white/10 rounded-xl p-4 print:bg-gray-50 print:border-gray-200"
-                  >
-                    <div className="text-xs text-slate-400 mb-1">{seg.name}</div>
-                    <div dir="ltr" className="text-sm font-bold text-white font-mono tabular-nums print:text-black">
-                      {seg.value}
-                    </div>
-                    <div dir="ltr" className="text-xs text-emerald-400 font-semibold font-mono tabular-nums mt-1">
-                      {seg.percentage}
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            <div>
-              <h4 className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-3">
-                RÉPARTITION GÉOGRAPHIQUE
-              </h4>
-              <div className="bg-white/[0.02] border border-white/10 rounded-xl overflow-hidden print:bg-white print:border-gray-200">
-                {selectedReport.geography.map((geo, idx) => (
-                  <div
-                    key={idx}
-                    className="flex justify-between items-center px-4 py-3 border-b border-white/10 last:border-none print:border-gray-200"
-                  >
-                    <span className="text-sm text-slate-300 print:text-gray-700">{geo.city}</span>
-                    <span dir="ltr" className="text-sm font-bold text-white font-mono tabular-nums print:text-black">
-                      {geo.amount}
-                    </span>
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            <div className="mt-6 pt-4 border-t border-white/10 flex justify-between items-center text-xs text-slate-400 print:hidden">
-              <span>MLAHFNA Holding OS • Enterprise Dashboard Analytics</span>
-              <button
-                type="button"
-                onClick={() => setSelectedReport(null)}
-                className="px-4 py-2 bg-white/[0.04] border border-white/10 hover:border-white/30 text-white rounded-xl transition-all cursor-pointer"
-              >
-                إغلاق التقرير
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+      <DashboardMetricReportModal
+        report={selectedReport}
+        onClose={() => setSelectedReport(null)}
+      />
     </section>
   );
 };
