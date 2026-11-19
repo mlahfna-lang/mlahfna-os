@@ -11,7 +11,7 @@ export interface AppShellProps {
   user?: HeaderUser | null;
 }
 
-const STANDALONE_ROUTES = ["/login", "/register"];
+const STANDALONE_ROUTES = ["/login", "/register", "/b/", "/links/"];
 
 const ShellContext = React.createContext<{
   setUser: (user: HeaderUser | null | undefined) => void;

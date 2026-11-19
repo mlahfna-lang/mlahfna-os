@@ -197,6 +197,28 @@ export function buildDefaultLandingBundle(
       supportRole: "تتبع التوصيل (Suivi)",
       availabilityNote: "وداد بلساوي",
     },
+    {
+      id: "ch-snap",
+      platform: "snapchat",
+      label: "سناب شات (Snapchat)",
+      handle: `@${brand.slug.replace(/-/g, "_")}.snap`,
+      url: `https://snapchat.com/add/${brand.slug.replace(/-/g, "_")}`,
+      active: true,
+      order: 6,
+      supportRole: "عروض القصص والسناب",
+      availabilityNote: "تفاعل يومي",
+    },
+    {
+      id: "ch-x",
+      platform: "x",
+      label: "X",
+      handle: `@${brand.slug.replace(/-/g, "_")}_ma`,
+      url: `https://x.com/${brand.slug.replace(/-/g, "_")}_ma`,
+      active: true,
+      order: 7,
+      supportRole: "الرسائل المباشرة وخدمة العملاء",
+      availabilityNote: "دعم مباشر",
+    },
   ];
 
   const inquiryPresets: BrandInquiryPreset[] = [
@@ -276,9 +298,17 @@ export function getBrandLandingBundle(slug: string): BrandLandingBundle | null {
   const saved = loadAllLandingBundles()[clean];
   const brand = findBrandBySlug(clean);
   if (saved) {
+    const defaults = brand ? buildDefaultLandingBundle(brand) : null;
+    const existingPlatforms = new Set(saved.socialChannels.map((c) => c.platform));
+    const missingChannels =
+      defaults?.socialChannels.filter((c) => !existingPlatforms.has(c.platform)) ?? [];
     return {
       ...saved,
       logoDataUrl: brand?.logoDataUrl ?? saved.logoDataUrl,
+      socialChannels:
+        missingChannels.length > 0
+          ? [...saved.socialChannels, ...missingChannels]
+          : saved.socialChannels,
     };
   }
   if (!brand) return null;
