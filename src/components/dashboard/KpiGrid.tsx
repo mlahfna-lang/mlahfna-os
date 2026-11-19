@@ -5,8 +5,6 @@ import {
   TrendingUp,
   Coins,
   Wallet,
-  Receipt,
-  RotateCcw,
   Ship,
   Banknote,
   ShoppingBag,
@@ -43,10 +41,6 @@ function getKpiIcon(id: string) {
       return Coins;
     case "net-profit":
       return Wallet;
-    case "operating-expenses":
-      return Receipt;
-    case "return-rate":
-      return RotateCcw;
     case "active-containers":
       return Ship;
     case "cod-collected":
@@ -74,8 +68,6 @@ const KPI_SEMANTIC_META: Record<
   "shipping-costs": { tone: "red", shortAr: "تكلفة الشحن", shortFr: "Frais Livraison", shortSub: "نقل ومرتجعات" },
   "gross-revenue": { tone: "green", shortAr: "رقم المعاملات", shortFr: "CA Brut", shortSub: "مقارنة M-1" },
   "net-profit": { tone: "green", shortAr: "صافي التشغيل", shortFr: "Bénéfice Net", shortSub: "هامش 26.1%" },
-  "operating-expenses": { tone: "red", shortAr: "مصاريف التشغيل", shortFr: "Charges Op.", shortSub: "إعلانات وشحن" },
-  "return-rate": { tone: "red", shortAr: "نسبة المرتجعات", shortFr: "Retours", shortSub: "الهدف < 8%" },
   "active-containers": { tone: "amber", shortAr: "الحاويات النشطة", shortFr: "Conteneurs", shortSub: "طنجة المتوسط" },
   "cod-collected": { tone: "green", shortAr: "تحصيل COD", shortFr: "COD Encaissé", shortSub: "مطابقة 5141" },
   "avg-order-value": { tone: "green", shortAr: "متوسط الطلب", shortFr: "Panier Moyen", shortSub: "طلب مزدوج" },
@@ -138,8 +130,8 @@ export const KpiGrid: React.FC<KpiGridProps> = ({ isPrivacyMode = false }) => {
         </div>
       </div>
 
-      {/* Responsive Grid: 1 col on mobile, 2 cols on tablet, 5 cols on large screens */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4 print:grid-cols-2 print:gap-3">
+      {/* Responsive Grid: 1 col on mobile, 2 cols on tablet, 4 cols on large screens (12 cards = 3 full rows) */}
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 print:grid-cols-2 print:gap-3">
         {DASHBOARD_KPIS.map((kpi, index) => {
           const Icon = getKpiIcon(kpi.id);
           const meta = KPI_SEMANTIC_META[kpi.id] ?? {
