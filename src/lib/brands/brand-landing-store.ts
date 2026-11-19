@@ -421,3 +421,94 @@ export function buildBrandVCardPayload(
     "END:VCARD",
   ].join("\r\n");
 }
+
+// =============================================================================
+// Saved Packaging Cards, Gift Cards & Logos Vault (Per-Brand)
+// =============================================================================
+
+export type BrandPackagingDesignType =
+  | "packaging_card"
+  | "gift_card"
+  | "logo_artwork";
+
+export interface BrandPackagingDesignItem {
+  id: string;
+  title: string;
+  type: BrandPackagingDesignType;
+  notes?: string;
+  fileName: string;
+  fileSize: string;
+  fileUrl: string;
+  createdAt: string;
+}
+
+export const PACKAGING_DESIGN_TYPE_LABELS: Record<
+  BrandPackagingDesignType,
+  string
+> = {
+  packaging_card: "بطاقة تغليف",
+  gift_card: "بطاقة هدية",
+  logo_artwork: "شعار / تصميم",
+};
+
+const PACKAGING_DESIGNS_STORAGE_KEY = "mlahfna_brand_packaging_designs_v1";
+
+function readPackagingDesignsMap(): Record<string, BrandPackagingDesignItem[]> {
+  if (typeof window === "undefined") return {};
+  try {
+    const raw = window.localStorage.getItem(PACKAGING_DESIGNS_STORAGE_KEY);
+    if (!raw) return {};
+    const parsed = JSON.parse(raw) as Record<string, BrandPackagingDesignItem[]>;
+    return parsed && typeof parsed === "object" ? parsed : {};
+  } catch {
+    return {};
+  }
+}
+
+function writePackagingDesignsMap(
+  map: Record<string, BrandPackagingDesignItem[]>
+): void {
+  if (typeof window === "undefined") return;
+  try {
+    window.localStorage.setItem(
+      PACKAGING_DESIGNS_STORAGE_KEY,
+      JSON.stringify(map)
+    );
+    window.dispatchEvent(new CustomEvent(BRANDS_UPDATED_EVENT));
+  } catch {
+    // Ignore storage quota errors cleanly
+  }
+}
+
+export function getBrandPackagingDesigns(
+  brandSlug: string
+): BrandPackagingDesignItem[] {
+  const key = brandSlug.trim().toLowerCase();
+  const map = readPackagingDesignsMap();
+  return Array.isArray(map[key]) ? map[key] : [];
+}
+
+export function addBrandPackagingDesign(
+  brandSlug: string,
+  item: BrandPackagingDesignItem
+): BrandPackagingDesignItem[] {
+  const key = brandSlug.trim().toLowerCase();
+  const map = readPackagingDesignsMap();
+  const existing = Array.isArray(map[key]) ? map[key] : [];
+  const next = [item, ...existing];
+  writePackagingDesignsMap({ ...map, [key]: next });
+  return next;
+}
+
+export function removeBrandPackagingDesign(
+  brandSlug: string,
+  itemId: string
+): BrandPackagingDesignItem[] {
+  const key = brandSlug.trim().toLowerCase();
+  const map = readPackagingDesignsMap();
+  const existing = Array.isArray(map[key]) ? map[key] : [];
+  const next = existing.filter((entry) => entry.id !== itemId);
+  writePackagingDesignsMap({ ...map, [key]: next });
+  return next;
+}
+

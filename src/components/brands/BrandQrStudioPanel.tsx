@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import QRCode from "qrcode";
 import {
   QrCode,
@@ -9,30 +9,37 @@ import {
   ExternalLink,
   Copy,
   Check,
-  ShieldCheck,
   Sparkles,
   Save,
   Plus,
   Trash2,
   ArrowUp,
   ArrowDown,
-  MessageSquare,
   Globe,
+  Upload,
+  Eye,
+  X,
+  FileImage,
+  FileText,
 } from "lucide-react";
 import type { HoldingBrandRecord } from "@/lib/brands/holding-brands-store";
 import {
+  addBrandPackagingDesign,
   buildDefaultLandingBundle,
   getBrandLandingBundle,
+  getBrandPackagingDesigns,
+  PACKAGING_DESIGN_TYPE_LABELS,
+  removeBrandPackagingDesign,
   saveBrandLandingBundle,
-  type BrandInquiryPreset,
   type BrandLandingBundle,
+  type BrandPackagingDesignItem,
+  type BrandPackagingDesignType,
   type BrandSocialChannel,
-  type InquiryChannelPlatform,
   type InsertCardFormat,
   type SocialChannelPlatform,
 } from "@/lib/brands/brand-landing-store";
 
-type StudioSubTab = "CONTENT" | "CHANNELS" | "PRESETS" | "QR_STUDIO";
+type StudioSubTab = "CONTENT" | "CHANNELS" | "QR_STUDIO";
 
 const PLATFORMS: Array<{ id: SocialChannelPlatform; label: string }> = [
   { id: "whatsapp", label: "WhatsApp" },
@@ -52,10 +59,14 @@ export function BrandQrStudioPanel({ brand }: { brand: HoldingBrandRecord }) {
   const [bundle, setBundle] = useState<BrandLandingBundle>(() =>
     getBrandLandingBundle(brand.slug) ?? buildDefaultLandingBundle(brand)
   );
+  const [packagingDesigns, setPackagingDesigns] = useState<
+    BrandPackagingDesignItem[]
+  >(() => getBrandPackagingDesigns(brand.slug));
   const [prevBrandSlug, setPrevBrandSlug] = useState(brand.slug);
   if (prevBrandSlug !== brand.slug) {
     setPrevBrandSlug(brand.slug);
     setBundle(getBrandLandingBundle(brand.slug) ?? buildDefaultLandingBundle(brand));
+    setPackagingDesigns(getBrandPackagingDesigns(brand.slug));
   }
 
   const [studioTab, setStudioTab] = useState<StudioSubTab>("CONTENT");
@@ -64,7 +75,17 @@ export function BrandQrStudioPanel({ brand }: { brand: HoldingBrandRecord }) {
   const [qrSvgString, setQrSvgString] = useState<string>("");
   const [copiedUrl, setCopiedUrl] = useState(false);
   const [savedNotice, setSavedNotice] = useState(false);
-  const [previewPresetIdx, setPreviewPresetIdx] = useState(0);
+
+  // Saved Packaging, Gift Cards & Logos Vault state
+  const [designTitle, setDesignTitle] = useState("");
+  const [designType, setDesignType] =
+    useState<BrandPackagingDesignType>("packaging_card");
+  const [designNotes, setDesignNotes] = useState("");
+  const [selectedFile, setSelectedFile] = useState<File | null>(null);
+  const [uploadError, setUploadError] = useState<string | null>(null);
+  const [previewDesign, setPreviewDesign] =
+    useState<BrandPackagingDesignItem | null>(null);
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
 
   const origin =
     typeof window !== "undefined" ? window.location.origin : "https://dash.mlahfna.com";
@@ -138,42 +159,6 @@ export function BrandQrStudioPanel({ brand }: { brand: HoldingBrandRecord }) {
     URL.revokeObjectURL(url);
   };
 
-  // Spec Row Handlers
-  const addSpecRow = () => {
-    setBundle((prev) => ({
-      ...prev,
-      landingConfig: {
-        ...prev.landingConfig,
-        referenceSpecs: [
-          ...prev.landingConfig.referenceSpecs,
-          { id: `spec-${Date.now()}`, label: "", value: "" },
-        ],
-      },
-    }));
-  };
-
-  const updateSpecRow = (id: string, field: "label" | "value", val: string) => {
-    setBundle((prev) => ({
-      ...prev,
-      landingConfig: {
-        ...prev.landingConfig,
-        referenceSpecs: prev.landingConfig.referenceSpecs.map((s) =>
-          s.id === id ? { ...s, [field]: val } : s
-        ),
-      },
-    }));
-  };
-
-  const removeSpecRow = (id: string) => {
-    setBundle((prev) => ({
-      ...prev,
-      landingConfig: {
-        ...prev.landingConfig,
-        referenceSpecs: prev.landingConfig.referenceSpecs.filter((s) => s.id !== id),
-      },
-    }));
-  };
-
   // Social Channels Handlers
   const addChannelRow = () => {
     const newCh: BrandSocialChannel = {
@@ -222,39 +207,62 @@ export function BrandQrStudioPanel({ brand }: { brand: HoldingBrandRecord }) {
     }));
   };
 
-  // Inquiry Presets Handlers
-  const addPresetRow = () => {
-    const newPreset: BrandInquiryPreset = {
-      id: `inq-${Date.now()}`,
-      topic: "استفسار جديد",
-      channelPlatform: "whatsapp",
-      prefilledTemplate: `السلام عليكم فريق ${brand.nameAr}، بغيت مساعدة بخصوص...`,
-      active: true,
+  const formatFileSize = (bytes: number): string => {
+    if (bytes < 1024) return `${bytes} B`;
+    if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+    return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+  };
+
+  const handleUploadDesign = (e: React.FormEvent) => {
+    e.preventDefault();
+    setUploadError(null);
+
+    if (!designTitle.trim()) {
+      setUploadError("يرجى إدخال عنوان التصميم أو البطاقة.");
+      return;
+    }
+    if (!selectedFile) {
+      setUploadError("يرجى اختيار ملف التصميم (صورة أو PDF).");
+      return;
+    }
+
+    const saveItem = (fileUrl: string) => {
+      const nextItem: BrandPackagingDesignItem = {
+        id: `pkg-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+        title: designTitle.trim(),
+        type: designType,
+        notes: designNotes.trim() || undefined,
+        fileName: selectedFile.name,
+        fileSize: formatFileSize(selectedFile.size),
+        fileUrl,
+        createdAt: new Date().toISOString().slice(0, 10),
+      };
+      const updated = addBrandPackagingDesign(brand.slug, nextItem);
+      setPackagingDesigns(updated);
+      setDesignTitle("");
+      setDesignNotes("");
+      setSelectedFile(null);
+      if (fileInputRef.current) fileInputRef.current.value = "";
     };
-    setBundle((prev) => ({
-      ...prev,
-      inquiryPresets: [...prev.inquiryPresets, newPreset],
-    }));
+
+    if (selectedFile.size <= 3 * 1024 * 1024) {
+      const reader = new FileReader();
+      reader.onload = () => {
+        if (typeof reader.result === "string") {
+          saveItem(reader.result);
+        }
+      };
+      reader.readAsDataURL(selectedFile);
+    } else {
+      saveItem(URL.createObjectURL(selectedFile));
+    }
   };
 
-  const updatePreset = (id: string, patch: Partial<BrandInquiryPreset>) => {
-    setBundle((prev) => ({
-      ...prev,
-      inquiryPresets: prev.inquiryPresets.map((p) =>
-        p.id === id ? { ...p, ...patch } : p
-      ),
-    }));
+  const handleRemoveDesign = (id: string) => {
+    const updated = removeBrandPackagingDesign(brand.slug, id);
+    setPackagingDesigns(updated);
+    if (previewDesign?.id === id) setPreviewDesign(null);
   };
-
-  const removePreset = (id: string) => {
-    setBundle((prev) => ({
-      ...prev,
-      inquiryPresets: prev.inquiryPresets.filter((p) => p.id !== id),
-    }));
-  };
-
-  const activePresetForPreview =
-    bundle.inquiryPresets[previewPresetIdx] ?? bundle.inquiryPresets[0];
 
   return (
     <div className="space-y-5">
@@ -263,10 +271,9 @@ export function BrandQrStudioPanel({ brand }: { brand: HoldingBrandRecord }) {
         <div className="flex flex-wrap items-center gap-1.5">
           {(
             [
-              { id: "CONTENT", label: "1. المحتوى والمواصفات", icon: Sparkles },
+              { id: "CONTENT", label: "1. محتوى صفحة الهبوط", icon: Sparkles },
               { id: "CHANNELS", label: "2. القنوات والتوجيه", icon: Globe },
-              { id: "PRESETS", label: "3. قوالب استفسارات خدمة العملاء", icon: MessageSquare },
-              { id: "QR_STUDIO", label: "4. استوديو QR وبطاقة التغليف", icon: QrCode },
+              { id: "QR_STUDIO", label: "3. استوديو QR وبطاقات التغليف والهدايا", icon: QrCode },
             ] as const
           ).map((t) => {
             const Icon = t.icon;
@@ -315,7 +322,7 @@ export function BrandQrStudioPanel({ brand }: { brand: HoldingBrandRecord }) {
         </div>
       </div>
 
-      {/* TAB 1: LANDING CONTENT & REFERENCE SPECS */}
+      {/* TAB 1: LANDING CONTENT */}
       {studioTab === "CONTENT" && (
         <form
           onSubmit={handleSaveForm}
@@ -324,7 +331,7 @@ export function BrandQrStudioPanel({ brand }: { brand: HoldingBrandRecord }) {
           <div className="flex items-center justify-between border-b border-white/10 pb-3">
             <div>
               <h3 className="text-sm font-bold text-white">
-                محتوى صفحة الهبوط والمواصفات المرجعية — {brand.name}
+                محتوى صفحة الهبوط — {brand.name}
               </h3>
               <p className="text-xs text-[#94A3B8] mt-0.5">
                 آخر مزامنة:{" "}
@@ -433,52 +440,6 @@ export function BrandQrStudioPanel({ brand }: { brand: HoldingBrandRecord }) {
                   })
                 }
               />
-            </div>
-          </div>
-
-          {/* Structured Reference Specs Editor */}
-          <div className="rounded-xl bg-white/[0.02] border border-white/10 p-4 space-y-3">
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-bold text-white flex items-center gap-1.5">
-                <ShieldCheck className="h-4 w-4 text-emerald-400" />
-                <span>المواصفات المرجعية (Reference Specs)</span>
-              </span>
-              <button
-                type="button"
-                onClick={addSpecRow}
-                className="inline-flex items-center gap-1 rounded-lg bg-white/[0.05] hover:bg-white/[0.1] border border-white/10 px-2.5 py-1 text-[11px] text-white cursor-pointer"
-              >
-                <Plus className="h-3 w-3 text-[#EF4444]" />
-                <span>إضافة مواصفة</span>
-              </button>
-            </div>
-
-            <div className="space-y-2">
-              {bundle.landingConfig.referenceSpecs.map((spec) => (
-                <div key={spec.id} className="grid grid-cols-12 gap-2 items-center">
-                  <input
-                    className={`${inputCls} col-span-5`}
-                    placeholder="التسمية (مثال: الأبعاد القياسية)"
-                    value={spec.label}
-                    onChange={(e) => updateSpecRow(spec.id, "label", e.target.value)}
-                  />
-                  <input
-                    dir="ltr"
-                    className={`${inputCls} col-span-6 font-mono tabular-nums`}
-                    placeholder="القيمة (مثال: 4.50m × 1.50m)"
-                    value={spec.value}
-                    onChange={(e) => updateSpecRow(spec.id, "value", e.target.value)}
-                  />
-                  <button
-                    type="button"
-                    onClick={() => removeSpecRow(spec.id)}
-                    className="col-span-1 flex justify-center text-[#94A3B8] hover:text-[#EF4444] cursor-pointer"
-                    title="حذف"
-                  >
-                    <Trash2 className="h-4 w-4" />
-                  </button>
-                </div>
-              ))}
             </div>
           </div>
 
@@ -628,124 +589,7 @@ export function BrandQrStudioPanel({ brand }: { brand: HoldingBrandRecord }) {
         </form>
       )}
 
-      {/* TAB 3: CUSTOMER SERVICE INQUIRY PRESETS BUILDER */}
-      {studioTab === "PRESETS" && (
-        <form
-          onSubmit={handleSaveForm}
-          className="rounded-2xl bg-[#121418] border border-white/10 p-6 space-y-5"
-        >
-          <div className="flex items-center justify-between border-b border-white/10 pb-3">
-            <div>
-              <h3 className="text-sm font-bold text-white">
-                قوالب الاستفسار السريع لخدمة العملاء (Inquiry Presets)
-              </h3>
-              <p className="text-xs text-[#94A3B8]">
-                تضاف إليها تلقائياً شارة مصدر الـ QR لتوجيه وكلاء خدمة العملاء فوراً
-              </p>
-            </div>
-            <button
-              type="button"
-              onClick={addPresetRow}
-              className="inline-flex items-center gap-1 rounded-xl bg-white/[0.05] hover:bg-white/[0.1] border border-white/10 px-3 py-1.5 text-xs font-bold text-white cursor-pointer"
-            >
-              <Plus className="h-3.5 w-3.5 text-[#EF4444]" />
-              <span>إضافة قالب استفسار</span>
-            </button>
-          </div>
-
-          <div className="space-y-3">
-            {bundle.inquiryPresets.map((preset, idx) => (
-              <div
-                key={preset.id}
-                className="rounded-xl bg-white/[0.02] border border-white/10 p-3.5 space-y-2.5"
-              >
-                <div className="grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-center">
-                  <div className="sm:col-span-4">
-                    <input
-                      className={inputCls}
-                      placeholder="الموضوع (Topic)"
-                      value={preset.topic}
-                      onChange={(e) => updatePreset(preset.id, { topic: e.target.value })}
-                    />
-                  </div>
-                  <div className="sm:col-span-3">
-                    <select
-                      className={inputCls}
-                      value={preset.channelPlatform}
-                      onChange={(e) =>
-                        updatePreset(preset.id, {
-                          channelPlatform: e.target.value as InquiryChannelPlatform,
-                        })
-                      }
-                    >
-                      <option value="whatsapp" className="bg-[#121418]">WhatsApp</option>
-                      <option value="instagram" className="bg-[#121418]">Instagram</option>
-                      <option value="messenger" className="bg-[#121418]">Messenger</option>
-                      <option value="general" className="bg-[#121418]">عام (General)</option>
-                    </select>
-                  </div>
-                  <div className="sm:col-span-5 flex items-center justify-end gap-3">
-                    <button
-                      type="button"
-                      onClick={() => setPreviewPresetIdx(idx)}
-                      className="text-[11px] font-mono text-emerald-400 hover:underline cursor-pointer"
-                    >
-                      معاينة الرسالة
-                    </button>
-                    <label className="inline-flex items-center gap-1 text-xs text-white cursor-pointer">
-                      <input
-                        type="checkbox"
-                        checked={preset.active}
-                        onChange={(e) => updatePreset(preset.id, { active: e.target.checked })}
-                        className="accent-[#EF4444]"
-                      />
-                      <span>مفعّل</span>
-                    </label>
-                    <button
-                      type="button"
-                      onClick={() => removePreset(preset.id)}
-                      className="text-[#94A3B8] hover:text-[#EF4444] cursor-pointer"
-                    >
-                      <Trash2 className="h-4 w-4" />
-                    </button>
-                  </div>
-                </div>
-                <textarea
-                  rows={2}
-                  className={inputCls}
-                  value={preset.prefilledTemplate}
-                  onChange={(e) =>
-                    updatePreset(preset.id, { prefilledTemplate: e.target.value })
-                  }
-                />
-              </div>
-            ))}
-          </div>
-
-          {activePresetForPreview && (
-            <div className="rounded-xl bg-white/[0.03] border border-white/10 p-4 space-y-1.5 text-xs">
-              <span className="text-[10px] font-mono uppercase text-[#94A3B8]">
-                معاينة رسالة واتساب المولّدة تلقائياً:
-              </span>
-              <p className="text-white leading-relaxed whitespace-pre-line">
-                {`${activePresetForPreview.prefilledTemplate}\n[المصدر: بطاقة QR - براند ${bundle.brandName} | الموضوع: ${activePresetForPreview.topic}]`}
-              </p>
-            </div>
-          )}
-
-          <div className="flex justify-end">
-            <button
-              type="submit"
-              className="inline-flex items-center gap-1.5 rounded-xl bg-[#EF4444] hover:bg-[#DC2626] px-5 py-2.5 text-xs font-bold text-white cursor-pointer"
-            >
-              <Save className="h-4 w-4" />
-              <span>حفظ القوالب ومزامنة خدمة العملاء</span>
-            </button>
-          </div>
-        </form>
-      )}
-
-      {/* TAB 4: QR CODE & PACKAGING / GIFT INSERT CARD STUDIO */}
+      {/* TAB 3: QR CODE & PACKAGING / GIFT INSERT CARD STUDIO */}
       {studioTab === "QR_STUDIO" && (
         <div className="rounded-2xl bg-[#121418] border border-white/10 p-6 space-y-5">
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 pb-4 print:hidden">
@@ -938,6 +782,250 @@ export function BrandQrStudioPanel({ brand }: { brand: HoldingBrandRecord }) {
               </div>
             </div>
           )}
+          {/* SAVED PACKAGING CARDS, GIFT CARDS & LOGOS VAULT */}
+          <div className="pt-6 border-t border-white/10 space-y-4 print:hidden">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h4 className="text-sm font-bold text-white">
+                  تصاميم التغليف والهدايا وشعاراتها المحفوظة ({packagingDesigns.length})
+                </h4>
+                <p className="text-xs text-[#94A3B8] mt-0.5">
+                  رفع وحفظ بطاقات التغليف، بطاقات الهدايا، والشعارات الجاهزة للطباعة الخاصة بـ{" "}
+                  <span className="text-white font-semibold">{brand.name}</span>
+                </p>
+              </div>
+            </div>
+
+            {/* Upload Form */}
+            <form
+              onSubmit={handleUploadDesign}
+              className="rounded-xl bg-white/[0.02] border border-white/10 p-4 space-y-3"
+            >
+              <div className="grid grid-cols-1 md:grid-cols-12 gap-3">
+                <div className="md:col-span-4">
+                  <label className="block text-[11px] font-bold text-[#94A3B8] mb-1">
+                    عنوان التصميم / البطاقة
+                  </label>
+                  <input
+                    className={inputCls}
+                    placeholder="مثال: بطاقة تغليف رسمية V2"
+                    value={designTitle}
+                    onChange={(e) => setDesignTitle(e.target.value)}
+                  />
+                </div>
+                <div className="md:col-span-3">
+                  <label className="block text-[11px] font-bold text-[#94A3B8] mb-1">
+                    التصنيف
+                  </label>
+                  <select
+                    className={inputCls}
+                    value={designType}
+                    onChange={(e) =>
+                      setDesignType(e.target.value as BrandPackagingDesignType)
+                    }
+                  >
+                    <option value="packaging_card" className="bg-[#121418]">
+                      {PACKAGING_DESIGN_TYPE_LABELS.packaging_card}
+                    </option>
+                    <option value="gift_card" className="bg-[#121418]">
+                      {PACKAGING_DESIGN_TYPE_LABELS.gift_card}
+                    </option>
+                    <option value="logo_artwork" className="bg-[#121418]">
+                      {PACKAGING_DESIGN_TYPE_LABELS.logo_artwork}
+                    </option>
+                  </select>
+                </div>
+                <div className="md:col-span-5">
+                  <label className="block text-[11px] font-bold text-[#94A3B8] mb-1">
+                    ملف التصميم (PNG, JPG, SVG, WebP, PDF)
+                  </label>
+                  <input
+                    ref={fileInputRef}
+                    type="file"
+                    accept="image/*,.pdf,.svg"
+                    onChange={(e) =>
+                      setSelectedFile(e.target.files?.[0] ?? null)
+                    }
+                    className="block w-full text-xs text-[#94A3B8] file:mr-2 file:rounded-lg file:border file:border-white/10 file:bg-white/[0.06] file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-white hover:file:bg-white/[0.1] cursor-pointer"
+                  />
+                </div>
+              </div>
+
+              <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+                <div className="flex-1">
+                  <label className="block text-[11px] font-bold text-[#94A3B8] mb-1">
+                    ملاحظات الطباعة / المقاس (اختياري)
+                  </label>
+                  <input
+                    className={inputCls}
+                    placeholder="مثال: 85×55mm ورق 350g مطفي"
+                    value={designNotes}
+                    onChange={(e) => setDesignNotes(e.target.value)}
+                  />
+                </div>
+                <button
+                  type="submit"
+                  className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#EF4444] hover:bg-[#DC2626] px-4 py-2 text-xs font-bold text-white cursor-pointer shrink-0"
+                >
+                  <Upload className="h-3.5 w-3.5" />
+                  <span>رفع وحفظ التصميم</span>
+                </button>
+              </div>
+
+              {uploadError && (
+                <p className="text-xs font-semibold text-[#EF4444]">
+                  {uploadError}
+                </p>
+              )}
+            </form>
+
+            {/* Saved Designs Grid */}
+            {packagingDesigns.length === 0 ? (
+              <div className="rounded-xl border border-dashed border-white/10 p-6 text-center text-xs text-[#94A3B8]">
+                لا توجد تصاميم محفوظة لهذا البراند بعد. يمكنك رفع بطاقات التغليف أو الهدايا أو الشعارات أعلاه.
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                {packagingDesigns.map((item) => {
+                  const isPdf = item.fileName.toLowerCase().endsWith(".pdf");
+                  return (
+                    <div
+                      key={item.id}
+                      className="rounded-xl bg-white/[0.02] border border-white/10 p-3 flex flex-col justify-between gap-3"
+                    >
+                      <div className="space-y-2">
+                        <div className="h-32 rounded-lg bg-[#0B0D10] border border-white/10 overflow-hidden flex items-center justify-center">
+                          {isPdf ? (
+                            <div className="flex flex-col items-center gap-1 text-[#94A3B8]">
+                              <FileText className="h-8 w-8 text-[#EF4444]" />
+                              <span className="text-[10px] font-mono">PDF</span>
+                            </div>
+                          ) : (
+                            // eslint-disable-next-line @next/next/no-img-element
+                            <img
+                              src={item.fileUrl}
+                              alt={item.title}
+                              className="h-full w-full object-contain p-1.5"
+                            />
+                          )}
+                        </div>
+                        <div className="flex items-start justify-between gap-2">
+                          <div className="min-w-0">
+                            <h5 className="text-xs font-bold text-white truncate">
+                              {item.title}
+                            </h5>
+                            <span className="inline-flex items-center gap-1 mt-1 rounded-md bg-white/[0.06] border border-white/10 px-2 py-0.5 text-[10px] font-semibold text-[#94A3B8]">
+                              <FileImage className="h-3 w-3 text-[#EF4444]" />
+                              {PACKAGING_DESIGN_TYPE_LABELS[item.type]}
+                            </span>
+                          </div>
+                          <span
+                            dir="ltr"
+                            className="text-[10px] font-mono text-[#94A3B8] tabular-nums shrink-0"
+                          >
+                            {item.fileSize}
+                          </span>
+                        </div>
+                        {item.notes && (
+                          <p className="text-[11px] text-[#94A3B8] line-clamp-2">
+                            {item.notes}
+                          </p>
+                        )}
+                      </div>
+
+                      <div className="flex items-center justify-between gap-1.5 pt-2 border-t border-white/10">
+                        <div className="flex items-center gap-1.5">
+                          <button
+                            type="button"
+                            onClick={() => setPreviewDesign(item)}
+                            className="inline-flex items-center gap-1 rounded-lg bg-white/[0.04] hover:bg-white/[0.1] border border-white/10 px-2.5 py-1 text-[11px] font-semibold text-white cursor-pointer"
+                          >
+                            <Eye className="h-3 w-3" />
+                            <span>معاينة</span>
+                          </button>
+                          <a
+                            href={item.fileUrl}
+                            download={item.fileName}
+                            className="inline-flex items-center gap-1 rounded-lg bg-white/[0.04] hover:bg-white/[0.1] border border-white/10 px-2.5 py-1 text-[11px] font-semibold text-white"
+                          >
+                            <Download className="h-3 w-3 text-emerald-400" />
+                            <span>تحميل</span>
+                          </a>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => handleRemoveDesign(item.id)}
+                          className="p-1.5 rounded-lg text-[#94A3B8] hover:text-[#EF4444] hover:bg-white/[0.04] cursor-pointer"
+                          title="حذف"
+                        >
+                          <Trash2 className="h-3.5 w-3.5" />
+                        </button>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* Preview Modal for Saved Packaging / Gift Card / Logo */}
+      {previewDesign && (
+        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="w-full max-w-2xl rounded-2xl bg-[#121418] border border-white/15 p-5 space-y-4 shadow-2xl">
+            <div className="flex items-center justify-between border-b border-white/10 pb-3">
+              <div>
+                <h4 className="text-sm font-bold text-white">
+                  {previewDesign.title}
+                </h4>
+                <p className="text-xs text-[#94A3B8] mt-0.5">
+                  {PACKAGING_DESIGN_TYPE_LABELS[previewDesign.type]} •{" "}
+                  <span dir="ltr" className="font-mono tabular-nums">
+                    {previewDesign.fileName} ({previewDesign.fileSize})
+                  </span>
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setPreviewDesign(null)}
+                className="p-1.5 rounded-lg bg-white/[0.04] text-[#94A3B8] hover:text-white cursor-pointer"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+
+            <div className="rounded-xl bg-[#0B0D10] border border-white/10 p-3 flex items-center justify-center max-h-[65vh] overflow-auto">
+              {previewDesign.fileName.toLowerCase().endsWith(".pdf") ? (
+                <iframe
+                  src={previewDesign.fileUrl}
+                  title={previewDesign.title}
+                  className="w-full h-[55vh] rounded-lg"
+                />
+              ) : (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img
+                  src={previewDesign.fileUrl}
+                  alt={previewDesign.title}
+                  className="max-h-[58vh] w-auto object-contain rounded-lg"
+                />
+              )}
+            </div>
+
+            <div className="flex items-center justify-between pt-2">
+              <span className="text-xs text-[#94A3B8]">
+                {previewDesign.notes ?? ""}
+              </span>
+              <a
+                href={previewDesign.fileUrl}
+                download={previewDesign.fileName}
+                className="inline-flex items-center gap-1.5 rounded-xl bg-[#EF4444] hover:bg-[#DC2626] px-4 py-2 text-xs font-bold text-white"
+              >
+                <Download className="h-3.5 w-3.5" />
+                <span>تحميل الملف</span>
+              </a>
+            </div>
+          </div>
         </div>
       )}
     </div>
