@@ -1,6 +1,7 @@
 import { jsPDF } from "jspdf";
 import QRCode from "qrcode";
 import type { UnifiedMetricReportData } from "@/components/dashboard/DashboardMetricReportModal";
+import { computeMetricInsights } from "./metric-insights-engine";
 
 export interface DashboardSummaryPdfMetric {
   id: string;
@@ -298,12 +299,15 @@ export async function exportDashboardSummaryPdf(
 export async function exportSingleMetricReportPdf(params: {
   report: UnifiedMetricReportData;
   reportCode: string;
-  justifications: string[];
+  justifications?: string[];
   actionableStep?: string;
 }): Promise<void> {
-  const { report, reportCode, justifications, actionableStep } = params;
+  const { report, reportCode } = params;
   const now = new Date();
   const { timeStr, fullStamp } = formatExactTimestamp(now);
+  const computed = computeMetricInsights(report, fullStamp);
+  const justifications = computed.justifications;
+  const actionableStep = computed.actionableStep;
 
   const qrPayload = JSON.stringify({
     reportCode,

@@ -19,6 +19,7 @@ import {
   type TelemetrySparkPoint,
 } from "./DashboardTelemetryCard";
 import { exportSingleMetricReportPdf } from "@/lib/dashboard/dashboard-pdf-export";
+import { computeMetricInsights } from "@/lib/dashboard/metric-insights-engine";
 
 export interface ReportSegmentItem {
   name: string;
@@ -50,27 +51,6 @@ export interface UnifiedMetricReportData {
   isPrivacyBlurred?: boolean;
 }
 
-const TONE_EXPLANATION_AR: Record<
-  TelemetrySemanticTone,
-  { badgeLabel: string; summary: string }
-> = {
-  red: {
-    badgeLabel: "أحمر • تكلفة / التزام",
-    summary:
-      "يصنف هذا المؤشر ضمن التكاليف أو المرتجعات أو الالتزامات التي تستوجب المراقبة والتقليص لحماية الهامش.",
-  },
-  amber: {
-    badgeLabel: "ليموني • متوسط / قيد المتابعة",
-    summary:
-      "يقع هذا المؤشر في النطاق المتوسط أو قيد التنفيذ، مع إمكانية رفعه نحو المنطقة الخضراء بتحسين التنسيق.",
-  },
-  green: {
-    badgeLabel: "أخضر • أداء إيجابي / ربحي",
-    summary:
-      "يعكس هذا المؤشر أداءً صحياً وإيجابياً متوافقاً مع مستهدفات الربحية والسيولة للمجموعة.",
-  },
-};
-
 function buildReportCode(id: string): string {
   const clean = id.replace(/[^a-zA-Z0-9]/g, "").toUpperCase().slice(0, 8);
   const now = new Date();
@@ -92,78 +72,9 @@ export const DashboardMetricReportModal: React.FC<{
     [report]
   );
 
-  // Derive actual data-driven justifications from the selected metric's real data
-  const justifications = useMemo(() => {
-    if (!report) return [];
-    const items: string[] = [];
-
-    // 1. Semantic status + achievement justification
-    const toneInfo = TONE_EXPLANATION_AR[report.tone];
-    items.push(
-      `${toneInfo.badgeLabel}: قيمة المؤشر الحالية ${report.value}${
-        report.currency ? ` ${report.currency}` : ""
-      } بمعدل تحقق ${report.achievementRate}. ${toneInfo.summary}`
-    );
-
-    // 2. Top segment driver derived from segments array
-    if (report.segments.length > 0) {
-      const topSeg = report.segments[0];
-      items.push(
-        `المحرك الرئيسي للأرقام: "${topSeg.nameAr ?? topSeg.name}" بقيمة ${topSeg.value} (${topSeg.badge}).`
-      );
-    }
-
-    // 3. Geographic / line concentration derived from geography array
-    if (report.geography.length > 0) {
-      const numericList = report.geography.map((g) => g.numericAmount ?? 0);
-      const total = numericList.reduce((acc, n) => acc + n, 0);
-      const topGeo = report.geography[0];
-      const topNum = topGeo.numericAmount ?? 0;
-      const sharePct =
-        total > 0 ? `${((topNum / total) * 100).toFixed(1)}%` : null;
-      items.push(
-        sharePct
-          ? `التركيز الجغرافي الأعلى في "${topGeo.label}" بحصة ${sharePct} (${topGeo.amount}).`
-          : `أعلى مساهمة مسجلة في "${topGeo.label}" بقيمة ${topGeo.amount}.`
-      );
-    }
-
-    // 4. Sparkline trajectory delta derived from sparkline points
-    if (report.sparkline && report.sparkline.length >= 2) {
-      const first = report.sparkline[0];
-      const last = report.sparkline[report.sparkline.length - 1];
-      const delta = Number((last.value - first.value).toFixed(2));
-      const pct =
-        first.value !== 0
-          ? `${(((last.value - first.value) / Math.abs(first.value)) * 100).toFixed(1)}%`
-          : "0%";
-      items.push(
-        `المسار الزمني (${first.period} ➔ ${last.period}): تغيّر من ${first.value.toLocaleString()} إلى ${last.value.toLocaleString()} (${
-          delta >= 0 ? `+${pct}` : pct
-        }).`
-      );
-    }
-
-    return items;
-  }, [report]);
-
-  const actionableStep = useMemo(() => {
-    if (!report) return "";
-    const lagGeo =
-      report.geography.length > 1
-        ? report.geography[report.geography.length - 1]
-        : null;
-    if (report.tone === "red") {
-      return lagGeo
-        ? `مراجعة فورية لبند "${report.titleAr}" ومعالجة النقطة المتأخرة "${lagGeo.label}" (${lagGeo.amount}) لخفض التكاليف والهدر اليوم.`
-        : `مراجعة فورية لبند "${report.titleAr}" وتقليص الالتزامات والتكاليف المرتبطة به اليوم.`;
-    }
-    if (report.tone === "amber") {
-      return lagGeo
-        ? `رفع التنسيق اليومي على "${lagGeo.label}" (${lagGeo.amount}) لدفع معدل التحقيق من ${report.achievementRate} نحو المنطقة الخضراء.`
-        : `تعزيز المتابعة التشغيلية لرفع معدل التحقيق من ${report.achievementRate} إلى ما فوق 90%.`;
-    }
-    return `الحفاظ على وتيرة الأداء الحالية لـ "${report.titleAr}" (${report.achievementRate}) وتثبيت المعيار التشغيلي عبر جميع الفروع.`;
+  const { justifications, actionableStep } = useMemo(() => {
+    if (!report) return { justifications: [], actionableStep: "" };
+    return computeMetricInsights(report);
   }, [report]);
 
   useEffect(() => {
