@@ -241,43 +241,57 @@ export const MlahfnaFinancialDashboard: React.FC = () => {
 
       {/* 10 Financial & Logistics Telemetry Cards */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
-        {newMetrics.map((metric) => (
-          <div
-            key={metric.id}
-            onClick={() => setSelectedReport(metric.report)}
-            className="bg-[#121418] border border-white/10 hover:border-[#EF4444] cursor-pointer rounded-2xl p-4 transition-all duration-300 shadow-xl hover:scale-[1.02] group"
-          >
-            <div className="text-xs text-slate-400 mb-1 group-hover:text-slate-300 transition-colors">
-              {metric.title}
+        {newMetrics.map((metric) => {
+          const isAlert = metric.id === "returns_pending";
+          return (
+            <div
+              key={metric.id}
+              onClick={() => setSelectedReport(metric.report)}
+              className={`bg-[#121418] border cursor-pointer rounded-2xl p-4 transition-all duration-200 group ${
+                isAlert
+                  ? "border-[#EF4444]/40 hover:border-[#EF4444]"
+                  : "border-white/10 hover:border-white/25"
+              }`}
+            >
+              <div className="flex items-center justify-between gap-2 mb-1.5">
+                <span className="text-xs text-slate-400 group-hover:text-slate-200 transition-colors">
+                  {metric.title}
+                </span>
+                {isAlert && (
+                  <span className="h-2 w-2 rounded-full bg-[#EF4444] shrink-0" />
+                )}
+              </div>
+              <div dir="ltr" className="text-xl font-black text-white mb-1 tracking-tight tabular-nums font-mono">
+                {metric.value}
+              </div>
+              <div className={`text-[11px] font-medium ${isAlert ? "text-[#EF4444]" : "text-slate-400"}`}>
+                {metric.subtitle}
+              </div>
             </div>
-            <div dir="ltr" className="text-xl font-black text-white mb-1 tracking-tight tabular-nums font-mono">
-              {metric.value}
-            </div>
-            <div className="text-[10px] text-[#EF4444] font-medium">{metric.subtitle}</div>
-          </div>
-        ))}
+          );
+        })}
       </div>
 
-      {/* Detailed Drill-Down Report Modal */}
+      {/* Slide-Over Detailed Drill-Down Report Drawer */}
       {selectedReport && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-md p-4">
-          <div className="w-full max-w-4xl bg-[#121418] border border-white/15 rounded-2xl shadow-2xl overflow-hidden text-white p-6 relative print:bg-white print:text-black print:border-none">
+        <div className="fixed inset-0 z-50 flex justify-end bg-black/75 backdrop-blur-md">
+          <div className="w-full max-w-2xl h-full bg-[#121418] border-s border-white/10 shadow-2xl overflow-y-auto text-white p-6 relative print:bg-white print:text-black print:border-none">
             <div className="flex justify-between items-center border-b border-white/10 pb-4 mb-6 print:hidden">
-              <span className="px-3 py-1 bg-[#EF4444]/20 text-[#EF4444] text-xs font-bold rounded-full uppercase tracking-wider">
-                RAPPORT DÉTAILLÉ - ANALYSE FINANCIÈRE
+              <span className="px-3 py-1 bg-white/[0.04] border border-white/10 text-slate-300 text-xs font-mono font-bold rounded-full uppercase tracking-wider">
+                RAPPORT DÉTAILLÉ
               </span>
               <div className="flex items-center gap-3">
                 <button
                   type="button"
                   onClick={handlePrintPDF}
-                  className="flex items-center gap-2 bg-[#EF4444] hover:bg-[#DC2626] text-white px-4 py-2 rounded-xl text-sm font-semibold transition-all shadow-lg shadow-[#EF4444]/20 cursor-pointer"
+                  className="flex items-center gap-2 bg-[#EF4444] hover:bg-[#DC2626] text-white px-4 py-2 rounded-xl text-xs font-semibold transition-all cursor-pointer"
                 >
                   طباعة التقرير PDF
                 </button>
                 <button
                   type="button"
                   onClick={() => setSelectedReport(null)}
-                  className="w-9 h-9 flex items-center justify-center rounded-xl bg-[#121418] border border-white/15 hover:border-[#EF4444] text-slate-400 hover:text-white transition-all text-lg font-bold cursor-pointer"
+                  className="w-9 h-9 flex items-center justify-center rounded-xl bg-white/[0.04] border border-white/10 hover:border-white/30 text-slate-400 hover:text-white transition-all text-base font-bold cursor-pointer"
                 >
                   ✕
                 </button>
@@ -285,21 +299,21 @@ export const MlahfnaFinancialDashboard: React.FC = () => {
             </div>
 
             <div className="mb-6">
-              <h2 className="text-lg font-bold text-slate-400 uppercase tracking-wide mb-1">
+              <h2 className="text-base font-bold text-slate-400 mb-1">
                 {selectedReport.title}
               </h2>
               <div dir="ltr" className="text-3xl font-extrabold text-white font-mono tabular-nums print:text-black">
                 {selectedReport.value}
               </div>
-              <div className="mt-2 text-sm text-[#EF4444] font-medium">
+              <div className="mt-2 text-xs text-slate-300 font-medium">
                 معدل تحقيق المؤشر:{" "}
-                <span dir="ltr" className="font-bold font-mono tabular-nums">
+                <span dir="ltr" className="font-bold font-mono tabular-nums text-emerald-400">
                   {selectedReport.achievementRate}
                 </span>
               </div>
             </div>
 
-            <div className="bg-[#121418] border border-white/10 rounded-xl p-4 mb-6 print:bg-gray-100 print:border-gray-300">
+            <div className="bg-white/[0.02] border border-white/10 rounded-xl p-4 mb-6 print:bg-gray-100 print:border-gray-300">
               <h4 className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">
                 ANALYSE DÉCISIONNELLE &amp; IMPACT OPÉRATIONNEL
               </h4>
@@ -312,17 +326,17 @@ export const MlahfnaFinancialDashboard: React.FC = () => {
               <h4 className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-3">
                 DÉCOMPOSITION PAR SEGMENT
               </h4>
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 {selectedReport.segments.map((seg, idx) => (
                   <div
                     key={idx}
-                    className="bg-[#121418] border border-white/10 rounded-xl p-4 print:bg-gray-50 print:border-gray-200"
+                    className="bg-white/[0.02] border border-white/10 rounded-xl p-4 print:bg-gray-50 print:border-gray-200"
                   >
                     <div className="text-xs text-slate-400 mb-1">{seg.name}</div>
-                    <div dir="ltr" className="text-base font-bold text-white font-mono tabular-nums print:text-black">
+                    <div dir="ltr" className="text-sm font-bold text-white font-mono tabular-nums print:text-black">
                       {seg.value}
                     </div>
-                    <div dir="ltr" className="text-xs text-[#EF4444] font-semibold font-mono tabular-nums mt-1">
+                    <div dir="ltr" className="text-xs text-emerald-400 font-semibold font-mono tabular-nums mt-1">
                       {seg.percentage}
                     </div>
                   </div>
@@ -334,7 +348,7 @@ export const MlahfnaFinancialDashboard: React.FC = () => {
               <h4 className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-3">
                 RÉPARTITION GÉOGRAPHIQUE
               </h4>
-              <div className="bg-[#121418] border border-white/10 rounded-xl overflow-hidden print:bg-white print:border-gray-200">
+              <div className="bg-white/[0.02] border border-white/10 rounded-xl overflow-hidden print:bg-white print:border-gray-200">
                 {selectedReport.geography.map((geo, idx) => (
                   <div
                     key={idx}
@@ -354,7 +368,7 @@ export const MlahfnaFinancialDashboard: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setSelectedReport(null)}
-                className="px-4 py-2 bg-[#121418] border border-white/15 hover:border-[#EF4444] text-white rounded-xl transition-all cursor-pointer"
+                className="px-4 py-2 bg-white/[0.04] border border-white/10 hover:border-white/30 text-white rounded-xl transition-all cursor-pointer"
               >
                 إغلاق التقرير
               </button>

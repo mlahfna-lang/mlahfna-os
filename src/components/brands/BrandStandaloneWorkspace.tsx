@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useMemo } from "react";
 import Link from "next/link";
 import {
   Tag,
@@ -8,7 +8,16 @@ import {
   Sparkles,
   Truck,
   ArrowLeft,
-  Headphones,
+  FileText,
+  PackageCheck,
+  Target,
+  Eye,
+  X,
+  Phone,
+  MapPin,
+  Clock,
+  UserCheck,
+  AlertTriangle,
 } from "lucide-react";
 import {
   BRANDS_UPDATED_EVENT,
@@ -17,16 +26,134 @@ import {
   type HoldingBrandRecord,
 } from "@/lib/brands/holding-brands-store";
 import { BrandLegalDocumentsPanel } from "@/features/holding/components/BrandLegalDocumentsPanel";
-import { AiOrderCaptureForm } from "@/components/ai/AiOrderCaptureForm";
 import {
   StaggeredContainer,
   StaggeredItem,
 } from "@/components/ui/StaggeredAnimationEngine";
 
+type BrandTab = "IDENTITY_CATALOG" | "ORDERS_READONLY" | "LEGAL_OMPIC" | "PLANS";
+
+type OrderDeliveryStatus =
+  | "A_CONFIRMER"
+  | "EN_TRANSIT_OZON"
+  | "COORDINATION_LIVREUR"
+  | "LIVRE"
+  | "RETOUR_URGENT";
+
+interface ReadOnlyBrandOrder {
+  orderNumber: string;
+  ozonTracking: string;
+  customerName: string;
+  phone: string;
+  city: string;
+  address: string;
+  itemsSummary: string;
+  codAmountMAD: number;
+  status: OrderDeliveryStatus;
+  coordinationNote: string;
+  suiviAgent: string;
+  etaDate: string;
+}
+
+const STATUS_BADGE_MAP: Record<
+  OrderDeliveryStatus,
+  { labelAr: string; cls: string }
+> = {
+  A_CONFIRMER: {
+    labelAr: "قيد التأكيد",
+    cls: "bg-amber-500/15 text-amber-300 border-amber-500/30",
+  },
+  EN_TRANSIT_OZON: {
+    labelAr: "في الطريق (Ozon)",
+    cls: "bg-sky-500/15 text-sky-300 border-sky-500/30",
+  },
+  COORDINATION_LIVREUR: {
+    labelAr: "تنسيق الموزع والعميل",
+    cls: "bg-indigo-500/15 text-indigo-300 border-indigo-500/30",
+  },
+  LIVRE: {
+    labelAr: "تم التسليم",
+    cls: "bg-emerald-500/15 text-emerald-300 border-emerald-500/30",
+  },
+  RETOUR_URGENT: {
+    labelAr: "مرتجع / تدخل عاجل",
+    cls: "bg-[#EF4444]/15 text-[#EF4444] border-[#EF4444]/40",
+  },
+};
+
+function buildReadOnlyOrders(brand: HoldingBrandRecord): ReadOnlyBrandOrder[] {
+  const firstSku = brand.products[0];
+  const price = firstSku?.retailPriceMAD ?? 150;
+  const shipping = brand.shippingFeeMAD;
+  const itemName = firstSku?.nameAr ?? brand.nameAr;
+
+  return [
+    {
+      orderNumber: `CMD-${brand.logoInitials}-4801`,
+      ozonTracking: `OZN-${brand.logoInitials}-849201`,
+      customerName: "لالة مريم الفاسي",
+      phone: "+212 661-234567",
+      city: "الدار البيضاء",
+      address: "حي المعاريف، زنقة نور الدين بن طه، إقامة الزهراء 14",
+      itemsSummary: `2 × ${itemName}`,
+      codAmountMAD: price * 2 + shipping,
+      status: "EN_TRANSIT_OZON",
+      coordinationNote: "الموزع اتصل بالعميلة — التسليم مبرمج صباحاً (10:30)",
+      suiviAgent: "وداد بلساوي",
+      etaDate: "2026-11-20",
+    },
+    {
+      orderNumber: `CMD-${brand.logoInitials}-4802`,
+      ozonTracking: `OZN-${brand.logoInitials}-849202`,
+      customerName: "سارة التوزاني",
+      phone: "+212 655-889900",
+      city: "مراكش",
+      address: "جيليز، شارع محمد الخامس، إقامة النور رقم 9",
+      itemsSummary: `1 × ${itemName}`,
+      codAmountMAD: price + shipping,
+      status: "COORDINATION_LIVREUR",
+      coordinationNote: "تأكيد العنوان الدقيق مع الموزع عبر وداد بلساوي",
+      suiviAgent: "وداد بلساوي",
+      etaDate: "2026-11-20",
+    },
+    {
+      orderNumber: `CMD-${brand.logoInitials}-4803`,
+      ozonTracking: `OZN-${brand.logoInitials}-849203`,
+      customerName: "خديجة السوسي",
+      phone: "+212 678-901234",
+      city: "أكادير",
+      address: "حي السلام، شارع الحسن الأول رقم 45",
+      itemsSummary: `3 × ${itemName}`,
+      codAmountMAD: price * 3 + shipping,
+      status: "LIVRE",
+      coordinationNote: "تم التحصيل بنجاح — جاهز لمطابقة Ozon 5141",
+      suiviAgent: "وداد بلساوي",
+      etaDate: "2026-11-18",
+    },
+    {
+      orderNumber: `CMD-${brand.logoInitials}-4804`,
+      ozonTracking: `OZN-${brand.logoInitials}-849204`,
+      customerName: "ياسين التازي",
+      phone: "+212 663-445566",
+      city: "فاس",
+      address: "طريق إيموزار، إقامة النرجس عمارة ب",
+      itemsSummary: `1 × ${itemName}`,
+      codAmountMAD: price + shipping,
+      status: "RETOUR_URGENT",
+      coordinationNote: "لا يرد على الموزع (محاولتان) — يتطلب اتصال متابعة عاجل",
+      suiviAgent: "وداد بلساوي",
+      etaDate: "2026-11-19",
+    },
+  ];
+}
+
 export function BrandStandaloneWorkspace({ brandSlug }: { brandSlug: string }) {
   const [brand, setBrand] = useState<HoldingBrandRecord | undefined>(() =>
     CORE_HOLDING_BRANDS.find((b) => b.slug.toLowerCase() === brandSlug.toLowerCase())
   );
+  const [activeTab, setActiveTab] = useState<BrandTab>("IDENTITY_CATALOG");
+  const [statusFilter, setStatusFilter] = useState<OrderDeliveryStatus | "ALL">("ALL");
+  const [inspectedOrder, setInspectedOrder] = useState<ReadOnlyBrandOrder | null>(null);
 
   useEffect(() => {
     const sync = () => {
@@ -37,13 +164,30 @@ export function BrandStandaloneWorkspace({ brandSlug }: { brandSlug: string }) {
     return () => window.removeEventListener(BRANDS_UPDATED_EVENT, sync);
   }, [brandSlug]);
 
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setInspectedOrder(null);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
+
+  const orders = useMemo(() => (brand ? buildReadOnlyOrders(brand) : []), [brand]);
+  const filteredOrders = useMemo(
+    () =>
+      statusFilter === "ALL"
+        ? orders
+        : orders.filter((o) => o.status === statusFilter),
+    [orders, statusFilter]
+  );
+
   if (!brand) {
     return (
       <div className="min-h-screen bg-[#121418] p-8 flex flex-col items-center justify-center text-center space-y-4 text-white">
-        <div className="rounded-2xl bg-[#1B1E2F] border border-[#242F49] p-8 max-w-md space-y-4">
+        <div className="rounded-2xl bg-[#121418] border border-white/10 p-8 max-w-md space-y-4">
           <h1 className="text-lg font-bold text-[#EF4444]">العلامة التجارية غير موجودة</h1>
           <p className="text-xs text-slate-400">
-            لم يتم العثور على العلامة التجارية المطلوبة ({brandSlug}). يمكنك العودة للوحة الرئيسية أو إضافتها من القائمة الجانبية.
+            لم يتم العثور على العلامة التجارية المطلوبة ({brandSlug}).
           </p>
           <Link
             href="/holding"
@@ -57,166 +201,442 @@ export function BrandStandaloneWorkspace({ brandSlug }: { brandSlug: string }) {
     );
   }
 
+  const tabs: Array<{ id: BrandTab; labelAr: string; icon: React.ComponentType<{ className?: string }> }> = [
+    { id: "IDENTITY_CATALOG", labelAr: "الهوية والكتالوج", icon: Tag },
+    { id: "ORDERS_READONLY", labelAr: "طلبيات البراند (للقراءة فقط)", icon: PackageCheck },
+    { id: "LEGAL_OMPIC", labelAr: "الوثائق القانونية OMPIC", icon: FileText },
+    { id: "PLANS", labelAr: "الخطط والأهداف", icon: Target },
+  ];
+
+  const urgentReturnsCount = orders.filter((o) => o.status === "RETOUR_URGENT").length;
+
   return (
     <div className="min-h-screen bg-[#121418] p-4 sm:p-6 lg:p-8 space-y-6 text-white">
-      {/* 1. BRAND EXECUTIVE HEADER */}
-      <div className="rounded-2xl bg-[#1B1E2F] border border-[#242F49] p-6 shadow-2xl space-y-4">
+      {/* 1. CALM ERGONOMIC BRAND HEADER */}
+      <div className="rounded-2xl bg-[#121418] border border-white/10 p-6 space-y-5">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-center gap-4">
             <div
-              className="flex items-center justify-center h-14 w-14 rounded-2xl text-xl font-black shadow-lg"
+              className="flex items-center justify-center h-14 w-14 rounded-2xl text-xl font-black shrink-0"
               style={{
-                backgroundColor: `${brand.dotColor}25`,
+                backgroundColor: `${brand.dotColor}20`,
                 color: brand.dotColor,
-                border: `1px solid ${brand.dotColor}60`,
+                border: `1px solid ${brand.dotColor}50`,
               }}
             >
               {brand.logoInitials}
             </div>
-            <div>
-              <div className="flex flex-wrap items-center gap-2">
-                <h1 className="text-xl font-black text-white">{brand.name}</h1>
-                <span className="text-base font-bold text-[#EF4444]" dir="rtl">
+            <div className="space-y-1">
+              <div className="flex flex-wrap items-center gap-2.5">
+                <h1 className="text-xl font-bold text-white tracking-tight">{brand.name}</h1>
+                <span className="text-base font-bold text-slate-300" dir="rtl">
                   {brand.nameAr}
                 </span>
-                <span className="px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold bg-[#121418] border border-[#242F49] text-slate-300">
+                <span className="px-2.5 py-0.5 rounded-full text-[11px] font-mono bg-white/5 border border-white/10 text-slate-300">
                   {brand.industry}
                 </span>
               </div>
-              <p className="text-xs text-slate-300 mt-1">
+              <p className="text-xs text-slate-400">
                 {brand.tagline} • <span dir="rtl">{brand.taglineAr}</span>
               </p>
             </div>
           </div>
 
+          {/* Front-Facing High-Signal Summary Pills */}
           <div className="flex flex-wrap items-center gap-3">
-            <div className="rounded-xl bg-[#121418] border border-[#242F49] px-3.5 py-2 text-xs font-mono">
-              <span className="text-[10px] text-slate-400 block">التوصيل (Ozon Express)</span>
-              <span className="text-[#22C55E] font-bold flex items-center gap-1.5">
-                <Truck className="h-3.5 w-3.5" />
+            <div className="rounded-xl bg-white/[0.03] border border-white/10 px-4 py-2.5 text-xs">
+              <span className="text-[10px] text-slate-400 block">سياسة الشحن (Ozon Express)</span>
+              <span className="text-white font-semibold flex items-center gap-1.5 mt-0.5">
+                <Truck className="h-3.5 w-3.5 text-slate-400" />
                 <span>{brand.shippingRuleAr}</span>
               </span>
             </div>
-            <div className="rounded-xl bg-[#121418] border border-[#242F49] px-3.5 py-2 text-xs font-mono">
-              <span className="text-[10px] text-slate-400 block">المتابعة والتتبع</span>
-              <span className="text-[#EF4444] font-bold flex items-center gap-1.5">
-                <ShieldCheck className="h-3.5 w-3.5" />
-                <span>وداد بلساوي (CRM)</span>
+            <div className="rounded-xl bg-white/[0.03] border border-white/10 px-4 py-2.5 text-xs">
+              <span className="text-[10px] text-slate-400 block">مسؤولة المتابعة (Suivi)</span>
+              <span className="text-white font-semibold flex items-center gap-1.5 mt-0.5">
+                <ShieldCheck className="h-3.5 w-3.5 text-emerald-400" />
+                <span>وداد بلساوي</span>
               </span>
             </div>
           </div>
         </div>
+
+        {/* Clean Tab Bar */}
+        <div className="flex items-center gap-2 pt-3 border-t border-white/10 overflow-x-auto">
+          {tabs.map((tab) => {
+            const Icon = tab.icon;
+            const isActive = activeTab === tab.id;
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => setActiveTab(tab.id)}
+                className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition-all cursor-pointer ${
+                  isActive
+                    ? "bg-[#EF4444] text-white shadow-sm"
+                    : "bg-white/[0.03] border border-white/10 text-slate-400 hover:text-white hover:border-white/20"
+                }`}
+              >
+                <Icon className="h-3.5 w-3.5" />
+                <span>{tab.labelAr}</span>
+                {tab.id === "ORDERS_READONLY" && urgentReturnsCount > 0 && (
+                  <span
+                    className={`px-1.5 py-0.5 rounded-full text-[10px] font-mono tabular-nums ${
+                      isActive ? "bg-white text-[#EF4444]" : "bg-[#EF4444]/20 text-[#EF4444]"
+                    }`}
+                  >
+                    {urgentReturnsCount}
+                  </span>
+                )}
+              </button>
+            );
+          })}
+        </div>
       </div>
 
-      {/* 2. ISOLATED PRODUCT CATALOG & PRICING RULES (NO STOCK COUNTERS) */}
-      <div className="rounded-2xl bg-[#1B1E2F] border border-[#242F49] p-6 shadow-2xl space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#242F49] pb-4">
-          <div className="flex items-center gap-2.5">
-            <Tag className="h-5 w-5 text-[#EF4444]" />
+      {/* TAB 1: IDENTITY & ISOLATED CATALOG SPECS (READ-ONLY) */}
+      {activeTab === "IDENTITY_CATALOG" && (
+        <div className="rounded-2xl bg-[#121418] border border-white/10 p-6 space-y-5">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 pb-4">
             <div>
               <h2 className="text-sm font-bold text-white">
-                كتالوج منتجات {brand.name} ({brand.nameAr}) — معزول تماماً
+                كتالوج ومواصفات {brand.name} ({brand.nameAr})
               </h2>
-              <p className="text-xs text-slate-400">
-                الأسماء المعتمدة، المقاسات القياسية، وأسعار الجملة والتجزئة بأرقام Monospace
+              <p className="text-xs text-slate-400 mt-0.5">
+                الأسماء المعتمدة، المقاسات القياسية، وأسعار الجملة والتجزئة
               </p>
             </div>
+            <span className="text-xs font-mono text-slate-300 bg-white/[0.03] border border-white/10 px-3 py-1 rounded-full tabular-nums">
+              {brand.products.length} SKUs
+            </span>
           </div>
-          <span className="text-[10px] font-mono font-bold text-[#22C55E] bg-[#22C55E]/15 border border-[#22C55E]/30 px-2.5 py-1 rounded-full tabular-nums">
-            {brand.products.length} SKUs Active
-          </span>
+
+          <StaggeredContainer className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            {brand.products.map((product) => (
+              <StaggeredItem
+                key={product.sku}
+                className="rounded-2xl bg-white/[0.02] border border-white/10 hover:border-white/25 p-5 space-y-4 flex flex-col justify-between transition-colors"
+              >
+                <div className="space-y-3">
+                  <div className="flex items-center justify-between gap-2">
+                    <span
+                      dir="ltr"
+                      className="px-2 py-0.5 rounded text-[11px] font-mono font-semibold bg-white/5 text-slate-300 border border-white/10 tabular-nums"
+                    >
+                      {product.sku}
+                    </span>
+                    <span className="px-2 py-0.5 rounded text-[10px] font-mono text-emerald-400 bg-emerald-500/10 border border-emerald-500/20">
+                      VERIFIED
+                    </span>
+                  </div>
+
+                  <div>
+                    <h3 className="text-sm font-bold text-white">{product.name}</h3>
+                    <p className="text-xs font-medium text-slate-300 mt-0.5" dir="rtl">
+                      {product.nameAr}
+                    </p>
+                  </div>
+
+                  <div className="flex items-center justify-between rounded-xl bg-[#121418] border border-white/10 px-3 py-2 text-xs">
+                    <span className="text-slate-400">المقاس / الأبعاد:</span>
+                    <span dir="ltr" className="font-mono font-semibold text-white tabular-nums">
+                      {product.dimensions}
+                    </span>
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-2 p-3 rounded-xl bg-[#121418] border border-white/10 text-xs">
+                    <div>
+                      <span className="text-[10px] text-slate-400 block">سعر الجملة</span>
+                      <span dir="ltr" className="text-sm font-bold text-emerald-400 font-mono tabular-nums inline-block mt-0.5">
+                        {product.wholesalePriceMAD} MAD
+                      </span>
+                    </div>
+                    <div>
+                      <span className="text-[10px] text-slate-400 block">سعر التجزئة</span>
+                      <span dir="ltr" className="text-sm font-bold text-white font-mono tabular-nums inline-block mt-0.5">
+                        {product.retailPriceMAD} MAD
+                      </span>
+                    </div>
+                  </div>
+
+                  {product.notes && (
+                    <p className="text-[11px] text-slate-400 flex items-center gap-1.5">
+                      <Sparkles className="h-3.5 w-3.5 text-slate-400 shrink-0" />
+                      <span>{product.notes}</span>
+                    </p>
+                  )}
+                </div>
+              </StaggeredItem>
+            ))}
+          </StaggeredContainer>
         </div>
+      )}
 
-        <StaggeredContainer className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-          {brand.products.map((product) => (
-            <StaggeredItem
-              key={product.sku}
-              className="rounded-2xl bg-[#121418] border border-[#242F49] hover:border-[#EF4444]/60 p-5 space-y-4 flex flex-col justify-between transition-all"
-            >
-              <div className="space-y-3">
-                <div className="flex items-center justify-between gap-2">
-                  <span className="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-[#EF4444]/15 text-[#EF4444] border border-[#EF4444]/30 tabular-nums">
-                    {product.sku}
-                  </span>
-                  <span className="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-[#22C55E]/15 text-[#22C55E] border border-[#22C55E]/30">
-                    VERIFIED
-                  </span>
-                </div>
+      {/* TAB 2: READ-ONLY BRAND ORDERS VIEW (OZON EXPRESS + COORDINATION) */}
+      {activeTab === "ORDERS_READONLY" && (
+        <div className="rounded-2xl bg-[#121418] border border-white/10 p-6 space-y-5">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 pb-4">
+            <div>
+              <h2 className="text-sm font-bold text-white">
+                سجل طلبيات {brand.name} (للقراءة والمتابعة فقط)
+              </h2>
+              <p className="text-xs text-slate-400 mt-0.5">
+                تتبع حالات Ozon Express وتنسيق الموزع والعميل تحت إشراف وداد بلساوي
+              </p>
+            </div>
 
-                <div>
-                  <h3 className="text-sm font-bold text-white">{product.name}</h3>
-                  <p className="text-xs font-bold text-[#EF4444] mt-0.5" dir="rtl">
-                    {product.nameAr}
-                  </p>
-                </div>
+            {/* Status Filter Pills */}
+            <div className="flex flex-wrap gap-1.5">
+              {(
+                [
+                  { id: "ALL", label: "الكل" },
+                  { id: "EN_TRANSIT_OZON", label: "في الطريق (Ozon)" },
+                  { id: "COORDINATION_LIVREUR", label: "تنسيق الموزع" },
+                  { id: "LIVRE", label: "تم التسليم" },
+                  { id: "RETOUR_URGENT", label: "مرتجع عاجل" },
+                ] as const
+              ).map((f) => {
+                const active = statusFilter === f.id;
+                const isUrgent = f.id === "RETOUR_URGENT";
+                return (
+                  <button
+                    key={f.id}
+                    type="button"
+                    onClick={() => setStatusFilter(f.id)}
+                    className={`px-3 py-1.5 rounded-xl text-xs font-medium transition-colors cursor-pointer ${
+                      active
+                        ? isUrgent
+                          ? "bg-[#EF4444] text-white"
+                          : "bg-white text-[#121418] font-bold"
+                        : "bg-white/[0.03] border border-white/10 text-slate-400 hover:text-white"
+                    }`}
+                  >
+                    {f.label}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
 
-                {/* Standardized Dimensions */}
-                <div className="flex items-center justify-between rounded-xl bg-[#1B1E2F] border border-[#242F49] px-3 py-2 text-xs font-mono tabular-nums">
-                  <span className="text-slate-400">المقاس / الأبعاد:</span>
-                  <span className="font-bold text-white">{product.dimensions}</span>
-                </div>
+          <div className="overflow-x-auto rounded-xl border border-white/10">
+            <table className="w-full text-start text-xs">
+              <thead className="bg-white/[0.03] text-slate-400 border-b border-white/10">
+                <tr>
+                  <th className="px-4 py-3 text-start font-semibold">رقم الطلب / Ozon</th>
+                  <th className="px-4 py-3 text-start font-semibold">العميل والمدينة</th>
+                  <th className="px-4 py-3 text-start font-semibold">الهاتف</th>
+                  <th className="px-4 py-3 text-start font-semibold">المبلغ COD</th>
+                  <th className="px-4 py-3 text-start font-semibold">الحالة والتنسيق</th>
+                  <th className="px-4 py-3 text-end font-semibold">تفاصيل</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-white/10">
+                {filteredOrders.map((ord) => {
+                  const badge = STATUS_BADGE_MAP[ord.status];
+                  return (
+                    <tr
+                      key={ord.orderNumber}
+                      onClick={() => setInspectedOrder(ord)}
+                      className="hover:bg-white/[0.03] transition-colors cursor-pointer"
+                    >
+                      <td className="px-4 py-3.5 whitespace-nowrap">
+                        <div dir="ltr" className="font-mono font-bold text-white tabular-nums">
+                          {ord.orderNumber}
+                        </div>
+                        <div dir="ltr" className="font-mono text-[11px] text-slate-400 tabular-nums">
+                          {ord.ozonTracking}
+                        </div>
+                      </td>
+                      <td className="px-4 py-3.5">
+                        <div className="font-semibold text-white">{ord.customerName}</div>
+                        <div className="text-[11px] text-slate-400">{ord.city}</div>
+                      </td>
+                      <td className="px-4 py-3.5 whitespace-nowrap">
+                        <span dir="ltr" className="font-mono text-slate-300 tabular-nums">
+                          {ord.phone}
+                        </span>
+                      </td>
+                      <td className="px-4 py-3.5 whitespace-nowrap">
+                        <span dir="ltr" className="font-mono font-bold text-white tabular-nums">
+                          {ord.codAmountMAD} MAD
+                        </span>
+                      </td>
+                      <td className="px-4 py-3.5">
+                        <span
+                          className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-medium border ${badge.cls}`}
+                        >
+                          {badge.labelAr}
+                        </span>
+                        <div className="text-[11px] text-slate-400 mt-1 line-clamp-1">
+                          {ord.coordinationNote}
+                        </div>
+                      </td>
+                      <td className="px-4 py-3.5 text-end whitespace-nowrap">
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setInspectedOrder(ord);
+                          }}
+                          className="inline-flex items-center gap-1 rounded-lg bg-white/[0.04] border border-white/10 hover:border-white/30 px-2.5 py-1.5 text-[11px] text-white cursor-pointer"
+                        >
+                          <Eye className="h-3.5 w-3.5 text-slate-300" />
+                          <span>معاينة</span>
+                        </button>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
 
-                {/* Wholesale & Retail Pricing */}
-                <div className="grid grid-cols-2 gap-2 p-2.5 rounded-xl bg-[#1B1E2F] border border-[#242F49] text-xs font-mono tabular-nums">
-                  <div>
-                    <span className="text-[10px] text-slate-400 block uppercase">Wholesale (جملة)</span>
-                    <span className="text-sm font-bold text-[#22C55E]">
-                      {product.wholesalePriceMAD} MAD
-                    </span>
-                  </div>
-                  <div>
-                    <span className="text-[10px] text-slate-400 block uppercase">Retail (تجزئة)</span>
-                    <span className="text-sm font-bold text-white">
-                      {product.retailPriceMAD} MAD
-                    </span>
-                  </div>
-                </div>
+      {/* TAB 3: LEGAL & OMPIC PDF DOCUMENTS */}
+      {activeTab === "LEGAL_OMPIC" && (
+        <BrandLegalDocumentsPanel
+          brandId={brand.slug}
+          brandName={brand.name}
+          brandNameAr={brand.nameAr}
+        />
+      )}
 
-                {product.notes && (
-                  <p className="text-[11px] text-slate-300 flex items-center gap-1.5">
-                    <Sparkles className="h-3.5 w-3.5 text-[#EF4444] shrink-0" />
-                    <span>{product.notes}</span>
-                  </p>
-                )}
-              </div>
-            </StaggeredItem>
-          ))}
-        </StaggeredContainer>
-      </div>
-
-      {/* 3. LEGAL & OMPIC PDF DOCUMENTS VAULT */}
-      <BrandLegalDocumentsPanel
-        brandId={brand.slug}
-        brandName={brand.name}
-        brandNameAr={brand.nameAr}
-      />
-
-      {/* 4. DEDICATED OMNICHANNEL CUSTOMER SERVICE & 6-FIELD CRM CAPTURE */}
-      <div className="space-y-3">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <Headphones className="h-5 w-5 text-[#EF4444]" />
+      {/* TAB 4: BRAND PLANS & OPERATIONAL TARGETS */}
+      {activeTab === "PLANS" && (
+        <div className="rounded-2xl bg-[#121418] border border-white/10 p-6 space-y-5">
+          <div className="border-b border-white/10 pb-4">
             <h2 className="text-sm font-bold text-white">
-              خدمة العملاء وتأكيد طلبيات {brand.name} فـ CRM (6 حقول إلزامية)
+              خطة التشغيل والأهداف الاستراتيجية — {brand.name}
             </h2>
+            <p className="text-xs text-slate-400 mt-0.5">
+              مؤشرات الأداء المستهدفة ومستويات الخدمة اللوجستية المعتمدة
+            </p>
           </div>
-          <Link
-            href="/omnichannel/whatsapp"
-            className="text-xs font-mono text-[#EF4444] hover:underline"
-          >
-            فتح مركز المحادثات ➔
-          </Link>
-        </div>
 
-        {brand.aiBrandKey ? (
-          <AiOrderCaptureForm brand={brand.aiBrandKey} />
-        ) : (
-          <div className="rounded-2xl bg-[#1B1E2F] border border-[#242F49] p-5 text-xs text-slate-300">
-            تم تسجيل علامة <strong className="text-white">{brand.name}</strong> بنجاح. جميع الطلبيات الخاصة بها يتم توجيهها آلياً للمتابعة عبر المشرفة{" "}
-            <strong className="text-[#EF4444]">وداد بلساوي</strong> وشحنها عبر Ozon Express.
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div className="rounded-xl bg-white/[0.02] border border-white/10 p-4 space-y-1.5">
+              <span className="text-xs text-slate-400">زمن التسليم المستهدف (Ozon Express)</span>
+              <div dir="ltr" className="text-lg font-mono font-bold text-white tabular-nums">
+                48h - 72h
+              </div>
+              <p className="text-[11px] text-slate-400">مع تفعيل حق المعاينة عند الاستلام</p>
+            </div>
+            <div className="rounded-xl bg-white/[0.02] border border-white/10 p-4 space-y-1.5">
+              <span className="text-xs text-slate-400">نسبة التسليم المستهدفة (Delivery Rate)</span>
+              <div dir="ltr" className="text-lg font-mono font-bold text-emerald-400 tabular-nums">
+                &ge; 88.0%
+              </div>
+              <p className="text-[11px] text-slate-400">تنسيق يومي مستمر من فريق المتابعة</p>
+            </div>
+            <div className="rounded-xl bg-white/[0.02] border border-white/10 p-4 space-y-1.5">
+              <span className="text-xs text-slate-400">نقطة الاتصال والتتبع</span>
+              <div className="text-lg font-bold text-white">وداد بلساوي</div>
+              <p className="text-[11px] text-slate-400">متابعة الموزعين ومعالجة المرتجعات</p>
+            </div>
           </div>
-        )}
-      </div>
+        </div>
+      )}
+
+      {/* SLIDE-OVER ORDER INSPECTION DRAWER (READ-ONLY) */}
+      {inspectedOrder && (
+        <div
+          className="fixed inset-0 z-50 flex justify-end"
+          role="dialog"
+          aria-modal="true"
+        >
+          <div
+            onClick={() => setInspectedOrder(null)}
+            className="fixed inset-0 bg-black/70 backdrop-blur-md animate-in fade-in duration-200"
+          />
+          <div className="relative z-10 w-full max-w-lg h-full bg-[#121418] border-s border-white/10 shadow-2xl flex flex-col overflow-hidden">
+            <div className="p-5 border-b border-white/10 flex items-center justify-between">
+              <div>
+                <div dir="ltr" className="text-sm font-mono font-bold text-white tabular-nums">
+                  {inspectedOrder.orderNumber}
+                </div>
+                <div dir="ltr" className="text-xs font-mono text-slate-400 tabular-nums">
+                  Ozon Express: {inspectedOrder.ozonTracking}
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setInspectedOrder(null)}
+                className="p-2 rounded-xl bg-white/[0.04] border border-white/10 hover:border-white/30 text-slate-300 hover:text-white cursor-pointer"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+
+            <div className="p-5 space-y-4 overflow-y-auto flex-1 text-xs">
+              <div className="flex items-center justify-between">
+                <span className="text-slate-400">حالة الشحنة:</span>
+                <span
+                  className={`px-3 py-1 rounded-full text-xs font-medium border ${
+                    STATUS_BADGE_MAP[inspectedOrder.status].cls
+                  }`}
+                >
+                  {STATUS_BADGE_MAP[inspectedOrder.status].labelAr}
+                </span>
+              </div>
+
+              {inspectedOrder.status === "RETOUR_URGENT" && (
+                <div className="flex items-start gap-2.5 rounded-xl border border-[#EF4444]/40 bg-[#EF4444]/10 p-3 text-[#EF4444]">
+                  <AlertTriangle className="h-4 w-4 shrink-0 mt-0.5" />
+                  <span>تنبيه عاجل: تتطلب هذه الشحنة تواصلاً فورياً لتفادي الإرجاع للمستودع.</span>
+                </div>
+              )}
+
+              <div className="rounded-xl bg-white/[0.02] border border-white/10 p-4 space-y-3">
+                <div className="flex items-center gap-2 text-white font-semibold">
+                  <UserCheck className="h-4 w-4 text-slate-400" />
+                  <span>{inspectedOrder.customerName}</span>
+                </div>
+                <div className="flex items-center gap-2 text-slate-300">
+                  <Phone className="h-4 w-4 text-slate-400" />
+                  <span dir="ltr" className="font-mono tabular-nums">
+                    {inspectedOrder.phone}
+                  </span>
+                </div>
+                <div className="flex items-start gap-2 text-slate-300">
+                  <MapPin className="h-4 w-4 text-slate-400 shrink-0 mt-0.5" />
+                  <span>
+                    {inspectedOrder.city} — {inspectedOrder.address}
+                  </span>
+                </div>
+                <div className="flex items-center gap-2 text-slate-300">
+                  <Clock className="h-4 w-4 text-slate-400" />
+                  <span>
+                    التاريخ المتوقع:{" "}
+                    <span dir="ltr" className="font-mono tabular-nums">
+                      {inspectedOrder.etaDate}
+                    </span>
+                  </span>
+                </div>
+              </div>
+
+              <div className="rounded-xl bg-white/[0.02] border border-white/10 p-4 space-y-2">
+                <span className="text-slate-400 block">المنتجات المطلوبة والمبلغ:</span>
+                <div className="text-white font-semibold">{inspectedOrder.itemsSummary}</div>
+                <div className="pt-2 border-t border-white/10 flex justify-between items-center">
+                  <span className="text-slate-400">المبلغ الإجمالي (COD):</span>
+                  <span dir="ltr" className="text-base font-mono font-bold text-white tabular-nums">
+                    {inspectedOrder.codAmountMAD} MAD
+                  </span>
+                </div>
+              </div>
+
+              <div className="rounded-xl bg-white/[0.02] border border-white/10 p-4 space-y-2">
+                <span className="text-slate-400 block">ملاحظات التنسيق (المتابعة والموزع):</span>
+                <p className="text-slate-200 leading-relaxed">{inspectedOrder.coordinationNote}</p>
+                <div className="text-[11px] text-slate-400 pt-1">
+                  المشرفة المسؤولة: <strong className="text-white">{inspectedOrder.suiviAgent}</strong>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
