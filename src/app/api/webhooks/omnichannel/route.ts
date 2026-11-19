@@ -103,7 +103,7 @@ export async function GET(req: NextRequest) {
       "6. SNAPCHAT",
       "7. X",
     ],
-    supervisor: "Widad Belaaissoui (وداد بلساوي)",
+    supervisor: "Widad Belaaissoui (وداد بلعيسوي)",
     slaTarget: "<1s Darija AI Autonomous Response",
   });
 }
@@ -222,7 +222,7 @@ export async function POST(req: NextRequest) {
       commentAutoReply: aiResponse.commentAutoReply,
       dmFollowUp: aiResponse.dmFollowUp,
       leadCaptureChecklist: aiResponse.leadCaptureChecklist,
-      suiviSupervisor: "Widad Belaaissoui (وداد بلساوي)",
+      suiviSupervisor: "Widad Belaaissoui (وداد بلعيسوي)",
       latencyMs,
     });
   } catch (error) {

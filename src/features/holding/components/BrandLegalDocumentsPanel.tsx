@@ -303,6 +303,34 @@ export function BrandLegalDocumentsPanel({
     }
   };
 
+  const handleDownloadDoc = (doc: BrandLegalDocument) => {
+    if (doc.objectUrl) {
+      const a = document.createElement("a");
+      a.href = doc.objectUrl;
+      a.download = doc.fileName;
+      a.click();
+      return;
+    }
+    const content = [
+      "MLAHFNA HOLDING OS — ARCHIVE LÉGALE OFFICIELLE",
+      `Brand: ${brandName} (${brandNameAr})`,
+      `Category: ${doc.category}`,
+      `Title (AR): ${doc.titleAr}`,
+      `Title (FR): ${doc.titleFr}`,
+      `Reference: ${doc.referenceNumber}`,
+      `Issued Date: ${doc.issuedDate}`,
+      `File Name: ${doc.fileName}`,
+      `Status: ${doc.status}`,
+    ].join("\n");
+    const blob = new Blob([content], { type: "text/plain;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = doc.fileName.replace(/\.pdf$/i, "-record.txt");
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
   const handleDelete = (doc: BrandLegalDocument) => {
     if (doc.objectUrl && doc.objectUrl.startsWith("blob:")) {
       URL.revokeObjectURL(doc.objectUrl);
@@ -439,22 +467,32 @@ export function BrandLegalDocumentsPanel({
                   <FileText className="h-4 w-4 text-[#EF4444] shrink-0 mt-0.5" />
                   <div className="min-w-0">
                     <p className="text-xs font-bold text-white truncate">{doc.titleAr}</p>
-                    <p className="text-[10px] font-mono text-slate-400 truncate tabular-nums">
+                    <p dir="ltr" className="text-[10px] font-mono text-slate-400 truncate tabular-nums text-start">
                       {doc.referenceNumber} • {doc.issuedDate} • {doc.fileSize}
                     </p>
                   </div>
                 </div>
               </div>
 
-              <div className="flex items-center justify-between pt-2 border-t border-[#242F49] text-[11px]">
-                <button
-                  type="button"
-                  onClick={() => setPreviewDoc(doc)}
-                  className="inline-flex items-center gap-1 font-bold text-white hover:text-[#EF4444] cursor-pointer transition-colors"
-                >
-                  <Eye className="h-3.5 w-3.5 text-[#EF4444]" />
-                  <span>معاينة PDF</span>
-                </button>
+              <div className="flex items-center justify-between gap-2 pt-2.5 border-t border-[#242F49] text-[11px]">
+                <div className="flex items-center gap-3">
+                  <button
+                    type="button"
+                    onClick={() => setPreviewDoc(doc)}
+                    className="inline-flex items-center gap-1 font-bold text-white hover:text-[#EF4444] cursor-pointer transition-colors"
+                  >
+                    <Eye className="h-3.5 w-3.5 text-[#EF4444]" />
+                    <span>معاينة</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleDownloadDoc(doc)}
+                    className="inline-flex items-center gap-1 text-slate-300 hover:text-white cursor-pointer transition-colors"
+                  >
+                    <Download className="h-3.5 w-3.5 text-[#22C55E]" />
+                    <span>تحميل</span>
+                  </button>
+                </div>
 
                 <button
                   type="button"
@@ -488,7 +526,7 @@ export function BrandLegalDocumentsPanel({
                 <FileText className="h-5 w-5 text-[#EF4444]" />
                 <div>
                   <h4 className="text-sm font-bold text-white">{previewDoc.titleAr}</h4>
-                  <p className="text-[11px] font-mono text-slate-400 tabular-nums">
+                  <p dir="ltr" className="text-[11px] font-mono text-slate-400 tabular-nums text-start">
                     {previewDoc.fileName} • {previewDoc.referenceNumber}
                   </p>
                 </div>

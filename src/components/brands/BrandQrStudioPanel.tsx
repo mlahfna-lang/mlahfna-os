@@ -62,13 +62,6 @@ export function BrandQrStudioPanel({ brand }: { brand: HoldingBrandRecord }) {
   const [packagingDesigns, setPackagingDesigns] = useState<
     BrandPackagingDesignItem[]
   >(() => getBrandPackagingDesigns(brand.slug));
-  const [prevBrandSlug, setPrevBrandSlug] = useState(brand.slug);
-  if (prevBrandSlug !== brand.slug) {
-    setPrevBrandSlug(brand.slug);
-    setBundle(getBrandLandingBundle(brand.slug) ?? buildDefaultLandingBundle(brand));
-    setPackagingDesigns(getBrandPackagingDesigns(brand.slug));
-  }
-
   const [studioTab, setStudioTab] = useState<StudioSubTab>("CONTENT");
   const [qrMode, setQrMode] = useState<"INSERT_CARD" | "RAW_QR">("INSERT_CARD");
   const [qrDataUrl, setQrDataUrl] = useState<string>("");
@@ -86,6 +79,19 @@ export function BrandQrStudioPanel({ brand }: { brand: HoldingBrandRecord }) {
   const [previewDesign, setPreviewDesign] =
     useState<BrandPackagingDesignItem | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+
+  const [prevBrandSlug, setPrevBrandSlug] = useState(brand.slug);
+  if (prevBrandSlug !== brand.slug) {
+    setPrevBrandSlug(brand.slug);
+    setBundle(getBrandLandingBundle(brand.slug) ?? buildDefaultLandingBundle(brand));
+    setPackagingDesigns(getBrandPackagingDesigns(brand.slug));
+    setStudioTab("CONTENT");
+    setDesignTitle("");
+    setDesignNotes("");
+    setSelectedFile(null);
+    setUploadError(null);
+    setPreviewDesign(null);
+  }
 
   const origin =
     typeof window !== "undefined" ? window.location.origin : "https://dash.mlahfna.com";
@@ -802,7 +808,7 @@ export function BrandQrStudioPanel({ brand }: { brand: HoldingBrandRecord }) {
               className="rounded-xl bg-white/[0.02] border border-white/10 p-4 space-y-3"
             >
               <div className="grid grid-cols-1 md:grid-cols-12 gap-3">
-                <div className="md:col-span-4">
+                <div className="md:col-span-4 min-w-0">
                   <label className="block text-[11px] font-bold text-[#94A3B8] mb-1">
                     عنوان التصميم / البطاقة
                   </label>
@@ -813,7 +819,7 @@ export function BrandQrStudioPanel({ brand }: { brand: HoldingBrandRecord }) {
                     onChange={(e) => setDesignTitle(e.target.value)}
                   />
                 </div>
-                <div className="md:col-span-3">
+                <div className="md:col-span-3 min-w-0">
                   <label className="block text-[11px] font-bold text-[#94A3B8] mb-1">
                     التصنيف
                   </label>
@@ -835,19 +841,28 @@ export function BrandQrStudioPanel({ brand }: { brand: HoldingBrandRecord }) {
                     </option>
                   </select>
                 </div>
-                <div className="md:col-span-5">
+                <div className="md:col-span-5 min-w-0">
                   <label className="block text-[11px] font-bold text-[#94A3B8] mb-1">
                     ملف التصميم (PNG, JPG, SVG, WebP, PDF)
                   </label>
-                  <input
-                    ref={fileInputRef}
-                    type="file"
-                    accept="image/*,.pdf,.svg"
-                    onChange={(e) =>
-                      setSelectedFile(e.target.files?.[0] ?? null)
-                    }
-                    className="block w-full text-xs text-[#94A3B8] file:mr-2 file:rounded-lg file:border file:border-white/10 file:bg-white/[0.06] file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-white hover:file:bg-white/[0.1] cursor-pointer"
-                  />
+                  <label className="flex items-center justify-between gap-2 w-full rounded-xl bg-[#121418] border border-dashed border-white/20 hover:border-[#EF4444] px-3 py-2 text-xs text-white cursor-pointer transition-colors overflow-hidden">
+                    <span className="truncate text-[#94A3B8]">
+                      {selectedFile ? selectedFile.name : "اختر ملف التصميم..."}
+                    </span>
+                    <span className="inline-flex items-center gap-1 rounded-lg bg-white/[0.06] border border-white/10 px-2.5 py-0.5 text-[11px] font-semibold text-white shrink-0">
+                      <Upload className="h-3 w-3 text-[#EF4444]" />
+                      <span>استعراض</span>
+                    </span>
+                    <input
+                      ref={fileInputRef}
+                      type="file"
+                      accept="image/*,.pdf,.svg"
+                      onChange={(e) =>
+                        setSelectedFile(e.target.files?.[0] ?? null)
+                      }
+                      className="hidden"
+                    />
+                  </label>
                 </div>
               </div>
 

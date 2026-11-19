@@ -263,7 +263,7 @@ const INITIAL_TICKETS: OmnichannelTicket[] = [
       {
         id: "m-12",
         sender: "ai",
-        text: "مرحباً لالة خديجة ✨ تركي 3D متوفرة بـ 70 DH للوحدة (4.50م × 1.50م). سجلنا ليك البيانات ووداد بلساوي غاتتواصل معاك للتأكيد 🚚.",
+        text: "مرحباً لالة خديجة ✨ تركي 3D متوفرة بـ 70 DH للوحدة (4.50م × 1.50م). سجلنا ليك البيانات ووداد بلعيسوي غاتتواصل معاك للتأكيد 🚚.",
         timestamp: "09:42",
         slaLatency: "0.3s",
       },
@@ -597,7 +597,7 @@ export function OmnichannelLiveControlCenter({
             })}
           </div>
           <span className="text-[11px] font-mono text-slate-400">
-            المشرفة: <strong className="text-white">وداد بلساوي (Suivi CRM)</strong>
+            المشرفة: <strong className="text-white">وداد بلعيسوي (Suivi CRM)</strong>
           </span>
         </div>
 
@@ -1147,7 +1147,7 @@ export function OmnichannelLiveControlCenter({
                         <span>
                           {isSubmitting
                             ? "جاري الإرسال فـ CRM..."
-                            : "تأكيد الطلبية فـ CRM (وداد بلساوي)"}
+                            : "تأكيد الطلبية فـ CRM (وداد بلعيسوي)"}
                         </span>
                       </button>
                     </div>

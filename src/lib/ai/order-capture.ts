@@ -244,6 +244,6 @@ export async function captureAiOrder(input: AiOrderCaptureInput): Promise<AiOrde
       `تبارك الله عليك ${input.fullName} ✨ تسجلات الطلبية ديالك رقم ${result.order.orderNumber} عبر [${input.channel ?? "WHATSAPP"}] فـ ${brand}: ${itemsText}. ` +
       `المجموع: ${codAmountMAD} DH (${shippingText})، الأداء عند الاستلام 📦. ` +
       `التوصيل لـ ${input.city} - ${input.address}، نهار ${input.deliveryDate} ${timeSlotLabel} 🚚. ` +
-      `وداد بلساوي غادي تتابع معاك الطلبية حتى توصلك. شكراً على ثقتك!`,
+      `وداد بلعيسوي غادي تتابع معاك الطلبية حتى توصلك. شكراً على ثقتك!`,
   };
 }

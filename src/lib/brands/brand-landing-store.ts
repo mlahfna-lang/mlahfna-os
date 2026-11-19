@@ -195,7 +195,7 @@ export function buildDefaultLandingBundle(
       active: true,
       order: 5,
       supportRole: "تتبع التوصيل (Suivi)",
-      availabilityNote: "وداد بلساوي",
+      availabilityNote: "وداد بلعيسوي",
     },
     {
       id: "ch-snap",

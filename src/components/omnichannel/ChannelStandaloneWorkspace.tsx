@@ -109,7 +109,7 @@ const CHANNEL_WORKSPACE_CONFIG: Record<SocialChannel, ChannelWorkspaceMeta> = {
       { labelAr: "رسائل الخاص (DMs)", value: "31", sub: "Story & Reels" },
       { labelAr: "تحويل التعليقات الآلي", value: "128", sub: "< 0.8s Trigger" },
       { labelAr: "تفاعل الملاحف ومقام", value: "89.5%", sub: "High Intent" },
-      { labelAr: "محوّل إلى CRM", value: "24", sub: "Suivi وداد بلساوي" },
+      { labelAr: "محوّل إلى CRM", value: "24", sub: "Suivi وداد بلعيسوي" },
     ],
   },
   TIKTOK: {
@@ -161,7 +161,7 @@ const CHANNEL_WORKSPACE_CONFIG: Record<SocialChannel, ChannelWorkspaceMeta> = {
       { labelAr: "عملاء Swipe-Up", value: "17", sub: "Story Ads" },
       { labelAr: "مدن الأقاليم الجنوبية", value: "9", sub: "العيون / الداخلة" },
       { labelAr: "زمن الاستجابة", value: "0.4s", sub: "Darija AI" },
-      { labelAr: "تعيين التتبع", value: "100%", sub: "وداد بلساوي" },
+      { labelAr: "تعيين التتبع", value: "100%", sub: "وداد بلعيسوي" },
     ],
   },
   X: {
@@ -425,7 +425,7 @@ function buildTicketsForChannel(channel: SocialChannel): ChannelTicket[] {
           {
             id: "ms-m2",
             sender: "ai",
-            text: "مرحباً لالة خديجة ✨ تركي 3D بـ 70 MAD للقطعة (4.50م × 1.50م). وداد بلساوي غاتاكد معاك التوصيل لأكادير 🚚.",
+            text: "مرحباً لالة خديجة ✨ تركي 3D بـ 70 MAD للقطعة (4.50م × 1.50م). وداد بلعيسوي غاتاكد معاك التوصيل لأكادير 🚚.",
             timestamp: "10:04",
             slaLatency: "0.3s",
           },
@@ -1383,7 +1383,7 @@ export function ChannelStandaloneWorkspace({ channel }: { channel: SocialChannel
                       <span>
                         {isSubmitting
                           ? "جاري الإرسال فـ CRM..."
-                          : "تأكيد الطلبية فـ CRM (وداد بلساوي)"}
+                          : "تأكيد الطلبية فـ CRM (وداد بلعيسوي)"}
                       </span>
                     </button>
                   </div>

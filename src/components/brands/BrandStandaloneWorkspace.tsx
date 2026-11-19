@@ -109,7 +109,7 @@ function buildReadOnlyOrders(brand: HoldingBrandRecord): ReadOnlyBrandOrder[] {
       codAmountMAD: price * 2 + shipping,
       status: "EN_TRANSIT_OZON",
       coordinationNote: "الموزع اتصل بالعميلة — التسليم مبرمج صباحاً (10:30)",
-      suiviAgent: "وداد بلساوي",
+      suiviAgent: "وداد بلعيسوي",
       etaDate: "2026-11-20",
     },
     {
@@ -122,8 +122,8 @@ function buildReadOnlyOrders(brand: HoldingBrandRecord): ReadOnlyBrandOrder[] {
       itemsSummary: `1 × ${itemName}`,
       codAmountMAD: price + shipping,
       status: "COORDINATION_LIVREUR",
-      coordinationNote: "تأكيد العنوان الدقيق مع الموزع عبر وداد بلساوي",
-      suiviAgent: "وداد بلساوي",
+      coordinationNote: "تأكيد العنوان الدقيق مع الموزع عبر وداد بلعيسوي",
+      suiviAgent: "وداد بلعيسوي",
       etaDate: "2026-11-20",
     },
     {
@@ -137,7 +137,7 @@ function buildReadOnlyOrders(brand: HoldingBrandRecord): ReadOnlyBrandOrder[] {
       codAmountMAD: price * 3 + shipping,
       status: "LIVRE",
       coordinationNote: "تم التحصيل بنجاح — جاهز لمطابقة Ozon 5141",
-      suiviAgent: "وداد بلساوي",
+      suiviAgent: "وداد بلعيسوي",
       etaDate: "2026-11-18",
     },
     {
@@ -151,7 +151,7 @@ function buildReadOnlyOrders(brand: HoldingBrandRecord): ReadOnlyBrandOrder[] {
       codAmountMAD: price + shipping,
       status: "RETOUR_URGENT",
       coordinationNote: "لا يرد على الموزع (محاولتان) — يتطلب اتصال متابعة عاجل",
-      suiviAgent: "وداد بلساوي",
+      suiviAgent: "وداد بلعيسوي",
       etaDate: "2026-11-19",
     },
   ];
@@ -164,6 +164,15 @@ export function BrandStandaloneWorkspace({ brandSlug }: { brandSlug: string }) {
   const [activeTab, setActiveTab] = useState<BrandTab>("IDENTITY_CATALOG");
   const [statusFilter, setStatusFilter] = useState<OrderDeliveryStatus | "ALL">("ALL");
   const [inspectedOrder, setInspectedOrder] = useState<ReadOnlyBrandOrder | null>(null);
+
+  const [prevBrandSlug, setPrevBrandSlug] = useState(brandSlug);
+  if (prevBrandSlug !== brandSlug) {
+    setPrevBrandSlug(brandSlug);
+    setBrand(findBrandBySlug(brandSlug));
+    setActiveTab("IDENTITY_CATALOG");
+    setStatusFilter("ALL");
+    setInspectedOrder(null);
+  }
 
   useEffect(() => {
     const sync = () => {
@@ -276,7 +285,7 @@ export function BrandStandaloneWorkspace({ brandSlug }: { brandSlug: string }) {
               <span className="text-[10px] text-slate-400 block">مسؤولة المتابعة (Suivi)</span>
               <span className="text-white font-semibold flex items-center gap-1.5 mt-0.5">
                 <ShieldCheck className="h-3.5 w-3.5 text-emerald-400" />
-                <span>وداد بلساوي</span>
+                <span>وداد بلعيسوي</span>
               </span>
             </div>
           </div>
@@ -346,8 +355,8 @@ export function BrandStandaloneWorkspace({ brandSlug }: { brandSlug: string }) {
                     >
                       {product.sku}
                     </span>
-                    <span className="px-2 py-0.5 rounded text-[10px] font-mono text-emerald-400 bg-emerald-500/10 border border-emerald-500/20">
-                      VERIFIED
+                    <span className="px-2 py-0.5 rounded text-[10px] font-semibold text-emerald-400 bg-emerald-500/10 border border-emerald-500/20">
+                      نشط بالكتالوج
                     </span>
                   </div>
 
@@ -402,7 +411,7 @@ export function BrandStandaloneWorkspace({ brandSlug }: { brandSlug: string }) {
                 سجل طلبيات {brand.name} (للقراءة والمتابعة فقط)
               </h2>
               <p className="text-xs text-slate-400 mt-0.5">
-                تتبع حالات Ozon Express وتنسيق الموزع والعميل تحت إشراف وداد بلساوي
+                تتبع حالات <span dir="ltr" className="font-mono">Ozon Express</span> وتنسيق الموزع والعميل تحت إشراف وداد بلعيسوي
               </p>
             </div>
 
@@ -517,6 +526,7 @@ export function BrandStandaloneWorkspace({ brandSlug }: { brandSlug: string }) {
       {/* TAB 3: LEGAL & OMPIC PDF DOCUMENTS */}
       {activeTab === "LEGAL_OMPIC" && (
         <BrandLegalDocumentsPanel
+          key={brand.slug}
           brandId={brand.slug}
           brandName={brand.name}
           brandNameAr={brand.nameAr}
@@ -526,6 +536,7 @@ export function BrandStandaloneWorkspace({ brandSlug }: { brandSlug: string }) {
       {/* TAB 4: BRAND PRINT & STATIONERY ASSETS VAULT */}
       {activeTab === "PRINT_VAULT" && (
         <BrandPrintAssetsPanel
+          key={brand.slug}
           brandSlug={brand.slug}
           brandName={brand.name}
           brandNameAr={brand.nameAr}
@@ -533,11 +544,11 @@ export function BrandStandaloneWorkspace({ brandSlug }: { brandSlug: string }) {
       )}
 
       {/* TAB 5: BRAND QR STUDIO, INSERT CARD & LANDING PAGE BUILDER */}
-      {activeTab === "QR_STUDIO" && <BrandQrStudioPanel brand={brand} />}
+      {activeTab === "QR_STUDIO" && <BrandQrStudioPanel key={brand.slug} brand={brand} />}
 
-      {/* TAB 4: BRAND PLANS & OPERATIONAL TARGETS */}
+      {/* TAB 6: BRAND PLANS & OPERATIONAL TARGETS */}
       {activeTab === "PLANS" && (
-        <div className="rounded-2xl bg-[#121418] border border-white/10 p-6 space-y-5">
+        <div className="rounded-2xl bg-[#121418] border border-white/10 p-6 space-y-6">
           <div className="border-b border-white/10 pb-4">
             <h2 className="text-sm font-bold text-white">
               خطة التشغيل والأهداف الاستراتيجية — {brand.name}
@@ -549,14 +560,18 @@ export function BrandStandaloneWorkspace({ brandSlug }: { brandSlug: string }) {
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <div className="rounded-xl bg-white/[0.02] border border-white/10 p-4 space-y-1.5">
-              <span className="text-xs text-slate-400">زمن التسليم المستهدف (Ozon Express)</span>
+              <span className="text-xs text-slate-400">
+                زمن التسليم المستهدف (<span dir="ltr" className="font-mono">Ozon Express</span>)
+              </span>
               <div dir="ltr" className="text-lg font-mono font-bold text-white tabular-nums">
                 48h - 72h
               </div>
               <p className="text-[11px] text-slate-400">مع تفعيل حق المعاينة عند الاستلام</p>
             </div>
             <div className="rounded-xl bg-white/[0.02] border border-white/10 p-4 space-y-1.5">
-              <span className="text-xs text-slate-400">نسبة التسليم المستهدفة (Delivery Rate)</span>
+              <span className="text-xs text-slate-400">
+                نسبة التسليم المستهدفة (<span dir="ltr" className="font-mono">Delivery Rate</span>)
+              </span>
               <div dir="ltr" className="text-lg font-mono font-bold text-emerald-400 tabular-nums">
                 &ge; 88.0%
               </div>
@@ -564,8 +579,96 @@ export function BrandStandaloneWorkspace({ brandSlug }: { brandSlug: string }) {
             </div>
             <div className="rounded-xl bg-white/[0.02] border border-white/10 p-4 space-y-1.5">
               <span className="text-xs text-slate-400">نقطة الاتصال والتتبع</span>
-              <div className="text-lg font-bold text-white">وداد بلساوي</div>
+              <div className="text-lg font-bold text-white">وداد بلعيسوي</div>
               <p className="text-[11px] text-slate-400">متابعة الموزعين ومعالجة المرتجعات</p>
+            </div>
+          </div>
+
+          {/* Strategic Plans & Milestones */}
+          <div className="pt-4 border-t border-white/10 space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 className="text-sm font-bold text-white">
+                  الخطط الاستراتيجية ومعالم التنفيذ — {brand.nameAr}
+                </h3>
+                <p className="text-xs text-slate-400 mt-0.5">
+                  خارطة الطريق التشغيلية لتحسين جودة التوصيل، الهوية البصرية، وحماية العلامة التجارية
+                </p>
+              </div>
+              <span className="px-3 py-1 rounded-full text-[11px] font-mono bg-white/[0.03] border border-white/10 text-slate-300 tabular-nums">
+                3 مسارات نشطة
+              </span>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div className="rounded-xl bg-white/[0.02] border border-white/10 p-4 flex flex-col justify-between gap-3">
+                <div className="space-y-2">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
+                      قيد التنفيذ
+                    </span>
+                    <span dir="ltr" className="text-[11px] font-mono text-slate-400 tabular-nums">
+                      Q4 2026
+                    </span>
+                  </div>
+                  <h4 className="text-xs font-bold text-white">
+                    ضبط جودة التغليف وبطاقات الهدايا
+                  </h4>
+                  <p className="text-[11px] text-slate-400 leading-relaxed">
+                    اعتماد بطاقات التغليف (<span dir="ltr" className="font-mono">85×55mm</span>) ورموز الـ <span dir="ltr" className="font-mono">QR</span> المرتبطة بصفحة الهبوط في جميع الشحنات الصادرة.
+                  </p>
+                </div>
+                <div className="pt-2.5 border-t border-white/10 flex items-center justify-between text-[11px]">
+                  <span className="text-slate-400">المعيار المستهدف:</span>
+                  <span dir="ltr" className="font-mono font-bold text-white tabular-nums">100%</span>
+                </div>
+              </div>
+
+              <div className="rounded-xl bg-white/[0.02] border border-white/10 p-4 flex flex-col justify-between gap-3">
+                <div className="space-y-2">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-amber-500/15 text-amber-300 border border-amber-500/30">
+                      أولوية قصوى
+                    </span>
+                    <span dir="ltr" className="text-[11px] font-mono text-slate-400 tabular-nums">
+                      يومي
+                    </span>
+                  </div>
+                  <h4 className="text-xs font-bold text-white">
+                    تقليص المرتجعات وتنسيق الموزعين
+                  </h4>
+                  <p className="text-[11px] text-slate-400 leading-relaxed">
+                    مراجعة استباقية للطلبيات العالقة مع <span dir="ltr" className="font-mono">Ozon Express</span> وتدخل فوري بإشراف وداد بلعيسوي قبل تجاوز <span dir="ltr" className="font-mono tabular-nums">48h</span>.
+                  </p>
+                </div>
+                <div className="pt-2.5 border-t border-white/10 flex items-center justify-between text-[11px]">
+                  <span className="text-slate-400">سقف المرتجعات:</span>
+                  <span dir="ltr" className="font-mono font-bold text-emerald-400 tabular-nums">&le; 12.0%</span>
+                </div>
+              </div>
+
+              <div className="rounded-xl bg-white/[0.02] border border-white/10 p-4 flex flex-col justify-between gap-3">
+                <div className="space-y-2">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-sky-500/15 text-sky-300 border border-sky-500/30">
+                      مكتمل ومستمر
+                    </span>
+                    <span dir="ltr" className="text-[11px] font-mono text-slate-400 tabular-nums">
+                      OMPIC / RC
+                    </span>
+                  </div>
+                  <h4 className="text-xs font-bold text-white">
+                    توثيق الملكية الفكرية وقنوات التواصل
+                  </h4>
+                  <p className="text-[11px] text-slate-400 leading-relaxed">
+                    حفظ شهادات <span dir="ltr" className="font-mono">OMPIC</span> وتحديث الروابط الرسمية السبع لـ <span className="text-white">{brand.name}</span> لضمان تجربة عملاء موثوقة.
+                  </p>
+                </div>
+                <div className="pt-2.5 border-t border-white/10 flex items-center justify-between text-[11px]">
+                  <span className="text-slate-400">تغطية القنوات:</span>
+                  <span dir="ltr" className="font-mono font-bold text-white tabular-nums">7 / 7</span>
+                </div>
+              </div>
             </div>
           </div>
         </div>

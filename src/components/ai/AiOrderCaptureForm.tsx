@@ -174,7 +174,7 @@ export function AiOrderCaptureForm({
               محرك تجميع الطلبيات الذكي فـ CRM ({brand})
             </h3>
             <p className="text-[11px] text-slate-400">
-              تطبيق استمارة تجميع البيانات الـ 6 الإلزامية وتعيين المتابعة لـ وداد بلساوي
+              تطبيق استمارة تجميع البيانات الـ 6 الإلزامية وتعيين المتابعة لـ وداد بلعيسوي
             </p>
           </div>
         </div>
@@ -425,7 +425,7 @@ export function AiOrderCaptureForm({
             <span className="text-base font-bold text-white font-mono">{total} DH COD</span>
           </span>
           <span className="text-[11px] text-slate-400 border-r border-white/10 pr-3">
-            المسؤول: <strong className="text-white">وداد بلساوي (المتابعة والتتبع)</strong>
+            المسؤول: <strong className="text-white">وداد بلعيسوي (المتابعة والتتبع)</strong>
           </span>
         </div>
 
@@ -436,7 +436,7 @@ export function AiOrderCaptureForm({
         >
           <ClipboardCheck className="h-4 w-4" />
           <span>
-            {isSubmitting ? "جاري تسجيل الطلبية فـ CRM..." : "تأكيد الطلبية وإرسالها لوداد بلساوي"}
+            {isSubmitting ? "جاري تسجيل الطلبية فـ CRM..." : "تأكيد الطلبية وإرسالها لوداد بلعيسوي"}
           </span>
         </button>
       </div>
