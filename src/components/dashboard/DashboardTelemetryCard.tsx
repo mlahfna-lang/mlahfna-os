@@ -132,7 +132,7 @@ export const DashboardTelemetryCard: React.FC<DashboardTelemetryCardProps> = ({
       }
       whileTap={prefersReducedMotion ? undefined : { scale: 0.985 }}
       onClick={onClick}
-      className={`group relative flex flex-col justify-between overflow-hidden rounded-3xl bg-[#121418]/80 backdrop-blur-xl border border-white/15 p-4 sm:p-5 shadow-xl cursor-pointer transition-colors duration-300 ${toneStyle.hoverCls}`}
+      className={`group relative flex flex-col justify-between overflow-hidden rounded-3xl bg-[#121418]/80 backdrop-blur-xl border border-white/15 p-4 sm:p-5 shadow-xl cursor-pointer transition-colors duration-300 break-inside-avoid print:break-inside-avoid print:bg-white print:text-[#121418] print:border-slate-300 print:shadow-none print:backdrop-blur-none ${toneStyle.hoverCls}`}
     >
       {/* Subtle top ambient glow */}
       <div
@@ -175,14 +175,14 @@ export const DashboardTelemetryCard: React.FC<DashboardTelemetryCardProps> = ({
                 </span>
                 <p
                   title={fullTitleAr ?? titleAr}
-                  className="text-xs font-bold text-white tracking-wide truncate"
+                  className="text-xs font-bold text-white print:text-[#121418] tracking-wide truncate"
                 >
                   {titleAr}
                 </p>
               </div>
               <p
                 title={fullSubtitle ?? subtitle}
-                className="text-[11px] font-medium text-slate-400 truncate"
+                className="text-[11px] font-medium text-slate-400 print:text-slate-600 truncate"
               >
                 {subtitle}
               </p>
@@ -210,7 +210,7 @@ export const DashboardTelemetryCard: React.FC<DashboardTelemetryCardProps> = ({
                 ease: "easeInOut",
               }}
               dir="ltr"
-              className={`text-2xl sm:text-[26px] font-black font-mono tracking-tight text-white tabular-nums ${
+              className={`text-2xl sm:text-[26px] font-black font-mono tracking-tight text-white print:text-[#121418] tabular-nums ${
                 isPrivacyBlurred ? "blur-md select-none" : ""
               }`}
             >

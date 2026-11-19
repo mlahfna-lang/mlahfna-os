@@ -248,7 +248,7 @@ export default function CommandCenterDashboardPage() {
   const [selectedOrder, setSelectedOrder] = useState<Order | null>(null);
 
   return (
-    <div className="min-h-screen w-full bg-[#121418] text-white p-4 sm:p-6 lg:p-8 space-y-6 sm:space-y-7 relative overflow-x-hidden selection:bg-[#EF4444] selection:text-white">
+    <div className="min-h-screen w-full bg-[#121418] text-white p-4 sm:p-6 lg:p-8 space-y-6 sm:space-y-7 relative overflow-x-hidden selection:bg-[#EF4444] selection:text-white print:p-0 print:bg-white print:text-[#121418] print:overflow-visible print:space-y-4">
       <div className="fixed top-0 left-1/4 w-[520px] h-[520px] bg-[#EF4444]/10 rounded-full blur-[160px] pointer-events-none -z-10" />
       <div className="fixed bottom-1/4 right-1/4 w-[520px] h-[520px] bg-[#EF4444]/5 rounded-full blur-[180px] pointer-events-none -z-10" />
 

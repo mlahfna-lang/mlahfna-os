@@ -199,3 +199,38 @@
   animation: kpi-beacon-ping 2.2s cubic-bezier(0, 0, 0.2, 1) infinite;
   will-change: transform, opacity;
 }
+
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 12mm;
+  }
+
+  html,
+  body {
+    background: #ffffff !important;
+    color: #121418 !important;
+    background-image: none !important;
+    overflow: visible !important;
+    height: auto !important;
+  }
+
+  aside,
+  header,
+  .kpi-shimmer-sweep,
+  .kpi-beacon-ping,
+  .kpi-wave-flow {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  .kpi-shimmer-sweep {
+    display: none !important;
+  }
+
+  section,
+  .break-inside-avoid {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+}

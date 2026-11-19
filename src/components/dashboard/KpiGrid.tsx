@@ -139,7 +139,7 @@ export const KpiGrid: React.FC<KpiGridProps> = ({ isPrivacyMode = false }) => {
       </div>
 
       {/* Responsive Grid: 1 col on mobile, 2 cols on tablet, 5 cols on large screens */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4 print:grid-cols-2 print:gap-3">
         {DASHBOARD_KPIS.map((kpi, index) => {
           const Icon = getKpiIcon(kpi.id);
           const meta = KPI_SEMANTIC_META[kpi.id] ?? {

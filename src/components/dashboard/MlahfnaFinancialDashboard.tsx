@@ -454,25 +454,18 @@ export const MlahfnaFinancialDashboard: React.FC = () => {
 
   return (
     <section className="w-full space-y-4 text-white">
-      <div className="flex flex-wrap justify-between items-center gap-3 px-1">
-        <div className="flex items-center gap-2">
-          <div className="h-2 w-2 rounded-full bg-[#EF4444] animate-pulse" />
-          <h2 className="text-sm font-bold tracking-wider text-slate-200 uppercase font-mono">
-            MLAHFNA Holding OS •{" "}
-            <span className="text-[#EF4444]">الشرائح المالية واللوجستية المتقدمة</span>
-          </h2>
-        </div>
+      <div className="flex justify-end px-1 print:hidden">
         <button
           type="button"
           onClick={handlePrintPDF}
-          className="print:hidden bg-[#EF4444] hover:bg-[#DC2626] text-white px-4 py-2 rounded-xl text-xs font-bold transition-all shadow-lg shadow-[#EF4444]/20 cursor-pointer"
+          className="bg-[#EF4444] hover:bg-[#DC2626] text-white px-4 py-2 rounded-xl text-xs font-bold transition-all shadow-lg shadow-[#EF4444]/20 cursor-pointer"
         >
           طباعة تقرير الداشبورد PDF
         </button>
       </div>
 
       {/* 10 Financial & Logistics Telemetry Cards (Identical Shared DashboardTelemetryCard) */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4 print:grid-cols-2 print:gap-3">
         {newMetrics.map((metric, index) => {
           const meta = METRIC_META[metric.id];
           const Icon = getFinIcon(metric.id);
