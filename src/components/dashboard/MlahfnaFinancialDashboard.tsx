@@ -1,7 +1,23 @@
 "use client";
 
 import React, { useState } from "react";
-import { motion, useReducedMotion } from "framer-motion";
+import {
+  Package,
+  Truck,
+  RotateCcw,
+  RefreshCw,
+  Wallet,
+  Activity,
+  Users,
+  Receipt,
+  TrendingUp,
+  Coins,
+} from "lucide-react";
+import {
+  DashboardTelemetryCard,
+  type TelemetrySemanticTone,
+  type TelemetrySparkPoint,
+} from "./DashboardTelemetryCard";
 
 interface DetailedReport {
   title: string;
@@ -12,59 +28,215 @@ interface DetailedReport {
   geography: { city: string; amount: string }[];
 }
 
-type SemanticTone = "red" | "amber" | "green";
+const emptySubscribe = () => () => {};
 
-const TONE_PALETTE: Record<
-  SemanticTone,
-  {
-    hex: string;
-    badgeCls: string;
-    borderHoverCls: string;
-    subCls: string;
+function splitMetricValueAndCurrency(raw: string): {
+  num: string;
+  currency: string;
+} {
+  const parts = raw.trim().split(/\s+/);
+  if (parts.length >= 2) {
+    return { num: parts[0], currency: parts.slice(1).join(" ") };
   }
-> = {
-  red: {
-    hex: "#EF4444",
-    badgeCls: "bg-[#EF4444]/15 text-[#EF4444] border-[#EF4444]/30",
-    borderHoverCls:
-      "border-[#EF4444]/40 hover:border-[#EF4444] hover:shadow-[0_12px_32px_rgba(239,68,68,0.18)]",
-    subCls: "text-[#EF4444]",
-  },
-  amber: {
-    hex: "#F59E0B",
-    badgeCls: "bg-amber-400/15 text-amber-300 border-amber-400/35",
-    borderHoverCls:
-      "border-white/15 hover:border-amber-400/60 hover:shadow-[0_12px_32px_rgba(245,158,11,0.14)]",
-    subCls: "text-amber-300/90",
-  },
-  green: {
-    hex: "#10B981",
-    badgeCls: "bg-emerald-500/15 text-emerald-400 border-emerald-500/30",
-    borderHoverCls:
-      "border-white/15 hover:border-emerald-400/60 hover:shadow-[0_12px_32px_rgba(16,185,129,0.14)]",
-    subCls: "text-[#94A3B8]",
-  },
-};
+  return { num: raw, currency: "" };
+}
+
+function getFinIcon(id: string) {
+  switch (id) {
+    case "stock_val":
+      return Package;
+    case "en_transit":
+      return Truck;
+    case "returns_pending":
+      return RotateCcw;
+    case "stock_reintegrated":
+      return RefreshCw;
+    case "net_treasury":
+      return Wallet;
+    case "inventory_turnover":
+      return Activity;
+    case "team_commissions":
+      return Users;
+    case "suppliers_debt":
+      return Receipt;
+    case "roas_live":
+      return TrendingUp;
+    case "net_profit_final":
+    default:
+      return Coins;
+  }
+}
 
 const METRIC_META: Record<
   string,
-  { tone: SemanticTone; shortTitle: string; shortSub: string }
+  {
+    tone: TelemetrySemanticTone;
+    shortTitle: string;
+    shortFr: string;
+    shortSub: string;
+    goalPercent: number;
+    sparkline: TelemetrySparkPoint[];
+  }
 > = {
-  stock_val: { tone: "green", shortTitle: "قيمة المخزون", shortSub: "رصيد المستودع المتاح" },
-  en_transit: { tone: "amber", shortTitle: "بضائع بالطريق", shortSub: "قيد التوصيل حالياً" },
-  returns_pending: { tone: "red", shortTitle: "مرتجعات عالقة", shortSub: "يتطلب تدخل واسترجاع" },
-  stock_reintegrated: { tone: "amber", shortTitle: "مخزون مسترجع", shortSub: "أعيد إدماجه للبيع" },
-  net_treasury: { tone: "green", shortTitle: "صافي الخزينة", shortSub: "سيولة البنك والصندوق" },
-  inventory_turnover: { tone: "amber", shortTitle: "دوران المخزون", shortSub: "معدل الحركة الشهري" },
-  team_commissions: { tone: "red", shortTitle: "عمولات الفريق", shortSub: "مستحقات ومكافآت" },
-  suppliers_debt: { tone: "red", shortTitle: "ديون الموردين", shortSub: "مستحقات المصانع" },
-  roas_live: { tone: "green", shortTitle: "عائد الإعلانات", shortSub: "مضاعف ROAS المباشر" },
-  net_profit_final: { tone: "green", shortTitle: "الربح الصافي", shortSub: "صافي أرباح المجموعة" },
+  stock_val: {
+    tone: "green",
+    shortTitle: "قيمة المخزون",
+    shortFr: "Valeur Stock",
+    shortSub: "رصيد المستودع",
+    goalPercent: 95.4,
+    sparkline: [
+      { period: "J-5", value: 1120000 },
+      { period: "J-4", value: 1155000 },
+      { period: "J-3", value: 1190000 },
+      { period: "J-2", value: 1210000 },
+      { period: "J-1", value: 1230000 },
+      { period: "Auj", value: 1245000 },
+    ],
+  },
+  en_transit: {
+    tone: "amber",
+    shortTitle: "بضائع بالطريق",
+    shortFr: "En Transit",
+    shortSub: "قيد التوصيل",
+    goalPercent: 86.0,
+    sparkline: [
+      { period: "J-5", value: 198000 },
+      { period: "J-4", value: 215000 },
+      { period: "J-3", value: 229000 },
+      { period: "J-2", value: 241000 },
+      { period: "J-1", value: 238000 },
+      { period: "Auj", value: 246500 },
+    ],
+  },
+  returns_pending: {
+    tone: "red",
+    shortTitle: "مرتجعات عالقة",
+    shortFr: "Retours Bloqués",
+    shortSub: "يتطلب تدخل",
+    goalPercent: 28.0,
+    sparkline: [
+      { period: "J-5", value: 44000 },
+      { period: "J-4", value: 41000 },
+      { period: "J-3", value: 39500 },
+      { period: "J-2", value: 37200 },
+      { period: "J-1", value: 36100 },
+      { period: "Auj", value: 34800 },
+    ],
+  },
+  stock_reintegrated: {
+    tone: "amber",
+    shortTitle: "مخزون مسترجع",
+    shortFr: "Stock Réintégré",
+    shortSub: "أعيد للبيع",
+    goalPercent: 79.0,
+    sparkline: [
+      { period: "J-5", value: 64000 },
+      { period: "J-4", value: 68500 },
+      { period: "J-3", value: 71000 },
+      { period: "J-2", value: 74200 },
+      { period: "J-1", value: 76900 },
+      { period: "Auj", value: 79400 },
+    ],
+  },
+  net_treasury: {
+    tone: "green",
+    shortTitle: "صافي الخزينة",
+    shortFr: "Trésorerie Nette",
+    shortSub: "البنك والصندوق",
+    goalPercent: 93.0,
+    sparkline: [
+      { period: "J-5", value: 412000 },
+      { period: "J-4", value: 428000 },
+      { period: "J-3", value: 445000 },
+      { period: "J-2", value: 461000 },
+      { period: "J-1", value: 472000 },
+      { period: "Auj", value: 486200 },
+    ],
+  },
+  inventory_turnover: {
+    tone: "amber",
+    shortTitle: "دوران المخزون",
+    shortFr: "Rotation Stock",
+    shortSub: "كل 18 يوم",
+    goalPercent: 82.0,
+    sparkline: [
+      { period: "J-5", value: 3.1 },
+      { period: "J-4", value: 3.3 },
+      { period: "J-3", value: 3.4 },
+      { period: "J-2", value: 3.6 },
+      { period: "J-1", value: 3.7 },
+      { period: "Auj", value: 3.8 },
+    ],
+  },
+  team_commissions: {
+    tone: "red",
+    shortTitle: "عمولات الفريق",
+    shortFr: "Commissions",
+    shortSub: "مستحقات الصرف",
+    goalPercent: 64.0,
+    sparkline: [
+      { period: "J-5", value: 21500 },
+      { period: "J-4", value: 22900 },
+      { period: "J-3", value: 24100 },
+      { period: "J-2", value: 25600 },
+      { period: "J-1", value: 26800 },
+      { period: "Auj", value: 28400 },
+    ],
+  },
+  suppliers_debt: {
+    tone: "red",
+    shortTitle: "ديون الموردين",
+    shortFr: "Dettes Fourn.",
+    shortSub: "مستحقات المصانع",
+    goalPercent: 45.0,
+    sparkline: [
+      { period: "J-5", value: 195000 },
+      { period: "J-4", value: 188000 },
+      { period: "J-3", value: 182000 },
+      { period: "J-2", value: 176000 },
+      { period: "J-1", value: 169000 },
+      { period: "Auj", value: 164000 },
+    ],
+  },
+  roas_live: {
+    tone: "green",
+    shortTitle: "عائد الإعلانات",
+    shortFr: "ROAS Live",
+    shortSub: "مضاعف الإعلان",
+    goalPercent: 91.0,
+    sparkline: [
+      { period: "J-5", value: 3.9 },
+      { period: "J-4", value: 4.1 },
+      { period: "J-3", value: 4.3 },
+      { period: "J-2", value: 4.5 },
+      { period: "J-1", value: 4.7 },
+      { period: "Auj", value: 4.8 },
+    ],
+  },
+  net_profit_final: {
+    tone: "green",
+    shortTitle: "الربح الصافي",
+    shortFr: "Bénéfice Net",
+    shortSub: "صافي المجموعة",
+    goalPercent: 96.0,
+    sparkline: [
+      { period: "J-5", value: 174000 },
+      { period: "J-4", value: 182000 },
+      { period: "J-3", value: 191000 },
+      { period: "J-2", value: 199500 },
+      { period: "J-1", value: 208400 },
+      { period: "Auj", value: 215800 },
+    ],
+  },
 };
 
 export const MlahfnaFinancialDashboard: React.FC = () => {
   const [selectedReport, setSelectedReport] = useState<DetailedReport | null>(null);
-  const prefersReducedMotion = useReducedMotion();
+  const isMounted = React.useSyncExternalStore(
+    emptySubscribe,
+    () => true,
+    () => false
+  );
 
   const newMetrics: {
     id: string;
@@ -294,139 +466,35 @@ export const MlahfnaFinancialDashboard: React.FC = () => {
         </button>
       </div>
 
-      {/* 10 Financial & Logistics Telemetry Cards (Unified KPI Card Style + 3-State Semantic Colors) */}
+      {/* 10 Financial & Logistics Telemetry Cards (Identical Shared DashboardTelemetryCard) */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
         {newMetrics.map((metric, index) => {
-          const meta = METRIC_META[metric.id] ?? {
-            tone: "green" as SemanticTone,
-            shortTitle: metric.title,
-            shortSub: metric.subtitle,
-          };
-          const palette = TONE_PALETTE[meta.tone];
-          const accent = palette.hex;
-          const wavePath =
-            index % 3 === 0
-              ? "M 0 22 Q 22 8, 44 16 T 88 10 T 132 15 T 160 6"
-              : index % 3 === 1
-              ? "M 0 18 Q 24 24, 48 12 T 96 16 T 136 8 T 160 11"
-              : "M 0 24 Q 26 14, 52 18 T 104 9 T 140 13 T 160 5";
-          const endY = index % 3 === 0 ? 6 : index % 3 === 1 ? 11 : 5;
+          const meta = METRIC_META[metric.id];
+          const Icon = getFinIcon(metric.id);
+          const { num, currency } = splitMetricValueAndCurrency(metric.value);
 
           return (
-            <motion.div
+            <DashboardTelemetryCard
               key={metric.id}
-              initial={prefersReducedMotion ? false : { opacity: 0, y: 16, scale: 0.98 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              transition={{ delay: index * 0.045, duration: 0.34, ease: [0.16, 1, 0.3, 1] }}
-              whileHover={prefersReducedMotion ? undefined : { y: -4, scale: 1.012 }}
-              whileTap={prefersReducedMotion ? undefined : { scale: 0.985 }}
+              id={metric.id}
+              index={index}
+              tone={meta?.tone ?? "green"}
+              icon={Icon}
+              titleAr={meta?.shortTitle ?? metric.title}
+              fullTitleAr={metric.title}
+              subtitle={meta?.shortFr ?? "Analytics"}
+              fullSubtitle={metric.subtitle}
+              value={num}
+              currency={currency}
+              badgeText={metric.report.achievementRate}
+              timeframeText={meta?.shortSub ?? metric.subtitle}
+              fullTimeframeText={metric.subtitle}
+              goalPercent={meta?.goalPercent ?? 90}
+              isPositiveTrend={meta?.tone !== "red"}
+              sparkline={meta?.sparkline ?? []}
+              isMounted={isMounted}
               onClick={() => setSelectedReport(metric.report)}
-              className={`group relative flex flex-col justify-between overflow-hidden rounded-3xl bg-[#121418]/80 backdrop-blur-xl border p-4 sm:p-5 shadow-xl cursor-pointer transition-colors duration-300 ${palette.borderHoverCls}`}
-            >
-              {/* Soft Ambient Corner Glow */}
-              <div
-                className="pointer-events-none absolute -top-12 -end-12 h-24 w-24 rounded-full blur-2xl opacity-20 group-hover:opacity-45 transition-opacity duration-300"
-                style={{ backgroundColor: accent }}
-              />
-
-              {/* Occasional Light-Sweep Shimmer */}
-              <div
-                aria-hidden="true"
-                className="kpi-shimmer-sweep pointer-events-none absolute inset-y-0 w-1/3 bg-gradient-to-r from-transparent via-white/[0.06] to-transparent"
-                style={{ animationDelay: `${index * 0.65}s` }}
-              />
-
-              <div className="relative z-10 space-y-2.5">
-                <div className="flex items-center justify-between gap-2">
-                  <div className="flex items-center gap-2 min-w-0">
-                    <span className="relative flex h-2 w-2 shrink-0">
-                      <span
-                        className="kpi-beacon-ping absolute inline-flex h-full w-full rounded-full"
-                        style={{ backgroundColor: accent }}
-                      />
-                      <span
-                        className="relative inline-flex rounded-full h-2 w-2"
-                        style={{ backgroundColor: accent }}
-                      />
-                    </span>
-                    <span
-                      title={metric.title}
-                      className="text-xs font-bold text-white group-hover:text-slate-100 transition-colors truncate"
-                    >
-                      {meta.shortTitle}
-                    </span>
-                  </div>
-                  <span
-                    dir="ltr"
-                    className={`px-2 py-0.5 rounded-lg text-[10px] font-mono font-semibold border tabular-nums shrink-0 ${palette.badgeCls}`}
-                  >
-                    {metric.report.achievementRate}
-                  </span>
-                </div>
-
-                <div
-                  dir="ltr"
-                  className="text-2xl sm:text-[26px] font-black text-white tracking-tight tabular-nums font-mono"
-                >
-                  {metric.value}
-                </div>
-              </div>
-
-              {/* Continuous Live Animated Sparkline Wave */}
-              <div className="relative z-10 mt-3 pt-2 border-t border-white/10 space-y-1.5">
-                <svg
-                  viewBox="0 0 164 28"
-                  className="w-full h-7 overflow-visible"
-                  preserveAspectRatio="none"
-                  aria-hidden="true"
-                >
-                  <defs>
-                    <linearGradient id={`fin-grad-${metric.id}`} x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="0%" stopColor={accent} stopOpacity="0.35" />
-                      <stop offset="100%" stopColor={accent} stopOpacity="0.0" />
-                    </linearGradient>
-                  </defs>
-                  <path
-                    d={`${wavePath} L 160 28 L 0 28 Z`}
-                    fill={`url(#fin-grad-${metric.id})`}
-                  />
-                  <path
-                    d={wavePath}
-                    fill="none"
-                    stroke={accent}
-                    strokeWidth="1.75"
-                    strokeLinecap="round"
-                    className="opacity-40"
-                  />
-                  <path
-                    d={wavePath}
-                    fill="none"
-                    stroke={accent}
-                    strokeWidth="2"
-                    strokeLinecap="round"
-                    className="kpi-wave-flow"
-                  />
-                  <circle cx="160" cy={endY} r="3" fill={accent} />
-                  <circle
-                    cx="160"
-                    cy={endY}
-                    r="6"
-                    fill={accent}
-                    className="kpi-beacon-ping opacity-60"
-                    style={{ transformOrigin: `160px ${endY}px` }}
-                  />
-                </svg>
-
-                <div className="flex items-center justify-between gap-2 text-[11px]">
-                  <span
-                    title={metric.subtitle}
-                    className={`font-medium truncate ${palette.subCls}`}
-                  >
-                    {meta.shortSub}
-                  </span>
-                </div>
-              </div>
-            </motion.div>
+            />
           );
         })}
       </div>

@@ -1,10 +1,9 @@
 "use client";
 
 import React, { useState } from "react";
-import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
+import { motion, AnimatePresence } from "framer-motion";
 import {
   TrendingUp,
-  TrendingDown,
   Coins,
   Wallet,
   Receipt,
@@ -23,13 +22,8 @@ import {
   PackageCheck,
   Truck,
 } from "lucide-react";
-import {
-  ResponsiveContainer,
-  AreaChart,
-  Area,
-  Tooltip,
-} from "recharts";
 import { DASHBOARD_KPIS, type KpiStat } from "./MockData";
+import { DashboardTelemetryCard } from "./DashboardTelemetryCard";
 
 export interface KpiGridProps {
   isPrivacyMode?: boolean;
@@ -71,43 +65,6 @@ function getKpiIcon(id: string) {
   }
 }
 
-// Mini Circular Goal Progress Ring
-const GoalRing = ({ percent, color }: { percent: number; color: string }) => {
-  const radius = 14;
-  const circumference = 2 * Math.PI * radius;
-  const strokeDashoffset = circumference - (Math.min(percent, 100) / 100) * circumference;
-
-  return (
-    <div className="relative flex items-center justify-center h-9 w-9 shrink-0">
-      <svg className="w-9 h-9 transform -rotate-90" viewBox="0 0 36 36">
-        <circle
-          cx="18"
-          cy="18"
-          r={radius}
-          className="stroke-white/15/60"
-          strokeWidth="3"
-          fill="transparent"
-        />
-        <circle
-          cx="18"
-          cy="18"
-          r={radius}
-          stroke={color}
-          strokeWidth="3"
-          strokeDasharray={circumference}
-          strokeDashoffset={strokeDashoffset}
-          strokeLinecap="round"
-          fill="transparent"
-          className="transition-all duration-1000 ease-out"
-        />
-      </svg>
-      <span className="absolute text-[9px] font-mono font-bold text-slate-300">
-        {Math.round(percent)}%
-      </span>
-    </div>
-  );
-};
-
 const KPI_SEMANTIC_META: Record<
   string,
   { tone: "red" | "amber" | "green"; shortAr: string; shortFr: string; shortSub: string }
@@ -128,32 +85,10 @@ const KPI_SEMANTIC_META: Record<
   "customer-ltv": { tone: "green", shortAr: "قيمة العميل", shortFr: "LTV Client", shortSub: "ولاء وتكرار" },
 };
 
-const KPI_TONE_COLORS: Record<
-  "red" | "amber" | "green",
-  { hex: string; badgeCls: string; hoverCls: string }
-> = {
-  red: {
-    hex: "#EF4444",
-    badgeCls: "bg-[#EF4444]/15 text-[#EF4444] border-[#EF4444]/35",
-    hoverCls: "hover:border-[#EF4444]/70 hover:shadow-[0_12px_32px_rgba(239,68,68,0.16)]",
-  },
-  amber: {
-    hex: "#F59E0B",
-    badgeCls: "bg-amber-400/15 text-amber-300 border-amber-400/35",
-    hoverCls: "hover:border-amber-400/60 hover:shadow-[0_12px_32px_rgba(245,158,11,0.14)]",
-  },
-  green: {
-    hex: "#10B981",
-    badgeCls: "bg-emerald-500/15 text-emerald-400 border-emerald-500/30",
-    hoverCls: "hover:border-emerald-400/60 hover:shadow-[0_12px_32px_rgba(16,185,129,0.14)]",
-  },
-};
-
 const emptySubscribe = () => () => {};
 
 export const KpiGrid: React.FC<KpiGridProps> = ({ isPrivacyMode = false }) => {
   const [selectedKpi, setSelectedKpi] = useState<KpiStat | null>(null);
-  const prefersReducedMotion = useReducedMotion();
   const isMounted = React.useSyncExternalStore(
     emptySubscribe,
     () => true,
@@ -185,180 +120,30 @@ export const KpiGrid: React.FC<KpiGridProps> = ({ isPrivacyMode = false }) => {
             shortFr: kpi.title,
             shortSub: kpi.timeframe,
           };
-          const toneStyle = KPI_TONE_COLORS[meta.tone];
-          const primaryColor = toneStyle.hex;
 
           return (
-            <motion.div
+            <DashboardTelemetryCard
               key={kpi.id}
-              initial={prefersReducedMotion ? false : { opacity: 0, y: 15 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: index * 0.04, duration: 0.3 }}
-              whileHover={prefersReducedMotion ? undefined : { y: -4, scale: 1.012, transition: { duration: 0.15 } }}
-              whileTap={prefersReducedMotion ? undefined : { scale: 0.985 }}
+              id={kpi.id}
+              index={index}
+              tone={meta.tone}
+              icon={Icon}
+              titleAr={meta.shortAr}
+              fullTitleAr={kpi.titleAr}
+              subtitle={meta.shortFr}
+              fullSubtitle={kpi.title}
+              value={kpi.value}
+              currency={kpi.currency}
+              badgeText={`${kpi.changePercent > 0 ? `+${kpi.changePercent}` : kpi.changePercent}%`}
+              timeframeText={meta.shortSub}
+              fullTimeframeText={kpi.timeframe}
+              goalPercent={kpi.goalPercent}
+              isPositiveTrend={kpi.isPositive}
+              isPrivacyBlurred={isPrivacyMode && kpi.isMonetary}
+              sparkline={kpi.sparkline}
+              isMounted={isMounted}
               onClick={() => setSelectedKpi(kpi)}
-              className={`group relative flex flex-col justify-between overflow-hidden rounded-3xl bg-[#121418]/80 backdrop-blur-xl border border-white/15 p-4 sm:p-5 shadow-xl cursor-pointer transition-colors duration-300 ${toneStyle.hoverCls}`}
-            >
-              {/* Subtle top ambient glow */}
-              <div
-                className="absolute -top-12 -right-12 h-24 w-24 rounded-full blur-2xl opacity-20 group-hover:opacity-45 transition-opacity pointer-events-none"
-                style={{ backgroundColor: primaryColor }}
-              />
-
-              {/* Occasional Light-Sweep Shimmer */}
-              <div
-                aria-hidden="true"
-                className="kpi-shimmer-sweep pointer-events-none absolute inset-y-0 w-1/3 bg-gradient-to-r from-transparent via-white/[0.06] to-transparent"
-                style={{ animationDelay: `${index * 0.55}s` }}
-              />
-
-              {/* CARD HEADER: ICON + TITLE + GOAL RING */}
-              <div className="space-y-3">
-                <div className="flex items-start justify-between gap-2">
-                  <div className="flex items-center gap-2.5 min-w-0">
-                    <div
-                      className="flex items-center justify-center h-10 w-10 rounded-2xl border transition-colors shadow-inner shrink-0"
-                      style={{
-                        backgroundColor: `${primaryColor}18`,
-                        borderColor: `${primaryColor}40`,
-                        color: primaryColor,
-                      }}
-                    >
-                      <Icon className="h-5 w-5" />
-                    </div>
-                    <div className="min-w-0">
-                      {/* Arabic Primary Title + Live Beacon */}
-                      <div className="flex items-center justify-end gap-1.5" dir="rtl">
-                        <span className="relative flex h-2 w-2 shrink-0">
-                          <span
-                            className="kpi-beacon-ping absolute inline-flex h-full w-full rounded-full"
-                            style={{ backgroundColor: primaryColor }}
-                          />
-                          <span
-                            className="relative inline-flex rounded-full h-2 w-2"
-                            style={{ backgroundColor: primaryColor }}
-                          />
-                        </span>
-                        <p
-                          title={kpi.titleAr}
-                          className="text-xs font-bold text-white tracking-wide truncate"
-                        >
-                          {meta.shortAr}
-                        </p>
-                      </div>
-                      {/* French Subtitle */}
-                      <p
-                        title={kpi.title}
-                        className="text-[11px] font-medium text-slate-400 truncate"
-                      >
-                        {meta.shortFr}
-                      </p>
-                    </div>
-                  </div>
-
-                  {/* Goal Completion Progress */}
-                  <GoalRing percent={kpi.goalPercent} color={primaryColor} />
-                </div>
-
-                {/* MAIN NUMERICAL VALUE WITH LIVE 3-SECOND PULSE */}
-                <div className="pt-1">
-                  <div className="flex items-baseline gap-1.5">
-                    <motion.span
-                      animate={{
-                        scale: [1, 1.025, 1],
-                      }}
-                      transition={{
-                        duration: 1.2,
-                        repeat: Infinity,
-                        repeatDelay: 3,
-                        ease: "easeInOut",
-                      }}
-                      className={`text-2xl sm:text-[26px] font-black font-mono tracking-tight text-white tabular-nums ${
-                        isPrivacyMode && kpi.isMonetary ? "blur-md select-none" : ""
-                      }`}
-                    >
-                      {kpi.value}
-                    </motion.span>
-                    <span
-                      className="text-xs font-mono font-semibold"
-                      style={{ color: primaryColor }}
-                    >
-                      {kpi.currency}
-                    </span>
-                  </div>
-
-                  {/* Trend Indicator & Timeframe */}
-                  <div className="flex items-center justify-between gap-2 mt-1.5 text-[11px]">
-                    <div
-                      className={`flex items-center gap-1 font-mono font-semibold px-2 py-0.5 rounded-lg border ${toneStyle.badgeCls}`}
-                    >
-                      {kpi.isPositive ? (
-                        <TrendingUp className="h-3 w-3" />
-                      ) : (
-                        <TrendingDown className="h-3 w-3" />
-                      )}
-                      <span>
-                        {kpi.changePercent > 0 ? `+${kpi.changePercent}` : kpi.changePercent}%
-                      </span>
-                    </div>
-
-                    <span title={kpi.timeframe} className="text-slate-400 truncate text-[10px]">
-                      {meta.shortSub}
-                    </span>
-                  </div>
-                </div>
-              </div>
-
-              {/* CARD FOOTER: RECHARTS SPARKLINE */}
-              <div className="mt-3 -mx-2 -mb-2 pt-1 border-t border-white/15/40">
-                <div className="h-10 w-full">
-                  {isMounted ? (
-                    <ResponsiveContainer width="100%" height="100%">
-                      <AreaChart
-                        data={kpi.sparkline}
-                        margin={{ top: 2, right: 2, left: 2, bottom: 0 }}
-                      >
-                        <defs>
-                          <linearGradient id={`grad-${kpi.id}`} x1="0" y1="0" x2="0" y2="1">
-                            <stop offset="0%" stopColor={primaryColor} stopOpacity={0.45} />
-                            <stop offset="100%" stopColor={primaryColor} stopOpacity={0.0} />
-                          </linearGradient>
-                        </defs>
-                        <Tooltip
-                          content={({ active, payload }) => {
-                            if (active && payload && payload.length) {
-                              const point = payload[0].payload as { period: string; value: number };
-                              return (
-                                <div className="rounded-lg bg-[#121418] border border-white/15 px-2 py-1 text-[10px] font-mono text-white shadow-xl">
-                                  <span className="text-slate-400">{point.period}: </span>
-                                  <span className="font-bold text-[#EF4444]">
-                                    {isPrivacyMode && kpi.isMonetary
-                                      ? "••••••"
-                                      : point.value.toLocaleString()}
-                                  </span>
-                                </div>
-                              );
-                            }
-                            return null;
-                          }}
-                        />
-                        <Area
-                          type="monotone"
-                          dataKey="value"
-                          stroke={primaryColor}
-                          strokeWidth={2}
-                          fillOpacity={1}
-                          fill={`url(#grad-${kpi.id})`}
-                          isAnimationActive={true}
-                        />
-                      </AreaChart>
-                    </ResponsiveContainer>
-                  ) : (
-                    <div className="h-full w-full bg-[#121418]/40 animate-pulse rounded-lg" />
-                  )}
-                </div>
-              </div>
-            </motion.div>
+            />
           );
         })}
       </div>
