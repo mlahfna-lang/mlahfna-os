@@ -24,6 +24,7 @@ import {
   RotateCcw,
   Plus,
   Trash2,
+  CalendarClock,
 } from "lucide-react";
 import {
   BRAND_PLAN_STATUS_META,
@@ -43,9 +44,11 @@ import {
 import { BrandLegalDocumentsPanel } from "@/features/holding/components/BrandLegalDocumentsPanel";
 import { BrandQrStudioPanel } from "@/components/brands/BrandQrStudioPanel";
 import { BrandPrintAssetsPanel } from "@/components/brands/BrandPrintAssetsPanel";
+import { BrandDailyDashboardPanel } from "@/components/brands/BrandDailyDashboardPanel";
 
 type BrandTab =
   | "IDENTITY"
+  | "DAILY_DASHBOARD"
   | "ORDERS_READONLY"
   | "LEGAL_OMPIC"
   | "PRINT_VAULT"
@@ -279,6 +282,7 @@ export function BrandStandaloneWorkspace({ brandSlug }: { brandSlug: string }) {
 
   const tabs: Array<{ id: BrandTab; labelAr: string; icon: React.ComponentType<{ className?: string }> }> = [
     { id: "IDENTITY", labelAr: "الهوية والوصف", icon: Tag },
+    { id: "DAILY_DASHBOARD", labelAr: "لوحة اليوم والتقارير PDF", icon: CalendarClock },
     { id: "ORDERS_READONLY", labelAr: "طلبيات البراند (للقراءة فقط)", icon: PackageCheck },
     { id: "LEGAL_OMPIC", labelAr: "الوثائق القانونية OMPIC", icon: FileText },
     { id: "PRINT_VAULT", labelAr: "مكتبة المطبوعات والهوية", icon: Printer },
@@ -620,7 +624,12 @@ export function BrandStandaloneWorkspace({ brandSlug }: { brandSlug: string }) {
         </div>
       )}
 
-      {/* TAB 2: READ-ONLY BRAND ORDERS VIEW (OZON EXPRESS + COORDINATION) */}
+      {/* TAB 2: DAILY BRAND DASHBOARD & MIDNIGHT 00:00 PDF ARCHIVE */}
+      {activeTab === "DAILY_DASHBOARD" && (
+        <BrandDailyDashboardPanel key={brand.slug} brand={brand} />
+      )}
+
+      {/* TAB 3: READ-ONLY BRAND ORDERS VIEW (OZON EXPRESS + COORDINATION) */}
       {activeTab === "ORDERS_READONLY" && (
         <div className="rounded-2xl bg-[#121418] border border-white/10 p-6 space-y-5">
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 pb-4">
