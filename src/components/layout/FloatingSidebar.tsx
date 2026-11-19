@@ -85,6 +85,7 @@ interface NavLeaf {
   label: Record<Locale, string>;
   brandIconKey?: BrandSocialIconKey;
   dotColor?: string;
+  logoDataUrl?: string;
 }
 
 interface NavGroup {
@@ -644,6 +645,7 @@ export function FloatingSidebar({
                                     href: `/brands/${b.slug}`,
                                     label: { ar: `${b.nameAr} (${b.name})`, fr: b.name },
                                     dotColor: b.dotColor,
+                                    logoDataUrl: b.logoDataUrl,
                                     brandIconKey: undefined,
                                   })),
                                 ]
@@ -665,6 +667,13 @@ export function FloatingSidebar({
                                     <BrandSocialIcon
                                       name={child.brandIconKey}
                                       className="me-2 h-4 w-4 shrink-0 shadow-sm"
+                                    />
+                                  ) : child.logoDataUrl ? (
+                                    // eslint-disable-next-line @next/next/no-img-element
+                                    <img
+                                      src={child.logoDataUrl}
+                                      alt={child.label[locale]}
+                                      className="me-2 h-4 w-4 rounded object-cover shrink-0 border border-white/15"
                                     />
                                   ) : child.dotColor ? (
                                     <span

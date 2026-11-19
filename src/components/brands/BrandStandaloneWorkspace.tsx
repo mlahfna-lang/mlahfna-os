@@ -216,16 +216,25 @@ export function BrandStandaloneWorkspace({ brandSlug }: { brandSlug: string }) {
       <div className="rounded-2xl bg-[#121418] border border-white/10 p-6 space-y-5">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-center gap-4">
-            <div
-              className="flex items-center justify-center h-14 w-14 rounded-2xl text-xl font-black shrink-0"
-              style={{
-                backgroundColor: `${brand.dotColor}20`,
-                color: brand.dotColor,
-                border: `1px solid ${brand.dotColor}50`,
-              }}
-            >
-              {brand.logoInitials}
-            </div>
+            {brand.logoDataUrl ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                src={brand.logoDataUrl}
+                alt={brand.name}
+                className="h-14 w-14 rounded-2xl object-cover border border-white/15 shrink-0 shadow-md"
+              />
+            ) : (
+              <div
+                className="flex items-center justify-center h-14 w-14 rounded-2xl text-xl font-black shrink-0"
+                style={{
+                  backgroundColor: `${brand.dotColor}20`,
+                  color: brand.dotColor,
+                  border: `1px solid ${brand.dotColor}50`,
+                }}
+              >
+                {brand.logoInitials}
+              </div>
+            )}
             <div className="space-y-1">
               <div className="flex flex-wrap items-center gap-2.5">
                 <h1 className="text-xl font-bold text-white tracking-tight">{brand.name}</h1>

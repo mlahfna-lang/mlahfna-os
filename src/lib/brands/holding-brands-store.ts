@@ -7,7 +7,19 @@ export interface BrandCatalogProduct {
   dimensions: string;
   wholesalePriceMAD: number;
   retailPriceMAD: number;
+  initialStockQty?: number;
+  qrCodeValue?: string;
   notes?: string;
+}
+
+export interface BrandInventoryRecord {
+  brandSlug: string;
+  brandName: string;
+  sku: string;
+  productName: string;
+  initialStockQty: number;
+  qrCodeValue: string;
+  createdAt: string;
 }
 
 export interface HoldingBrandRecord {
@@ -16,6 +28,7 @@ export interface HoldingBrandRecord {
   nameAr: string;
   dotColor: string;
   logoInitials: string;
+  logoDataUrl?: string;
   industry: string;
   tagline: string;
   taglineAr: string;
@@ -278,4 +291,49 @@ export function registerCustomBrand(brand: HoldingBrandRecord): void {
 export function findBrandBySlug(slug: string): HoldingBrandRecord | undefined {
   const clean = slug.trim().toLowerCase();
   return getAllHoldingBrands().find((b) => b.slug.toLowerCase() === clean);
+}
+
+/** Derive a 3-letter uppercase SKU prefix from a brand name (e.g. "Zayna" -> "ZAY"). */
+export function buildBrandSkuPrefix(brandName: string): string {
+  const alpha = brandName.replace(/[^a-zA-Z0-9]/g, "").toUpperCase();
+  if (!alpha) return "BRD";
+  return alpha.slice(0, 3).padEnd(3, "X");
+}
+
+/** Generate a deterministic ERP QR Code payload for a brand SKU + initial stock quantity. */
+export function buildSkuQrPayload(
+  brandSlug: string,
+  sku: string,
+  initialStockQty: number
+): string {
+  const cleanSlug = (brandSlug || "BRAND").toUpperCase();
+  const cleanSku = (sku || "SKU-001").toUpperCase();
+  const qty = Math.max(0, Math.floor(initialStockQty));
+  return `MLAHFNA://SKU/${cleanSlug}/${cleanSku}?qty=${qty}`;
+}
+
+const BRAND_INVENTORY_STORAGE_KEY = "mlahfna_brand_inventory_v1";
+
+export function loadBrandInventoryStock(): BrandInventoryRecord[] {
+  if (typeof window === "undefined") return [];
+  try {
+    const raw = window.localStorage.getItem(BRAND_INVENTORY_STORAGE_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw) as unknown;
+    return Array.isArray(parsed) ? (parsed as BrandInventoryRecord[]) : [];
+  } catch {
+    return [];
+  }
+}
+
+export function registerBrandInventoryStock(record: BrandInventoryRecord): void {
+  if (typeof window === "undefined") return;
+  const existing = loadBrandInventoryStock();
+  const updated = [
+    ...existing.filter(
+      (r) => !(r.brandSlug === record.brandSlug && r.sku === record.sku)
+    ),
+    record,
+  ];
+  window.localStorage.setItem(BRAND_INVENTORY_STORAGE_KEY, JSON.stringify(updated));
 }

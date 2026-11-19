@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useRef } from "react";
+import React, { useState, useRef, useEffect } from "react";
 import {
   FileText,
   Upload,
@@ -16,13 +16,15 @@ import {
   StaggeredContainer,
   StaggeredItem,
 } from "@/components/ui/StaggeredAnimationEngine";
+import { BRANDS_UPDATED_EVENT } from "@/lib/brands/holding-brands-store";
 
 export type LegalDocCategory =
   | "OMPIC"
   | "M1"
   | "RC"
   | "CERTIFICAT_NEGATIF"
-  | "PROCURATION";
+  | "PROCURATION"
+  | "CUSTOM";
 
 export interface BrandLegalDocument {
   id: string;
@@ -38,13 +40,49 @@ export interface BrandLegalDocument {
   status: "VERIFIED" | "PENDING_RENEWAL";
 }
 
-const CATEGORY_LABELS: Record<LegalDocCategory, { ar: string; fr: string }> = {
+export const CATEGORY_LABELS: Record<LegalDocCategory, { ar: string; fr: string }> = {
   OMPIC: { ar: "شهادة تسجيل العلامة OMPIC", fr: "Certificat OMPIC" },
-  M1: { ar: "التصريح القانوني M1", fr: "Dépôt Modèle M1" },
+  M1: { ar: "التصريح القانوني M1 / Modèle J", fr: "Dépôt Modèle M1 / J" },
   RC: { ar: "السجل التجاري RC", fr: "Registre de Commerce (RC)" },
   CERTIFICAT_NEGATIF: { ar: "الشهادة السلبية", fr: "Certificat Négatif" },
   PROCURATION: { ar: "الوكالة القانونية", fr: "Procuration / Pouvoir" },
+  CUSTOM: { ar: "وثيقة قانونية مخصصة", fr: "Document Légal Personnalisé" },
 };
+
+const BRAND_LEGAL_DOCS_STORAGE_KEY = "mlahfna_brand_legal_docs_v1";
+
+export function loadAllCustomLegalDocs(): Record<string, BrandLegalDocument[]> {
+  if (typeof window === "undefined") return {};
+  try {
+    const raw = window.localStorage.getItem(BRAND_LEGAL_DOCS_STORAGE_KEY);
+    if (!raw) return {};
+    const parsed = JSON.parse(raw) as unknown;
+    return parsed && typeof parsed === "object"
+      ? (parsed as Record<string, BrandLegalDocument[]>)
+      : {};
+  } catch {
+    return {};
+  }
+}
+
+export function addCustomLegalDocs(brandId: string, docs: BrandLegalDocument[]): void {
+  if (typeof window === "undefined" || docs.length === 0) return;
+  const all = loadAllCustomLegalDocs();
+  const key = brandId.toLowerCase();
+  const existing = all[key] ?? [];
+  all[key] = [...docs, ...existing];
+  window.localStorage.setItem(BRAND_LEGAL_DOCS_STORAGE_KEY, JSON.stringify(all));
+  window.dispatchEvent(new CustomEvent(BRANDS_UPDATED_EVENT));
+}
+
+export function removeCustomLegalDoc(brandId: string, docId: string): void {
+  if (typeof window === "undefined") return;
+  const all = loadAllCustomLegalDocs();
+  const key = brandId.toLowerCase();
+  if (!all[key]) return;
+  all[key] = all[key].filter((d) => d.id !== docId);
+  window.localStorage.setItem(BRAND_LEGAL_DOCS_STORAGE_KEY, JSON.stringify(all));
+}
 
 const INITIAL_LEGAL_DOCS: Record<string, BrandLegalDocument[]> = {
   mlahfna: [
@@ -206,6 +244,7 @@ export function BrandLegalDocumentsPanel({
 }) {
   const [docsByBrand, setDocsByBrand] =
     useState<Record<string, BrandLegalDocument[]>>(INITIAL_LEGAL_DOCS);
+  const [customDocs, setCustomDocs] = useState<BrandLegalDocument[]>([]);
   const [showUploadForm, setShowUploadForm] = useState(false);
   const [uploadCategory, setUploadCategory] = useState<LegalDocCategory>("OMPIC");
   const [uploadRef, setUploadRef] = useState("");
@@ -213,7 +252,17 @@ export function BrandLegalDocumentsPanel({
   const [previewDoc, setPreviewDoc] = useState<BrandLegalDocument | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
-  const brandDocs = docsByBrand[brandId] ?? [];
+  useEffect(() => {
+    const sync = () => {
+      const all = loadAllCustomLegalDocs();
+      setCustomDocs(all[brandId.toLowerCase()] ?? []);
+    };
+    sync();
+    window.addEventListener(BRANDS_UPDATED_EVENT, sync);
+    return () => window.removeEventListener(BRANDS_UPDATED_EVENT, sync);
+  }, [brandId]);
+
+  const brandDocs = [...customDocs, ...(docsByBrand[brandId] ?? [])];
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setUploadError(null);
@@ -245,10 +294,7 @@ export function BrandLegalDocumentsPanel({
       status: "VERIFIED",
     };
 
-    setDocsByBrand((prev) => ({
-      ...prev,
-      [brandId]: [newDoc, ...(prev[brandId] ?? [])],
-    }));
+    addCustomLegalDocs(brandId, [newDoc]);
 
     setUploadRef("");
     setShowUploadForm(false);
@@ -258,9 +304,11 @@ export function BrandLegalDocumentsPanel({
   };
 
   const handleDelete = (doc: BrandLegalDocument) => {
-    if (doc.objectUrl) {
+    if (doc.objectUrl && doc.objectUrl.startsWith("blob:")) {
       URL.revokeObjectURL(doc.objectUrl);
     }
+    removeCustomLegalDoc(brandId, doc.id);
+    setCustomDocs((prev) => prev.filter((d) => d.id !== doc.id));
     setDocsByBrand((prev) => ({
       ...prev,
       [brandId]: (prev[brandId] ?? []).filter((d) => d.id !== doc.id),
