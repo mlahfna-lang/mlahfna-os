@@ -147,6 +147,25 @@ export const DashboardMetricReportModal: React.FC<{
     return items;
   }, [report]);
 
+  const actionableStep = useMemo(() => {
+    if (!report) return "";
+    const lagGeo =
+      report.geography.length > 1
+        ? report.geography[report.geography.length - 1]
+        : null;
+    if (report.tone === "red") {
+      return lagGeo
+        ? `مراجعة فورية لبند "${report.titleAr}" ومعالجة النقطة المتأخرة "${lagGeo.label}" (${lagGeo.amount}) لخفض التكاليف والهدر اليوم.`
+        : `مراجعة فورية لبند "${report.titleAr}" وتقليص الالتزامات والتكاليف المرتبطة به اليوم.`;
+    }
+    if (report.tone === "amber") {
+      return lagGeo
+        ? `رفع التنسيق اليومي على "${lagGeo.label}" (${lagGeo.amount}) لدفع معدل التحقيق من ${report.achievementRate} نحو المنطقة الخضراء.`
+        : `تعزيز المتابعة التشغيلية لرفع معدل التحقيق من ${report.achievementRate} إلى ما فوق 90%.`;
+    }
+    return `الحفاظ على وتيرة الأداء الحالية لـ "${report.titleAr}" (${report.achievementRate}) وتثبيت المعيار التشغيلي عبر جميع الفروع.`;
+  }, [report]);
+
   useEffect(() => {
     if (!report || !reportCode) return;
     let active = true;
@@ -255,6 +274,7 @@ export const DashboardMetricReportModal: React.FC<{
                         report,
                         reportCode,
                         justifications,
+                        actionableStep,
                       });
                     }}
                     className="inline-flex items-center gap-1.5 rounded-xl bg-[#EF4444] hover:bg-[#DC2626] px-3.5 py-1.5 text-xs font-bold text-white cursor-pointer"
@@ -353,6 +373,20 @@ export const DashboardMetricReportModal: React.FC<{
                     </li>
                   ))}
                 </ul>
+                {actionableStep && (
+                  <div
+                    className="mt-2 rounded-xl border px-3 py-2 text-xs font-medium text-white"
+                    style={{
+                      backgroundColor: `${toneStyle.hex}14`,
+                      borderColor: `${toneStyle.hex}40`,
+                    }}
+                  >
+                    <span className="font-bold" style={{ color: toneStyle.hex }}>
+                      التوصية التنفيذية لليوم:{" "}
+                    </span>
+                    <span>{actionableStep}</span>
+                  </div>
+                )}
               </div>
 
               {/* Executive Decision Analysis */}

@@ -325,8 +325,45 @@ async function generateReportAssets(params: {
   doc.text(`${aov.toFixed(2)} MAD`, 155, y + 17);
   doc.text(String(metrics.helpedResolvedOrders), 155, y + 25);
 
+  // Visual Benchmark & Order Outcome Bars
+  y += 40;
+  const deliveryPct =
+    metrics.ordersToday > 0
+      ? Number(((metrics.confirmedDeliveredToday / metrics.ordersToday) * 100).toFixed(1))
+      : 0;
+  const deltaVsTarget = Number((deliveryPct - 88.0).toFixed(1));
+  doc.setFont("helvetica", "bold");
+  doc.setFontSize(9.5);
+  doc.setTextColor(18, 20, 24);
+  doc.text(
+    `DELIVERY RATE vs 88.0% TARGET: ${deliveryPct}%  (Delta: ${
+      deltaVsTarget >= 0 ? `+${deltaVsTarget}%` : `${deltaVsTarget}%`
+    })`,
+    14,
+    y
+  );
+  y += 3.5;
+  doc.setFillColor(226, 232, 240);
+  doc.roundedRect(14, y, 182, 4.5, 1.5, 1.5, "F");
+  if (deliveryPct >= 88) {
+    doc.setFillColor(16, 185, 129);
+  } else if (deliveryPct >= 70) {
+    doc.setFillColor(202, 138, 4);
+  } else {
+    doc.setFillColor(239, 68, 68);
+  }
+  doc.roundedRect(
+    14,
+    y,
+    Math.max(3, (Math.min(100, deliveryPct) / 100) * 182),
+    4.5,
+    1.5,
+    1.5,
+    "F"
+  );
+
   // Follow-Up & Carrier Coordination
-  y += 46;
+  y += 12;
   doc.setFont("helvetica", "bold");
   doc.setFontSize(11.5);
   doc.text("2. FOLLOW-UP & OZON EXPRESS COORDINATION", 14, y);
