@@ -5,8 +5,6 @@ import Link from "next/link";
 import {
   Tag,
   ShieldCheck,
-  Sparkles,
-  Truck,
   ArrowLeft,
   FileText,
   PackageCheck,
@@ -36,13 +34,9 @@ import {
 import { BrandLegalDocumentsPanel } from "@/features/holding/components/BrandLegalDocumentsPanel";
 import { BrandQrStudioPanel } from "@/components/brands/BrandQrStudioPanel";
 import { BrandPrintAssetsPanel } from "@/components/brands/BrandPrintAssetsPanel";
-import {
-  StaggeredContainer,
-  StaggeredItem,
-} from "@/components/ui/StaggeredAnimationEngine";
 
 type BrandTab =
-  | "IDENTITY_CATALOG"
+  | "IDENTITY"
   | "ORDERS_READONLY"
   | "LEGAL_OMPIC"
   | "PRINT_VAULT"
@@ -167,7 +161,7 @@ export function BrandStandaloneWorkspace({ brandSlug }: { brandSlug: string }) {
   const [brand, setBrand] = useState<HoldingBrandRecord | undefined>(() =>
     CORE_HOLDING_BRANDS.find((b) => b.slug.toLowerCase() === brandSlug.toLowerCase())
   );
-  const [activeTab, setActiveTab] = useState<BrandTab>("IDENTITY_CATALOG");
+  const [activeTab, setActiveTab] = useState<BrandTab>("IDENTITY");
   const [statusFilter, setStatusFilter] = useState<OrderDeliveryStatus | "ALL">("ALL");
   const [inspectedOrder, setInspectedOrder] = useState<ReadOnlyBrandOrder | null>(null);
 
@@ -180,13 +174,6 @@ export function BrandStandaloneWorkspace({ brandSlug }: { brandSlug: string }) {
   const [taglineDraft, setTaglineDraft] = useState<string>(
     () => initialBrand?.taglineAr ?? ""
   );
-  const [dimensionsDraft, setDimensionsDraft] = useState<string>(
-    () =>
-      initialBrand?.extractedDimensions ??
-      extractDetailsFromBrandDescription(
-        initialBrand?.description ?? initialBrand?.taglineAr ?? ""
-      ).dimensions
-  );
   const [notesDraft, setNotesDraft] = useState<string>(
     () =>
       initialBrand?.extractedNotes ??
@@ -196,9 +183,8 @@ export function BrandStandaloneWorkspace({ brandSlug }: { brandSlug: string }) {
   );
   const [manualOverrides, setManualOverrides] = useState<{
     tagline: boolean;
-    dimensions: boolean;
     notes: boolean;
-  }>({ tagline: false, dimensions: false, notes: false });
+  }>({ tagline: false, notes: false });
   const [profileSavedToast, setProfileSavedToast] = useState(false);
 
   const [prevBrandSlug, setPrevBrandSlug] = useState(brandSlug);
@@ -206,16 +192,15 @@ export function BrandStandaloneWorkspace({ brandSlug }: { brandSlug: string }) {
     setPrevBrandSlug(brandSlug);
     const nextBrand = findBrandBySlug(brandSlug);
     setBrand(nextBrand);
-    setActiveTab("IDENTITY_CATALOG");
+    setActiveTab("IDENTITY");
     setStatusFilter("ALL");
     setInspectedOrder(null);
     const nextDesc = nextBrand?.description ?? nextBrand?.taglineAr ?? "";
     const parsed = extractDetailsFromBrandDescription(nextDesc);
     setDescriptionDraft(nextDesc);
     setTaglineDraft(nextBrand?.taglineAr ?? parsed.summarySnippet);
-    setDimensionsDraft(nextBrand?.extractedDimensions ?? parsed.dimensions);
     setNotesDraft(nextBrand?.extractedNotes ?? parsed.keyNotes);
-    setManualOverrides({ tagline: false, dimensions: false, notes: false });
+    setManualOverrides({ tagline: false, notes: false });
     setProfileSavedToast(false);
   }
 
@@ -266,7 +251,7 @@ export function BrandStandaloneWorkspace({ brandSlug }: { brandSlug: string }) {
   }
 
   const tabs: Array<{ id: BrandTab; labelAr: string; icon: React.ComponentType<{ className?: string }> }> = [
-    { id: "IDENTITY_CATALOG", labelAr: "الهوية والكتالوج", icon: Tag },
+    { id: "IDENTITY", labelAr: "الهوية والوصف", icon: Tag },
     { id: "ORDERS_READONLY", labelAr: "طلبيات البراند (للقراءة فقط)", icon: PackageCheck },
     { id: "LEGAL_OMPIC", labelAr: "الوثائق القانونية OMPIC", icon: FileText },
     { id: "PRINT_VAULT", labelAr: "مكتبة المطبوعات والهوية", icon: Printer },
@@ -299,9 +284,6 @@ export function BrandStandaloneWorkspace({ brandSlug }: { brandSlug: string }) {
     if (!manualOverrides.tagline) {
       setTaglineDraft(extracted.summarySnippet);
     }
-    if (!manualOverrides.dimensions) {
-      setDimensionsDraft(extracted.dimensions);
-    }
     if (!manualOverrides.notes) {
       setNotesDraft(extracted.keyNotes);
     }
@@ -310,9 +292,8 @@ export function BrandStandaloneWorkspace({ brandSlug }: { brandSlug: string }) {
   const handleResyncFromDescription = () => {
     const extracted = extractDetailsFromBrandDescription(descriptionDraft);
     setTaglineDraft(extracted.summarySnippet);
-    setDimensionsDraft(extracted.dimensions);
     setNotesDraft(extracted.keyNotes);
-    setManualOverrides({ tagline: false, dimensions: false, notes: false });
+    setManualOverrides({ tagline: false, notes: false });
   };
 
   const handleSaveDescriptionProfile = (e: React.FormEvent) => {
@@ -320,7 +301,6 @@ export function BrandStandaloneWorkspace({ brandSlug }: { brandSlug: string }) {
     updateBrandProfile(brand.slug, {
       description: descriptionDraft.trim(),
       taglineAr: taglineDraft.trim() || brand.taglineAr,
-      extractedDimensions: dimensionsDraft.trim(),
       extractedNotes: notesDraft.trim(),
     });
     setProfileSavedToast(true);
@@ -396,15 +376,8 @@ export function BrandStandaloneWorkspace({ brandSlug }: { brandSlug: string }) {
             </div>
           </div>
 
-          {/* Front-Facing High-Signal Summary Pills */}
+          {/* Front-Facing High-Signal Summary Pill */}
           <div className="flex flex-wrap items-center gap-3">
-            <div className="rounded-xl bg-white/[0.03] border border-white/10 px-4 py-2.5 text-xs">
-              <span className="text-[10px] text-slate-400 block">سياسة الشحن (Ozon Express)</span>
-              <span className="text-white font-semibold flex items-center gap-1.5 mt-0.5">
-                <Truck className="h-3.5 w-3.5 text-slate-400" />
-                <span>{brand.shippingRuleAr}</span>
-              </span>
-            </div>
             <div className="rounded-xl bg-white/[0.03] border border-white/10 px-4 py-2.5 text-xs">
               <span className="text-[10px] text-slate-400 block">مسؤولة المتابعة (Suivi)</span>
               <span className="text-white font-semibold flex items-center gap-1.5 mt-0.5">
@@ -448,8 +421,8 @@ export function BrandStandaloneWorkspace({ brandSlug }: { brandSlug: string }) {
         </div>
       </div>
 
-      {/* TAB 1: IDENTITY & ISOLATED CATALOG SPECS (READ-ONLY) */}
-      {activeTab === "IDENTITY_CATALOG" && (
+      {/* TAB 1: BRAND IDENTITY & DESCRIPTION */}
+      {activeTab === "IDENTITY" && (
         <div className="space-y-6">
           {/* Brand Description & Auto-Extracted Details */}
           <form
@@ -462,7 +435,7 @@ export function BrandStandaloneWorkspace({ brandSlug }: { brandSlug: string }) {
                   وصف العلامة التجارية والبيانات المستخلصة تلقائياً (Description)
                 </h2>
                 <p className="text-xs text-slate-400 mt-0.5">
-                  كتابة أو تعديل الوصف يستخرج تلقائياً المقاسات، الملخص التعريفي، والملاحظات الرئيسية
+                  كتابة أو تعديل الوصف يستخرج تلقائياً الملخص التعريفي والملاحظات الرئيسية للهوية
                 </p>
               </div>
               <div className="flex items-center gap-2">
@@ -491,7 +464,7 @@ export function BrandStandaloneWorkspace({ brandSlug }: { brandSlug: string }) {
             </div>
 
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
-              <div className="lg:col-span-5">
+              <div className="lg:col-span-6">
                 <label className="block text-[11px] font-bold text-slate-300 mb-1.5">
                   وصف البراند (Description)
                 </label>
@@ -499,13 +472,13 @@ export function BrandStandaloneWorkspace({ brandSlug }: { brandSlug: string }) {
                   rows={4}
                   value={descriptionDraft}
                   onChange={(e) => handleDescriptionChange(e.target.value)}
-                  placeholder="مثال: الملاحف الصحراوية الأصيلة بمقاس 4.50m × 1.50m، قطن 100% مع كريستال ثابت، توصيل سريع عبر Ozon Express..."
+                  placeholder="أدخل نبذة عن هوية العلامة التجارية، رسالتها، ومجال تميزها..."
                   className="w-full rounded-xl bg-white/[0.02] border border-white/10 px-3.5 py-2.5 text-xs text-white placeholder:text-slate-500 focus:border-[#EF4444] focus:outline-none transition-colors leading-relaxed"
                 />
               </div>
 
-              <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div className="sm:col-span-2">
+              <div className="lg:col-span-6 space-y-3">
+                <div>
                   <div className="flex items-center justify-between mb-1">
                     <label className="text-[11px] font-bold text-slate-300">
                       الملخص / الشعار النصي (Tagline)
@@ -527,31 +500,10 @@ export function BrandStandaloneWorkspace({ brandSlug }: { brandSlug: string }) {
                 <div>
                   <div className="flex items-center justify-between mb-1">
                     <label className="text-[11px] font-bold text-slate-300">
-                      المقاسات المستخلصة (Dimensions)
+                      ملاحظات الهوية الرئيسية (Key Notes)
                     </label>
                     <span className="text-[10px] font-mono text-emerald-400">
-                      {manualOverrides.dimensions ? "يدوي" : "تلقائي"}
-                    </span>
-                  </div>
-                  <input
-                    dir="ltr"
-                    value={dimensionsDraft}
-                    onChange={(e) => {
-                      setManualOverrides((prev) => ({ ...prev, dimensions: true }));
-                      setDimensionsDraft(e.target.value);
-                    }}
-                    placeholder="4.50m × 1.50m"
-                    className="w-full rounded-xl bg-white/[0.02] border border-white/10 px-3 py-2 text-xs font-mono tabular-nums text-white focus:border-[#EF4444] focus:outline-none"
-                  />
-                </div>
-
-                <div>
-                  <div className="flex items-center justify-between mb-1">
-                    <label className="text-[11px] font-bold text-slate-300">
-                      ملاحظات ومواصفات رئيسية (Key Notes)
-                    </label>
-                    <span className="text-[10px] font-mono text-emerald-400">
-                      {manualOverrides.notes ? "يدوي" : "تلقائي"}
+                      {manualOverrides.notes ? "تعديل يدوي" : "مستخلص تلقائياً"}
                     </span>
                   </div>
                   <input
@@ -560,7 +512,7 @@ export function BrandStandaloneWorkspace({ brandSlug }: { brandSlug: string }) {
                       setManualOverrides((prev) => ({ ...prev, notes: true }));
                       setNotesDraft(e.target.value);
                     }}
-                    placeholder="قطن 100% • توصيل Ozon Express"
+                    placeholder="تغليف فاخر • هوية متكاملة"
                     className="w-full rounded-xl bg-white/[0.02] border border-white/10 px-3 py-2 text-xs text-white focus:border-[#EF4444] focus:outline-none"
                   />
                 </div>
@@ -568,80 +520,45 @@ export function BrandStandaloneWorkspace({ brandSlug }: { brandSlug: string }) {
             </div>
           </form>
 
-          {/* Catalog Grid */}
-          <div className="rounded-2xl bg-[#121418] border border-white/10 p-6 space-y-5">
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 pb-4">
-            <div>
+          {/* Brand Identity Summary Cards */}
+          <div className="rounded-2xl bg-[#121418] border border-white/10 p-6 space-y-4">
+            <div className="border-b border-white/10 pb-3">
               <h2 className="text-sm font-bold text-white">
-                كتالوج ومواصفات {brand.name} ({brand.nameAr})
+                بطاقة الهوية المعتمدة — {brand.name} ({brand.nameAr})
               </h2>
               <p className="text-xs text-slate-400 mt-0.5">
-                الأسماء المعتمدة، المقاسات القياسية، وأسعار الجملة والتجزئة
+                بيانات الهوية المعزولة الخاصة بالعلامة التجارية ضمن مجموعة ملاحفنا القابضة
               </p>
             </div>
-            <span className="text-xs font-mono text-slate-300 bg-white/[0.03] border border-white/10 px-3 py-1 rounded-full tabular-nums">
-              {brand.products.length} SKUs
-            </span>
-          </div>
 
-          <StaggeredContainer className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-            {brand.products.map((product) => (
-              <StaggeredItem
-                key={product.sku}
-                className="rounded-2xl bg-white/[0.02] border border-white/10 hover:border-white/25 p-5 space-y-4 flex flex-col justify-between transition-colors"
-              >
-                <div className="space-y-3">
-                  <div className="flex items-center justify-between gap-2">
-                    <span
-                      dir="ltr"
-                      className="px-2 py-0.5 rounded text-[11px] font-mono font-semibold bg-white/5 text-slate-300 border border-white/10 tabular-nums"
-                    >
-                      {product.sku}
-                    </span>
-                    <span className="px-2 py-0.5 rounded text-[10px] font-semibold text-emerald-400 bg-emerald-500/10 border border-emerald-500/20">
-                      نشط بالكتالوج
-                    </span>
-                  </div>
-
-                  <div>
-                    <h3 className="text-sm font-bold text-white">{product.name}</h3>
-                    <p className="text-xs font-medium text-slate-300 mt-0.5" dir="rtl">
-                      {product.nameAr}
-                    </p>
-                  </div>
-
-                  <div className="flex items-center justify-between rounded-xl bg-[#121418] border border-white/10 px-3 py-2 text-xs">
-                    <span className="text-slate-400">المقاس / الأبعاد:</span>
-                    <span dir="ltr" className="font-mono font-semibold text-white tabular-nums">
-                      {product.dimensions}
-                    </span>
-                  </div>
-
-                  <div className="grid grid-cols-2 gap-2 p-3 rounded-xl bg-[#121418] border border-white/10 text-xs">
-                    <div>
-                      <span className="text-[10px] text-slate-400 block">سعر الجملة</span>
-                      <span dir="ltr" className="text-sm font-bold text-emerald-400 font-mono tabular-nums inline-block mt-0.5">
-                        {product.wholesalePriceMAD} MAD
-                      </span>
-                    </div>
-                    <div>
-                      <span className="text-[10px] text-slate-400 block">سعر التجزئة</span>
-                      <span dir="ltr" className="text-sm font-bold text-white font-mono tabular-nums inline-block mt-0.5">
-                        {product.retailPriceMAD} MAD
-                      </span>
-                    </div>
-                  </div>
-
-                  {product.notes && (
-                    <p className="text-[11px] text-slate-400 flex items-center gap-1.5">
-                      <Sparkles className="h-3.5 w-3.5 text-slate-400 shrink-0" />
-                      <span>{product.notes}</span>
-                    </p>
-                  )}
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div className="rounded-xl bg-white/[0.02] border border-white/10 p-4 space-y-1">
+                <span className="text-[11px] text-slate-400 block">الاسم الرسمي والمجال</span>
+                <div className="text-sm font-bold text-white">
+                  {brand.name} — <span dir="rtl">{brand.nameAr}</span>
                 </div>
-              </StaggeredItem>
-            ))}
-          </StaggeredContainer>
+                <p className="text-xs text-slate-400">{brand.industry}</p>
+              </div>
+
+              <div className="rounded-xl bg-white/[0.02] border border-white/10 p-4 space-y-1">
+                <span className="text-[11px] text-slate-400 block">الرابط العام (Landing Page)</span>
+                <Link
+                  href={`/b/${brand.slug}`}
+                  target="_blank"
+                  dir="ltr"
+                  className="inline-block text-sm font-mono font-bold text-[#EF4444] hover:underline"
+                >
+                  /b/{brand.slug}
+                </Link>
+                <p className="text-xs text-slate-400">بطاقة تواصل مستقلة جاهزة للـ QR</p>
+              </div>
+
+              <div className="rounded-xl bg-white/[0.02] border border-white/10 p-4 space-y-1">
+                <span className="text-[11px] text-slate-400 block">الإشراف والمتابعة</span>
+                <div className="text-sm font-bold text-white">وداد بلعيسوي</div>
+                <p className="text-xs text-slate-400">متابعة الجودة وخدمة العملاء</p>
+              </div>
+            </div>
           </div>
         </div>
       )}
