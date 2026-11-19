@@ -224,22 +224,25 @@ export const MlahfnaFinancialDashboard: React.FC = () => {
   };
 
   return (
-    <div className="rounded-2xl bg-[#121418] border border-white/10 p-6 text-white shadow-xl">
-      <div className="flex flex-wrap justify-between items-center gap-3 mb-6">
-        <h2 className="text-xl font-bold tracking-wide text-white">
-          MLAHFNA Holding OS •{" "}
-          <span className="text-[#EF4444]">الشرائح المالية واللوجستية المتقدمة</span>
-        </h2>
+    <section className="w-full space-y-4 text-white">
+      <div className="flex flex-wrap justify-between items-center gap-3 px-1">
+        <div className="flex items-center gap-2">
+          <div className="h-2 w-2 rounded-full bg-[#EF4444] animate-pulse" />
+          <h2 className="text-sm font-bold tracking-wider text-slate-200 uppercase font-mono">
+            MLAHFNA Holding OS •{" "}
+            <span className="text-[#EF4444]">الشرائح المالية واللوجستية المتقدمة</span>
+          </h2>
+        </div>
         <button
           type="button"
           onClick={handlePrintPDF}
-          className="print:hidden bg-[#EF4444] hover:bg-[#DC2626] text-white px-4 py-2 rounded-xl text-sm font-semibold transition-all shadow-lg shadow-[#EF4444]/20 cursor-pointer"
+          className="print:hidden bg-[#EF4444] hover:bg-[#DC2626] text-white px-4 py-2 rounded-xl text-xs font-bold transition-all shadow-lg shadow-[#EF4444]/20 cursor-pointer"
         >
           طباعة تقرير الداشبورد PDF
         </button>
       </div>
 
-      {/* 10 Financial & Logistics Telemetry Cards */}
+      {/* 10 Financial & Logistics Telemetry Cards (Unified KPI Card Style) */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
         {newMetrics.map((metric) => {
           const isAlert = metric.id === "returns_pending";
@@ -247,25 +250,40 @@ export const MlahfnaFinancialDashboard: React.FC = () => {
             <div
               key={metric.id}
               onClick={() => setSelectedReport(metric.report)}
-              className={`bg-[#121418] border cursor-pointer rounded-2xl p-4 transition-all duration-200 group ${
+              className={`group relative flex flex-col justify-between overflow-hidden rounded-3xl bg-[#121418]/80 backdrop-blur-xl border p-4 sm:p-5 shadow-xl cursor-pointer transition-all duration-300 hover:-translate-y-1 ${
                 isAlert
-                  ? "border-[#EF4444]/40 hover:border-[#EF4444]"
-                  : "border-white/10 hover:border-white/25"
+                  ? "border-[#EF4444]/50 hover:border-[#EF4444] hover:shadow-[#DC2626]/15"
+                  : "border-white/15 hover:border-[#EF4444]/60 hover:shadow-[#DC2626]/10"
               }`}
             >
-              <div className="flex items-center justify-between gap-2 mb-1.5">
-                <span className="text-xs text-slate-400 group-hover:text-slate-200 transition-colors">
-                  {metric.title}
+              <div className="space-y-2.5">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-xs font-bold text-white group-hover:text-slate-100 transition-colors">
+                    {metric.title}
+                  </span>
+                  <span
+                    dir="ltr"
+                    className="px-2 py-0.5 rounded-lg text-[10px] font-mono font-semibold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 tabular-nums shrink-0"
+                  >
+                    {metric.report.achievementRate}
+                  </span>
+                </div>
+
+                <div
+                  dir="ltr"
+                  className="text-2xl sm:text-[26px] font-black text-white tracking-tight tabular-nums font-mono"
+                >
+                  {metric.value}
+                </div>
+              </div>
+
+              <div className="mt-3 pt-2.5 border-t border-white/10 flex items-center justify-between gap-2 text-[11px]">
+                <span className={`font-medium truncate ${isAlert ? "text-[#EF4444]" : "text-[#94A3B8]"}`}>
+                  {metric.subtitle}
                 </span>
                 {isAlert && (
-                  <span className="h-2 w-2 rounded-full bg-[#EF4444] shrink-0" />
+                  <span className="h-2 w-2 rounded-full bg-[#EF4444] shrink-0 animate-pulse" />
                 )}
-              </div>
-              <div dir="ltr" className="text-xl font-black text-white mb-1 tracking-tight tabular-nums font-mono">
-                {metric.value}
-              </div>
-              <div className={`text-[11px] font-medium ${isAlert ? "text-[#EF4444]" : "text-slate-400"}`}>
-                {metric.subtitle}
               </div>
             </div>
           );
@@ -376,6 +394,6 @@ export const MlahfnaFinancialDashboard: React.FC = () => {
           </div>
         </div>
       )}
-    </div>
+    </section>
   );
 };

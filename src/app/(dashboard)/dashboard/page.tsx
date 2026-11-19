@@ -270,6 +270,11 @@ export default function CommandCenterDashboardPage() {
         <OrderPipelineControlBar />
       </section>
 
+      {/* 10 FINANCIAL & LOGISTICS DRILL-DOWN CARDS (TOP EXECUTIVE SECTION) */}
+      <section className="w-full">
+        <MlahfnaFinancialDashboard />
+      </section>
+
       {/* UNIFIED KPI TELEMETRY GRID */}
       <section className="w-full">
         <KpiGrid isPrivacyMode={isPrivacyMode} />
@@ -301,11 +306,6 @@ export default function CommandCenterDashboardPage() {
       {/* MODULE C: MULTI-BRAND P&L & TEAM PERFORMANCE */}
       <section className="w-full">
         <MultiBrandPnlPanel />
-      </section>
-
-      {/* 10 FINANCIAL & LOGISTICS DRILL-DOWN CARDS */}
-      <section className="w-full">
-        <MlahfnaFinancialDashboard />
       </section>
 
       {/* MODULE 4: LIVE API & WEBHOOKS HEALTH PULSE + MAKER-CHECKER */}
