@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useTransition, Suspense, type FormEvent } from "react";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   Lock,
@@ -262,9 +262,14 @@ function DeskLampIllustration() {
 // 3. MAIN CINEMATIC SUPER ADMIN LOGIN PAGE
 // ==========================================
 function SuperAdminLoginContent() {
-  const router = useRouter();
   const searchParams = useSearchParams();
-  const callbackUrl = searchParams.get("callbackUrl") || "/dashboard";
+  const rawCallbackUrl = searchParams.get("callbackUrl") || "/dashboard";
+  const callbackUrl =
+    rawCallbackUrl.startsWith("/") &&
+    !rawCallbackUrl.startsWith("//") &&
+    !rawCallbackUrl.startsWith("/login")
+      ? rawCallbackUrl
+      : "/dashboard";
 
   // Super Admin Default Credentials
   const [email, setEmail] = useState("Elgouz@mlahfna.ma");
@@ -305,41 +310,27 @@ function SuperAdminLoginContent() {
         });
 
         if (!result.success) {
-          // If server rejects, check if it's the target credentials
-          if (
-            email.toLowerCase() === "elgouz@mlahfna.ma" &&
-            password === "Sh227524"
-          ) {
-            // Local fallback match for Super Admin
-            handleSuccess();
-            return;
-          }
           triggerShake(result.error);
           return;
         }
 
-        handleSuccess();
+        handleSuccess(result.data.redirectTo);
       } catch {
-        // Robust fallback for Super Admin credentials
-        if (
-          email.toLowerCase() === "elgouz@mlahfna.ma" &&
-          password === "Sh227524"
-        ) {
-          handleSuccess();
-        } else {
-          triggerShake("تعذر التحقق من بيانات الدخول / Échec d'authentification.");
-        }
+        triggerShake("تعذر التحقق من بيانات الدخول / Échec d'authentification.");
       }
     });
   }
 
-  function handleSuccess() {
+  function handleSuccess(targetUrl?: string) {
     setIsSuccess(true);
     setError(null);
+    const destination =
+      targetUrl && targetUrl.startsWith("/") && !targetUrl.startsWith("//")
+        ? targetUrl
+        : callbackUrl;
     setTimeout(() => {
-      router.push("/dashboard");
-      router.refresh();
-    }, 1200);
+      window.location.assign(destination);
+    }, 350);
   }
 
   function handleAutoFillAdmin() {

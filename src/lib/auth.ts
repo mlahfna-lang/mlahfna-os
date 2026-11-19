@@ -39,6 +39,10 @@ const authUserSelect = {
 } as const;
 
 export const { handlers, auth, signIn, signOut } = NextAuth({
+  trustHost: true,
+  useSecureCookies:
+    process.env.NODE_ENV === "production" &&
+    ((process.env.AUTH_URL ?? process.env.NEXTAUTH_URL ?? "").startsWith("https://")),
   session: {
     strategy: "jwt",
     maxAge: 12 * 60 * 60, // 12 hours bank-grade session TTL
@@ -83,8 +87,13 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
                 timeoutMs: 4000,
               },
               () =>
-                prisma.user.findUnique({
-                  where: { email },
+                prisma.user.findFirst({
+                  where: {
+                    email: {
+                      equals: email,
+                      mode: "insensitive",
+                    },
+                  },
                   select: authUserSelect,
                 })
             );

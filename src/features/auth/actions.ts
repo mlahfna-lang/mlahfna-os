@@ -74,9 +74,10 @@ export async function authenticateAction(
       const redirectTo =
         callbackUrl?.startsWith("/") &&
         !callbackUrl.startsWith("//") &&
-        !callbackUrl.includes("\\")
+        !callbackUrl.includes("\\") &&
+        !callbackUrl.startsWith("/login")
           ? callbackUrl
-          : "/";
+          : "/dashboard";
       return {
         success: true,
         data: { redirectTo },
