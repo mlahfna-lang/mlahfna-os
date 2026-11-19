@@ -14,12 +14,9 @@ export async function generateMetadata({
 
 export default async function BrandPublicLandingPage({
   params,
-  searchParams,
 }: {
   params: Promise<{ slug: string }>;
-  searchParams: Promise<{ src?: string }>;
 }) {
   const { slug } = await params;
-  const { src } = await searchParams;
-  return <BrandPublicLandingView slug={slug} sourceTag={src ?? "pkg_qr"} />;
+  return <BrandPublicLandingView slug={slug} />;
 }

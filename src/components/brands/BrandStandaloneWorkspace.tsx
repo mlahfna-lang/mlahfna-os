@@ -19,6 +19,7 @@ import {
   UserCheck,
   AlertTriangle,
   QrCode,
+  Printer,
 } from "lucide-react";
 import {
   BRANDS_UPDATED_EVENT,
@@ -28,6 +29,7 @@ import {
 } from "@/lib/brands/holding-brands-store";
 import { BrandLegalDocumentsPanel } from "@/features/holding/components/BrandLegalDocumentsPanel";
 import { BrandQrStudioPanel } from "@/components/brands/BrandQrStudioPanel";
+import { BrandPrintAssetsPanel } from "@/components/brands/BrandPrintAssetsPanel";
 import {
   StaggeredContainer,
   StaggeredItem,
@@ -37,6 +39,7 @@ type BrandTab =
   | "IDENTITY_CATALOG"
   | "ORDERS_READONLY"
   | "LEGAL_OMPIC"
+  | "PRINT_VAULT"
   | "QR_STUDIO"
   | "PLANS";
 
@@ -212,6 +215,7 @@ export function BrandStandaloneWorkspace({ brandSlug }: { brandSlug: string }) {
     { id: "IDENTITY_CATALOG", labelAr: "الهوية والكتالوج", icon: Tag },
     { id: "ORDERS_READONLY", labelAr: "طلبيات البراند (للقراءة فقط)", icon: PackageCheck },
     { id: "LEGAL_OMPIC", labelAr: "الوثائق القانونية OMPIC", icon: FileText },
+    { id: "PRINT_VAULT", labelAr: "مكتبة المطبوعات والهوية", icon: Printer },
     { id: "QR_STUDIO", labelAr: "QR التغليف وصفحة الهبوط", icon: QrCode },
     { id: "PLANS", labelAr: "الخطط والأهداف", icon: Target },
   ];
@@ -519,7 +523,16 @@ export function BrandStandaloneWorkspace({ brandSlug }: { brandSlug: string }) {
         />
       )}
 
-      {/* TAB 4: BRAND QR STUDIO, INSERT CARD & LANDING PAGE BUILDER */}
+      {/* TAB 4: BRAND PRINT & STATIONERY ASSETS VAULT */}
+      {activeTab === "PRINT_VAULT" && (
+        <BrandPrintAssetsPanel
+          brandSlug={brand.slug}
+          brandName={brand.name}
+          brandNameAr={brand.nameAr}
+        />
+      )}
+
+      {/* TAB 5: BRAND QR STUDIO, INSERT CARD & LANDING PAGE BUILDER */}
       {activeTab === "QR_STUDIO" && <BrandQrStudioPanel brand={brand} />}
 
       {/* TAB 4: BRAND PLANS & OPERATIONAL TARGETS */}

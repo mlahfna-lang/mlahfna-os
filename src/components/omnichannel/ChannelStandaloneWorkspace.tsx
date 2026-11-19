@@ -42,6 +42,11 @@ import {
   StaggeredContainer,
   StaggeredItem,
 } from "@/components/ui/StaggeredAnimationEngine";
+import { BRANDS_UPDATED_EVENT } from "@/lib/brands/holding-brands-store";
+import {
+  getBrandLandingBundleByBrandKey,
+  type BrandLandingBundle,
+} from "@/lib/brands/brand-landing-store";
 
 export interface ChannelMessage {
   id: string;
@@ -511,6 +516,18 @@ export function ChannelStandaloneWorkspace({ channel }: { channel: SocialChannel
   const [modalTicketId, setModalTicketId] = useState<string | null>(null);
   const [isAiPaused, setIsAiPaused] = useState(false);
   const [manualMessage, setManualMessage] = useState("");
+  const [syncedBundle, setSyncedBundle] = useState<BrandLandingBundle | null>(() =>
+    getBrandLandingBundleByBrandKey("MLAHFNA")
+  );
+
+  useEffect(() => {
+    const syncBundle = () => {
+      setSyncedBundle(getBrandLandingBundleByBrandKey(selectedBrand));
+    };
+    syncBundle();
+    window.addEventListener(BRANDS_UPDATED_EVENT, syncBundle);
+    return () => window.removeEventListener(BRANDS_UPDATED_EVENT, syncBundle);
+  }, [selectedBrand]);
 
   // Close Center Modal on ESC key
   useEffect(() => {
@@ -735,6 +752,62 @@ export function ChannelStandaloneWorkspace({ channel }: { channel: SocialChannel
             </StaggeredItem>
           ))}
         </StaggeredContainer>
+
+        {/* Brand Channel & Inquiry Presets Live Synchronization Strip */}
+        {syncedBundle && (
+          <div className="rounded-xl bg-[#121418] border border-white/10 p-4 space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-2 text-xs font-bold text-white">
+                <span className="h-2 w-2 rounded-full bg-emerald-400" />
+                <span>
+                  قنوات وإعدادات {syncedBundle.brandName} ({syncedBundle.brandNameAr})
+                </span>
+                <span className="px-2 py-0.5 rounded-full text-[10px] font-mono bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
+                  محدّث تلقائياً
+                </span>
+              </div>
+              <div className="flex items-center gap-3 text-[11px] font-mono text-[#94A3B8] tabular-nums">
+                <span dir="ltr">WA: {syncedBundle.landingConfig.whatsappNumber}</span>
+                <span dir="ltr">
+                  Sync: {syncedBundle.lastChannelSyncAt.slice(0, 19).replace("T", " ")}
+                </span>
+              </div>
+            </div>
+
+            <div className="flex flex-wrap gap-2">
+              {syncedBundle.socialChannels
+                .filter((c) => c.active)
+                .map((ch) => (
+                  <div
+                    key={ch.id}
+                    className="rounded-lg bg-white/[0.03] border border-white/10 px-2.5 py-1.5 text-[11px] flex items-center gap-2"
+                  >
+                    <span className="font-bold text-white">{ch.label}</span>
+                    <span dir="ltr" className="font-mono text-[#94A3B8] tabular-nums">
+                      {ch.handle}
+                    </span>
+                    <span className="text-[10px] text-emerald-400">({ch.supportRole})</span>
+                  </div>
+                ))}
+            </div>
+
+            {syncedBundle.inquiryPresets.filter((p) => p.active).length > 0 && (
+              <div className="flex flex-wrap items-center gap-1.5 pt-2 border-t border-white/10 text-[11px]">
+                <span className="text-[#94A3B8]">قوالب الاستفسار المفعلة:</span>
+                {syncedBundle.inquiryPresets
+                  .filter((p) => p.active)
+                  .map((p) => (
+                    <span
+                      key={p.id}
+                      className="px-2 py-0.5 rounded-full bg-[#EF4444]/10 border border-[#EF4444]/30 text-white"
+                    >
+                      {p.topic}
+                    </span>
+                  ))}
+              </div>
+            )}
+          </div>
+        )}
       </div>
 
       {/* =================================================================== */}
@@ -829,6 +902,62 @@ export function ChannelStandaloneWorkspace({ channel }: { channel: SocialChannel
             );
           })}
         </StaggeredContainer>
+
+        {/* Brand Channel & Inquiry Presets Live Synchronization Strip */}
+        {syncedBundle && (
+          <div className="rounded-xl bg-[#121418] border border-white/10 p-4 space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-2 text-xs font-bold text-white">
+                <span className="h-2 w-2 rounded-full bg-emerald-400" />
+                <span>
+                  قنوات وإعدادات {syncedBundle.brandName} ({syncedBundle.brandNameAr})
+                </span>
+                <span className="px-2 py-0.5 rounded-full text-[10px] font-mono bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
+                  محدّث تلقائياً
+                </span>
+              </div>
+              <div className="flex items-center gap-3 text-[11px] font-mono text-[#94A3B8] tabular-nums">
+                <span dir="ltr">WA: {syncedBundle.landingConfig.whatsappNumber}</span>
+                <span dir="ltr">
+                  Sync: {syncedBundle.lastChannelSyncAt.slice(0, 19).replace("T", " ")}
+                </span>
+              </div>
+            </div>
+
+            <div className="flex flex-wrap gap-2">
+              {syncedBundle.socialChannels
+                .filter((c) => c.active)
+                .map((ch) => (
+                  <div
+                    key={ch.id}
+                    className="rounded-lg bg-white/[0.03] border border-white/10 px-2.5 py-1.5 text-[11px] flex items-center gap-2"
+                  >
+                    <span className="font-bold text-white">{ch.label}</span>
+                    <span dir="ltr" className="font-mono text-[#94A3B8] tabular-nums">
+                      {ch.handle}
+                    </span>
+                    <span className="text-[10px] text-emerald-400">({ch.supportRole})</span>
+                  </div>
+                ))}
+            </div>
+
+            {syncedBundle.inquiryPresets.filter((p) => p.active).length > 0 && (
+              <div className="flex flex-wrap items-center gap-1.5 pt-2 border-t border-white/10 text-[11px]">
+                <span className="text-[#94A3B8]">قوالب الاستفسار المفعلة:</span>
+                {syncedBundle.inquiryPresets
+                  .filter((p) => p.active)
+                  .map((p) => (
+                    <span
+                      key={p.id}
+                      className="px-2 py-0.5 rounded-full bg-[#EF4444]/10 border border-[#EF4444]/30 text-white"
+                    >
+                      {p.topic}
+                    </span>
+                  ))}
+              </div>
+            )}
+          </div>
+        )}
       </div>
 
       {/* =================================================================== */}
