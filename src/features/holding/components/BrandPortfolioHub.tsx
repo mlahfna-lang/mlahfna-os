@@ -20,7 +20,7 @@ const HOLDING_BRANDS: BrandIdentityConfig[] = [
     id: "mlahfna",
     name: "MLAHFNA",
     nameAr: "ملاحفنا",
-    tagline: "Haute Couture Sahraouie & Tissus d'Exception",
+    tagline: "",
     taglineAr: "الأزياء الصحراوية الراقية والأقمشة الفاخرة",
     industry: "Luxury Traditional Textiles & Voiles",
     brandAccentColor: "#F59E0B",

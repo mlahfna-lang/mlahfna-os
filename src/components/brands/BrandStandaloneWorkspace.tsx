@@ -390,7 +390,8 @@ export function BrandStandaloneWorkspace({ brandSlug }: { brandSlug: string }) {
                 </button>
               </div>
               <p className="text-xs text-slate-400">
-                {brand.tagline} • <span dir="rtl">{brand.taglineAr}</span>
+                {brand.tagline ? <>{brand.tagline} • </> : null}
+                <span dir="rtl">{brand.taglineAr}</span>
               </p>
             </div>
           </div>

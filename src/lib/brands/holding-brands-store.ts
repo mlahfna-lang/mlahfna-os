@@ -49,7 +49,7 @@ export const CORE_HOLDING_BRANDS: readonly HoldingBrandRecord[] = [
     dotColor: "#EF4444",
     logoInitials: "ML",
     industry: "Authentic Sahrawi Malhfas & Winter Apparel",
-    tagline: "Haute Couture Sahraouie & Tissus d'Exception",
+    tagline: "",
     taglineAr: "الملاحف الصحراوية الأصيلة بمقاس 4.50م × 1.50م",
     shippingRuleAr: "50 MAD عبر Ozon Express (48-72 ساعة مع المعاينة)",
     shippingFeeMAD: 50,
