@@ -12,6 +12,56 @@ interface DetailedReport {
   geography: { city: string; amount: string }[];
 }
 
+type SemanticTone = "red" | "amber" | "green";
+
+const TONE_PALETTE: Record<
+  SemanticTone,
+  {
+    hex: string;
+    badgeCls: string;
+    borderHoverCls: string;
+    subCls: string;
+  }
+> = {
+  red: {
+    hex: "#EF4444",
+    badgeCls: "bg-[#EF4444]/15 text-[#EF4444] border-[#EF4444]/30",
+    borderHoverCls:
+      "border-[#EF4444]/40 hover:border-[#EF4444] hover:shadow-[0_12px_32px_rgba(239,68,68,0.18)]",
+    subCls: "text-[#EF4444]",
+  },
+  amber: {
+    hex: "#F59E0B",
+    badgeCls: "bg-amber-400/15 text-amber-300 border-amber-400/35",
+    borderHoverCls:
+      "border-white/15 hover:border-amber-400/60 hover:shadow-[0_12px_32px_rgba(245,158,11,0.14)]",
+    subCls: "text-amber-300/90",
+  },
+  green: {
+    hex: "#10B981",
+    badgeCls: "bg-emerald-500/15 text-emerald-400 border-emerald-500/30",
+    borderHoverCls:
+      "border-white/15 hover:border-emerald-400/60 hover:shadow-[0_12px_32px_rgba(16,185,129,0.14)]",
+    subCls: "text-[#94A3B8]",
+  },
+};
+
+const METRIC_META: Record<
+  string,
+  { tone: SemanticTone; shortTitle: string; shortSub: string }
+> = {
+  stock_val: { tone: "green", shortTitle: "قيمة المخزون", shortSub: "رصيد المستودع المتاح" },
+  en_transit: { tone: "amber", shortTitle: "بضائع بالطريق", shortSub: "قيد التوصيل حالياً" },
+  returns_pending: { tone: "red", shortTitle: "مرتجعات عالقة", shortSub: "يتطلب تدخل واسترجاع" },
+  stock_reintegrated: { tone: "amber", shortTitle: "مخزون مسترجع", shortSub: "أعيد إدماجه للبيع" },
+  net_treasury: { tone: "green", shortTitle: "صافي الخزينة", shortSub: "سيولة البنك والصندوق" },
+  inventory_turnover: { tone: "amber", shortTitle: "دوران المخزون", shortSub: "معدل الحركة الشهري" },
+  team_commissions: { tone: "red", shortTitle: "عمولات الفريق", shortSub: "مستحقات ومكافآت" },
+  suppliers_debt: { tone: "red", shortTitle: "ديون الموردين", shortSub: "مستحقات المصانع" },
+  roas_live: { tone: "green", shortTitle: "عائد الإعلانات", shortSub: "مضاعف ROAS المباشر" },
+  net_profit_final: { tone: "green", shortTitle: "الربح الصافي", shortSub: "صافي أرباح المجموعة" },
+};
+
 export const MlahfnaFinancialDashboard: React.FC = () => {
   const [selectedReport, setSelectedReport] = useState<DetailedReport | null>(null);
   const prefersReducedMotion = useReducedMotion();
@@ -244,11 +294,16 @@ export const MlahfnaFinancialDashboard: React.FC = () => {
         </button>
       </div>
 
-      {/* 10 Financial & Logistics Telemetry Cards (Unified KPI Card Style + Live Motion) */}
+      {/* 10 Financial & Logistics Telemetry Cards (Unified KPI Card Style + 3-State Semantic Colors) */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
         {newMetrics.map((metric, index) => {
-          const isAlert = metric.id === "returns_pending";
-          const accent = isAlert ? "#EF4444" : "#10B981";
+          const meta = METRIC_META[metric.id] ?? {
+            tone: "green" as SemanticTone,
+            shortTitle: metric.title,
+            shortSub: metric.subtitle,
+          };
+          const palette = TONE_PALETTE[meta.tone];
+          const accent = palette.hex;
           const wavePath =
             index % 3 === 0
               ? "M 0 22 Q 22 8, 44 16 T 88 10 T 132 15 T 160 6"
@@ -266,11 +321,7 @@ export const MlahfnaFinancialDashboard: React.FC = () => {
               whileHover={prefersReducedMotion ? undefined : { y: -4, scale: 1.012 }}
               whileTap={prefersReducedMotion ? undefined : { scale: 0.985 }}
               onClick={() => setSelectedReport(metric.report)}
-              className={`group relative flex flex-col justify-between overflow-hidden rounded-3xl bg-[#121418]/80 backdrop-blur-xl border p-4 sm:p-5 shadow-xl cursor-pointer transition-colors duration-300 ${
-                isAlert
-                  ? "border-[#EF4444]/50 hover:border-[#EF4444] hover:shadow-[0_12px_32px_rgba(239,68,68,0.18)]"
-                  : "border-white/15 hover:border-[#EF4444]/60 hover:shadow-[0_12px_32px_rgba(239,68,68,0.12)]"
-              }`}
+              className={`group relative flex flex-col justify-between overflow-hidden rounded-3xl bg-[#121418]/80 backdrop-blur-xl border p-4 sm:p-5 shadow-xl cursor-pointer transition-colors duration-300 ${palette.borderHoverCls}`}
             >
               {/* Soft Ambient Corner Glow */}
               <div
@@ -298,13 +349,16 @@ export const MlahfnaFinancialDashboard: React.FC = () => {
                         style={{ backgroundColor: accent }}
                       />
                     </span>
-                    <span className="text-xs font-bold text-white group-hover:text-slate-100 transition-colors truncate">
-                      {metric.title}
+                    <span
+                      title={metric.title}
+                      className="text-xs font-bold text-white group-hover:text-slate-100 transition-colors truncate"
+                    >
+                      {meta.shortTitle}
                     </span>
                   </div>
                   <span
                     dir="ltr"
-                    className="px-2 py-0.5 rounded-lg text-[10px] font-mono font-semibold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 tabular-nums shrink-0"
+                    className={`px-2 py-0.5 rounded-lg text-[10px] font-mono font-semibold border tabular-nums shrink-0 ${palette.badgeCls}`}
                   >
                     {metric.report.achievementRate}
                   </span>
@@ -364,8 +418,11 @@ export const MlahfnaFinancialDashboard: React.FC = () => {
                 </svg>
 
                 <div className="flex items-center justify-between gap-2 text-[11px]">
-                  <span className={`font-medium truncate ${isAlert ? "text-[#EF4444]" : "text-[#94A3B8]"}`}>
-                    {metric.subtitle}
+                  <span
+                    title={metric.subtitle}
+                    className={`font-medium truncate ${palette.subCls}`}
+                  >
+                    {meta.shortSub}
                   </span>
                 </div>
               </div>

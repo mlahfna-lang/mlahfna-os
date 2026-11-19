@@ -108,6 +108,47 @@ const GoalRing = ({ percent, color }: { percent: number; color: string }) => {
   );
 };
 
+const KPI_SEMANTIC_META: Record<
+  string,
+  { tone: "red" | "amber" | "green"; shortAr: string; shortFr: string }
+> = {
+  "daily-revenue": { tone: "green", shortAr: "إيرادات اليوم", shortFr: "Revenu Jour" },
+  "confirmation-rate": { tone: "amber", shortAr: "تأكيد الطلبات", shortFr: "Confirmation" },
+  "delivery-success": { tone: "amber", shortAr: "نسبة التسليم", shortFr: "Livraison" },
+  "shipping-costs": { tone: "red", shortAr: "تكلفة الشحن", shortFr: "Frais Livraison" },
+  "gross-revenue": { tone: "green", shortAr: "رقم المعاملات", shortFr: "CA Brut" },
+  "net-profit": { tone: "green", shortAr: "صافي التشغيل", shortFr: "Bénéfice Net" },
+  "operating-expenses": { tone: "red", shortAr: "مصاريف التشغيل", shortFr: "Charges Op." },
+  "return-rate": { tone: "red", shortAr: "نسبة المرتجعات", shortFr: "Retours" },
+  "active-containers": { tone: "amber", shortAr: "الحاويات النشطة", shortFr: "Conteneurs" },
+  "cod-collected": { tone: "green", shortAr: "تحصيل COD", shortFr: "COD Encaissé" },
+  "avg-order-value": { tone: "green", shortAr: "متوسط الطلب", shortFr: "Panier Moyen" },
+  "inventory-turnover": { tone: "amber", shortAr: "دوران المخزون", shortFr: "Rotation Stock" },
+  "customs-velocity": { tone: "amber", shortAr: "سرعة الجمارك", shortFr: "Dédouanement" },
+  "customer-ltv": { tone: "green", shortAr: "قيمة العميل", shortFr: "LTV Client" },
+};
+
+const KPI_TONE_COLORS: Record<
+  "red" | "amber" | "green",
+  { hex: string; badgeCls: string; hoverCls: string }
+> = {
+  red: {
+    hex: "#EF4444",
+    badgeCls: "bg-[#EF4444]/15 text-[#EF4444] border-[#EF4444]/35",
+    hoverCls: "hover:border-[#EF4444]/70 hover:shadow-[0_12px_32px_rgba(239,68,68,0.16)]",
+  },
+  amber: {
+    hex: "#F59E0B",
+    badgeCls: "bg-amber-400/15 text-amber-300 border-amber-400/35",
+    hoverCls: "hover:border-amber-400/60 hover:shadow-[0_12px_32px_rgba(245,158,11,0.14)]",
+  },
+  green: {
+    hex: "#10B981",
+    badgeCls: "bg-emerald-500/15 text-emerald-400 border-emerald-500/30",
+    hoverCls: "hover:border-emerald-400/60 hover:shadow-[0_12px_32px_rgba(16,185,129,0.14)]",
+  },
+};
+
 const emptySubscribe = () => () => {};
 
 export const KpiGrid: React.FC<KpiGridProps> = ({ isPrivacyMode = false }) => {
@@ -125,7 +166,7 @@ export const KpiGrid: React.FC<KpiGridProps> = ({ isPrivacyMode = false }) => {
         <div className="flex items-center gap-2">
           <div className="h-2 w-2 rounded-full bg-[#EF4444] animate-pulse" />
           <h2 className="text-sm font-bold tracking-wider text-slate-200 uppercase font-mono">
-            Indicateurs Stratégiques • المؤشرات الحيوية
+            Indicateurs Stratégiques • المؤشرات الاستراتيجية
           </h2>
         </div>
         <div className="text-[11px] font-mono text-slate-400">
@@ -137,17 +178,13 @@ export const KpiGrid: React.FC<KpiGridProps> = ({ isPrivacyMode = false }) => {
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
         {DASHBOARD_KPIS.map((kpi, index) => {
           const Icon = getKpiIcon(kpi.id);
-          const isRed = kpi.accentColor === "red";
-          const isPeach = kpi.accentColor === "peach";
-          const isEmerald = kpi.accentColor === "emerald";
-
-          const primaryColor = isRed
-            ? "#DC2626"
-            : isPeach
-            ? "#EF4444"
-            : isEmerald
-            ? "#10B981"
-            : "#EF4444";
+          const meta = KPI_SEMANTIC_META[kpi.id] ?? {
+            tone: kpi.isPositive ? ("green" as const) : ("red" as const),
+            shortAr: kpi.titleAr,
+            shortFr: kpi.title,
+          };
+          const toneStyle = KPI_TONE_COLORS[meta.tone];
+          const primaryColor = toneStyle.hex;
 
           return (
             <motion.div
@@ -158,7 +195,7 @@ export const KpiGrid: React.FC<KpiGridProps> = ({ isPrivacyMode = false }) => {
               whileHover={{ y: -4, scale: 1.012, transition: { duration: 0.15 } }}
               whileTap={{ scale: 0.985 }}
               onClick={() => setSelectedKpi(kpi)}
-              className="group relative flex flex-col justify-between overflow-hidden rounded-3xl bg-[#121418]/80 backdrop-blur-xl border border-white/15 hover:border-[#EF4444]/60 p-4 sm:p-5 shadow-xl hover:shadow-[0_12px_32px_rgba(239,68,68,0.12)] cursor-pointer transition-colors duration-300"
+              className={`group relative flex flex-col justify-between overflow-hidden rounded-3xl bg-[#121418]/80 backdrop-blur-xl border border-white/15 p-4 sm:p-5 shadow-xl cursor-pointer transition-colors duration-300 ${toneStyle.hoverCls}`}
             >
               {/* Subtle top ambient glow */}
               <div
@@ -176,9 +213,9 @@ export const KpiGrid: React.FC<KpiGridProps> = ({ isPrivacyMode = false }) => {
               {/* CARD HEADER: ICON + TITLE + GOAL RING */}
               <div className="space-y-3">
                 <div className="flex items-start justify-between gap-2">
-                  <div className="flex items-center gap-2.5">
+                  <div className="flex items-center gap-2.5 min-w-0">
                     <div
-                      className="flex items-center justify-center h-10 w-10 rounded-2xl border transition-colors shadow-inner"
+                      className="flex items-center justify-center h-10 w-10 rounded-2xl border transition-colors shadow-inner shrink-0"
                       style={{
                         backgroundColor: `${primaryColor}18`,
                         borderColor: `${primaryColor}40`,
@@ -187,14 +224,21 @@ export const KpiGrid: React.FC<KpiGridProps> = ({ isPrivacyMode = false }) => {
                     >
                       <Icon className="h-5 w-5" />
                     </div>
-                    <div>
+                    <div className="min-w-0">
                       {/* Arabic Primary Title */}
-                      <p className="text-xs font-bold text-white tracking-wide text-right" dir="rtl">
-                        {kpi.titleAr}
+                      <p
+                        title={kpi.titleAr}
+                        className="text-xs font-bold text-white tracking-wide text-right truncate"
+                        dir="rtl"
+                      >
+                        {meta.shortAr}
                       </p>
                       {/* French Subtitle */}
-                      <p className="text-[11px] font-medium text-slate-400 line-clamp-1">
-                        {kpi.title}
+                      <p
+                        title={kpi.title}
+                        className="text-[11px] font-medium text-slate-400 truncate"
+                      >
+                        {meta.shortFr}
                       </p>
                     </div>
                   </div>
@@ -222,7 +266,10 @@ export const KpiGrid: React.FC<KpiGridProps> = ({ isPrivacyMode = false }) => {
                     >
                       {kpi.value}
                     </motion.span>
-                    <span className="text-xs font-mono font-semibold text-[#EF4444]">
+                    <span
+                      className="text-xs font-mono font-semibold"
+                      style={{ color: primaryColor }}
+                    >
                       {kpi.currency}
                     </span>
                   </div>
@@ -230,11 +277,7 @@ export const KpiGrid: React.FC<KpiGridProps> = ({ isPrivacyMode = false }) => {
                   {/* Trend Indicator & Timeframe */}
                   <div className="flex items-center justify-between gap-2 mt-1.5 text-[11px]">
                     <div
-                      className={`flex items-center gap-1 font-mono font-semibold px-2 py-0.5 rounded-lg ${
-                        kpi.isPositive
-                          ? "bg-emerald-500/15 text-emerald-400 border border-emerald-500/30"
-                          : "bg-[#DC2626]/20 text-[#EF4444] border border-[#DC2626]/40"
-                      }`}
+                      className={`flex items-center gap-1 font-mono font-semibold px-2 py-0.5 rounded-lg border ${toneStyle.badgeCls}`}
                     >
                       {kpi.isPositive ? (
                         <TrendingUp className="h-3 w-3" />
@@ -246,7 +289,7 @@ export const KpiGrid: React.FC<KpiGridProps> = ({ isPrivacyMode = false }) => {
                       </span>
                     </div>
 
-                    <span className="text-slate-400 truncate text-[10px]">
+                    <span title={kpi.timeframe} className="text-slate-400 truncate text-[10px]">
                       {kpi.timeframe}
                     </span>
                   </div>
