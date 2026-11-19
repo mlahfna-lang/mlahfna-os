@@ -429,3 +429,160 @@ export function registerBrandInventoryStock(record: BrandInventoryRecord): void 
   ];
   window.localStorage.setItem(BRAND_INVENTORY_STORAGE_KEY, JSON.stringify(updated));
 }
+
+// =============================================================================
+// Per-Brand Strategic Plans & Goals Persistence
+// =============================================================================
+
+export type BrandStrategicPlanStatus = "in_progress" | "scheduled" | "completed";
+
+export interface BrandStrategicPlan {
+  id: string;
+  title: string;
+  description: string;
+  status: BrandStrategicPlanStatus;
+  targetNote?: string;
+  createdAt: string;
+}
+
+export const BRAND_PLAN_STATUS_META: Record<
+  BrandStrategicPlanStatus,
+  { labelAr: string; badgeCls: string }
+> = {
+  in_progress: {
+    labelAr: "قيد التنفيذ",
+    badgeCls: "bg-emerald-500/15 text-emerald-400 border-emerald-500/30",
+  },
+  scheduled: {
+    labelAr: "مجدولة",
+    badgeCls: "bg-amber-500/15 text-amber-300 border-amber-500/30",
+  },
+  completed: {
+    labelAr: "مكتملة",
+    badgeCls: "bg-sky-500/15 text-sky-300 border-sky-500/30",
+  },
+};
+
+const BRAND_PLANS_STORAGE_KEY = "mlahfna_brand_plans_v1";
+
+function buildDefaultBrandPlans(brandSlug: string, brandName: string): BrandStrategicPlan[] {
+  const clean = brandSlug.trim().toLowerCase();
+  return [
+    {
+      id: `plan-${clean}-1`,
+      title: "ضبط جودة التغليف وبطاقات الهدايا",
+      description:
+        "اعتماد بطاقات التغليف (85×55mm) ورموز الـ QR المرتبطة بصفحة الهبوط في جميع الشحنات الصادرة.",
+      status: "in_progress",
+      targetNote: "Q4 2026 • 100%",
+      createdAt: "2026-11-01",
+    },
+    {
+      id: `plan-${clean}-2`,
+      title: "تقليص المرتجعات وتنسيق الموزعين",
+      description:
+        "مراجعة استباقية للطلبيات العالقة مع Ozon Express وتدخل فوري بإشراف وداد بلعيسوي قبل تجاوز 48h.",
+      status: "scheduled",
+      targetNote: "يومي • ≤ 12.0%",
+      createdAt: "2026-11-05",
+    },
+    {
+      id: `plan-${clean}-3`,
+      title: "توثيق الملكية الفكرية وقنوات التواصل",
+      description: `حفظ شهادات OMPIC وتحديث الروابط الرسمية السبع لـ ${brandName} لضمان تجربة عملاء موثوقة.`,
+      status: "completed",
+      targetNote: "OMPIC / RC • 7 / 7",
+      createdAt: "2026-11-10",
+    },
+  ];
+}
+
+function readBrandPlansMap(): Record<string, BrandStrategicPlan[]> {
+  if (typeof window === "undefined") return {};
+  try {
+    const raw = window.localStorage.getItem(BRAND_PLANS_STORAGE_KEY);
+    if (!raw) return {};
+    const parsed = JSON.parse(raw) as unknown;
+    return parsed && typeof parsed === "object"
+      ? (parsed as Record<string, BrandStrategicPlan[]>)
+      : {};
+  } catch {
+    return {};
+  }
+}
+
+function writeBrandPlansMap(map: Record<string, BrandStrategicPlan[]>): void {
+  if (typeof window === "undefined") return;
+  try {
+    window.localStorage.setItem(BRAND_PLANS_STORAGE_KEY, JSON.stringify(map));
+    window.dispatchEvent(new CustomEvent(BRANDS_UPDATED_EVENT));
+  } catch {
+    // Ignore storage quota errors
+  }
+}
+
+export function getBrandStrategicPlans(
+  brandSlug: string,
+  brandName: string
+): BrandStrategicPlan[] {
+  const key = brandSlug.trim().toLowerCase();
+  const map = readBrandPlansMap();
+  if (Array.isArray(map[key])) {
+    return map[key];
+  }
+  return buildDefaultBrandPlans(key, brandName);
+}
+
+export function addBrandStrategicPlan(
+  brandSlug: string,
+  brandName: string,
+  plan: BrandStrategicPlan
+): BrandStrategicPlan[] {
+  const key = brandSlug.trim().toLowerCase();
+  const map = readBrandPlansMap();
+  const current = Array.isArray(map[key])
+    ? map[key]
+    : buildDefaultBrandPlans(key, brandName);
+  const next = [plan, ...current];
+  writeBrandPlansMap({ ...map, [key]: next });
+  return next;
+}
+
+export function toggleBrandStrategicPlanStatus(
+  brandSlug: string,
+  brandName: string,
+  planId: string
+): BrandStrategicPlan[] {
+  const key = brandSlug.trim().toLowerCase();
+  const map = readBrandPlansMap();
+  const current = Array.isArray(map[key])
+    ? map[key]
+    : buildDefaultBrandPlans(key, brandName);
+  const order: BrandStrategicPlanStatus[] = [
+    "in_progress",
+    "completed",
+    "scheduled",
+  ];
+  const next = current.map((p) => {
+    if (p.id !== planId) return p;
+    const nextIdx = (order.indexOf(p.status) + 1) % order.length;
+    return { ...p, status: order[nextIdx] };
+  });
+  writeBrandPlansMap({ ...map, [key]: next });
+  return next;
+}
+
+export function removeBrandStrategicPlan(
+  brandSlug: string,
+  brandName: string,
+  planId: string
+): BrandStrategicPlan[] {
+  const key = brandSlug.trim().toLowerCase();
+  const map = readBrandPlansMap();
+  const current = Array.isArray(map[key])
+    ? map[key]
+    : buildDefaultBrandPlans(key, brandName);
+  const next = current.filter((p) => p.id !== planId);
+  writeBrandPlansMap({ ...map, [key]: next });
+  return next;
+}

@@ -22,13 +22,22 @@ import {
   Save,
   Check,
   RotateCcw,
+  Plus,
+  Trash2,
 } from "lucide-react";
 import {
+  BRAND_PLAN_STATUS_META,
   BRANDS_UPDATED_EVENT,
   CORE_HOLDING_BRANDS,
+  addBrandStrategicPlan,
   extractDetailsFromBrandDescription,
   findBrandBySlug,
+  getBrandStrategicPlans,
+  removeBrandStrategicPlan,
+  toggleBrandStrategicPlanStatus,
   updateBrandProfile,
+  type BrandStrategicPlan,
+  type BrandStrategicPlanStatus,
   type HoldingBrandRecord,
 } from "@/lib/brands/holding-brands-store";
 import { BrandLegalDocumentsPanel } from "@/features/holding/components/BrandLegalDocumentsPanel";
@@ -187,6 +196,16 @@ export function BrandStandaloneWorkspace({ brandSlug }: { brandSlug: string }) {
   }>({ tagline: false, notes: false });
   const [profileSavedToast, setProfileSavedToast] = useState(false);
 
+  // Per-brand Strategic Plans state
+  const [strategicPlans, setStrategicPlans] = useState<BrandStrategicPlan[]>(() =>
+    getBrandStrategicPlans(brandSlug, initialBrand?.name ?? brandSlug)
+  );
+  const [planModalOpen, setPlanModalOpen] = useState(false);
+  const [planTitle, setPlanTitle] = useState("");
+  const [planDesc, setPlanDesc] = useState("");
+  const [planStatus, setPlanStatus] = useState<BrandStrategicPlanStatus>("in_progress");
+  const [planTarget, setPlanTarget] = useState("");
+
   const [prevBrandSlug, setPrevBrandSlug] = useState(brandSlug);
   if (prevBrandSlug !== brandSlug) {
     setPrevBrandSlug(brandSlug);
@@ -202,11 +221,19 @@ export function BrandStandaloneWorkspace({ brandSlug }: { brandSlug: string }) {
     setNotesDraft(nextBrand?.extractedNotes ?? parsed.keyNotes);
     setManualOverrides({ tagline: false, notes: false });
     setProfileSavedToast(false);
+    setStrategicPlans(getBrandStrategicPlans(brandSlug, nextBrand?.name ?? brandSlug));
+    setPlanModalOpen(false);
+    setPlanTitle("");
+    setPlanDesc("");
+    setPlanStatus("in_progress");
+    setPlanTarget("");
   }
 
   useEffect(() => {
     const sync = () => {
-      setBrand(findBrandBySlug(brandSlug));
+      const next = findBrandBySlug(brandSlug);
+      setBrand(next);
+      setStrategicPlans(getBrandStrategicPlans(brandSlug, next?.name ?? brandSlug));
     };
     sync();
     window.addEventListener(BRANDS_UPDATED_EVENT, sync);
@@ -305,6 +332,36 @@ export function BrandStandaloneWorkspace({ brandSlug }: { brandSlug: string }) {
     });
     setProfileSavedToast(true);
     setTimeout(() => setProfileSavedToast(false), 2500);
+  };
+
+  const handleAddStrategicPlan = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!planTitle.trim()) return;
+    const newPlan: BrandStrategicPlan = {
+      id: `plan-${brand.slug}-${Date.now()}`,
+      title: planTitle.trim(),
+      description: planDesc.trim() || "خطة تشغيلية مخصصة للعلامة التجارية.",
+      status: planStatus,
+      targetNote: planTarget.trim() || undefined,
+      createdAt: new Date().toISOString().slice(0, 10),
+    };
+    const updated = addBrandStrategicPlan(brand.slug, brand.name, newPlan);
+    setStrategicPlans(updated);
+    setPlanTitle("");
+    setPlanDesc("");
+    setPlanStatus("in_progress");
+    setPlanTarget("");
+    setPlanModalOpen(false);
+  };
+
+  const handleTogglePlanStatus = (planId: string) => {
+    const updated = toggleBrandStrategicPlanStatus(brand.slug, brand.name, planId);
+    setStrategicPlans(updated);
+  };
+
+  const handleDeletePlan = (planId: string) => {
+    const updated = removeBrandStrategicPlan(brand.slug, brand.name, planId);
+    setStrategicPlans(updated);
   };
 
   return (
@@ -747,7 +804,7 @@ export function BrandStandaloneWorkspace({ brandSlug }: { brandSlug: string }) {
 
           {/* Strategic Plans & Milestones */}
           <div className="pt-4 border-t border-white/10 space-y-4">
-            <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
                 <h3 className="text-sm font-bold text-white">
                   الخطط الاستراتيجية ومعالم التنفيذ — {brand.nameAr}
@@ -756,82 +813,206 @@ export function BrandStandaloneWorkspace({ brandSlug }: { brandSlug: string }) {
                   خارطة الطريق التشغيلية لتحسين جودة التوصيل، الهوية البصرية، وحماية العلامة التجارية
                 </p>
               </div>
-              <span className="px-3 py-1 rounded-full text-[11px] font-mono bg-white/[0.03] border border-white/10 text-slate-300 tabular-nums">
-                3 مسارات نشطة
-              </span>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-              <div className="rounded-xl bg-white/[0.02] border border-white/10 p-4 flex flex-col justify-between gap-3">
-                <div className="space-y-2">
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
-                      قيد التنفيذ
-                    </span>
-                    <span dir="ltr" className="text-[11px] font-mono text-slate-400 tabular-nums">
-                      Q4 2026
-                    </span>
-                  </div>
-                  <h4 className="text-xs font-bold text-white">
-                    ضبط جودة التغليف وبطاقات الهدايا
-                  </h4>
-                  <p className="text-[11px] text-slate-400 leading-relaxed">
-                    اعتماد بطاقات التغليف (<span dir="ltr" className="font-mono">85×55mm</span>) ورموز الـ <span dir="ltr" className="font-mono">QR</span> المرتبطة بصفحة الهبوط في جميع الشحنات الصادرة.
-                  </p>
-                </div>
-                <div className="pt-2.5 border-t border-white/10 flex items-center justify-between text-[11px]">
-                  <span className="text-slate-400">المعيار المستهدف:</span>
-                  <span dir="ltr" className="font-mono font-bold text-white tabular-nums">100%</span>
-                </div>
-              </div>
-
-              <div className="rounded-xl bg-white/[0.02] border border-white/10 p-4 flex flex-col justify-between gap-3">
-                <div className="space-y-2">
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-amber-500/15 text-amber-300 border border-amber-500/30">
-                      أولوية قصوى
-                    </span>
-                    <span dir="ltr" className="text-[11px] font-mono text-slate-400 tabular-nums">
-                      يومي
-                    </span>
-                  </div>
-                  <h4 className="text-xs font-bold text-white">
-                    تقليص المرتجعات وتنسيق الموزعين
-                  </h4>
-                  <p className="text-[11px] text-slate-400 leading-relaxed">
-                    مراجعة استباقية للطلبيات العالقة مع <span dir="ltr" className="font-mono">Ozon Express</span> وتدخل فوري بإشراف وداد بلعيسوي قبل تجاوز <span dir="ltr" className="font-mono tabular-nums">48h</span>.
-                  </p>
-                </div>
-                <div className="pt-2.5 border-t border-white/10 flex items-center justify-between text-[11px]">
-                  <span className="text-slate-400">سقف المرتجعات:</span>
-                  <span dir="ltr" className="font-mono font-bold text-emerald-400 tabular-nums">&le; 12.0%</span>
-                </div>
-              </div>
-
-              <div className="rounded-xl bg-white/[0.02] border border-white/10 p-4 flex flex-col justify-between gap-3">
-                <div className="space-y-2">
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-sky-500/15 text-sky-300 border border-sky-500/30">
-                      مكتمل ومستمر
-                    </span>
-                    <span dir="ltr" className="text-[11px] font-mono text-slate-400 tabular-nums">
-                      OMPIC / RC
-                    </span>
-                  </div>
-                  <h4 className="text-xs font-bold text-white">
-                    توثيق الملكية الفكرية وقنوات التواصل
-                  </h4>
-                  <p className="text-[11px] text-slate-400 leading-relaxed">
-                    حفظ شهادات <span dir="ltr" className="font-mono">OMPIC</span> وتحديث الروابط الرسمية السبع لـ <span className="text-white">{brand.name}</span> لضمان تجربة عملاء موثوقة.
-                  </p>
-                </div>
-                <div className="pt-2.5 border-t border-white/10 flex items-center justify-between text-[11px]">
-                  <span className="text-slate-400">تغطية القنوات:</span>
-                  <span dir="ltr" className="font-mono font-bold text-white tabular-nums">7 / 7</span>
-                </div>
+              <div className="flex items-center gap-2.5">
+                <span className="px-3 py-1 rounded-full text-[11px] font-mono bg-white/[0.03] border border-white/10 text-slate-300 tabular-nums">
+                  {strategicPlans.length} خطط
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setPlanModalOpen(true)}
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-[#EF4444] hover:bg-[#DC2626] px-4 py-2 text-xs font-bold text-white cursor-pointer shadow-lg shadow-[#EF4444]/20 transition-colors"
+                >
+                  <Plus className="h-3.5 w-3.5" />
+                  <span>+ إضافة خطة جديدة</span>
+                </button>
               </div>
             </div>
+
+            {strategicPlans.length === 0 ? (
+              <div className="rounded-xl border border-dashed border-white/10 p-8 text-center space-y-3">
+                <p className="text-xs text-slate-400">
+                  لا توجد خطط استراتيجية مسجلة لـ {brand.name} حالياً.
+                </p>
+                <button
+                  type="button"
+                  onClick={() => setPlanModalOpen(true)}
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-white/[0.05] hover:bg-white/[0.1] border border-white/10 px-4 py-2 text-xs font-semibold text-white cursor-pointer"
+                >
+                  <Plus className="h-3.5 w-3.5 text-[#EF4444]" />
+                  <span>إضافة أول خطة استراتيجية</span>
+                </button>
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                {strategicPlans.map((plan) => {
+                  const statusMeta = BRAND_PLAN_STATUS_META[plan.status];
+                  return (
+                    <div
+                      key={plan.id}
+                      className="rounded-xl bg-white/[0.02] border border-white/10 hover:border-white/25 p-4 flex flex-col justify-between gap-3 transition-colors"
+                    >
+                      <div className="space-y-2.5">
+                        <div className="flex items-center justify-between gap-2">
+                          <button
+                            type="button"
+                            onClick={() => handleTogglePlanStatus(plan.id)}
+                            title="انقر لتغيير الحالة"
+                            className={`px-2.5 py-0.5 rounded text-[10px] font-mono font-bold border cursor-pointer transition-opacity hover:opacity-85 ${statusMeta.badgeCls}`}
+                          >
+                            {statusMeta.labelAr}
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleDeletePlan(plan.id)}
+                            className="p-1 rounded-lg text-slate-400 hover:text-[#EF4444] hover:bg-white/[0.04] cursor-pointer transition-colors"
+                            title="حذف الخطة"
+                          >
+                            <Trash2 className="h-3.5 w-3.5" />
+                          </button>
+                        </div>
+
+                        <h4 className="text-xs font-bold text-white leading-snug">
+                          {plan.title}
+                        </h4>
+                        <p className="text-[11px] text-slate-400 leading-relaxed">
+                          {plan.description}
+                        </p>
+                      </div>
+
+                      <div className="pt-2.5 border-t border-white/10 flex items-center justify-between gap-2 text-[11px]">
+                        <span className="text-slate-400">المعيار / الموعد:</span>
+                        <span
+                          dir="ltr"
+                          className="font-mono font-bold text-white tabular-nums truncate"
+                        >
+                          {plan.targetNote || plan.createdAt}
+                        </span>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
           </div>
+        </div>
+      )}
+
+      {/* ADD STRATEGIC PLAN MODAL */}
+      {planModalOpen && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center p-4"
+          role="dialog"
+          aria-modal="true"
+        >
+          <div
+            onClick={() => setPlanModalOpen(false)}
+            className="fixed inset-0 bg-black/75 backdrop-blur-md"
+          />
+          <form
+            onSubmit={handleAddStrategicPlan}
+            className="relative z-10 w-full max-w-lg rounded-2xl bg-[#121418] border border-white/15 p-6 space-y-4 shadow-2xl"
+          >
+            <div className="flex items-center justify-between border-b border-white/10 pb-3">
+              <div>
+                <h3 className="text-sm font-bold text-white">
+                  إضافة خطة استراتيجية جديدة — {brand.name}
+                </h3>
+                <p className="text-xs text-slate-400 mt-0.5">
+                  تُحفظ هذه الخطة بشكل مستقل ضمن مساحة عمل {brand.nameAr}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setPlanModalOpen(false)}
+                className="p-1.5 rounded-xl bg-white/[0.04] border border-white/10 text-slate-300 hover:text-white cursor-pointer"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+
+            <div className="space-y-3">
+              <div>
+                <label className="block text-[11px] font-bold text-slate-300 mb-1">
+                  عنوان الخطة *
+                </label>
+                <input
+                  required
+                  value={planTitle}
+                  onChange={(e) => setPlanTitle(e.target.value)}
+                  placeholder="مثال: إطلاق حملة التغليف الموسمي"
+                  className="w-full rounded-xl bg-white/[0.02] border border-white/10 px-3 py-2 text-xs text-white placeholder:text-slate-500 focus:border-[#EF4444] focus:outline-none"
+                />
+              </div>
+
+              <div>
+                <label className="block text-[11px] font-bold text-slate-300 mb-1">
+                  تفاصيل / وصف الخطة
+                </label>
+                <textarea
+                  rows={3}
+                  value={planDesc}
+                  onChange={(e) => setPlanDesc(e.target.value)}
+                  placeholder="اشرح الخطوات التنفيذية والنتائج المنتظرة لهذه الخطة..."
+                  className="w-full rounded-xl bg-white/[0.02] border border-white/10 px-3 py-2 text-xs text-white placeholder:text-slate-500 focus:border-[#EF4444] focus:outline-none leading-relaxed"
+                />
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-[11px] font-bold text-slate-300 mb-1">
+                    الحالة
+                  </label>
+                  <select
+                    value={planStatus}
+                    onChange={(e) =>
+                      setPlanStatus(e.target.value as BrandStrategicPlanStatus)
+                    }
+                    className="w-full rounded-xl bg-[#121418] border border-white/10 px-3 py-2 text-xs text-white focus:border-[#EF4444] focus:outline-none"
+                  >
+                    <option value="in_progress" className="bg-[#121418]">
+                      قيد التنفيذ
+                    </option>
+                    <option value="scheduled" className="bg-[#121418]">
+                      مجدولة
+                    </option>
+                    <option value="completed" className="bg-[#121418]">
+                      مكتملة
+                    </option>
+                  </select>
+                </div>
+
+                <div>
+                  <label className="block text-[11px] font-bold text-slate-300 mb-1">
+                    المعيار / الموعد المستهدف (اختياري)
+                  </label>
+                  <input
+                    dir="ltr"
+                    value={planTarget}
+                    onChange={(e) => setPlanTarget(e.target.value)}
+                    placeholder="Q4 2026 • ≥ 90%"
+                    className="w-full rounded-xl bg-white/[0.02] border border-white/10 px-3 py-2 text-xs font-mono tabular-nums text-white placeholder:text-slate-500 focus:border-[#EF4444] focus:outline-none"
+                  />
+                </div>
+              </div>
+            </div>
+
+            <div className="flex items-center justify-end gap-2 pt-3 border-t border-white/10">
+              <button
+                type="button"
+                onClick={() => setPlanModalOpen(false)}
+                className="rounded-xl bg-white/[0.04] border border-white/10 px-4 py-2 text-xs font-semibold text-slate-300 hover:text-white cursor-pointer"
+              >
+                إلغاء
+              </button>
+              <button
+                type="submit"
+                className="inline-flex items-center gap-1.5 rounded-xl bg-[#EF4444] hover:bg-[#DC2626] px-5 py-2 text-xs font-bold text-white cursor-pointer"
+              >
+                <Save className="h-3.5 w-3.5" />
+                <span>حفظ الخطة</span>
+              </button>
+            </div>
+          </form>
         </div>
       )}
 
