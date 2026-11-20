@@ -1,32 +1,51 @@
 @import "tailwindcss";
 
 @theme {
-  --color-canvas: #121418;
+  --color-canvas: #0B0B0C;
   --color-surface: #121418;
   --color-surface-hover: #1A1D24;
-  --color-glass: rgba(18, 20, 24, 0.8);
-  --color-glass-border: rgba(255, 255, 255, 0.15);
+  --color-glass: rgba(18, 20, 24, 0.55);
+  --color-glass-border: rgba(255, 255, 255, 0.14);
 
   --color-accent-primary: #EF4444;
   --color-accent-primary-hover: #DC2626;
+  --color-crimson: #B51A2B;
+  --color-burgundy: #690C25;
+  --color-crimson-bright: #C8102E;
+  --color-peach: #FFA586;
 
   --color-status-success: #10B981;
   --color-status-warning: #F59E0B;
   --color-status-danger: #EF4444;
 
-  --font-sans: var(--font-sans), system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  --font-mono: var(--font-mono), ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  --color-text-secondary: #94A3B8;
+  --color-text-muted: #64748B;
+
+  --radius-card: 16px;
+  --radius-control: 12px;
+
+  --font-sans: var(--font-sans), "IBM Plex Sans Arabic", var(--font-inter), "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-mono: var(--font-mono), "JetBrains Mono", "Fira Code", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 }
 
 :root {
-  --bg-canvas: #121418;
+  --bg-canvas: #0B0B0C;
   --bg-surface: #121418;
-  --bg-glass: rgba(18, 20, 24, 0.8);
+  --bg-glass: rgba(18, 20, 24, 0.55);
   --accent-primary: #EF4444;
   --accent-hover: #DC2626;
   --status-success: #10B981;
   --status-warning: #F59E0B;
   --status-danger: #EF4444;
+
+  --glass-fill: linear-gradient(145deg, rgba(27, 30, 47, 0.62) 0%, rgba(18, 20, 24, 0.55) 100%);
+  --glass-blur: blur(22px) saturate(165%);
+  --glass-blur-strong: blur(28px) saturate(165%);
+  --glass-border: 1px solid rgba(255, 255, 255, 0.14);
+  --glass-border-top: 1px solid rgba(255, 255, 255, 0.28);
+  --glass-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.18), 0 12px 32px -4px rgba(0, 0, 0, 0.65);
+  --glass-shadow-hover: inset 0 1px 0 0 rgba(255, 255, 255, 0.22), 0 16px 36px -4px rgba(181, 26, 43, 0.18);
+  --glass-ease: 200ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 @layer base {
@@ -35,14 +54,10 @@
   }
 
   body {
-    background-color: #121418;
+    background-color: #0B0B0C;
     color: #FFFFFF;
-    font-family: var(--font-sans), system-ui, sans-serif;
+    font-family: var(--font-sans), "IBM Plex Sans Arabic", var(--font-inter), "Inter", system-ui, sans-serif;
     min-height: 100vh;
-    background-image: 
-      radial-gradient(at 0% 0%, rgba(239, 68, 68, 0.04) 0px, transparent 45%),
-      radial-gradient(at 100% 100%, rgba(239, 68, 68, 0.02) 0px, transparent 40%);
-    background-attachment: fixed;
   }
 }
 
@@ -85,9 +100,11 @@
 
 /* Numeric Discipline Utilities */
 .numeric-pill,
-.tabular-nums {
+.tabular-nums,
+.font-mono {
   font-variant-numeric: tabular-nums;
-  font-family: var(--font-mono), monospace;
+  font-feature-settings: "tnum" 1;
+  font-family: var(--font-mono), "JetBrains Mono", "Fira Code", monospace;
 }
 
 /* Custom Ultra-Thin Dark Scrollbars */
@@ -234,5 +251,251 @@
   .break-inside-avoid {
     break-inside: avoid;
     page-break-inside: avoid;
+  }
+}
+
+/* =============================================================================
+   MLAHFNA HOLDING OS — UNIFIED DARK GLASSMORPHISM DESIGN SYSTEM (Single Source of Truth)
+   Applies globally (screen only) to every route, card, sidebar, header, modal,
+   drawer, table, input, button, badge and chart tooltip.
+   ============================================================================= */
+
+/* ---- Shared Primitive Classes (use directly in new components) ---- */
+.glass-surface,
+.obsidian-card,
+.obsidian-glass,
+.obsidian-glass-interactive {
+  background: var(--glass-fill);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  border: var(--glass-border);
+  border-top: var(--glass-border-top);
+  box-shadow: var(--glass-shadow);
+  border-radius: 16px;
+  transition: border-color var(--glass-ease), box-shadow var(--glass-ease),
+    background-color var(--glass-ease);
+}
+
+.glass-surface:hover,
+.obsidian-card:hover,
+.obsidian-glass-interactive:hover {
+  border-color: rgba(255, 255, 255, 0.28);
+  box-shadow: var(--glass-shadow-hover);
+}
+
+.status-pill-success {
+  color: #10B981;
+  background: rgba(16, 185, 129, 0.15);
+  border: 1px solid rgba(16, 185, 129, 0.35);
+  border-radius: 9999px;
+}
+
+.status-pill-warning {
+  color: #F59E0B;
+  background: rgba(245, 158, 11, 0.15);
+  border: 1px solid rgba(245, 158, 11, 0.35);
+  border-radius: 9999px;
+}
+
+.status-pill-critical {
+  color: #EF4444;
+  background: rgba(239, 68, 68, 0.15);
+  border: 1px solid rgba(239, 68, 68, 0.35);
+  border-radius: 9999px;
+}
+
+@media screen {
+  /* ---- 1. Canvas + Fixed Ambient Glow Orbs (give glass something to refract) ---- */
+  html {
+    background-color: #0B0B0C;
+  }
+
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background:
+      radial-gradient(circle at 10% 6%, rgba(181, 26, 43, 0.12) 0%, transparent 42%),
+      radial-gradient(circle at 90% 32%, rgba(36, 47, 73, 0.18) 0%, transparent 46%),
+      radial-gradient(circle at 38% 102%, rgba(105, 12, 37, 0.10) 0%, transparent 44%);
+  }
+
+  /* Page-level wrappers must be transparent so ambient glows show through */
+  [class*="min-h-screen"][class*="bg-[#121418]"],
+  [class*="min-h-screen"][class*="bg-[#0B0B0C]"],
+  main[class*="bg-[#121418]"] {
+    background: transparent;
+  }
+
+  /* ---- 2. Crystal Glass on every card / sidebar / topbar / container ---- */
+  [class*="bg-[#121418]"][class*="border"]:not(input):not(select):not(textarea):not(button):not(option):not(.no-glass),
+  [class*="bg-[#1B1E2F]"][class*="border"]:not(input):not(select):not(textarea):not(button):not(option):not(.no-glass),
+  [class*="bg-slate-900"][class*="border"]:not(input):not(select):not(textarea):not(button):not(.no-glass) {
+    background: var(--glass-fill);
+    backdrop-filter: var(--glass-blur);
+    -webkit-backdrop-filter: var(--glass-blur);
+    border-color: rgba(255, 255, 255, 0.14);
+    border-top-color: rgba(255, 255, 255, 0.28);
+    box-shadow: var(--glass-shadow);
+    transition: border-color 200ms cubic-bezier(0.16, 1, 0.3, 1),
+      box-shadow 200ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  [class*="bg-[#121418]"][class*="border"][class*="rounded-2xl"]:not(.no-glass),
+  [class*="bg-[#121418]"][class*="border"][class*="rounded-3xl"]:not(.no-glass),
+  [class*="bg-[#1B1E2F]"][class*="border"][class*="rounded-2xl"]:not(.no-glass),
+  [class*="bg-slate-900"][class*="border"][class*="rounded-2xl"]:not(.no-glass) {
+    border-radius: 16px;
+  }
+
+  [class*="bg-[#121418]"][class*="border"]:not(input):not(select):not(textarea):not(button):not(option):not(.no-glass):hover,
+  [class*="bg-[#1B1E2F]"][class*="border"]:not(input):not(select):not(textarea):not(button):not(option):not(.no-glass):hover {
+    border-color: rgba(255, 255, 255, 0.28);
+    box-shadow: var(--glass-shadow-hover);
+  }
+
+  /* ---- 3. Modals & Slide-Over Drawers: stronger blur + darkened backdrop ---- */
+  [role="dialog"] [class*="bg-[#121418]"][class*="border"]:not(input):not(select):not(textarea):not(button),
+  [role="dialog"] aside {
+    backdrop-filter: var(--glass-blur-strong);
+    -webkit-backdrop-filter: var(--glass-blur-strong);
+  }
+
+  .fixed.inset-0[class*="bg-black"],
+  .fixed.inset-0 > [class*="bg-black/"],
+  .fixed.inset-0 > [class*="bg-[#0A0C16]"] {
+    background: rgba(0, 0, 0, 0.72);
+  }
+
+  /* ---- 4. Inputs & Forms (translucent dark glass + crimson focus ring) ---- */
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):not([type="color"]):not([class*="bg-transparent"]),
+  select:not([class*="bg-transparent"]),
+  textarea:not([class*="bg-transparent"]) {
+    background: rgba(11, 11, 12, 0.55);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 12px;
+    color: #FFFFFF;
+    transition: border-color 200ms cubic-bezier(0.16, 1, 0.3, 1),
+      box-shadow 200ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  input::placeholder,
+  textarea::placeholder {
+    color: #64748B;
+  }
+
+  input:not([type="checkbox"]):not([type="radio"]):focus,
+  select:focus,
+  textarea:focus {
+    outline: none;
+    border-color: #EF4444;
+    box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.25);
+  }
+
+  select option {
+    background: #121418;
+    color: #FFFFFF;
+  }
+
+  input[type="number"],
+  input[type="tel"],
+  input[type="date"],
+  input[type="time"],
+  input[type="datetime-local"] {
+    font-family: var(--font-mono), "JetBrains Mono", "Fira Code", monospace;
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: "tnum" 1;
+  }
+
+  /* ---- 5. Buttons ---- */
+  button[class*="bg-[#EF4444]"]:not([class*="bg-[#EF4444]/"]):not([class*=":bg-[#EF4444]"]),
+  a[class*="bg-[#EF4444]"]:not([class*="bg-[#EF4444]/"]):not([class*=":bg-[#EF4444]"]) {
+    background: linear-gradient(135deg, #EF4444 0%, #B51A2B 100%);
+    color: #FFFFFF;
+    font-weight: 700;
+    border-top: 1px solid rgba(255, 255, 255, 0.3);
+    box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.22), 0 8px 20px -6px rgba(181, 26, 43, 0.5);
+    border-radius: 12px;
+    transition: background 200ms cubic-bezier(0.16, 1, 0.3, 1),
+      box-shadow 200ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  button[class*="bg-[#EF4444]"]:not([class*="bg-[#EF4444]/"]):not([class*=":bg-[#EF4444]"]):hover,
+  a[class*="bg-[#EF4444]"]:not([class*="bg-[#EF4444]/"]):not([class*=":bg-[#EF4444]"]):hover {
+    background: linear-gradient(135deg, #C8102E 0%, #690C25 100%);
+  }
+
+  button[class*="bg-white/["],
+  a[class*="bg-white/["][class*="border"] {
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    color: #FFFFFF;
+    border-radius: 12px;
+    transition: background-color 200ms cubic-bezier(0.16, 1, 0.3, 1),
+      border-color 200ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  button[class*="bg-white/["]:hover,
+  a[class*="bg-white/["][class*="border"]:hover {
+    background: rgba(255, 255, 255, 0.1);
+    border-color: rgba(255, 255, 255, 0.28);
+  }
+
+  /* ---- 6. Tables & Lists ---- */
+  table {
+    background: transparent;
+    border-collapse: separate;
+    border-spacing: 0;
+  }
+
+  table thead th {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    background: rgba(26, 29, 36, 0.8);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    color: #94A3B8;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  }
+
+  table tbody tr {
+    transition: background-color 200ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  table tbody tr td {
+    border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+  }
+
+  table tbody tr:hover {
+    background: rgba(255, 255, 255, 0.04);
+  }
+
+  /* ---- 7. Semantic Status Pills (success / warning / critical) ---- */
+  [class*="bg-emerald-500/1"][class*="border"] {
+    background: rgba(16, 185, 129, 0.15);
+    border-color: rgba(16, 185, 129, 0.35);
+  }
+
+  [class*="bg-amber-500/1"][class*="border"] {
+    background: rgba(245, 158, 11, 0.15);
+    border-color: rgba(245, 158, 11, 0.35);
+  }
+
+  [class*="bg-[#EF4444]/15"][class*="border"],
+  [class*="bg-[#EF4444]/10"][class*="border"] {
+    background: rgba(239, 68, 68, 0.15);
+    border-color: rgba(239, 68, 68, 0.35);
+  }
+
+  /* ---- 8. Text Hierarchy ---- */
+  .text-slate-400 {
+    color: #94A3B8;
+  }
+
+  .text-slate-500 {
+    color: #64748B;
   }
 }

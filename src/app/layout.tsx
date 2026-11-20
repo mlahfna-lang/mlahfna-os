@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { IBM_Plex_Sans_Arabic, IBM_Plex_Mono } from "next/font/google";
+import { IBM_Plex_Sans_Arabic, Inter, JetBrains_Mono } from "next/font/google";
 import { Suspense } from "react";
 import "@/app/globals.css";
 import { AppShell } from "@/components/shared/layout/AppShell";
@@ -7,14 +7,21 @@ import { auth } from "@/lib/auth";
 
 const ibmPlexSansArabic = IBM_Plex_Sans_Arabic({
   subsets: ["arabic", "latin"],
-  weight: ["100", "300", "400", "500", "600", "700"],
+  weight: ["400", "500", "600", "700"],
   variable: "--font-sans",
   display: "swap",
 });
 
-const ibmPlexMono = IBM_Plex_Mono({
+const inter = Inter({
   subsets: ["latin"],
-  weight: ["300", "400", "500", "600", "700"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-inter",
+  display: "swap",
+});
+
+const jetBrainsMono = JetBrains_Mono({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
   variable: "--font-mono",
   display: "swap",
 });
@@ -32,7 +39,7 @@ export default function RootLayout({
   return (
     <html lang="ar" dir="rtl" className="dark h-full antialiased">
       <body
-        className={`${ibmPlexSansArabic.variable} ${ibmPlexMono.variable} font-sans min-h-full bg-[#121418] text-white selection:bg-[#EF4444]/30 selection:text-white`}
+        className={`${ibmPlexSansArabic.variable} ${inter.variable} ${jetBrainsMono.variable} font-sans min-h-full bg-[#0B0B0C] text-white selection:bg-[#EF4444]/30 selection:text-white`}
       >
         <Suspense fallback={<div className="min-h-screen bg-[#121418]" />}>
           <AuthenticatedAppShell>{children}</AuthenticatedAppShell>
