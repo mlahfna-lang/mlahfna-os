@@ -499,3 +499,228 @@
     color: #64748B;
   }
 }
+
+/* =============================================================================
+   PART 2 — GLASS DEPTH, MOTION, LIVE STATUS, CHARTS & LEGACY SURFACE NORMALISATION
+   ============================================================================= */
+
+/* ---- Live status indicators (pulsing glow dots) ---- */
+@keyframes live-dot-ring {
+  0% { transform: scale(0.9); opacity: 0.85; }
+  70% { transform: scale(2.4); opacity: 0; }
+  100% { transform: scale(2.4); opacity: 0; }
+}
+
+.live-dot {
+  position: relative;
+  display: inline-block;
+  height: 8px;
+  width: 8px;
+  border-radius: 9999px;
+  background: var(--live-dot-color, #10B981);
+  box-shadow: 0 0 10px 1px var(--live-dot-color, #10B981);
+  flex-shrink: 0;
+}
+
+.live-dot::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  background: var(--live-dot-color, #10B981);
+  animation: live-dot-ring 2s cubic-bezier(0, 0, 0.2, 1) infinite;
+}
+
+.live-dot-success { --live-dot-color: #10B981; }
+.live-dot-warning { --live-dot-color: #F59E0B; }
+.live-dot-danger { --live-dot-color: #EF4444; }
+
+/* ---- Glass progress / stock-level bars ---- */
+.glass-progress-track {
+  height: 6px;
+  width: 100%;
+  overflow: hidden;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.glass-progress-fill {
+  height: 100%;
+  border-radius: 9999px;
+  background: linear-gradient(90deg, #B51A2B 0%, #EF4444 100%);
+  box-shadow: 0 0 10px rgba(239, 68, 68, 0.45);
+  transition: width 240ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.glass-progress-fill.is-success {
+  background: linear-gradient(90deg, #059669 0%, #10B981 100%);
+  box-shadow: 0 0 10px rgba(16, 185, 129, 0.45);
+}
+
+.glass-progress-fill.is-warning {
+  background: linear-gradient(90deg, #D97706 0%, #F59E0B 100%);
+  box-shadow: 0 0 10px rgba(245, 158, 11, 0.45);
+}
+
+.glass-progress-fill.is-peach {
+  background: linear-gradient(90deg, #FFA586 0%, #EF4444 100%);
+}
+
+/* ---- Numeric safety net: every code / time / identifier stays tabular ---- */
+code,
+kbd,
+samp,
+time {
+  font-family: var(--font-mono), "JetBrains Mono", "Fira Code", monospace;
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1;
+}
+
+[dir="ltr"].tabular-nums,
+[dir="ltr"].font-mono,
+bdi {
+  unicode-bidi: isolate;
+}
+
+@media screen {
+  /* ---- Micro-interactions: smooth 180–240ms state transitions everywhere ---- */
+  button,
+  [role="tab"],
+  summary,
+  a[class*="rounded"] {
+    transition-property: background-color, border-color, color, box-shadow, opacity;
+    transition-duration: 200ms;
+    transition-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  button:not(:disabled):active,
+  [role="tab"]:active {
+    transform: scale(0.985);
+  }
+
+  button:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+
+  :focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.35);
+  }
+
+  /* ---- Layered glass depth: elevated panels (modals / drawers / action bars) ---- */
+  [role="dialog"] [class*="bg-[#121418]"][class*="border"]:not(input):not(select):not(textarea):not(button):not(.no-glass),
+  [role="dialog"] aside,
+  .fixed[class*="bg-[#121418]"][class*="border"]:not(.no-glass) {
+    background: linear-gradient(145deg, rgba(27, 30, 47, 0.72) 0%, rgba(18, 20, 24, 0.66) 100%);
+    backdrop-filter: blur(28px) saturate(165%);
+    -webkit-backdrop-filter: blur(28px) saturate(165%);
+    border-top-color: rgba(255, 255, 255, 0.28);
+    box-shadow:
+      inset 0 1px 0 0 rgba(255, 255, 255, 0.22),
+      0 28px 72px -10px rgba(0, 0, 0, 0.82),
+      0 0 0 1px rgba(255, 255, 255, 0.04);
+  }
+
+  /* ---- Legacy opaque surfaces → translucent glass tokens ---- */
+  [class*="bg-slate-950"]:not([class*="border"]):not([class*=":bg-"]):not(input):not(select):not(textarea),
+  [class*="bg-slate-900"]:not([class*="border"]):not([class*=":bg-"]):not(input):not(select):not(textarea),
+  [class*="bg-gray-950"]:not([class*=":bg-"]),
+  [class*="bg-gray-900"]:not([class*=":bg-"]),
+  [class*="bg-zinc-950"]:not([class*=":bg-"]),
+  [class*="bg-zinc-900"]:not([class*=":bg-"]),
+  [class*="bg-neutral-900"]:not([class*=":bg-"]) {
+    background: rgba(18, 20, 24, 0.55);
+  }
+
+  [class*="bg-slate-800"]:not([class*=":bg-"]):not(input):not(select):not(textarea),
+  [class*="bg-gray-800"]:not([class*=":bg-"]):not(input):not(select):not(textarea),
+  [class*="bg-zinc-800"]:not([class*=":bg-"]):not(input):not(select):not(textarea),
+  [class*="bg-slate-700"]:not([class*=":bg-"]):not(input):not(select):not(textarea),
+  [class*="bg-gray-700"]:not([class*=":bg-"]):not(input):not(select):not(textarea) {
+    background: rgba(255, 255, 255, 0.07);
+    border-color: rgba(255, 255, 255, 0.12);
+  }
+
+  button[class*="bg-slate-800"]:hover,
+  button[class*="bg-slate-700"]:hover,
+  button[class*="bg-gray-800"]:hover,
+  a[class*="bg-slate-800"]:hover {
+    background: rgba(255, 255, 255, 0.12);
+    border-color: rgba(255, 255, 255, 0.24);
+  }
+
+  .border-slate-800,
+  .border-slate-700,
+  .border-gray-800,
+  .border-gray-700 {
+    border-color: rgba(255, 255, 255, 0.12);
+  }
+
+  .text-slate-300 {
+    color: #CBD5E1;
+  }
+
+  .divide-slate-800 > :not([hidden]) ~ :not([hidden]),
+  .divide-white\/10 > :not([hidden]) ~ :not([hidden]) {
+    border-color: rgba(255, 255, 255, 0.07);
+  }
+
+  /* ---- Recharts: glass containers, soft gridlines, tabular axes, glass tooltips ---- */
+  .recharts-wrapper {
+    font-family: var(--font-mono), "JetBrains Mono", monospace;
+  }
+
+  .recharts-cartesian-grid line,
+  .recharts-polar-grid-concentric-polygon,
+  .recharts-polar-grid-angle line {
+    stroke: rgba(255, 255, 255, 0.06) !important;
+  }
+
+  .recharts-cartesian-axis-line,
+  .recharts-cartesian-axis-tick-line {
+    stroke: rgba(255, 255, 255, 0.12) !important;
+  }
+
+  .recharts-text,
+  .recharts-cartesian-axis-tick-value,
+  .recharts-legend-item-text {
+    fill: #94A3B8 !important;
+    font-family: var(--font-mono), "JetBrains Mono", monospace;
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: "tnum" 1;
+    font-size: 11px;
+  }
+
+  .recharts-default-tooltip,
+  .recharts-tooltip-wrapper > div {
+    background: linear-gradient(145deg, rgba(27, 30, 47, 0.78) 0%, rgba(18, 20, 24, 0.72) 100%) !important;
+    backdrop-filter: blur(20px) saturate(165%);
+    -webkit-backdrop-filter: blur(20px) saturate(165%);
+    border: 1px solid rgba(255, 255, 255, 0.16) !important;
+    border-top-color: rgba(255, 255, 255, 0.28) !important;
+    border-radius: 12px !important;
+    box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.18), 0 12px 32px -4px rgba(0, 0, 0, 0.65) !important;
+    color: #FFFFFF !important;
+    font-family: var(--font-mono), "JetBrains Mono", monospace;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .recharts-tooltip-item,
+  .recharts-tooltip-label {
+    color: #FFFFFF !important;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .live-dot::after {
+    animation: none;
+  }
+
+  button:not(:disabled):active,
+  [role="tab"]:active {
+    transform: none;
+  }
+}
