@@ -109,7 +109,7 @@ export const NAVIGATION_PILLARS: readonly NavGroup[] = [
     icon: LayoutDashboard,
     category: "Holding & Governance",
     categoryAr: "القيادة والحوكمة",
-    label: { ar: "مركز القيادة التنفيذي", fr: "Executive Command" },
+    label: { ar: "الرئيسية", fr: "Executive Command" },
     allowedRoles: ["SUPER_ADMIN", "ADMIN"],
   },
   {
@@ -117,7 +117,7 @@ export const NAVIGATION_PILLARS: readonly NavGroup[] = [
     href: "/holding",
     aliases: ["/brands"],
     icon: Layers,
-    label: { ar: "العلامات التجارية (Brands)", fr: "Brands" },
+    label: { ar: "البراندات", fr: "Brands" },
     allowedRoles: ["SUPER_ADMIN"],
     children: CORE_HOLDING_BRANDS.map((b) => ({
       id: `brand-${b.slug}`,
@@ -148,14 +148,14 @@ export const NAVIGATION_PILLARS: readonly NavGroup[] = [
     id: "supply-chain",
     href: "/supply-chain",
     icon: Ship,
-    label: { ar: "استيراد الصين والحاويات", fr: "Imports Chine & Maritime" },
+    label: { ar: "الحاويات", fr: "Imports Chine & Maritime" },
     allowedRoles: ["SUPER_ADMIN", "WAREHOUSE_WMS"],
   },
   {
     id: "distributed-wms",
     href: "/wms",
     icon: Layers,
-    label: { ar: "إدارة المستودعات FIFO", fr: "WMS & Stocks FIFO" },
+    label: { ar: "المخزون", fr: "WMS & Stocks FIFO" },
     allowedRoles: ["SUPER_ADMIN", "WAREHOUSE_WMS"],
     children: [
       { id: "wms-overview", href: "/wms", label: { ar: "مستودعات ورفوف FIFO", fr: "Dépôts & Rayonnages" } },
@@ -173,7 +173,7 @@ export const NAVIGATION_PILLARS: readonly NavGroup[] = [
     id: "products-catalog",
     href: "/products",
     icon: Package,
-    label: { ar: "كتالوج المنتجات والمخزون", fr: "Catalogue & Articles" },
+    label: { ar: "الكتالوج", fr: "Catalogue & Articles" },
     children: [
       { id: "products-all", href: "/products", label: { ar: "جميع المنتجات", fr: "Tous les Produits" } },
       { id: "products-inventory", href: "/inventory", label: { ar: "جرد المستودعات", fr: "Inventaire Dépôts" } },
@@ -189,7 +189,7 @@ export const NAVIGATION_PILLARS: readonly NavGroup[] = [
     icon: ShoppingBag,
     category: "Commerce & Omnichannel",
     categoryAr: "التجارة وقنوات البيع",
-    label: { ar: "إدارة الطلبيات والتوصيل COD", fr: "Hub Commandes & COD" },
+    label: { ar: "الشحن", fr: "Hub Commandes & COD" },
     children: [
       { id: "orders-hub", href: "/orders", label: { ar: "إدارة الطلبيات الموحدة", fr: "Hub des Commandes" } },
       { id: "customers-dir", href: "/customers", label: { ar: "دليل العملاء CRM 360", fr: "Annuaire Clients CRM" } },
@@ -202,7 +202,7 @@ export const NAVIGATION_PILLARS: readonly NavGroup[] = [
     href: "/omnichannel",
     aliases: ["/ai-agents"],
     icon: Headphones,
-    label: { ar: "خدمة العملاء", fr: "Service Client" },
+    label: { ar: "التواصل", fr: "Service Client" },
     children: [
       { id: "channel-whatsapp", href: "/omnichannel/whatsapp", label: { ar: "واتساب (WhatsApp)", fr: "WhatsApp" }, brandIconKey: "WHATSAPP", dotColor: "#25D366" },
       { id: "channel-instagram", href: "/omnichannel/instagram", label: { ar: "إنستغرام (Instagram)", fr: "Instagram" }, brandIconKey: "INSTAGRAM", dotColor: "#E1306C" },
@@ -217,7 +217,7 @@ export const NAVIGATION_PILLARS: readonly NavGroup[] = [
     id: "multi-branch-pos",
     href: "/pos",
     icon: Store,
-    label: { ar: "شبكة الفروع ونقاط البيع", fr: "Réseau Boutiques POS" },
+    label: { ar: "الكاشير", fr: "Réseau Boutiques POS" },
   },
   {
     id: "b2b-wholesale",
@@ -244,7 +244,7 @@ export const NAVIGATION_PILLARS: readonly NavGroup[] = [
     icon: Receipt,
     category: "Finance & Compliance",
     categoryAr: "المالية والمحاسبة والضرائب",
-    label: { ar: "المحاسبة المغربية DGI", fr: "Comptabilité CGNC & DGI" },
+    label: { ar: "المحاسبة", fr: "Comptabilité CGNC & DGI" },
     allowedRoles: ["SUPER_ADMIN", "ACCOUNTANT"],
     children: [
       { id: "accounting-ledger", href: "/accounting", label: { ar: "دفتر الحسابات العام", fr: "Grand Livre CGNC" } },
@@ -310,7 +310,7 @@ export const NAVIGATION_PILLARS: readonly NavGroup[] = [
     icon: Users,
     category: "Operations & Infrastructure",
     categoryAr: "العمليات والموارد البشرية والأمان",
-    label: { ar: "الموارد البشرية وكشوف الأجور", fr: "RH & Paie CNSS/IR" },
+    label: { ar: "الموظفون", fr: "RH & Paie CNSS/IR" },
     allowedRoles: ["SUPER_ADMIN", "ACCOUNTANT"],
   },
   {
@@ -318,7 +318,7 @@ export const NAVIGATION_PILLARS: readonly NavGroup[] = [
     href: "/security",
     aliases: ["/audit"],
     icon: ShieldAlert,
-    label: { ar: "الأمن السيبراني وبلوك تشين", fr: "Cybersécurité & Vault" },
+    label: { ar: "الأمان", fr: "Cybersécurité & Vault" },
     allowedRoles: ["SUPER_ADMIN"],
   },
   {
@@ -360,7 +360,7 @@ export const NAVIGATION_PILLARS: readonly NavGroup[] = [
     id: "system-settings",
     href: "/settings",
     icon: Settings,
-    label: { ar: "إعدادات النظام والماركات", fr: "Paramètres Système" },
+    label: { ar: "الإعدادات", fr: "Paramètres Système" },
   },
 ];
 

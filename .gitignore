@@ -23,6 +23,8 @@
 # misc
 .DS_Store
 *.pem
+.github-staging/
+.skills/
 
 # debug
 npm-debug.log*
