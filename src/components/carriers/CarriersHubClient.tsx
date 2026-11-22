@@ -44,6 +44,28 @@ export function CarriersHubClient() {
 
   const [addModalOpen, setAddModalOpen] = useState(false);
   const [selectedOrder, setSelectedOrder] = useState<CarrierOrderRecord | null>(null);
+  const [serverCron, setServerCron] = useState<{
+    lastSyncIso: string;
+    nextSyncIso: string;
+    syncedCount: number;
+    errorCount: number;
+    sendingWindow: string;
+  } | null>(null);
+
+  React.useEffect(() => {
+    let active = true;
+    fetch("/api/cron/carrier-sync")
+      .then((r) => r.json())
+      .then((json: { success?: boolean; data?: { lastSyncIso: string; nextSyncIso: string; syncedCount: number; errorCount: number; sendingWindow: string } }) => {
+        if (active && json.success && json.data) {
+          setServerCron(json.data);
+        }
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const deliveredOrders = orders.filter((o) => o.status === "Livré" || o.status === "Payé");
   const discrepancyAlerts = computeDiscrepancyRadar(orders);
@@ -71,8 +93,13 @@ export function CarriersHubClient() {
               </span>
             </div>
             <p className="text-xs text-slate-400 mt-0.5">
-              إدارة شركات الشحن، مزامنة الحالات كل 5 دقائق، إشعارات Livré التلقائية، BL، وتيكيت الشحن عبر 7 براندات
+              إدارة شركات الشحن، مزامنة خادم 24/7 كل 5 دقائق، ساعات الإرسال الذكية (08:30–21:00 المغرب)، BL، وتيكيت الشحن عبر 7 براندات
             </p>
+            {serverCron && (
+              <p dir="ltr" className="text-[10px] font-mono text-emerald-400/90 mt-1 tabular-nums">
+                Backend Cron 24/7 • Synced: {serverCron.syncedCount} • Errors: {serverCron.errorCount} • Window: {serverCron.sendingWindow}
+              </p>
+            )}
           </div>
         </div>
 

@@ -22,6 +22,11 @@ import {
   recommendCarrierForCity,
 } from "@/features/colis/colis-engine";
 import {
+  buildVirementReconciliationPreview,
+  createSampleOzonVirementBatch,
+  type VirementReconciliationPreview,
+} from "@/features/colis/virement-reconciler";
+import {
   CreateColisOrderSchema,
   type ColisChannel,
   type ColisLifecycleDomain,
@@ -576,6 +581,199 @@ export function VisualReturnInspectionModal({
 }
 
 // ============================================================================
+// 4. HUMAN-IN-THE-LOOP VIREMENT PDF RECONCILIATION PREVIEW MODAL
+// ============================================================================
+export function VirementReconciliationModal({
+  isOpen,
+  onClose,
+  parcels,
+  onCommitApprovedVirement,
+}: {
+  isOpen: boolean;
+  onClose: () => void;
+  parcels: ColisParcelRecord[];
+  onCommitApprovedVirement: (preview: VirementReconciliationPreview) => void;
+}) {
+  const isClient = useSyncExternalStore(emptySubscribe, () => true, () => false);
+  const [uploadedFileName, setUploadedFileName] = useState("VRT-N-20261122-041-CIH.pdf");
+
+  const preview = useMemo(() => {
+    const batch = createSampleOzonVirementBatch();
+    return buildVirementReconciliationPreview(
+      { ...batch, fileName: uploadedFileName },
+      parcels,
+      45
+    );
+  }, [parcels, uploadedFileName]);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [isOpen, onClose]);
+
+  if (!isOpen || !isClient) return null;
+
+  return createPortal(
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md"
+      role="dialog"
+      aria-modal="true"
+      onClick={onClose}
+    >
+      <div
+        onClick={(e) => e.stopPropagation()}
+        className="w-full max-w-3xl max-h-[92vh] overflow-y-auto rounded-2xl bg-[#1A1D24] border border-[#262A34] shadow-2xl text-white"
+      >
+        <div className="h-1.5 w-full bg-gradient-to-r from-[#10B981] via-[#FFA586] to-[#B51A2B]" />
+        <div className="p-5 border-b border-[#262A34] flex items-center justify-between gap-3">
+          <div>
+            <h3 className="text-base font-black text-white">
+              معاينة وتأكيد فيرمون PDF (Human-in-the-Loop Reconciliation)
+            </h3>
+            <p className="text-xs text-slate-400 mt-0.5">
+              تطبيع تلقائي للأكواد الملتفة على عدة أسطر ومطابقة Crbt و Frais قبل الاعتماد البنكي النهائي
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={onClose}
+            className="h-8 w-8 rounded-xl bg-[#121418] border border-[#262A34] flex items-center justify-center text-slate-400 hover:text-white cursor-pointer"
+          >
+            <X className="h-4 w-4" />
+          </button>
+        </div>
+
+        <div className="p-5 space-y-4 text-xs">
+          {/* File Upload & Parsed Header */}
+          <div className="rounded-xl bg-[#121418] border border-[#262A34] p-4 space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <label className="inline-flex items-center gap-2 rounded-xl bg-[#1A1D24] border border-[#262A34] hover:border-[#FFA586] px-3 py-1.5 font-bold text-[#FFA586] cursor-pointer">
+                <FileCheck2 className="h-4 w-4" />
+                <span>اختيار ملف PDF (فيرمون شركة التوصيل)</span>
+                <input
+                  type="file"
+                  accept="application/pdf,.pdf"
+                  className="hidden"
+                  onChange={(e) => {
+                    const f = e.target.files?.[0];
+                    if (f) setUploadedFileName(f.name);
+                  }}
+                />
+              </label>
+              <span dir="ltr" className="font-mono text-slate-300">
+                {preview.fileName}
+              </span>
+            </div>
+
+            <div className="grid grid-cols-2 sm:grid-cols-5 gap-2 font-mono tabular-nums text-center">
+              <div className="rounded-lg bg-[#1A1D24] border border-[#262A34] p-2">
+                <span className="block text-[10px] text-slate-400">Virement ID</span>
+                <span className="font-bold text-[#FFA586]">{preview.virementId}</span>
+              </div>
+              <div className="rounded-lg bg-[#1A1D24] border border-[#262A34] p-2">
+                <span className="block text-[10px] text-slate-400">Bank</span>
+                <span className="font-bold text-white">{preview.bankName}</span>
+              </div>
+              <div className="rounded-lg bg-[#1A1D24] border border-[#262A34] p-2">
+                <span className="block text-[10px] text-slate-400">Total Colis</span>
+                <span className="font-bold text-white">{preview.totalColis}</span>
+              </div>
+              <div className="rounded-lg bg-[#1A1D24] border border-[#262A34] p-2">
+                <span className="block text-[10px] text-slate-400">Total Frais</span>
+                <span className="font-bold text-[#EF4444]">-{preview.totalFraisMad} MAD</span>
+              </div>
+              <div className="rounded-lg bg-[#1A1D24] border border-[#262A34] p-2">
+                <span className="block text-[10px] text-slate-400">Total Net</span>
+                <span className="font-bold text-[#10B981]">
+                  {preview.totalNetMad.toLocaleString("en-US")} MAD
+                </span>
+              </div>
+            </div>
+          </div>
+
+          {/* Preview Rows (Green Exact / Amber Discrepancy / Red Unrecognized) */}
+          <div className="space-y-2">
+            {preview.rows.map((row) => (
+              <div
+                key={row.normalizedCode}
+                className={`rounded-xl border p-3 flex flex-wrap items-center justify-between gap-3 ${
+                  row.status === "EXACT_MATCH"
+                    ? "bg-emerald-500/10 border-emerald-500/40"
+                    : row.status === "DISCREPANCY"
+                    ? "bg-amber-500/10 border-amber-500/40"
+                    : "bg-[#EF4444]/10 border-[#EF4444]/40"
+                }`}
+              >
+                <div>
+                  <div className="flex items-center gap-2">
+                    <span dir="ltr" className="font-mono font-black text-white">
+                      {row.normalizedCode}
+                    </span>
+                    <span
+                      className={`rounded-full px-2 py-0.5 text-[10px] font-mono font-bold ${
+                        row.status === "EXACT_MATCH"
+                          ? "bg-[#10B981] text-black"
+                          : row.status === "DISCREPANCY"
+                          ? "bg-amber-400 text-black"
+                          : "bg-[#EF4444] text-white"
+                      }`}
+                    >
+                      {row.status}
+                    </span>
+                  </div>
+                  <p className="text-[11px] text-slate-200 mt-1">{row.reasonAr}</p>
+                </div>
+
+                <div dir="ltr" className="font-mono text-end tabular-nums">
+                  <div className="text-white font-bold">
+                    Crbt: {row.crbtMad} MAD | Frais: -{row.fraisMad} MAD
+                  </div>
+                  <div className="text-[#10B981] font-black">Net: {row.netMad} MAD</div>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          <div className="pt-3 border-t border-[#262A34] flex flex-wrap items-center justify-between gap-3">
+            <span className="text-[11px] text-slate-400">
+              مطابق تماماً (أخضر): <strong className="text-[#10B981]">{preview.exactMatchCount}</strong> • فروقات (برتقالي):{" "}
+              <strong className="text-amber-300">{preview.discrepancyCount}</strong> • غير معروف (أحمر):{" "}
+              <strong className="text-[#EF4444]">{preview.unrecognizedCount}</strong>
+            </span>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={onClose}
+                className="rounded-xl bg-[#121418] border border-[#262A34] px-4 py-2 font-bold text-slate-300 cursor-pointer"
+              >
+                إلغاء
+              </button>
+              <button
+                type="button"
+                disabled={preview.exactMatchCount === 0}
+                onClick={() => {
+                  onCommitApprovedVirement(preview);
+                  onClose();
+                }}
+                className="inline-flex items-center gap-1.5 rounded-xl bg-[#10B981] hover:bg-emerald-600 disabled:opacity-40 px-4 py-2 font-bold text-black cursor-pointer"
+              >
+                <CheckCircle2 className="h-4 w-4" />
+                <span>تأكيد واعتماد الفيرمون ({preview.exactMatchCount} طلبية)</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>,
+    document.body
+  );
+}
+
+// ============================================================================
 // 3. 360° CONTAINER-TO-BANK ORDER LIFECYCLE MODAL (من الأخير إلى الأول)
 // ============================================================================
 const DOMAIN_LABELS: Record<ColisLifecycleDomain, string> = {
@@ -593,11 +791,16 @@ export function Colis360LifecycleModal({
   onClose,
   onMatchVirementPdf,
   onManualResendLivre,
+  onCreateVersionedShipment,
 }: {
   parcel: ColisParcelRecord | null;
   onClose: () => void;
   onMatchVirementPdf: (unifiedCode: string) => void;
   onManualResendLivre: (unifiedCode: string) => void;
+  onCreateVersionedShipment?: (
+    parentCode: string,
+    kind: "EXCHANGE" | "RESHIP"
+  ) => void;
 }) {
   const isClient = useSyncExternalStore(emptySubscribe, () => true, () => false);
   const [sortOrder, setSortOrder] = useState<"NEWEST_FIRST" | "OLDEST_FIRST">(
@@ -711,6 +914,30 @@ export function Colis360LifecycleModal({
                   <RotateCw className="h-3.5 w-3.5" />
                   <span>إعادة إرسال رسالة التسليم ({parcel.manualResendCount})</span>
                 </button>
+              )}
+              {onCreateVersionedShipment && (
+                <>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      onCreateVersionedShipment(parcel.unifiedCode, "EXCHANGE");
+                      onClose();
+                    }}
+                    className="inline-flex items-center gap-1 rounded-xl bg-sky-500/15 border border-sky-500/40 px-2.5 py-1.5 font-bold text-sky-300 cursor-pointer"
+                  >
+                    <span>+ استبدال (-EX1)</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      onCreateVersionedShipment(parcel.unifiedCode, "RESHIP");
+                      onClose();
+                    }}
+                    className="inline-flex items-center gap-1 rounded-xl bg-amber-500/15 border border-amber-500/40 px-2.5 py-1.5 font-bold text-amber-300 cursor-pointer"
+                  >
+                    <span>+ إعادة شحن (-R1)</span>
+                  </button>
+                </>
               )}
             </div>
 

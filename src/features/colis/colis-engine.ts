@@ -1,4 +1,5 @@
 import { formatExactTimestampUtc } from "@/features/carriers/carrier-sync-engine";
+import { evaluateOutboundDispatch } from "@/features/carriers/smart-sending-window";
 import type {
   Colis360LifecycleEvent,
   ColisCatalogSku,
@@ -440,24 +441,89 @@ export const INITIAL_COLIS_PARCELS: ColisParcelRecord[] = [
 ];
 
 /**
- * STRICT CUSTODY RULE ("في الغايب"):
- * A parcel scanned out to a carrier remains in "في الغايب" until EITHER:
- * 1. Matched as Facturé & Viré via an uploaded Bank Virement PDF in Accounting, OR
- * 2. Physically returned to the warehouse and verified via Return QR Scan + Visual Photo Check (STOCK_REINTEGRE).
+ * STRICT MUTUAL EXCLUSIVITY GUARDRAIL ("في الغايب" vs "المُسلّمة والفوترة"):
+ * A parcel belongs to "في الغايب" ONLY after carrier handover QR scan (Ramassage)
+ * AND while in transit (EN_TRANSIT, REPORTE) OR in return transit (RETOUR_EN_ROUTE)
+ * prior to physical warehouse Return QR scan.
+ * As soon as Livré is confirmed (LIVRE_ATTENTE_VIREMENT / FACTURE_VIRE),
+ * it immediately leaves "في الغايب" and lives exclusively in "المُسلّمة والفوترة".
  */
 export function isParcelInFiAlGhayeb(parcel: ColisParcelRecord): boolean {
   if (!parcel.ramassageScannedAtIso) return false;
-  if (parcel.status === "FACTURE_VIRE" && parcel.bankVirementProof?.verified) {
-    return false;
+  return (
+    parcel.status === "EN_TRANSIT" ||
+    parcel.status === "REPORTE" ||
+    parcel.status === "RETOUR_EN_ROUTE"
+  );
+}
+
+/**
+ * Exchange & Re-Shipment Versioning Guardrail:
+ * Keeps parent Unified Order Code (e.g., MLH-2026-8841) as master root while
+ * appending -EX1 / -R1 ONLY for exchanges or re-dispatches to prevent carrier
+ * API duplicate rejection and QR scan collisions.
+ */
+export function createShipmentVersionCode(
+  parentOrVersionedCode: string,
+  kind: "EXCHANGE" | "RESHIP",
+  existingCodes: string[]
+): { rootCode: string; versionedCode: string; suffix: string } {
+  const rootCode = parentOrVersionedCode
+    .trim()
+    .toUpperCase()
+    .replace(/-(EX|R)\d+$/, "");
+  const prefix = kind === "EXCHANGE" ? "EX" : "R";
+  let n = 1;
+  let suffix = `${prefix}${n}`;
+  let versionedCode = `${rootCode}-${suffix}`;
+  while (existingCodes.includes(versionedCode)) {
+    n += 1;
+    suffix = `${prefix}${n}`;
+    versionedCode = `${rootCode}-${suffix}`;
   }
-  if (
-    parcel.status === "STOCK_REINTEGRE" &&
-    parcel.returnInspection.status === "STOCK_REINTEGRE" &&
-    parcel.returnInspection.photoMatched === true
-  ) {
-    return false;
-  }
-  return true;
+  return { rootCode, versionedCode, suffix };
+}
+
+export function createVersionedShipmentParcel(
+  parent: ColisParcelRecord,
+  kind: "EXCHANGE" | "RESHIP",
+  existingCodes: string[],
+  now: Date = new Date()
+): ColisParcelRecord {
+  const { rootCode, versionedCode, suffix } = createShipmentVersionCode(
+    parent.parentUnifiedCode ?? parent.unifiedCode,
+    kind,
+    existingCodes
+  );
+  const nowIso = now.toISOString();
+  const nextBadges =
+    kind === "EXCHANGE" && !parent.priorityBadges.includes("ECHANGE_PARTIEL")
+      ? [...parent.priorityBadges, "ECHANGE_PARTIEL" as const]
+      : parent.priorityBadges;
+
+  return {
+    ...parent,
+    unifiedCode: versionedCode,
+    parentUnifiedCode: rootCode,
+    shipmentVersion: suffix,
+    status: "EN_ATTENTE",
+    priorityBadges: nextBadges,
+    blRef: undefined,
+    ticketPrintedAtIso: undefined,
+    ramassageScannedAtIso: undefined,
+    custodyDays: 0,
+    createdAtIso: nowIso,
+    lastSyncAtIso: nowIso,
+    livreurPhone: undefined,
+    notifiedLivreurPhone: undefined,
+    deliveredNotificationSentAtIso: undefined,
+    bankVirementProof: undefined,
+    returnInspection: { status: "NONE" },
+    followUpNote:
+      kind === "EXCHANGE"
+        ? `نسخة استبدال (${suffix}) مرتبطة بالأصل ${rootCode}`
+        : `إعادة شحن (${suffix}) مرتبطة بالأصل ${rootCode}`,
+  };
 }
 
 export function getCustodyAgingBucket(custodyDays: number): Exclude<CustodyAgingBucket, "ALL"> {
@@ -630,10 +696,15 @@ export type QrScanOutcome =
       kind: "RAMASSAGE_SUCCESS";
       updatedParcel: ColisParcelRecord;
       messageAr: string;
+      dispatchDecision: "SEND_NOW" | "QUEUED_FOR_NEXT_0830";
     }
   | {
       kind: "OPEN_RETURN_INSPECTION";
       parcel: ColisParcelRecord;
+      messageAr: string;
+    }
+  | {
+      kind: "DUPLICATE_WARNING";
       messageAr: string;
     }
   | {
@@ -660,13 +731,15 @@ export function processColisQrScan(
   const nowIso = now.toISOString();
 
   if (mode === "RAMASSAGE") {
+    // Anti-Double-Scan Guard: never send duplicate customer messages in same stage
     if (target.ramassageScannedAtIso && target.status !== "EN_ATTENTE") {
       return {
-        kind: "ERROR_ALERT",
-        messageAr: `مسح مكرر مرفوض: الطلبية ${target.unifiedCode} مسجّلة مسبقاً في "في الغايب" (${target.carrierName}).`,
+        kind: "DUPLICATE_WARNING",
+        messageAr: `تم مسح هذا الطرد مسبقاً في هذه المرحلة (${target.unifiedCode} • ${target.carrierName}) — لم يتم إرسال أي رسالة مكررة للزبون.`,
       };
     }
 
+    const windowEval = evaluateOutboundDispatch("QR_RAMASSAGE", now);
     const msgPreview = `مرحباً ${target.customerName} 📦 تم تسليم طلبيتك ${target.unifiedCode} (${target.brand}) إلى شركة التوصيل ${target.carrierName} وهي الآن في الطريق إليك (${target.city}).`;
     const updatedParcel: ColisParcelRecord = {
       ...target,
@@ -680,8 +753,11 @@ export function processColisQrScan(
           channel: target.channel,
           recipient: target.activePhone,
           trigger: "QR_RAMASSAGE",
-          preview: msgPreview,
-          sentAtIso: nowIso,
+          preview:
+            windowEval.decision === "QUEUED_FOR_NEXT_0830"
+              ? `[مجدول 08:30 المغرب] ${msgPreview}`
+              : msgPreview,
+          sentAtIso: windowEval.scheduledDispatchIso,
         },
         ...target.sameChannelLogs,
       ],
@@ -690,18 +766,22 @@ export function processColisQrScan(
     return {
       kind: "RAMASSAGE_SUCCESS",
       updatedParcel,
-      messageAr: `✅ تم مسح Ramassage لـ ${target.unifiedCode} — خُصم المخزون، انتقلت إلى "في الغايب"، وأُرسلت رسالة تلقائية عبر ${target.channel}.`,
+      dispatchDecision: windowEval.decision,
+      messageAr:
+        windowEval.decision === "QUEUED_FOR_NEXT_0830"
+          ? `✅ تم مسح Ramassage لـ ${target.unifiedCode} — دخلت "في الغايب" وتم جدولة رسالة ${target.channel} للساعة 08:30 صباحاً بتوقيت المغرب.`
+          : `✅ تم مسح Ramassage لـ ${target.unifiedCode} — خُصم المخزون، انتقلت إلى "في الغايب"، وأُرسلت رسالة تلقائية عبر ${target.channel}.`,
     };
   }
 
-  // RETURN_INSPECTION mode
+  // RETURN_INSPECTION mode — Anti-Double-Scan Guard
   if (
     target.returnInspection.status === "STOCK_REINTEGRE" &&
     target.status === "STOCK_REINTEGRE"
   ) {
     return {
-      kind: "ERROR_ALERT",
-      messageAr: `مسح مكرر: المرتجع ${target.unifiedCode} تم فحصه بصرياً وإعادته للمخزون مسبقاً (Stock Réintégré).`,
+      kind: "DUPLICATE_WARNING",
+      messageAr: `تم مسح هذا الطرد مسبقاً في هذه المرحلة (${target.unifiedCode} — Stock Réintégré).`,
     };
   }
 

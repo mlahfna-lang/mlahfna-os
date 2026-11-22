@@ -95,7 +95,9 @@ export interface ColisSameChannelMessage {
 }
 
 export interface ColisParcelRecord {
-  unifiedCode: string; // Canonical MLH-2026-XXXX
+  unifiedCode: string; // Canonical MLH-2026-XXXX (or MLH-2026-XXXX-EX1 / -R1 for exchange/reship)
+  parentUnifiedCode?: string; // Master root code (e.g. MLH-2026-XXXX)
+  shipmentVersion?: string; // e.g. "EX1", "R1"
   brand: HoldingBrandName;
   orderType: "RETAIL" | "WHOLESALE";
   status: ColisOperationalStatus;

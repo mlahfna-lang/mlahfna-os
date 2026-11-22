@@ -31,12 +31,14 @@ import {
 import {
   computeCustomerTrustProfile,
   createColisParcelFromInput,
+  createVersionedShipmentParcel,
   getCustodyAgingBucket,
   INITIAL_COLIS_PARCELS,
   isParcelInFiAlGhayeb,
   processColisQrScan,
   recommendCarrierForCity,
 } from "@/features/colis/colis-engine";
+import type { VirementReconciliationPreview } from "@/features/colis/virement-reconciler";
 import type {
   ColisParcelRecord,
   ColisPriorityBadge,
@@ -47,12 +49,13 @@ import type {
 import {
   Colis360LifecycleModal,
   CreateColisOrderModal,
+  VirementReconciliationModal,
   VisualReturnInspectionModal,
 } from "./ColisModals";
 
 const STORAGE_KEY = "mlahfna_colis_hub_v1";
 
-function playScanTone(kind: "SUCCESS" | "ERROR") {
+function playScanTone(kind: "SUCCESS" | "WARNING" | "ERROR") {
   if (typeof window === "undefined") return;
   try {
     const AudioCtx =
@@ -63,17 +66,22 @@ function playScanTone(kind: "SUCCESS" | "ERROR") {
     const ctx = new AudioCtx();
     const osc = ctx.createOscillator();
     const gain = ctx.createGain();
-    osc.type = kind === "SUCCESS" ? "sine" : "sawtooth";
-    osc.frequency.setValueAtTime(kind === "SUCCESS" ? 880 : 220, ctx.currentTime);
+    osc.type = kind === "SUCCESS" ? "sine" : kind === "WARNING" ? "triangle" : "sawtooth";
+    osc.frequency.setValueAtTime(
+      kind === "SUCCESS" ? 880 : kind === "WARNING" ? 440 : 220,
+      ctx.currentTime
+    );
     if (kind === "SUCCESS") {
       osc.frequency.setValueAtTime(1174, ctx.currentTime + 0.08);
+    } else if (kind === "WARNING") {
+      osc.frequency.setValueAtTime(360, ctx.currentTime + 0.1);
     }
     gain.gain.setValueAtTime(0.08, ctx.currentTime);
-    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.22);
+    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.24);
     osc.connect(gain);
     gain.connect(ctx.destination);
     osc.start();
-    osc.stop(ctx.currentTime + 0.24);
+    osc.stop(ctx.currentTime + 0.25);
   } catch {
     // Ignore audio context autoplay restrictions
   }
@@ -112,6 +120,7 @@ export function ColisHubClient() {
   const [selectedCodes, setSelectedCodes] = useState<string[]>([]);
   const [bulkCarrierSlug, setBulkCarrierSlug] = useState("ozon-express");
   const [createModalOpen, setCreateModalOpen] = useState(false);
+  const [virementModalOpen, setVirementModalOpen] = useState(false);
   const [inspectingParcelCode, setInspectingParcelCode] = useState<string | null>(null);
   const [lifecycleParcelCode, setLifecycleParcelCode] = useState<string | null>(null);
   const [secondsToPoll, setSecondsToPoll] = useState(300);
@@ -247,6 +256,12 @@ export function ColisHubClient() {
       return;
     }
 
+    if (outcome.kind === "DUPLICATE_WARNING") {
+      playScanTone("WARNING");
+      setScanFeedback({ tone: "red", text: outcome.messageAr });
+      return;
+    }
+
     playScanTone("SUCCESS");
     setScanFeedback({ tone: "emerald", text: outcome.messageAr });
     setQrInput("");
@@ -349,6 +364,57 @@ export function ColisHubClient() {
       )
     );
     showToast(`✅ تمت مطابقة ${unifiedCode} مع إثبات CIH BANK PDF (Facturé & Viré) وإغلاقها من "في الغايب".`);
+  };
+
+  const handleCreateVersionedShipment = (
+    parentCode: string,
+    kind: "EXCHANGE" | "RESHIP"
+  ) => {
+    const parent = parcels.find((p) => p.unifiedCode === parentCode);
+    if (!parent) return;
+    const next = createVersionedShipmentParcel(
+      parent,
+      kind,
+      parcels.map((p) => p.unifiedCode)
+    );
+    setParcels((prev) => [next, ...prev]);
+    showToast(
+      `✅ تم إنشاء نسخة ${kind === "EXCHANGE" ? "استبدال" : "إعادة شحن"}: ${next.unifiedCode} (مرتبطة بالأصل ${next.parentUnifiedCode}).`
+    );
+  };
+
+  const handleCommitApprovedVirement = (preview: VirementReconciliationPreview) => {
+    const nowIso = new Date().toISOString();
+    const matchedRows = preview.rows.filter((r) => r.status === "EXACT_MATCH");
+    const matchedCodes = new Set(matchedRows.map((r) => r.normalizedCode));
+
+    setParcels((prev) =>
+      prev.map((p) => {
+        if (!matchedCodes.has(p.unifiedCode.toUpperCase())) return p;
+        const row = matchedRows.find(
+          (r) => r.normalizedCode === p.unifiedCode.toUpperCase()
+        );
+        return {
+          ...p,
+          status: "FACTURE_VIRE",
+          custodyDays: 0,
+          lastSyncAtIso: nowIso,
+          bankVirementProof: {
+            verified: true,
+            bankName: preview.bankName,
+            virementPdfRef: preview.fileName,
+            matchedAtIso: nowIso,
+            crbtMad: row?.crbtMad ?? p.codAmountMad,
+            carrierFeesMad: row?.fraisMad ?? 45,
+            netBankAmountMad: row?.netMad ?? Math.max(0, p.codAmountMad - 45),
+          },
+        };
+      })
+    );
+    playScanTone("SUCCESS");
+    showToast(
+      `✅ تم اعتماد الفيرمون ${preview.virementId} (${preview.bankName}) وترحيل ${matchedRows.length} طلبية إلى Facturé & Viré.`
+    );
   };
 
   const handleManualResendLivre = (unifiedCode: string) => {
@@ -576,6 +642,15 @@ export function ColisHubClient() {
               {String(secondsToPoll % 60).padStart(2, "0")}
             </span>
           </div>
+
+          <button
+            type="button"
+            onClick={() => setVirementModalOpen(true)}
+            className="inline-flex items-center gap-1.5 rounded-xl bg-[#121418] border border-emerald-500/40 hover:border-[#10B981] px-3.5 py-2 text-xs font-bold text-[#10B981] cursor-pointer"
+          >
+            <FileText className="h-4 w-4" />
+            <span>معاينة واعتماد فيرمون PDF</span>
+          </button>
 
           <button
             type="button"
@@ -1309,6 +1384,14 @@ export function ColisHubClient() {
         onClose={() => setLifecycleParcelCode(null)}
         onMatchVirementPdf={handleMatchVirementPdf}
         onManualResendLivre={handleManualResendLivre}
+        onCreateVersionedShipment={handleCreateVersionedShipment}
+      />
+
+      <VirementReconciliationModal
+        isOpen={virementModalOpen}
+        onClose={() => setVirementModalOpen(false)}
+        parcels={parcels}
+        onCommitApprovedVirement={handleCommitApprovedVirement}
       />
     </div>
   );
