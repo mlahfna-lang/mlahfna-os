@@ -21,6 +21,7 @@ import { MoroccanLogisticsMap } from "@/components/dashboard/MoroccanLogisticsMa
 import { WmsBarcodeScannerPanel } from "@/components/dashboard/WmsBarcodeScannerPanel";
 import { MultiBrandPnlPanel } from "@/components/dashboard/MultiBrandPnlPanel";
 import { MlahfnaFinancialDashboard } from "@/components/dashboard/MlahfnaFinancialDashboard";
+import { FounderCommandPulseSection } from "@/components/dashboard/FounderCommandPulseSection";
 import { OrderPipelineControlBar } from "@/components/dashboard/OrderPipelineControlBar";
 import { IntegrationsHealthPulsePanel } from "@/components/dashboard/IntegrationsHealthPulsePanel";
 import { OzonExpressWorkspace } from "@/components/logistics/OzonExpressWorkspace";
@@ -264,6 +265,11 @@ export default function CommandCenterDashboardPage() {
         onVoiceTrigger={() => setIsVoiceActive((prev) => !prev)}
         isVoiceActive={isVoiceActive}
       />
+
+      {/* PHASE 3: FOUNDER'S EXECUTIVE COMMAND PULSE, TRUE BANK PROFIT & CONTAINER ROI */}
+      <section className="w-full">
+        <FounderCommandPulseSection isPrivacyMode={isPrivacyMode} />
+      </section>
 
       {/* MODULE 1: UNIFIED SEARCH, DYNAMIC PIPELINE FUNNEL & QUICK ACTION BAR */}
       <section className="w-full">
