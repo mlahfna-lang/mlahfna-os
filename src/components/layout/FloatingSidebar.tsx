@@ -191,6 +191,7 @@ export const NAVIGATION_PILLARS: readonly NavGroup[] = [
     categoryAr: "التجارة وقنوات البيع",
     label: { ar: "الشحن", fr: "Hub Commandes & COD" },
     children: [
+      { id: "colis-heartbeat", href: "/colis", label: { ar: "COLIS (القلب النابض)", fr: "COLIS & Parcels Hub" }, dotColor: "#EF4444" },
       { id: "carriers-hub", href: "/carriers", label: { ar: "شركة التوصيل (الكل)", fr: "Sociétés de Livraison" }, dotColor: "#B51A2B" },
       { id: "carrier-ozon", href: "/carriers/ozon-express", label: { ar: "أوزون إكسبريس (Ozon Express)", fr: "Ozon Express" }, dotColor: "#10B981" },
       { id: "carrier-cathedis", href: "/carriers/cathedis", label: { ar: "كاتيديس (Cathedis)", fr: "Cathedis" }, dotColor: "#FFA586" },

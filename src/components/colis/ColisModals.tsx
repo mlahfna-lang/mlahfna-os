@@ -1,0 +1,802 @@
+"use client";
+
+import React, { useEffect, useMemo, useState, useSyncExternalStore } from "react";
+import { createPortal } from "react-dom";
+import {
+  X,
+  Plus,
+  CheckCircle2,
+  AlertTriangle,
+  ArrowDownUp,
+  PackageCheck,
+  ShieldCheck,
+  RotateCw,
+  FileCheck2,
+  QrCode,
+  Sparkles,
+} from "lucide-react";
+import { HOLDING_BRAND_NAMES, type HoldingBrandName } from "@/features/carriers/types";
+import {
+  buildColis360Lifecycle,
+  COLIS_CATALOG_SKUS,
+  recommendCarrierForCity,
+} from "@/features/colis/colis-engine";
+import {
+  CreateColisOrderSchema,
+  type ColisChannel,
+  type ColisLifecycleDomain,
+  type ColisParcelRecord,
+  type ColisPriorityBadge,
+  type CreateColisOrderInput,
+} from "@/features/colis/types";
+
+const emptySubscribe = () => () => {};
+
+// ============================================================================
+// 1. 6-FIELD ORDER CREATION MODAL (+ طلبية جديدة)
+// ============================================================================
+export function CreateColisOrderModal({
+  isOpen,
+  onClose,
+  onCreate,
+}: {
+  isOpen: boolean;
+  onClose: () => void;
+  onCreate: (input: CreateColisOrderInput) => void;
+}) {
+  const isClient = useSyncExternalStore(emptySubscribe, () => true, () => false);
+
+  const [customerName, setCustomerName] = useState("");
+  const [activePhone, setActivePhone] = useState("");
+  const [city, setCity] = useState("Casablanca");
+  const [exactAddress, setExactAddress] = useState("");
+  const [preferredDeliveryDate, setPreferredDeliveryDate] = useState("2026-11-24");
+  const [preferredTimeSlot, setPreferredTimeSlot] = useState("14:00 - 17:00");
+  const [brand, setBrand] = useState<HoldingBrandName>("MLAHFNA");
+  const [sku, setSku] = useState("MLH-MHJ-450");
+  const [quantity, setQuantity] = useState(1);
+  const [orderType, setOrderType] = useState<"RETAIL" | "WHOLESALE">("RETAIL");
+  const [codAmountMad, setCodAmountMad] = useState(480);
+  const [carrierSlug, setCarrierSlug] = useState("ozon-express");
+  const [channel, setChannel] = useState<ColisChannel>("WhatsApp");
+  const [priorityBadges, setPriorityBadges] = useState<ColisPriorityBadge[]>([]);
+  const [error, setError] = useState<string | null>(null);
+
+  const selectedSkuObj = useMemo(
+    () => COLIS_CATALOG_SKUS.find((s) => s.sku === sku) ?? COLIS_CATALOG_SKUS[0],
+    [sku]
+  );
+
+  const cityRecommendation = useMemo(() => recommendCarrierForCity(city), [city]);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [isOpen, onClose]);
+
+  if (!isOpen || !isClient) return null;
+
+  const toggleBadge = (badge: ColisPriorityBadge) => {
+    setPriorityBadges((prev) =>
+      prev.includes(badge) ? prev.filter((b) => b !== badge) : [...prev, badge]
+    );
+  };
+
+  const handleSelectSku = (nextSku: string) => {
+    setSku(nextSku);
+    const obj = COLIS_CATALOG_SKUS.find((s) => s.sku === nextSku);
+    if (obj) {
+      setBrand(obj.brand);
+      const unit = orderType === "WHOLESALE" ? obj.wholesalePriceMad : obj.unitPriceMad;
+      setCodAmountMad(unit * quantity);
+    }
+  };
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    setError(null);
+    const parsed = CreateColisOrderSchema.safeParse({
+      customerName,
+      activePhone,
+      city,
+      exactAddress,
+      preferredDeliveryDate,
+      preferredTimeSlot,
+      brand,
+      sku,
+      quantity,
+      orderType,
+      codAmountMad,
+      carrierSlug,
+      priorityBadges,
+      channel,
+    });
+    if (!parsed.success) {
+      setError(parsed.error.issues[0]?.message ?? "يرجى إكمال الحقول الـ 6 الإلزامية.");
+      return;
+    }
+    onCreate(parsed.data);
+    setCustomerName("");
+    setActivePhone("");
+    setExactAddress("");
+    setPriorityBadges([]);
+    onClose();
+  };
+
+  return createPortal(
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md"
+      role="dialog"
+      aria-modal="true"
+      onClick={onClose}
+    >
+      <div
+        onClick={(e) => e.stopPropagation()}
+        className="w-full max-w-2xl max-h-[92vh] overflow-y-auto rounded-2xl bg-[#1A1D24] border border-[#262A34] shadow-2xl text-white"
+      >
+        <div className="h-1 w-full bg-gradient-to-r from-[#690C25] via-[#B51A2B] to-[#FFA586]" />
+        <div className="p-5 border-b border-[#262A34] flex items-center justify-between">
+          <div>
+            <h3 className="text-base font-black text-white">+ طلبية جديدة (نموذج الـ 6 حقول الموحد)</h3>
+            <p className="text-xs text-slate-400">
+              يولّد تلقائياً كود طلبية موحد <span dir="ltr" className="font-mono text-[#FFA586]">MLH-2026-XXXX</span> مرتبط بالـ QR و BL وشركات التوصيل
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={onClose}
+            className="h-8 w-8 rounded-xl bg-[#121418] border border-[#262A34] flex items-center justify-center text-slate-400 hover:text-white cursor-pointer"
+          >
+            <X className="h-4 w-4" />
+          </button>
+        </div>
+
+        <form onSubmit={handleSubmit} className="p-5 space-y-4 text-xs">
+          {error && (
+            <div className="rounded-xl bg-[#EF4444]/15 border border-[#EF4444]/40 px-3.5 py-2 text-[#EF4444] font-bold">
+              {error}
+            </div>
+          )}
+
+          {/* 6 Standardized Customer Fields */}
+          <div className="rounded-xl bg-[#121418] border border-[#262A34] p-4 space-y-3">
+            <p className="text-[11px] font-bold text-[#FFA586]">
+              الحقول الـ 6 القياسية للزبون (6-Field Order Capture)
+            </p>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label className="block text-slate-300 mb-1">1. الاسم الكامل *</label>
+                <input
+                  type="text"
+                  required
+                  value={customerName}
+                  onChange={(e) => setCustomerName(e.target.value)}
+                  placeholder="مثال: فاطمة الزهراء العلوي"
+                  className="w-full rounded-xl bg-[#1A1D24] border border-[#262A34] px-3 py-2 text-white focus:border-[#B51A2B] focus:outline-none"
+                />
+              </div>
+              <div>
+                <label className="block text-slate-300 mb-1">2. رقم الهاتف النشط *</label>
+                <input
+                  type="tel"
+                  required
+                  value={activePhone}
+                  onChange={(e) => setActivePhone(e.target.value)}
+                  placeholder="06XXXXXXXX"
+                  dir="ltr"
+                  className="w-full rounded-xl bg-[#1A1D24] border border-[#262A34] px-3 py-2 font-mono text-white focus:border-[#B51A2B] focus:outline-none"
+                />
+              </div>
+              <div>
+                <label className="block text-slate-300 mb-1">3. المدينة *</label>
+                <input
+                  type="text"
+                  required
+                  value={city}
+                  onChange={(e) => setCity(e.target.value)}
+                  className="w-full rounded-xl bg-[#1A1D24] border border-[#262A34] px-3 py-2 text-white focus:border-[#B51A2B] focus:outline-none"
+                />
+              </div>
+              <div>
+                <label className="block text-slate-300 mb-1">4. العنوان الدقيق *</label>
+                <input
+                  type="text"
+                  required
+                  value={exactAddress}
+                  onChange={(e) => setExactAddress(e.target.value)}
+                  placeholder="الحي، الشارع، رقم الإقامة والشقة"
+                  className="w-full rounded-xl bg-[#1A1D24] border border-[#262A34] px-3 py-2 text-white focus:border-[#B51A2B] focus:outline-none"
+                />
+              </div>
+              <div>
+                <label className="block text-slate-300 mb-1">5. تاريخ التوصيل المفضل *</label>
+                <input
+                  type="date"
+                  required
+                  value={preferredDeliveryDate}
+                  onChange={(e) => setPreferredDeliveryDate(e.target.value)}
+                  dir="ltr"
+                  className="w-full rounded-xl bg-[#1A1D24] border border-[#262A34] px-3 py-2 font-mono text-white focus:border-[#B51A2B] focus:outline-none"
+                />
+              </div>
+              <div>
+                <label className="block text-slate-300 mb-1">6. الفترة الزمنية *</label>
+                <select
+                  value={preferredTimeSlot}
+                  onChange={(e) => setPreferredTimeSlot(e.target.value)}
+                  className="w-full rounded-xl bg-[#1A1D24] border border-[#262A34] px-3 py-2 font-mono text-white focus:border-[#B51A2B] focus:outline-none"
+                >
+                  <option value="09:00 - 12:00">09:00 - 12:00</option>
+                  <option value="12:00 - 14:00">12:00 - 14:00</option>
+                  <option value="14:00 - 17:00">14:00 - 17:00</option>
+                  <option value="17:00 - 20:00">17:00 - 20:00</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          {/* Product, SKU Reference Visual & Pricing */}
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <label className="block text-slate-300 mb-1">العلامة التجارية</label>
+              <select
+                value={brand}
+                onChange={(e) => setBrand(e.target.value as HoldingBrandName)}
+                className="w-full rounded-xl bg-[#121418] border border-[#262A34] px-3 py-2 text-white"
+              >
+                {HOLDING_BRAND_NAMES.map((b) => (
+                  <option key={b} value={b}>
+                    {b}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div className="sm:col-span-2">
+              <label className="block text-slate-300 mb-1">المنتج / SKU (مع المخزون الحي)</label>
+              <select
+                value={sku}
+                onChange={(e) => handleSelectSku(e.target.value)}
+                className="w-full rounded-xl bg-[#121418] border border-[#262A34] px-3 py-2 text-white"
+              >
+                {COLIS_CATALOG_SKUS.map((s) => (
+                  <option key={s.sku} value={s.sku}>
+                    {s.sku} — {s.nameAr} ({s.dimensions}) • متوفر: {s.availableStock}
+                  </option>
+                ))}
+              </select>
+            </div>
+          </div>
+
+          {/* Reference Photo Preview Card */}
+          <div className="rounded-xl bg-[#121418] border border-[#262A34] p-3 flex items-center justify-between gap-3">
+            <div className="flex items-center gap-3">
+              <div
+                className="h-12 w-12 rounded-xl border border-white/15 flex flex-col items-center justify-center font-mono text-[9px] font-black shrink-0"
+                style={{
+                  backgroundColor: selectedSkuObj.thumbnailBg,
+                  color: selectedSkuObj.thumbnailAccent,
+                }}
+              >
+                <span>{selectedSkuObj.brand.slice(0, 3)}</span>
+                <span className="opacity-80">{selectedSkuObj.dimensions.slice(0, 5)}</span>
+              </div>
+              <div>
+                <p className="font-bold text-white">
+                  {selectedSkuObj.name} ({selectedSkuObj.dimensions})
+                </p>
+                <p className="text-[11px] text-slate-400 font-mono">
+                  Stock: <span className="text-[#10B981] font-bold">{selectedSkuObj.availableStock} pcs</span> • Container: {selectedSkuObj.containerId}
+                </p>
+              </div>
+            </div>
+            <span className="rounded-full bg-emerald-500/15 border border-emerald-500/30 px-2.5 py-0.5 text-[10px] font-bold text-[#10B981]">
+              صورة مرجعية للـ QR
+            </span>
+          </div>
+
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <div>
+              <label className="block text-slate-300 mb-1">الكمية</label>
+              <input
+                type="number"
+                min={1}
+                value={quantity}
+                onChange={(e) => {
+                  const q = Math.max(1, Number(e.target.value) || 1);
+                  setQuantity(q);
+                  const unit =
+                    orderType === "WHOLESALE"
+                      ? selectedSkuObj.wholesalePriceMad
+                      : selectedSkuObj.unitPriceMad;
+                  setCodAmountMad(unit * q);
+                }}
+                dir="ltr"
+                className="w-full rounded-xl bg-[#121418] border border-[#262A34] px-3 py-2 font-mono text-white tabular-nums"
+              />
+            </div>
+            <div>
+              <label className="block text-slate-300 mb-1">النوع</label>
+              <select
+                value={orderType}
+                onChange={(e) => {
+                  const nextType = e.target.value as "RETAIL" | "WHOLESALE";
+                  setOrderType(nextType);
+                  const unit =
+                    nextType === "WHOLESALE"
+                      ? selectedSkuObj.wholesalePriceMad
+                      : selectedSkuObj.unitPriceMad;
+                  setCodAmountMad(unit * quantity);
+                }}
+                className="w-full rounded-xl bg-[#121418] border border-[#262A34] px-3 py-2 text-white"
+              >
+                <option value="RETAIL">تجزئة (Retail)</option>
+                <option value="WHOLESALE">جملة (GROS)</option>
+              </select>
+            </div>
+            <div>
+              <label className="block text-slate-300 mb-1">مبلغ COD (MAD)</label>
+              <input
+                type="number"
+                min={0}
+                value={codAmountMad}
+                onChange={(e) => setCodAmountMad(Number(e.target.value) || 0)}
+                dir="ltr"
+                className="w-full rounded-xl bg-[#121418] border border-[#262A34] px-3 py-2 font-mono text-[#10B981] font-bold tabular-nums"
+              />
+            </div>
+            <div>
+              <label className="block text-slate-300 mb-1">قناة الطلبية</label>
+              <select
+                value={channel}
+                onChange={(e) => setChannel(e.target.value as ColisChannel)}
+                className="w-full rounded-xl bg-[#121418] border border-[#262A34] px-3 py-2 text-white"
+              >
+                {["WhatsApp", "Instagram", "TikTok", "Facebook", "Messenger", "Snapchat", "X"].map(
+                  (ch) => (
+                    <option key={ch} value={ch}>
+                      {ch}
+                    </option>
+                  )
+                )}
+              </select>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label className="block text-slate-300 mb-1">
+                شركة التوصيل (توصية ذكية: {cityRecommendation.carrierName})
+              </label>
+              <select
+                value={carrierSlug}
+                onChange={(e) => setCarrierSlug(e.target.value)}
+                className="w-full rounded-xl bg-[#121418] border border-[#262A34] px-3 py-2 text-white"
+              >
+                <option value="ozon-express">Ozon Express (أوزون إكسبريس)</option>
+                <option value="cathedis">Cathedis (كاتيديس)</option>
+                <option value="aramex">Aramex (أرامكس)</option>
+              </select>
+            </div>
+            <div>
+              <label className="block text-slate-300 mb-1">شارات الأولوية والسياق</label>
+              <div className="flex flex-wrap gap-1.5">
+                {(
+                  [
+                    { id: "URGENT", label: "URGENT 🚨" },
+                    { id: "GROS", label: "GROS" },
+                    { id: "CADEAU_PACKAGING", label: "CADEAU / PACKAGING" },
+                    { id: "ECHANGE_PARTIEL", label: "ÉCHANGE / PARTIEL" },
+                  ] as const
+                ).map((b) => {
+                  const active = priorityBadges.includes(b.id);
+                  return (
+                    <button
+                      key={b.id}
+                      type="button"
+                      onClick={() => toggleBadge(b.id)}
+                      className={`rounded-full border px-2.5 py-1 text-[10px] font-bold cursor-pointer ${
+                        active
+                          ? "bg-[#B51A2B] border-[#B51A2B] text-white"
+                          : "bg-[#121418] border-[#262A34] text-slate-300"
+                      }`}
+                    >
+                      {b.label}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          </div>
+
+          <div className="pt-3 border-t border-[#262A34] flex items-center justify-end gap-2">
+            <button
+              type="button"
+              onClick={onClose}
+              className="rounded-xl bg-[#121418] border border-[#262A34] px-4 py-2 font-bold text-slate-300 cursor-pointer"
+            >
+              إلغاء
+            </button>
+            <button
+              type="submit"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-[#B51A2B] hover:bg-[#690C25] px-4 py-2 font-bold text-white cursor-pointer"
+            >
+              <Plus className="h-4 w-4" />
+              <span>إنشاء الطلبية بكود موحد</span>
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>,
+    document.body
+  );
+}
+
+// ============================================================================
+// 2. VISUAL RETURN INSPECTION MODAL (التحقق البصري للمرتجع QR)
+// ============================================================================
+export function VisualReturnInspectionModal({
+  parcel,
+  onClose,
+  onConfirmRestock,
+  onFlagBlocked,
+}: {
+  parcel: ColisParcelRecord | null;
+  onClose: () => void;
+  onConfirmRestock: (unifiedCode: string) => void;
+  onFlagBlocked: (unifiedCode: string, reason: string) => void;
+}) {
+  const isClient = useSyncExternalStore(emptySubscribe, () => true, () => false);
+  const [photoConfirmed, setPhotoConfirmed] = useState(false);
+  const [discrepancyNote, setDiscrepancyNote] = useState("");
+
+  if (!parcel || !isClient) return null;
+
+  return createPortal(
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md"
+      role="dialog"
+      aria-modal="true"
+      onClick={onClose}
+    >
+      <div
+        onClick={(e) => e.stopPropagation()}
+        className="w-full max-w-lg rounded-2xl bg-[#1A1D24] border border-[#262A34] shadow-2xl text-white overflow-hidden"
+      >
+        <div className="h-1.5 w-full bg-gradient-to-r from-[#EF4444] via-[#B51A2B] to-[#FFA586]" />
+        <div className="p-5 border-b border-[#262A34] flex items-center justify-between">
+          <div>
+            <h3 className="text-base font-black text-white">
+              التحقق البصري للمرتجع (Retour QR Inspection)
+            </h3>
+            <p dir="ltr" className="text-xs font-mono text-[#FFA586] mt-0.5">
+              {parcel.unifiedCode} • {parcel.brand} • {parcel.carrierName}
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={onClose}
+            className="h-8 w-8 rounded-xl bg-[#121418] border border-[#262A34] flex items-center justify-center text-slate-400 hover:text-white cursor-pointer"
+          >
+            <X className="h-4 w-4" />
+          </button>
+        </div>
+
+        <div className="p-5 space-y-4 text-xs">
+          {/* Reference Product Photo & Spec */}
+          <div className="rounded-2xl bg-[#121418] border border-[#262A34] p-4 flex items-center gap-4">
+            <div
+              className="h-24 w-24 rounded-2xl border-2 border-[#FFA586]/40 flex flex-col items-center justify-center font-mono text-xs font-black shrink-0 shadow-lg"
+              style={{
+                backgroundColor: parcel.thumbnailBg,
+                color: parcel.thumbnailAccent,
+              }}
+            >
+              <QrCode className="h-7 w-7 mb-1" />
+              <span>{parcel.brand}</span>
+              <span className="text-[10px] opacity-80">{parcel.productDimensions}</span>
+            </div>
+            <div className="space-y-1">
+              <span className="inline-block rounded bg-[#690C25] px-2 py-0.5 text-[10px] font-mono text-[#FFA586]">
+                الصورة المرجعية الأصلية
+              </span>
+              <p className="text-sm font-bold text-white">{parcel.productName}</p>
+              <p className="font-mono text-slate-300">
+                SKU: {parcel.sku} • الأبعاد: {parcel.productDimensions}
+              </p>
+              <p className="font-mono text-slate-300">
+                الكمية الأصلية: <strong className="text-white">{parcel.quantity} قطعة</strong> • COD:{" "}
+                <strong className="text-[#FFA586]">{parcel.codAmountMad} MAD</strong>
+              </p>
+            </div>
+          </div>
+
+          <label className="flex items-start gap-2.5 rounded-xl bg-emerald-500/10 border border-emerald-500/30 p-3 cursor-pointer">
+            <input
+              type="checkbox"
+              checked={photoConfirmed}
+              onChange={(e) => setPhotoConfirmed(e.target.checked)}
+              className="mt-0.5 accent-[#10B981] h-4 w-4"
+            />
+            <span className="text-emerald-200 font-semibold leading-relaxed">
+              أؤكد بصرياً أن القطعة المرتجعة تطابق الصورة المرجعية الأصلية والكمية ({parcel.quantity} قطعة) وسليمة تماماً لإعادة إدماجها في المخزون.
+            </span>
+          </label>
+
+          <div>
+            <label className="block text-slate-400 mb-1">
+              ملاحظة فرق / تلف (في حال عدم المطابقة لتصنيف Retours Bloqués)
+            </label>
+            <input
+              type="text"
+              value={discrepancyNote}
+              onChange={(e) => setDiscrepancyNote(e.target.value)}
+              placeholder="مثال: قطعة ناقصة أو قماش متضرر أو تبديل غير مطابق..."
+              className="w-full rounded-xl bg-[#121418] border border-[#262A34] px-3 py-2 text-white focus:border-[#EF4444] focus:outline-none"
+            />
+          </div>
+
+          <div className="pt-2 flex flex-wrap items-center justify-between gap-2">
+            <button
+              type="button"
+              onClick={() => {
+                onFlagBlocked(
+                  parcel.unifiedCode,
+                  discrepancyNote.trim() || "فرق بصري أو نقص في القطع عند الفحص بالمستودع"
+                );
+                onClose();
+              }}
+              className="inline-flex items-center gap-1.5 rounded-xl bg-[#EF4444]/15 border border-[#EF4444]/50 hover:bg-[#EF4444]/25 px-3.5 py-2 font-bold text-[#EF4444] cursor-pointer"
+            >
+              <AlertTriangle className="h-4 w-4" />
+              <span>تصنيف Retours Bloqués / Écart</span>
+            </button>
+
+            <button
+              type="button"
+              disabled={!photoConfirmed}
+              onClick={() => {
+                onConfirmRestock(parcel.unifiedCode);
+                onClose();
+              }}
+              className="inline-flex items-center gap-1.5 rounded-xl bg-[#10B981] hover:bg-emerald-600 disabled:opacity-40 px-4 py-2 font-bold text-black cursor-pointer"
+            >
+              <CheckCircle2 className="h-4 w-4" />
+              <span>تأكيد Stock Réintégré (إغلاق في الغايب)</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>,
+    document.body
+  );
+}
+
+// ============================================================================
+// 3. 360° CONTAINER-TO-BANK ORDER LIFECYCLE MODAL (من الأخير إلى الأول)
+// ============================================================================
+const DOMAIN_LABELS: Record<ColisLifecycleDomain, string> = {
+  CONTAINER_MFG: "الحاوية والتصنيع",
+  INVENTORY_QR_PHOTO: "المخزون والـ QR",
+  OMNICHANNEL_6FIELDS: "القناة والـ 6 حقول",
+  HANDOVER_BL_TICKET: "Ramassage / BL / تيكيت",
+  SYNC_ALERTS_SUIVI: "5m Sync / 🚨🚨 / Widad",
+  RETURN_INSPECTION: "المرتجع والتحقق البصري",
+  ACCOUNTING_VIREMENT: "المحاسبة والتحويل البنكي",
+};
+
+export function Colis360LifecycleModal({
+  parcel,
+  onClose,
+  onMatchVirementPdf,
+  onManualResendLivre,
+}: {
+  parcel: ColisParcelRecord | null;
+  onClose: () => void;
+  onMatchVirementPdf: (unifiedCode: string) => void;
+  onManualResendLivre: (unifiedCode: string) => void;
+}) {
+  const isClient = useSyncExternalStore(emptySubscribe, () => true, () => false);
+  const [sortOrder, setSortOrder] = useState<"NEWEST_FIRST" | "OLDEST_FIRST">(
+    "NEWEST_FIRST"
+  );
+  const [activeDomain, setActiveDomain] = useState<ColisLifecycleDomain | "ALL">("ALL");
+
+  const allEvents = useMemo(
+    () => (parcel ? buildColis360Lifecycle(parcel, sortOrder) : []),
+    [parcel, sortOrder]
+  );
+
+  const visibleEvents = useMemo(
+    () =>
+      activeDomain === "ALL"
+        ? allEvents
+        : allEvents.filter((ev) => ev.domain === activeDomain),
+    [allEvents, activeDomain]
+  );
+
+  useEffect(() => {
+    if (!parcel) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [parcel, onClose]);
+
+  if (!parcel || !isClient) return null;
+
+  return createPortal(
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md"
+      role="dialog"
+      aria-modal="true"
+      onClick={onClose}
+    >
+      <div
+        onClick={(e) => e.stopPropagation()}
+        className="w-full max-w-3xl max-h-[92vh] overflow-y-auto rounded-2xl bg-[#1A1D24] border border-[#262A34] shadow-2xl text-white"
+      >
+        <div className="h-1.5 w-full bg-gradient-to-r from-[#690C25] via-[#B51A2B] to-[#FFA586]" />
+        <div className="p-5 border-b border-[#262A34] flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <div className="flex items-center gap-2">
+              <span dir="ltr" className="text-base font-black font-mono text-white">
+                {parcel.unifiedCode}
+              </span>
+              <span className="rounded bg-[#690C25] px-2 py-0.5 text-[10px] font-mono text-[#FFA586]">
+                {parcel.brand}
+              </span>
+              <span className="rounded-full bg-[#121418] border border-[#262A34] px-2.5 py-0.5 text-[10px] font-mono text-slate-300">
+                {parcel.status}
+              </span>
+            </div>
+            <p className="text-xs text-slate-400 mt-0.5">
+              دورة حياة الطلبية 360° (من الحاوية إلى البنك) • {parcel.customerName} ({parcel.city})
+            </p>
+          </div>
+
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() =>
+                setSortOrder((p) => (p === "NEWEST_FIRST" ? "OLDEST_FIRST" : "NEWEST_FIRST"))
+              }
+              className="inline-flex items-center gap-1.5 rounded-xl bg-[#121418] border border-[#262A34] hover:border-[#B51A2B] px-3 py-1.5 text-[11px] font-bold text-slate-200 cursor-pointer"
+            >
+              <ArrowDownUp className="h-3.5 w-3.5 text-[#FFA586]" />
+              <span>
+                {sortOrder === "NEWEST_FIRST"
+                  ? "من الأخير إلى الأول"
+                  : "من الأول إلى الأخير"}
+              </span>
+            </button>
+            <button
+              type="button"
+              onClick={onClose}
+              className="h-8 w-8 rounded-xl bg-[#121418] border border-[#262A34] flex items-center justify-center text-slate-400 hover:text-white cursor-pointer"
+            >
+              <X className="h-4 w-4" />
+            </button>
+          </div>
+        </div>
+
+        <div className="p-5 space-y-4 text-xs">
+          {/* Quick Accounting Virement Match & Manual Livré Resend Actions */}
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-[#121418] border border-[#262A34] p-3">
+            <div className="flex flex-wrap items-center gap-2">
+              {!parcel.bankVirementProof?.verified &&
+                (parcel.status === "LIVRE_ATTENTE_VIREMENT" ||
+                  parcel.status === "EN_TRANSIT") && (
+                  <button
+                    type="button"
+                    onClick={() => onMatchVirementPdf(parcel.unifiedCode)}
+                    className="inline-flex items-center gap-1.5 rounded-xl bg-[#10B981]/15 border border-[#10B981]/40 hover:bg-[#10B981]/25 px-3 py-1.5 font-bold text-[#10B981] cursor-pointer"
+                  >
+                    <FileCheck2 className="h-3.5 w-3.5" />
+                    <span>مطابقة إثبات تحويل بنكي PDF (CIH BANK ➔ إغلاق في الغايب)</span>
+                  </button>
+                )}
+
+              {(parcel.status === "LIVRE_ATTENTE_VIREMENT" ||
+                parcel.status === "FACTURE_VIRE") && (
+                <button
+                  type="button"
+                  onClick={() => onManualResendLivre(parcel.unifiedCode)}
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-[#1A1D24] border border-[#262A34] hover:border-[#FFA586] px-3 py-1.5 font-bold text-[#FFA586] cursor-pointer"
+                >
+                  <RotateCw className="h-3.5 w-3.5" />
+                  <span>إعادة إرسال رسالة التسليم ({parcel.manualResendCount})</span>
+                </button>
+              )}
+            </div>
+
+            <span dir="ltr" className="font-mono font-bold text-white tabular-nums">
+              COD: {parcel.codAmountMad.toLocaleString("en-US")} MAD
+            </span>
+          </div>
+
+          {/* 7-Domain Filter Pills */}
+          <div className="flex flex-wrap gap-1.5">
+            <button
+              type="button"
+              onClick={() => setActiveDomain("ALL")}
+              className={`rounded-full border px-2.5 py-1 text-[11px] font-bold cursor-pointer ${
+                activeDomain === "ALL"
+                  ? "bg-[#B51A2B] border-[#B51A2B] text-white"
+                  : "bg-[#121418] border-[#262A34] text-slate-400 hover:text-white"
+              }`}
+            >
+              الكل ({allEvents.length})
+            </button>
+            {(Object.keys(DOMAIN_LABELS) as ColisLifecycleDomain[]).map((dom) => (
+              <button
+                key={dom}
+                type="button"
+                onClick={() => setActiveDomain(dom)}
+                className={`rounded-full border px-2.5 py-1 text-[11px] font-semibold cursor-pointer ${
+                  activeDomain === dom
+                    ? "bg-[#690C25] border-[#B51A2B] text-[#FFA586]"
+                    : "bg-[#121418] border-[#262A34] text-slate-400 hover:text-white"
+                }`}
+              >
+                {DOMAIN_LABELS[dom]}
+              </button>
+            ))}
+          </div>
+
+          {/* Reverse-Chronological Event Feed */}
+          <div className="space-y-2.5">
+            {visibleEvents.map((ev, idx) => (
+              <div
+                key={ev.id}
+                className="rounded-xl bg-[#121418] border border-[#262A34] p-3.5 space-y-1.5"
+              >
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <span className="rounded-full bg-[#690C25]/50 border border-[#B51A2B]/40 px-2 py-0.5 text-[10px] font-bold text-[#FFA586]">
+                      {DOMAIN_LABELS[ev.domain]}
+                    </span>
+                    <span dir="ltr" className="rounded bg-[#1A1D24] border border-[#262A34] px-1.5 py-0.5 text-[10px] font-mono text-slate-300">
+                      {ev.source}
+                    </span>
+                    {idx === 0 && sortOrder === "NEWEST_FIRST" && (
+                      <span className="rounded-full bg-[#B51A2B] px-2 py-0.5 text-[10px] font-bold text-white">
+                        الأحدث
+                      </span>
+                    )}
+                  </div>
+                  <span dir="ltr" className="font-mono text-[10px] text-slate-400 tabular-nums">
+                    {ev.displayTime}
+                  </span>
+                </div>
+                <p className="font-bold text-white">{ev.titleAr}</p>
+                <p className="text-[11px] text-slate-300 leading-relaxed">{ev.description}</p>
+                <div className="flex flex-wrap items-center justify-between gap-2 pt-1 text-[10px] text-slate-400">
+                  <span>المسؤول: {ev.actor}</span>
+                  {ev.meta && (
+                    <div className="flex flex-wrap gap-1.5">
+                      {Object.entries(ev.meta).map(([k, v]) => (
+                        <span
+                          key={k}
+                          dir="ltr"
+                          className="rounded bg-[#1A1D24] border border-[#262A34] px-1.5 py-0.5 font-mono text-slate-300"
+                        >
+                          {k}: <strong className="text-white">{v}</strong>
+                        </span>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    </div>,
+    document.body
+  );
+}
