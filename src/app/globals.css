@@ -268,12 +268,140 @@ code {
   animation: telemetry-diff-danger 650ms var(--ease-enter, cubic-bezier(0.16, 1, 0.3, 1));
 }
 
+/* Part 3: Live Status Radar Dots (#10B981, #F59E0B, #EF4444) */
+@keyframes crystal-radar-ping {
+  0% { transform: scale(1); opacity: 0.75; }
+  80%, 100% { transform: scale(2.2); opacity: 0; }
+}
+
+.radar-dot {
+  position: relative;
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 9999px;
+  flex-shrink: 0;
+}
+
+.radar-dot::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  animation: crystal-radar-ping 2.1s cubic-bezier(0, 0, 0.2, 1) infinite;
+}
+
+.radar-dot-success { background-color: #10B981; }
+.radar-dot-success::after { background-color: rgba(16, 185, 129, 0.65); }
+
+.radar-dot-warning { background-color: #F59E0B; }
+.radar-dot-warning::after { background-color: rgba(245, 158, 11, 0.65); }
+
+.radar-dot-danger { background-color: #EF4444; }
+.radar-dot-danger::after { background-color: rgba(239, 68, 68, 0.7); }
+
+/* Studio Micro-Tilt (Settles Flat on Focus/Edit/Print) */
+.studio-micro-tilt {
+  transition: transform var(--dur-surface, 240ms) var(--ease-enter, cubic-bezier(0.16, 1, 0.3, 1)),
+    border-color var(--dur-surface, 240ms) var(--ease-enter, cubic-bezier(0.16, 1, 0.3, 1)),
+    box-shadow var(--dur-surface, 240ms) var(--ease-enter, cubic-bezier(0.16, 1, 0.3, 1));
+  transform-style: preserve-3d;
+}
+
+.studio-micro-tilt:hover:not(:focus-within):not([data-editing="true"]) {
+  transform: perspective(900px) rotateX(1.2deg) rotateY(-1.2deg) translate3d(0, -2px, 0);
+}
+
+.studio-micro-tilt:focus-within,
+.studio-micro-tilt[data-editing="true"] {
+  transform: none !important;
+}
+
+/* Rising Floating Bulk-Action Bar */
+.crystal-bulk-bar {
+  background: linear-gradient(145deg, rgba(27, 30, 47, 0.86) 0%, rgba(18, 20, 24, 0.88) 100%);
+  backdrop-filter: blur(26px) saturate(165%);
+  -webkit-backdrop-filter: blur(26px) saturate(165%);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-top: 1px solid rgba(255, 165, 134, 0.36);
+  border-radius: var(--radius-card, 16px);
+  box-shadow: 0 20px 50px -12px rgba(0, 0, 0, 0.8), 0 0 24px rgba(181, 26, 43, 0.22);
+  animation: mlahfna-stagger-enter var(--dur-overlay, 280ms) var(--ease-enter, cubic-bezier(0.16, 1, 0.3, 1)) forwards;
+}
+
+/* Inline Glass Error Banner + Controlled Micro-Shake */
+@keyframes crystal-micro-shake {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  22% { transform: translate3d(-4px, 0, 0); }
+  45% { transform: translate3d(4px, 0, 0); }
+  68% { transform: translate3d(-3px, 0, 0); }
+  86% { transform: translate3d(2px, 0, 0); }
+}
+
+.crystal-error-banner {
+  background: rgba(239, 68, 68, 0.14);
+  border: 1px solid rgba(239, 68, 68, 0.42);
+  color: #FCA5A5;
+  border-radius: var(--radius-control, 12px);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+
+.crystal-micro-shake {
+  animation: crystal-micro-shake 260ms var(--ease-enter, cubic-bezier(0.16, 1, 0.3, 1));
+}
+
+/* Shimmering Glass Skeleton */
+@keyframes crystal-shimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+
+.crystal-skeleton {
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0.04) 25%,
+    rgba(255, 255, 255, 0.11) 50%,
+    rgba(255, 255, 255, 0.04) 75%
+  );
+  background-size: 200% 100%;
+  animation: crystal-shimmer 1.6s ease-in-out infinite;
+  border-radius: var(--radius-control, 12px);
+}
+
+/* Accessible Crimson Keyboard Focus Ring (Tab / Enter / Escape) */
+:focus-visible {
+  outline: 2px solid #EF4444;
+  outline-offset: 2px;
+}
+
+@media print {
+  body::before,
+  .crystal-spotlight::after,
+  .radar-dot::after {
+    display: none !important;
+  }
+  .studio-micro-tilt,
+  .obsidian-card,
+  .crystal-card {
+    transform: none !important;
+    box-shadow: none !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .stagger-item {
     opacity: 1;
     animation: none;
     transform: none;
   }
+  .radar-dot::after,
+  .studio-micro-tilt,
+  .crystal-bulk-bar,
+  .crystal-micro-shake,
+  .crystal-skeleton,
   .crystal-btn-primary,
   .crystal-btn-primary::before,
   .crystal-spotlight::after,
@@ -285,6 +413,7 @@ code {
   .kpi-beacon-ping {
     animation: none !important;
     transition: none !important;
+    transform: none !important;
   }
 }
 
