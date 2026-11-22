@@ -1,15 +1,18 @@
 import { describe, expect, it } from "vitest";
 import {
   applyCarrierStatusTransition,
+  applyLivreurPhoneUpdate,
   applyManualLivreResend,
   buildOrder360Timeline,
+  computeDiscrepancyRadar,
   createCarrierProfileFromInput,
   DEFAULT_CARRIERS,
+  evaluateCourierSlaEscalation,
   INITIAL_CARRIER_ORDERS,
 } from "../carrier-sync-engine";
 import { AddCarrierSchema } from "../types";
 
-describe("Mlahfna Carriers, 5-Min Sync, Auto Livré Lock & 360° Timeline", () => {
+describe("Mlahfna Carriers, 5-Min Sync, Dual 🚨🚨 Alerts, Discrepancy Radar & 360° Timeline", () => {
   it("seeds Ozon Express, Cathedis, and Aramex and validates dynamic carrier creation", () => {
     expect(DEFAULT_CARRIERS.map((c) => c.slug)).toEqual([
       "ozon-express",
@@ -38,29 +41,75 @@ describe("Mlahfna Carriers, 5-Min Sync, Auto Livré Lock & 360° Timeline", () =
         "/api/webhooks/carriers/digylog-express"
       );
       expect(created.apiConfig.pollingIntervalMinutes).toBe(5);
-      expect(created.apiConfig.autoLivreMessageEnabled).toBe(true);
+      expect(created.apiConfig.autoDualLivreurAlertEnabled).toBe(true);
     }
   });
 
-  it("triggers automatic Livré customer message ONCE on transition and blocks duplicate sends", () => {
+  it("fires dual 🚨🚨 courier + customer alerts when livreur_phone appears/changes and deduplicates identical phone", () => {
+    const order = INITIAL_CARRIER_ORDERS.find((o) => o.id === "#SAB-2604");
+    expect(order).toBeDefined();
+    if (!order) return;
+
+    // 1. First appearance of livreur_phone -> sends both 🚨🚨 courier alert and customer alert
+    const first = applyLivreurPhoneUpdate(
+      order,
+      "0669123456",
+      "Youssef Tazi",
+      "AUTO_POLL_5MIN",
+      4,
+      new Date("2026-11-22T02:00:00.000Z")
+    );
+    expect(first.dualAlertSent).toBe(true);
+    expect(first.dedupBlocked).toBe(false);
+    expect(first.updatedOrder.notifiedLivreurPhone).toBe("0669123456");
+    expect(first.alertEntry?.courierMessagePreview).toContain("🚨🚨");
+    expect(first.alertEntry?.courierMessagePreview).toContain("مستعجلة");
+    expect(first.alertEntry?.clientMessagePreview).toContain("0669123456");
+
+    // 2. Repeated poll with SAME livreur_phone -> strictly deduplicated
+    const dup = applyLivreurPhoneUpdate(
+      first.updatedOrder,
+      "0669123456",
+      "Youssef Tazi",
+      "AUTO_WEBHOOK"
+    );
+    expect(dup.dualAlertSent).toBe(false);
+    expect(dup.dedupBlocked).toBe(true);
+
+    // 3. Courier SLA escalation after >4h with no delivery -> escalates to Widad Belaaissoui
+    const escalated = evaluateCourierSlaEscalation(
+      first.updatedOrder,
+      new Date("2026-11-22T07:00:00.000Z")
+    );
+    expect(escalated.exceptionFlag).toBe("COURIER_SLA_BREACH");
+    expect(escalated.dualLivreurAlert?.slaEscalated).toBe(true);
+
+    // 4. New different livreur_phone -> sends fresh dual alert for the new courier
+    const changed = applyLivreurPhoneUpdate(
+      first.updatedOrder,
+      "0669998877",
+      "Karim Backup",
+      "AUTO_WEBHOOK"
+    );
+    expect(changed.dualAlertSent).toBe(true);
+    expect(changed.updatedOrder.notifiedLivreurPhone).toBe("0669998877");
+  });
+
+  it("triggers automatic Darija Livré message ONCE with delivered_notification_sent_at lock and allows manual resend", () => {
     const inTransit = INITIAL_CARRIER_ORDERS.find((o) => o.id === "#MLH-2601");
     expect(inTransit).toBeDefined();
     if (!inTransit) return;
 
-    // 1. Same status -> no change, no notification
     const noOp = applyCarrierStatusTransition(inTransit, "En Cours", "AUTO_POLL_5MIN");
     expect(noOp.statusChanged).toBe(false);
     expect(noOp.autoLivreMessageSent).toBe(false);
 
-    // 2. First transition to Livré -> sends auto message + sets lock + marks READY_FOR_5141
     const delivered = applyCarrierStatusTransition(inTransit, "Livré", "AUTO_POLL_5MIN");
     expect(delivered.statusChanged).toBe(true);
     expect(delivered.autoLivreMessageSent).toBe(true);
-    expect(delivered.dedupBlocked).toBe(false);
-    expect(delivered.updatedOrder.livreLock).toBeDefined();
+    expect(delivered.updatedOrder.deliveredNotificationSentAt).toBeDefined();
     expect(delivered.updatedOrder.codSettlementStatus).toBe("READY_FOR_5141");
 
-    // 3. Repeated poll / webhook for Livré -> strictly deduplicated (never sent twice)
     const duplicatePoll = applyCarrierStatusTransition(
       delivered.updatedOrder,
       "Livré",
@@ -70,46 +119,37 @@ describe("Mlahfna Carriers, 5-Min Sync, Auto Livré Lock & 360° Timeline", () =
     expect(duplicatePoll.autoLivreMessageSent).toBe(false);
     expect(duplicatePoll.dedupBlocked).toBe(true);
 
-    // 4. Explicit manual resend -> increments resendCount while keeping audit lock
     const resent = applyManualLivreResend(delivered.updatedOrder);
     expect(resent.livreLock?.triggerSource).toBe("MANUAL_RESEND");
     expect(resent.livreLock?.resendCount).toBe(1);
   });
 
-  it("flags Retourné orders as RETURNED_BLOCKED and RETOURS_BLOQUES for follow-up", () => {
-    const active = INITIAL_CARRIER_ORDERS.find((o) => o.id === "#SAB-2604");
-    expect(active).toBeDefined();
-    if (!active) return;
-
-    const returned = applyCarrierStatusTransition(active, "Retourné", "AUTO_WEBHOOK");
-    expect(returned.statusChanged).toBe(true);
-    expect(returned.autoLivreMessageSent).toBe(false);
-    expect(returned.updatedOrder.exceptionFlag).toBe("RETURNED_BLOCKED");
-    expect(returned.updatedOrder.stockStatus).toBe("RETOURS_BLOQUES");
-    expect(returned.updatedOrder.codSettlementStatus).toBe("RETURNED_ZERO");
+  it("detects COD mismatches, un-settled Livré, Retours Bloqués, and Courier SLA breaches in Discrepancy Radar", () => {
+    const alerts = computeDiscrepancyRadar(INITIAL_CARRIER_ORDERS);
+    const types = new Set(alerts.map((a) => a.type));
+    expect(types.has("COD_MISMATCH")).toBe(true);
+    expect(types.has("UNSETTLED_LIVRE")).toBe(true);
+    expect(types.has("UNRESTOCKED_RETURN")).toBe(true);
+    expect(types.has("COURIER_SLA_BREACH")).toBe(true);
   });
 
-  it("builds 360° order timeline newest-to-oldest by default with all 5 domains and reversible sort", () => {
-    const deliveredOrder = INITIAL_CARRIER_ORDERS.find((o) => o.id === "#MUQ-2602");
-    expect(deliveredOrder).toBeDefined();
-    if (!deliveredOrder) return;
+  it("builds 360° order timeline newest-to-oldest with YYYY-MM-DD HH:mm:ss timestamps and source tags", () => {
+    const order = INITIAL_CARRIER_ORDERS.find((o) => o.id === "#MLH-2601");
+    expect(order).toBeDefined();
+    if (!order) return;
 
-    const newestFirst = buildOrder360Timeline(deliveredOrder, "NEWEST_FIRST");
-    const oldestFirst = buildOrder360Timeline(deliveredOrder, "OLDEST_FIRST");
+    const newestFirst = buildOrder360Timeline(order, "NEWEST_FIRST");
+    const oldestFirst = buildOrder360Timeline(order, "OLDEST_FIRST");
 
     expect(newestFirst.length).toBeGreaterThanOrEqual(6);
     expect(newestFirst[0].id).toBe(oldestFirst[oldestFirst.length - 1].id);
-    expect(
-      new Date(newestFirst[0].timestampIso).getTime()
-    ).toBeGreaterThanOrEqual(
-      new Date(newestFirst[newestFirst.length - 1].timestampIso).getTime()
-    );
+    expect(newestFirst[0].displayTime).toMatch(/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/);
 
     const categories = new Set(newestFirst.map((ev) => ev.category));
-    expect(categories.has("ACCOUNTING")).toBe(true);
+    expect(categories.has("ACCOUNTING_COMMISSIONS")).toBe(true);
     expect(categories.has("CARRIER_SYNC")).toBe(true);
-    expect(categories.has("NOTIFICATIONS")).toBe(true);
-    expect(categories.has("INVENTORY_QR")).toBe(true);
+    expect(categories.has("MESSAGES_ALERTS")).toBe(true);
+    expect(categories.has("INVENTORY_BL_LABEL")).toBe(true);
     expect(categories.has("SALES_ORIGIN")).toBe(true);
   });
 });

@@ -14,7 +14,11 @@ import {
   AlertTriangle,
 } from "lucide-react";
 import type { Order } from "@/types/orders";
-import type { CarrierOrderRecord, TimelineDomainCategory } from "@/features/carriers/types";
+import type {
+  CarrierOrderRecord,
+  TimelineDomainCategory,
+  TimelineEventSource,
+} from "@/features/carriers/types";
 import { buildOrder360Timeline } from "@/features/carriers/carrier-sync-engine";
 
 export interface Order360TimelinePanelProps {
@@ -26,41 +30,49 @@ const DOMAIN_META: Record<
   TimelineDomainCategory,
   {
     labelAr: string;
-    labelFr: string;
+    labelEn: string;
     icon: React.ComponentType<{ className?: string }>;
     badgeCls: string;
   }
 > = {
-  ACCOUNTING: {
-    labelAr: "المحاسبة والعمولات",
-    labelFr: "Comptabilité",
-    icon: Coins,
-    badgeCls: "bg-emerald-500/15 text-emerald-400 border-emerald-500/30",
-  },
   CARRIER_SYNC: {
-    labelAr: "شركة التوصيل والمزامنة",
-    labelFr: "Transporteur",
+    labelAr: "التوصيل والمزامنة 5m",
+    labelEn: "Carrier & 5m Sync",
     icon: Truck,
     badgeCls: "bg-[#B51A2B]/20 text-[#FFA586] border-[#B51A2B]/40",
   },
-  NOTIFICATIONS: {
-    labelAr: "إشعارات العميل والمتابعة",
-    labelFr: "Messages & Suivi",
+  MESSAGES_ALERTS: {
+    labelAr: "الرسائل والتنبيهات 🚨🚨",
+    labelEn: "Messages & Alerts",
     icon: MessageCircle,
     badgeCls: "bg-amber-500/15 text-amber-300 border-amber-500/30",
   },
-  INVENTORY_QR: {
-    labelAr: "المخزون والـ SKU والـ QR",
-    labelFr: "Stock & QR",
+  INVENTORY_BL_LABEL: {
+    labelAr: "المخزون / BL / تيكيت",
+    labelEn: "Inventory / BL / Label",
     icon: PackageCheck,
     badgeCls: "bg-sky-500/15 text-sky-300 border-sky-500/30",
   },
+  ACCOUNTING_COMMISSIONS: {
+    labelAr: "المحاسبة والعمولات",
+    labelEn: "Accounting & Commissions",
+    icon: Coins,
+    badgeCls: "bg-emerald-500/15 text-emerald-400 border-emerald-500/30",
+  },
   SALES_ORIGIN: {
-    labelAr: "المبيعات والقناة",
-    labelFr: "Origine Vente",
+    labelAr: "المبيعات والـ 6 حقول",
+    labelEn: "Sales Origin",
     icon: Radio,
     badgeCls: "bg-white/10 text-slate-200 border-white/15",
   },
+};
+
+const SOURCE_BADGE: Record<TimelineEventSource, string> = {
+  "5m_poll": "5m_poll",
+  webhook: "webhook",
+  agent: "agent",
+  system: "system",
+  qr_scan: "qr_scan",
 };
 
 export function Order360TimelinePanel({
@@ -78,11 +90,15 @@ export function Order360TimelinePanel({
   const extended = order as Partial<CarrierOrderRecord>;
   const isDelivered = order.status === "Livré" || order.status === "Payé";
 
+  const allEvents = useMemo(
+    () => buildOrder360Timeline(order, sortOrder),
+    [order, sortOrder]
+  );
+
   const events = useMemo(() => {
-    const all = buildOrder360Timeline(order, sortOrder);
-    if (activeDomain === "ALL") return all;
-    return all.filter((ev) => ev.category === activeDomain);
-  }, [order, sortOrder, activeDomain]);
+    if (activeDomain === "ALL") return allEvents;
+    return allEvents.filter((ev) => ev.category === activeDomain);
+  }, [allEvents, activeDomain]);
 
   const handleManualResend = () => {
     onManualResendLivre?.(order.id);
@@ -125,7 +141,7 @@ export function Order360TimelinePanel({
           </button>
         </div>
 
-        {/* 5-Domain Filter Pills */}
+        {/* Category Filter Pills */}
         <div className="flex flex-wrap gap-1.5">
           <button
             type="button"
@@ -136,7 +152,7 @@ export function Order360TimelinePanel({
                 : "bg-[#121418] text-slate-400 border-[#262A34] hover:text-white"
             }`}
           >
-            الكل ({buildOrder360Timeline(order, sortOrder).length})
+            الكل ({allEvents.length})
           </button>
           {(Object.keys(DOMAIN_META) as TimelineDomainCategory[]).map((key) => {
             const meta = DOMAIN_META[key];
@@ -158,14 +174,13 @@ export function Order360TimelinePanel({
           })}
         </div>
 
-        {/* Auto Livré Deduplication Lock & Manual Resend Strip */}
+        {/* Auto Livré Idempotency Lock & Manual Resend Strip */}
         {isDelivered && (
           <div className="rounded-xl bg-emerald-500/10 border border-emerald-500/30 p-3 flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2 text-xs text-emerald-300">
               <Lock className="h-3.5 w-3.5 shrink-0" />
               <span>
-                قفل منع التكرار مفعّل: تم إرسال رسالة{" "}
-                <strong className="font-mono">Livré</strong> تلقائياً مرة واحدة فقط
+                قفل <code className="font-mono">delivered_notification_sent_at</code> مفعّل
                 {extended.livreLock?.resendCount
                   ? ` (+${extended.livreLock.resendCount} إعادة يدوية)`
                   : ""}
@@ -184,7 +199,7 @@ export function Order360TimelinePanel({
               ) : (
                 <>
                   <RotateCw className="h-3 w-3" />
-                  <span>إعادة إرسال يدوية</span>
+                  <span>إعادة إرسال رسالة التسليم</span>
                 </>
               )}
             </button>
@@ -211,14 +226,20 @@ export function Order360TimelinePanel({
               key={ev.id}
               className="relative rounded-2xl bg-[#1A1D24] border border-[#262A34] p-3.5 space-y-2 hover:border-[#B51A2B]/50 transition-colors"
             >
-              <div className="flex items-start justify-between gap-2">
-                <div className="flex items-center gap-2 min-w-0">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex flex-wrap items-center gap-1.5 min-w-0">
                   <span className={`h-2 w-2 rounded-full shrink-0 ${dotColor}`} />
                   <span
                     className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-bold ${meta.badgeCls}`}
                   >
                     <Icon className="h-3 w-3" />
                     <span>{meta.labelAr}</span>
+                  </span>
+                  <span
+                    dir="ltr"
+                    className="rounded-md bg-[#121418] border border-[#262A34] px-1.5 py-0.5 text-[10px] font-mono text-slate-300"
+                  >
+                    {SOURCE_BADGE[ev.source]}
                   </span>
                   {index === 0 && sortOrder === "NEWEST_FIRST" && (
                     <span className="rounded-full bg-[#B51A2B]/20 border border-[#B51A2B]/40 px-2 py-0.5 text-[10px] font-mono font-bold text-[#FFA586]">

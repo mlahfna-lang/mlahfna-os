@@ -16,6 +16,7 @@ import {
   Power,
 } from "lucide-react";
 import { useCarrierStore } from "@/features/carriers/useCarrierStore";
+import { computeDiscrepancyRadar } from "@/features/carriers/carrier-sync-engine";
 import { AddCarrierModal } from "./AddCarrierModal";
 import { OrderDrawer } from "@/components/dashboard/OrderDrawer";
 import type { CarrierOrderRecord } from "@/features/carriers/types";
@@ -45,8 +46,9 @@ export function CarriersHubClient() {
   const [selectedOrder, setSelectedOrder] = useState<CarrierOrderRecord | null>(null);
 
   const deliveredOrders = orders.filter((o) => o.status === "Livré" || o.status === "Payé");
-  const exceptionOrders = orders.filter((o) => Boolean(o.exceptionFlag));
-  const autoLivreCount = orders.filter((o) => Boolean(o.livreLock)).length;
+  const discrepancyAlerts = computeDiscrepancyRadar(orders);
+  const autoLivreCount = orders.filter((o) => Boolean(o.deliveredNotificationSentAt || o.livreLock)).length;
+  const dualAlertCount = orders.filter((o) => Boolean(o.dualLivreurAlert)).length;
   const readyForSettlementMad = orders
     .filter((o) => o.codSettlementStatus === "READY_FOR_5141")
     .reduce((acc, o) => acc + o.price, 0);
@@ -159,14 +161,14 @@ export function CarriersHubClient() {
 
         <div className="rounded-2xl bg-[#1A1D24] border border-[#262A34] p-4 space-y-1.5">
           <div className="flex items-center justify-between text-xs text-slate-400">
-            <span>استثناءات وتأخيرات للمتابعة</span>
+            <span>رادار الفروقات وتنبيهات 🚨🚨</span>
             <AlertTriangle className="h-4 w-4 text-[#EF4444]" />
           </div>
           <p dir="ltr" className="text-2xl font-black font-mono text-[#EF4444] tabular-nums">
-            {exceptionOrders.length}
+            {discrepancyAlerts.length}
           </p>
           <p className="text-[11px] text-slate-400">
-            مُحال إلى فريق المتابعة (Widad Belaaissoui)
+            تنبيهات الموزع 🚨🚨: <span className="font-mono text-[#FFA586] font-bold">{dualAlertCount}</span> • متابعة Widad
           </p>
         </div>
       </div>
@@ -261,47 +263,51 @@ export function CarriersHubClient() {
           <div className="flex items-center justify-between">
             <h3 className="text-sm font-bold text-white flex items-center gap-2">
               <AlertTriangle className="h-4 w-4 text-[#EF4444]" />
-              <span>قائمة الاستثناءات الذكية والمتابعة (Widad Belaaissoui)</span>
+              <span>رادار الفروقات والـ SLA (Discrepancy Radar • Widad)</span>
             </h3>
             <span className="text-[11px] font-mono text-[#EF4444] font-bold">
-              {exceptionOrders.length} حالات
+              {discrepancyAlerts.length} تنبيهات
             </span>
           </div>
 
-          {exceptionOrders.length === 0 ? (
+          {discrepancyAlerts.length === 0 ? (
             <p className="text-xs text-slate-400 py-4 text-center">
-              لا توجد تأخيرات أو مرتجعات عالقة حالياً.
+              لا توجد فروقات COD أو مرتجعات عالقة أو تجاوزات SLA حالياً.
             </p>
           ) : (
-            <div className="space-y-2">
-              {exceptionOrders.map((ord) => (
-                <button
-                  key={ord.id}
-                  type="button"
-                  onClick={() => setSelectedOrder(ord)}
-                  className="w-full text-start rounded-xl bg-[#121418] border border-[#262A34] hover:border-[#EF4444]/60 p-3 flex items-center justify-between gap-3 transition-colors cursor-pointer"
-                >
-                  <div className="min-w-0">
-                    <div className="flex items-center gap-2 text-xs">
-                      <span dir="ltr" className="font-mono font-bold text-[#FFA586]">
-                        {ord.id}
-                      </span>
-                      <span className="text-white font-semibold truncate">
-                        {ord.customerName}
-                      </span>
-                      <span className="rounded-full bg-[#EF4444]/15 border border-[#EF4444]/35 px-2 py-0.5 text-[10px] font-bold text-[#EF4444]">
-                        {ord.status}
-                      </span>
+            <div className="space-y-2 max-h-60 overflow-y-auto">
+              {discrepancyAlerts.map((alert) => {
+                const targetOrd = orders.find((o) => o.id === alert.orderId);
+                return (
+                  <button
+                    key={alert.id}
+                    type="button"
+                    onClick={() => targetOrd && setSelectedOrder(targetOrd)}
+                    className="w-full text-start rounded-xl bg-[#121418] border border-[#262A34] hover:border-[#EF4444]/60 p-3 flex items-start justify-between gap-3 transition-colors cursor-pointer"
+                  >
+                    <div className="min-w-0">
+                      <div className="flex flex-wrap items-center gap-1.5 text-xs">
+                        <span
+                          className={`rounded-full px-2 py-0.5 text-[10px] font-mono font-bold border ${
+                            alert.severity === "CRITICAL"
+                              ? "bg-[#EF4444]/15 text-[#EF4444] border-[#EF4444]/35"
+                              : "bg-amber-500/15 text-amber-300 border-amber-500/35"
+                          }`}
+                        >
+                          {alert.type}
+                        </span>
+                        <span className="font-bold text-white">{alert.titleAr}</span>
+                      </div>
+                      <p className="text-[11px] text-slate-400 mt-0.5 leading-relaxed">
+                        {alert.details}
+                      </p>
+                      <p className="text-[10px] text-[#FFA586] mt-0.5">
+                        المسؤول: {alert.assignedTo}
+                      </p>
                     </div>
-                    <p className="text-[11px] text-slate-400 truncate mt-0.5">
-                      {ord.brand} • {ord.carrier} • {ord.motif ?? "يتطلب اتصال متابعة"}
-                    </p>
-                  </div>
-                  <span dir="ltr" className="font-mono text-xs font-bold text-white tabular-nums shrink-0">
-                    {ord.price.toLocaleString("en-US")} MAD
-                  </span>
-                </button>
-              ))}
+                  </button>
+                );
+              })}
             </div>
           )}
         </div>

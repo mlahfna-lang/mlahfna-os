@@ -21,8 +21,12 @@ import {
   QrCode,
   Send,
   ShieldCheck,
+  PhoneCall,
+  MapPin,
+  Layers,
 } from "lucide-react";
 import { useCarrierStore } from "@/features/carriers/useCarrierStore";
+import { computeDiscrepancyRadar } from "@/features/carriers/carrier-sync-engine";
 import {
   HOLDING_BRAND_NAMES,
   type CarrierOrderRecord,
@@ -48,6 +52,7 @@ export function CarrierWorkspaceClient({ carrierSlug }: { carrierSlug: string })
     secondsToNextPoll,
     isSyncing,
     updateCarrierApiConfig,
+    assignLivreurPhoneWithDualAlert,
     transitionOrderStatus,
     manualResendLivreMessage,
     runCarrierPollCycle,
@@ -69,10 +74,17 @@ export function CarrierWorkspaceClient({ carrierSlug }: { carrierSlug: string })
   const [activeTab, setActiveTab] = useState<WorkspaceTab>("DASHBOARD");
   const [brandFilter, setBrandFilter] = useState<string>("ALL");
   const [statusFilter, setStatusFilter] = useState<string>("ALL");
+  const [cityFilter, setCityFilter] = useState<string>("ALL");
+  const [onlyDiscrepancies, setOnlyDiscrepancies] = useState(false);
   const [selectedOrderIds, setSelectedOrderIds] = useState<string[]>([]);
   const [activeOrderDrawerId, setActiveOrderDrawerId] = useState<string | null>(null);
   const [selectedKpiReport, setSelectedKpiReport] =
     useState<UnifiedMetricReportData | null>(null);
+
+  // BL Duplicate Guard override state
+  const [blGuardWarning, setBlGuardWarning] = useState<string | null>(null);
+  const [allowDuplicateBlOverride, setAllowDuplicateBlOverride] = useState(false);
+  const [blOverrideReason, setBlOverrideReason] = useState("");
 
   // API & Webhook Tab local state
   const [testingConn, setTestingConn] = useState(false);
@@ -85,13 +97,32 @@ export function CarrierWorkspaceClient({ carrierSlug }: { carrierSlug: string })
     [orders, carrier.slug]
   );
 
+  const carrierDiscrepancies = useMemo(
+    () => computeDiscrepancyRadar(carrierOrders),
+    [carrierOrders]
+  );
+
+  const discrepancyOrderIds = useMemo(
+    () => new Set(carrierDiscrepancies.map((d) => d.orderId)),
+    [carrierDiscrepancies]
+  );
+
+  const availableCities = useMemo(
+    () => Array.from(new Set(carrierOrders.map((o) => o.city))),
+    [carrierOrders]
+  );
+
   const filteredOrders = useMemo(() => {
     return carrierOrders.filter((o) => {
       if (brandFilter !== "ALL" && o.brand !== brandFilter) return false;
       if (statusFilter !== "ALL" && o.status !== statusFilter) return false;
+      if (cityFilter !== "ALL" && o.city !== cityFilter) return false;
+      if (onlyDiscrepancies && !discrepancyOrderIds.has(o.id) && !o.exceptionFlag) {
+        return false;
+      }
       return true;
     });
-  }, [carrierOrders, brandFilter, statusFilter]);
+  }, [carrierOrders, brandFilter, statusFilter, cityFilter, onlyDiscrepancies, discrepancyOrderIds]);
 
   const dispatchedOrders = useMemo(
     () => carrierOrders.filter((o) => o.dispatchedToCarrier),
@@ -116,9 +147,34 @@ export function CarrierWorkspaceClient({ carrierSlug }: { carrierSlug: string })
     [orders, activeOrderDrawerId]
   );
 
+  // Breakdown by City & Brand for Carrier Dashboard
+  const cityBreakdown = useMemo(() => {
+    const map = new Map<string, { count: number; delivered: number; cod: number }>();
+    for (const o of carrierOrders) {
+      const prev = map.get(o.city) ?? { count: 0, delivered: 0, cod: 0 };
+      prev.count += 1;
+      if (o.status === "Livré" || o.status === "Payé") prev.delivered += 1;
+      prev.cod += o.price;
+      map.set(o.city, prev);
+    }
+    return Array.from(map.entries()).map(([city, stats]) => ({ city, ...stats }));
+  }, [carrierOrders]);
+
+  const brandBreakdown = useMemo(() => {
+    const map = new Map<string, { count: number; delivered: number; cod: number }>();
+    for (const o of carrierOrders) {
+      const prev = map.get(o.brand) ?? { count: 0, delivered: 0, cod: 0 };
+      prev.count += 1;
+      if (o.status === "Livré" || o.status === "Payé") prev.delivered += 1;
+      prev.cod += o.price;
+      map.set(o.brand, prev);
+    }
+    return Array.from(map.entries()).map(([brand, stats]) => ({ brand, ...stats }));
+  }, [carrierOrders]);
+
   const showToast = (msg: string) => {
     setToast(msg);
-    window.setTimeout(() => setToast(null), 4000);
+    window.setTimeout(() => setToast(null), 4500);
   };
 
   const toggleSelectOrder = (id: string) => {
@@ -129,7 +185,8 @@ export function CarrierWorkspaceClient({ carrierSlug }: { carrierSlug: string })
 
   const toggleSelectAll = (pool: CarrierOrderRecord[]) => {
     const poolIds = pool.map((o) => o.id);
-    const allSelected = poolIds.length > 0 && poolIds.every((id) => selectedOrderIds.includes(id));
+    const allSelected =
+      poolIds.length > 0 && poolIds.every((id) => selectedOrderIds.includes(id));
     if (allSelected) {
       setSelectedOrderIds((prev) => prev.filter((id) => !poolIds.includes(id)));
     } else {
@@ -153,7 +210,7 @@ export function CarrierWorkspaceClient({ carrierSlug }: { carrierSlug: string })
         lastTestedAt: res.data.checkedAt,
       });
       setConnFeedback(
-        `اتصال ناجح بـ ${carrier.name} (${res.data.latencyMs}ms) — جاهز للمزامنة كل 5 دقائق.`
+        `اتصال ناجح بـ ${carrier.name} (${res.data.latencyMs}ms) — جاهز للمزامنة كل 5 دقائق وتنبيهات 🚨🚨.`
       );
     } else {
       setConnFeedback(res.error);
@@ -161,18 +218,30 @@ export function CarrierWorkspaceClient({ carrierSlug }: { carrierSlug: string })
   };
 
   const handleGenerateBl = async (ids: string[]) => {
+    setBlGuardWarning(null);
     const targetIds = ids.length > 0 ? ids : selectedOrderIds;
     if (targetIds.length === 0) {
       showToast("يرجى تحديد طلبية واحدة على الأقل لإنشاء BL.");
       return;
     }
-    const bl = await createDispatchBl(carrier.slug, targetIds);
-    if (bl) {
-      showToast(
-        `تم إنشاء ${bl.blRef} بنجاح (${bl.orderIds.length} طلبيات • صافي COD: ${bl.netRemittanceMad.toLocaleString("en-US")} MAD).`
-      );
+
+    const res = await createDispatchBl(carrier.slug, targetIds, {
+      allowDuplicateOverride: allowDuplicateBlOverride,
+      overrideReason: blOverrideReason,
+    });
+
+    if (!res.ok) {
+      setBlGuardWarning(res.error);
       setActiveTab("BL");
+      return;
     }
+
+    setAllowDuplicateBlOverride(false);
+    setBlOverrideReason("");
+    showToast(
+      `تم إنشاء ${res.bl.blRef} بنجاح (${res.bl.orderIds.length} طلبيات • صافي COD: ${res.bl.netRemittanceMad.toLocaleString("en-US")} MAD).`
+    );
+    setActiveTab("BL");
   };
 
   const handlePrintSelectedTickets = (ids: string[]) => {
@@ -188,11 +257,17 @@ export function CarrierWorkspaceClient({ carrierSlug }: { carrierSlug: string })
     }
   };
 
-  // KPIs for Carrier Dashboard tab
+  // 6 Carrier KPIs
+  const dispatchedCount = dispatchedOrders.length;
+  const inTransitCount = carrierOrders.filter(
+    (o) => o.status === "En Cours" || o.status === "Ramassé" || o.status === "Reporté"
+  ).length;
   const deliveredCount = carrierOrders.filter(
     (o) => o.status === "Livré" || o.status === "Payé"
   ).length;
-  const exceptionCount = carrierOrders.filter((o) => Boolean(o.exceptionFlag)).length;
+  const returnedCount = carrierOrders.filter(
+    (o) => o.status === "Retourné" || o.status === "Refusé"
+  ).length;
   const totalCodMad = carrierOrders.reduce((acc, o) => acc + o.price, 0);
   const ready5141Mad = carrierOrders
     .filter((o) => o.codSettlementStatus === "READY_FOR_5141")
@@ -204,84 +279,124 @@ export function CarrierWorkspaceClient({ carrierSlug }: { carrierSlug: string })
 
   const carrierKpis = [
     {
-      id: `${carrier.slug}-cod`,
-      tone: "green" as const,
-      icon: Coins,
-      titleAr: "إجمالي COD النشط",
-      subtitle: "Volume COD Transporteur",
-      value: totalCodMad.toLocaleString("en-US"),
-      currency: "MAD",
-      badgeText: `${carrierOrders.length} colis`,
-      timeframeText: `جاهز 5141: ${ready5141Mad.toLocaleString("en-US")} MAD`,
-      goalPercent: Math.min(100, Math.max(25, deliveryRate + 20)),
+      id: `${carrier.slug}-dispatched`,
+      tone: "amber" as const,
+      icon: Package,
+      titleAr: "الطلبيات المرسلة",
+      subtitle: "Colis Expédiés (BL)",
+      value: String(dispatchedCount),
+      currency: "colis",
+      badgeText: `${carrierBls.length} BL`,
+      timeframeText: `${carrier.coverageCities} مدينة`,
+      goalPercent: 92,
       sparkline: [
-        { period: "D-4", value: Math.round(totalCodMad * 0.7) },
-        { period: "D-3", value: Math.round(totalCodMad * 0.82) },
-        { period: "D-2", value: Math.round(totalCodMad * 0.9) },
-        { period: "D-1", value: Math.round(totalCodMad * 0.96) },
-        { period: "Now", value: totalCodMad },
+        { period: "D-4", value: 2 },
+        { period: "D-3", value: 3 },
+        { period: "D-2", value: 3 },
+        { period: "D-1", value: 4 },
+        { period: "Now", value: Math.max(1, dispatchedCount) },
       ],
-      analysis: `إجمالي المبالغ قيد التحصيل لدى ${carrier.name} عبر البراندات السبع، مع جاهزية ${ready5141Mad.toLocaleString("en-US")} MAD للتسوية الفورية في حساب 5141.`,
+      analysis: `إجمالي الطلبيات المرسلة عبر ${carrier.name} والمؤهلة لتوليد BL وتيكيت الشحن الفردي والجماعي.`,
+    },
+    {
+      id: `${carrier.slug}-transit`,
+      tone: "amber" as const,
+      icon: Truck,
+      titleAr: "قيد التوصيل",
+      subtitle: "En Transit / Ramassé",
+      value: String(inTransitCount),
+      currency: "colis",
+      badgeText: `SLA ${carrier.slaHours}h`,
+      timeframeText: "مزامنة كل 5 دقائق",
+      goalPercent: 78,
+      sparkline: [
+        { period: "D-4", value: 3 },
+        { period: "D-3", value: 2 },
+        { period: "D-2", value: 3 },
+        { period: "D-1", value: 2 },
+        { period: "Now", value: Math.max(1, inTransitCount) },
+      ],
+      analysis: `تتم مراقبة الشحنات قيد التوصيل كل 5 دقائق مع إرسال تنبيه 🚨🚨 للموزع وإشعار رقم الموزع للزبون فور ظهور livreur_phone.`,
+    },
+    {
+      id: `${carrier.slug}-delivered`,
+      tone: "green" as const,
+      icon: CheckCircle2,
+      titleAr: "تم التسليم (Livré)",
+      subtitle: "Commandes Livrées",
+      value: String(deliveredCount),
+      currency: "Livré",
+      badgeText: `${deliveryRate}%`,
+      timeframeText: "رسالة دارجة تلقائية",
+      goalPercent: Math.max(20, deliveryRate),
+      sparkline: [
+        { period: "D-4", value: 1 },
+        { period: "D-3", value: 2 },
+        { period: "D-2", value: 2 },
+        { period: "D-1", value: 3 },
+        { period: "Now", value: Math.max(1, deliveredCount) },
+      ],
+      analysis: `كل طلبية Livré محمية بقفل delivered_notification_sent_at ومرتبطة مباشرة بتسوية COD 5141 وعمولات القطع.`,
+    },
+    {
+      id: `${carrier.slug}-returns`,
+      tone: returnedCount > 0 ? ("red" as const) : ("green" as const),
+      icon: AlertTriangle,
+      titleAr: "المرتجعات (Retours)",
+      subtitle: "Retours & Bloqués",
+      value: String(returnedCount),
+      currency: "مرتجع",
+      badgeText: returnedCount > 0 ? "Retours Bloqués" : "0 مرتجع",
+      timeframeText: "متابعة Widad",
+      goalPercent: returnedCount > 0 ? 30 : 100,
+      sparkline: [
+        { period: "D-4", value: 1 },
+        { period: "D-3", value: 1 },
+        { period: "D-2", value: 0 },
+        { period: "D-1", value: 1 },
+        { period: "Now", value: returnedCount },
+      ],
+      analysis: `الطلبيات المرتجعة تُرصد في رادار الفروقات وتبقى تحت Retours Bloqués حتى مسح QR لإعادتها إلى Stock Réintégré.`,
     },
     {
       id: `${carrier.slug}-rate`,
       tone: deliveryRate >= 50 ? ("green" as const) : ("amber" as const),
-      icon: CheckCircle2,
-      titleAr: "نسبة التسليم الناجح",
-      subtitle: "Taux de Livraison (Livré)",
+      icon: ShieldCheck,
+      titleAr: "نسبة التسليم %",
+      subtitle: "Taux de Livraison",
       value: `${deliveryRate}%`,
       currency: "",
       badgeText: `${deliveredCount}/${carrierOrders.length}`,
-      timeframeText: `SLA: ${carrier.slaHours}h`,
+      timeframeText: `هدف 85%`,
       goalPercent: Math.max(15, deliveryRate),
       sparkline: [
-        { period: "D-4", value: 78 },
-        { period: "D-3", value: 82 },
-        { period: "D-2", value: 85 },
-        { period: "D-1", value: 88 },
-        { period: "Now", value: deliveryRate || 84 },
+        { period: "D-4", value: 74 },
+        { period: "D-3", value: 79 },
+        { period: "D-2", value: 82 },
+        { period: "D-1", value: 85 },
+        { period: "Now", value: deliveryRate || 80 },
       ],
-      analysis: `كل انتقال لحالة Livré عبر المزامنة التلقائية (كل 5 دقائق) أو الويب هوك يطلق رسالة عميل فورية مقفلة ضد التكرار.`,
+      analysis: `مؤشر أداء التسليم عبر المدن والبراندات السبع مع تصعيد تلقائي لحالات تجاوز SLA الموزع.`,
     },
     {
-      id: `${carrier.slug}-exceptions`,
-      tone: exceptionCount > 0 ? ("red" as const) : ("green" as const),
-      icon: AlertTriangle,
-      titleAr: "الاستثناءات والمرتجعات",
-      subtitle: "Retards & Retours Bloqués",
-      value: String(exceptionCount),
-      currency: "حالة",
-      badgeText: exceptionCount > 0 ? "متابعة Widad" : "مستقر",
-      timeframeText: "مراقبة ذكية",
-      goalPercent: exceptionCount > 0 ? 35 : 98,
-      sparkline: [
-        { period: "D-4", value: 3 },
-        { period: "D-3", value: 2 },
-        { period: "D-2", value: 2 },
-        { period: "D-1", value: 1 },
-        { period: "Now", value: exceptionCount },
-      ],
-      analysis: `يتم رصد الطلبيات المتأخرة أو المرتجعة تلقائياً وتوجيهها لقائمة المتابعة (Widad Belaaissoui) مع تمييز Retours Bloqués في المخزون.`,
-    },
-    {
-      id: `${carrier.slug}-bls`,
-      tone: "amber" as const,
-      icon: FileText,
-      titleAr: "وثائق BL والتيكيت",
-      subtitle: "Bons de Livraison & Étiquettes",
-      value: String(carrierBls.length),
-      currency: "BL",
-      badgeText: `${carrier.defaultFeeMad} MAD/colis`,
-      timeframeText: `${carrier.coverageCities} مدينة`,
+      id: `${carrier.slug}-cod`,
+      tone: "green" as const,
+      icon: Coins,
+      titleAr: "إجمالي COD (MAD)",
+      subtitle: "Volume COD Transporteur",
+      value: totalCodMad.toLocaleString("en-US"),
+      currency: "MAD",
+      badgeText: `5141: ${ready5141Mad.toLocaleString("en-US")}`,
+      timeframeText: `${carrier.defaultFeeMad} MAD/colis`,
       goalPercent: 90,
       sparkline: [
-        { period: "D-4", value: 2 },
-        { period: "D-3", value: 4 },
-        { period: "D-2", value: 3 },
-        { period: "D-1", value: 5 },
-        { period: "Now", value: Math.max(1, carrierBls.length) },
+        { period: "D-4", value: Math.round(totalCodMad * 0.72) },
+        { period: "D-3", value: Math.round(totalCodMad * 0.8) },
+        { period: "D-2", value: Math.round(totalCodMad * 0.89) },
+        { period: "D-1", value: Math.round(totalCodMad * 0.95) },
+        { period: "Now", value: totalCodMad },
       ],
-      analysis: `توليد فوري لـ BL وطباعة تيكيت الشحن (فردي أو جماعي) بنفس منطق التحديد الموحد.`,
+      analysis: `إجمالي COD قيد التحصيل لدى ${carrier.name} مع فحص فوري لأي فروقات بين مبلغ الطلبية ومبلغ شركة التوصيل في رادار الفروقات.`,
     },
   ];
 
@@ -322,7 +437,8 @@ export function CarrierWorkspaceClient({ carrierSlug }: { carrierSlug: string })
               </span>
             </div>
             <p className="text-xs text-slate-400 mt-0.5 font-mono">
-              Webhook: {carrier.apiConfig.webhookEndpoint} • Sync: 5 min ({Math.floor(secondsToNextPoll / 60)}m{" "}
+              Webhook: {carrier.apiConfig.webhookEndpoint} • Sync: 5m (
+              {Math.floor(secondsToNextPoll / 60)}m{" "}
               {String(secondsToNextPoll % 60).padStart(2, "0")}s)
             </p>
           </div>
@@ -391,10 +507,10 @@ export function CarrierWorkspaceClient({ carrierSlug }: { carrierSlug: string })
         })}
       </div>
 
-      {/* TAB 1: الداشبورد (Carrier KPIs with Drill-Down Modal — Zero PDF Blob on Click) */}
+      {/* TAB 1: الداشبورد (6 Carrier KPIs + City/Brand Breakdown + Discrepancy Radar) */}
       {activeTab === "DASHBOARD" && (
         <div className="space-y-5">
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             {carrierKpis.map((kpi, idx) => (
               <DashboardTelemetryCard
                 key={kpi.id}
@@ -424,27 +540,17 @@ export function CarrierWorkspaceClient({ carrierSlug }: { carrierSlug: string })
                     goalPercent: kpi.goalPercent,
                     tone: kpi.tone,
                     analysis: kpi.analysis,
-                    segments: [
-                      {
-                        name: "COD Prêt pour Compte 5141",
-                        nameAr: "جاهز للتسوية المحاسبية 5141",
-                        value: `${ready5141Mad.toLocaleString("en-US")} MAD`,
-                        badge: `${deliveredCount} Livré`,
-                      },
-                      {
-                        name: "Exceptions & Retours Bloqués",
-                        nameAr: "استثناءات ومرتجعات للمتابعة",
-                        value: `${exceptionCount} طلبية`,
-                        badge: "Widad Belaaissoui",
-                      },
-                    ],
-                    geography: [
-                      {
-                        label: `${carrier.name} — Réseau National (${carrier.coverageCities} villes)`,
-                        amount: `${totalCodMad.toLocaleString("en-US")} MAD`,
-                        numericAmount: totalCodMad,
-                      },
-                    ],
+                    segments: brandBreakdown.map((b) => ({
+                      name: b.brand,
+                      nameAr: b.brand,
+                      value: `${b.cod.toLocaleString("en-US")} MAD`,
+                      badge: `${b.delivered}/${b.count} Livré`,
+                    })),
+                    geography: cityBreakdown.map((c) => ({
+                      label: `${c.city} (${c.count} طلبيات)`,
+                      amount: `${c.cod.toLocaleString("en-US")} MAD`,
+                      numericAmount: c.cod,
+                    })),
                     sparkline: kpi.sparkline,
                   })
                 }
@@ -452,40 +558,97 @@ export function CarrierWorkspaceClient({ carrierSlug }: { carrierSlug: string })
             ))}
           </div>
 
-          {/* Settlement & Sync Readiness Summary */}
-          <div className="rounded-2xl bg-[#1A1D24] border border-[#262A34] p-5 space-y-3">
-            <h3 className="text-sm font-bold text-white flex items-center gap-2">
-              <ShieldCheck className="h-4 w-4 text-[#10B981]" />
-              <span>جاهزية التسوية المحاسبية (COD 5141) والعمولات</span>
-            </h3>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
-              <div className="rounded-xl bg-[#121418] border border-[#262A34] p-3.5">
-                <p className="text-slate-400">COD مسلّم وجاهز للحساب 5141</p>
-                <p dir="ltr" className="text-lg font-black font-mono text-[#10B981] tabular-nums mt-1">
-                  {ready5141Mad.toLocaleString("en-US")} MAD
-                </p>
-              </div>
-              <div className="rounded-xl bg-[#121418] border border-[#262A34] p-3.5">
-                <p className="text-slate-400">إجمالي عمولات القطع المستحقة</p>
-                <p dir="ltr" className="text-lg font-black font-mono text-[#FFA586] tabular-nums mt-1">
-                  {carrierOrders
-                    .reduce((acc, o) => acc + o.pieceCommissionMad, 0)
-                    .toLocaleString("en-US")}{" "}
-                  MAD
-                </p>
-              </div>
-              <div className="rounded-xl bg-[#121418] border border-[#262A34] p-3.5">
-                <p className="text-slate-400">رسائل Livré التلقائية المرسلة</p>
-                <p dir="ltr" className="text-lg font-black font-mono text-white tabular-nums mt-1">
-                  {carrierOrders.filter((o) => Boolean(o.livreLock)).length} / {deliveredCount}
-                </p>
+          {/* City & Brand Breakdown */}
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            <div className="rounded-2xl bg-[#1A1D24] border border-[#262A34] p-5 space-y-3">
+              <h3 className="text-sm font-bold text-white flex items-center gap-2">
+                <MapPin className="h-4 w-4 text-[#FFA586]" />
+                <span>التوزيع حسب المدن (City Breakdown)</span>
+              </h3>
+              <div className="space-y-2 text-xs">
+                {cityBreakdown.map((row) => (
+                  <div
+                    key={row.city}
+                    className="rounded-xl bg-[#121418] border border-[#262A34] px-3.5 py-2.5 flex items-center justify-between"
+                  >
+                    <span className="font-bold text-white">{row.city}</span>
+                    <div className="flex items-center gap-3 font-mono tabular-nums">
+                      <span className="text-slate-400">{row.count} colis</span>
+                      <span className="text-[#10B981]">{row.delivered} Livré</span>
+                      <span className="font-bold text-[#FFA586]">
+                        {row.cod.toLocaleString("en-US")} MAD
+                      </span>
+                    </div>
+                  </div>
+                ))}
               </div>
             </div>
+
+            <div className="rounded-2xl bg-[#1A1D24] border border-[#262A34] p-5 space-y-3">
+              <h3 className="text-sm font-bold text-white flex items-center gap-2">
+                <Layers className="h-4 w-4 text-[#FFA586]" />
+                <span>التوزيع حسب العلامة التجارية (Brand Breakdown)</span>
+              </h3>
+              <div className="space-y-2 text-xs">
+                {brandBreakdown.map((row) => (
+                  <div
+                    key={row.brand}
+                    className="rounded-xl bg-[#121418] border border-[#262A34] px-3.5 py-2.5 flex items-center justify-between"
+                  >
+                    <span className="font-mono font-bold text-[#FFA586]">{row.brand}</span>
+                    <div className="flex items-center gap-3 font-mono tabular-nums">
+                      <span className="text-slate-400">{row.count} colis</span>
+                      <span className="text-[#10B981]">{row.delivered} Livré</span>
+                      <span className="font-bold text-white">
+                        {row.cod.toLocaleString("en-US")} MAD
+                      </span>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          {/* Discrepancy Radar */}
+          <div className="rounded-2xl bg-[#1A1D24] border border-[#262A34] p-5 space-y-3">
+            <div className="flex items-center justify-between">
+              <h3 className="text-sm font-bold text-white flex items-center gap-2">
+                <AlertTriangle className="h-4 w-4 text-[#EF4444]" />
+                <span>رادار الفروقات (Discrepancy Radar — COD / 5141 / Retours / SLA)</span>
+              </h3>
+              <span className="text-xs font-mono font-bold text-[#EF4444]">
+                {carrierDiscrepancies.length} تنبيهات
+              </span>
+            </div>
+            {carrierDiscrepancies.length === 0 ? (
+              <p className="text-xs text-slate-400">
+                لا توجد فروقات مسجلة حالياً لشركة {carrier.name}.
+              </p>
+            ) : (
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+                {carrierDiscrepancies.map((alert) => (
+                  <button
+                    key={alert.id}
+                    type="button"
+                    onClick={() => setActiveOrderDrawerId(alert.orderId)}
+                    className="text-start rounded-xl bg-[#121418] border border-[#262A34] hover:border-[#EF4444]/60 p-3 text-xs space-y-1 cursor-pointer"
+                  >
+                    <div className="flex items-center gap-2">
+                      <span className="rounded-full bg-[#EF4444]/15 border border-[#EF4444]/35 px-2 py-0.5 text-[10px] font-mono font-bold text-[#EF4444]">
+                        {alert.type}
+                      </span>
+                      <span className="font-bold text-white">{alert.titleAr}</span>
+                    </div>
+                    <p className="text-[11px] text-slate-400">{alert.details}</p>
+                  </button>
+                ))}
+              </div>
+            )}
           </div>
         </div>
       )}
 
-      {/* TAB 2: الطلبيات (Carrier Orders + Multi-Select + 360° Timeline on Click) */}
+      {/* TAB 2: الطلبيات (Carrier Orders + City/Discrepancy Filters + Dual 🚨🚨 Alert + 360° Timeline) */}
       {activeTab === "ORDERS" && (
         <div className="rounded-2xl bg-[#1A1D24] border border-[#262A34] p-5 space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
@@ -515,6 +678,32 @@ export function CarrierWorkspaceClient({ carrierSlug }: { carrierSlug: string })
                 <option value="Reporté">Reporté</option>
                 <option value="Retourné">Retourné</option>
               </select>
+
+              <select
+                value={cityFilter}
+                onChange={(e) => setCityFilter(e.target.value)}
+                className="rounded-xl bg-[#121418] border border-[#262A34] px-3 py-2 text-xs text-white focus:border-[#B51A2B] focus:outline-none"
+              >
+                <option value="ALL">جميع المدن</option>
+                {availableCities.map((c) => (
+                  <option key={c} value={c}>
+                    {c}
+                  </option>
+                ))}
+              </select>
+
+              <button
+                type="button"
+                onClick={() => setOnlyDiscrepancies((prev) => !prev)}
+                className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-bold cursor-pointer ${
+                  onlyDiscrepancies
+                    ? "bg-[#EF4444]/20 border-[#EF4444] text-[#EF4444]"
+                    : "bg-[#121418] border-[#262A34] text-slate-300"
+                }`}
+              >
+                <AlertTriangle className="h-3.5 w-3.5" />
+                <span>الفروقات والـ SLA فقط</span>
+              </button>
             </div>
 
             {selectedOrderIds.length > 0 && (
@@ -561,9 +750,9 @@ export function CarrierWorkspaceClient({ carrierSlug }: { carrierSlug: string })
                   <th className="py-2.5 px-3 text-start">الطلبية / البراند</th>
                   <th className="py-2.5 px-3 text-start">العميل / المدينة</th>
                   <th className="py-2.5 px-3 text-start">الحالة &amp; BL</th>
-                  <th className="py-2.5 px-3 text-start">رسالة Livré التلقائية</th>
+                  <th className="py-2.5 px-3 text-start">تنبيه الموزع 🚨🚨 &amp; Livré</th>
                   <th className="py-2.5 px-3 text-end">COD (MAD)</th>
-                  <th className="py-2.5 px-3 text-end">إجراءات</th>
+                  <th className="py-2.5 px-3 text-end">360°</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-[#262A34]">
@@ -578,10 +767,7 @@ export function CarrierWorkspaceClient({ carrierSlug }: { carrierSlug: string })
                       onClick={() => setActiveOrderDrawerId(ord.id)}
                       className="hover:bg-white/[0.03] transition-colors cursor-pointer"
                     >
-                      <td
-                        className="py-3 px-3"
-                        onClick={(e) => e.stopPropagation()}
-                      >
+                      <td className="py-3 px-3" onClick={(e) => e.stopPropagation()}>
                         <input
                           type="checkbox"
                           checked={isChecked}
@@ -593,9 +779,14 @@ export function CarrierWorkspaceClient({ carrierSlug }: { carrierSlug: string })
                         <div dir="ltr" className="font-mono font-bold text-white">
                           {ord.id}
                         </div>
-                        <span className="inline-block mt-0.5 rounded bg-[#690C25]/40 border border-[#B51A2B]/40 px-1.5 py-0.5 text-[10px] font-mono text-[#FFA586]">
-                          {ord.brand}
-                        </span>
+                        <div className="flex items-center gap-1 mt-0.5">
+                          <span className="rounded bg-[#690C25]/40 border border-[#B51A2B]/40 px-1.5 py-0.5 text-[10px] font-mono text-[#FFA586]">
+                            {ord.brand}
+                          </span>
+                          <span className="text-[10px] font-mono text-slate-400">
+                            {ord.orderType}
+                          </span>
+                        </div>
                       </td>
                       <td className="py-3 px-3">
                         <div className="font-semibold text-white">{ord.customerName}</div>
@@ -621,21 +812,54 @@ export function CarrierWorkspaceClient({ carrierSlug }: { carrierSlug: string })
                           </div>
                         )}
                       </td>
-                      <td className="py-3 px-3" onClick={(e) => e.stopPropagation()}>
-                        {ord.livreLock ? (
-                          <div className="flex items-center gap-2">
-                            <span className="inline-flex items-center gap-1 rounded-lg bg-emerald-500/15 border border-emerald-500/30 px-2 py-0.5 text-[10px] font-bold text-emerald-300">
+                      <td className="py-3 px-3 space-y-1.5" onClick={(e) => e.stopPropagation()}>
+                        {/* Dual 🚨🚨 Courier / Client Phone Alert */}
+                        {ord.notifiedLivreurPhone ? (
+                          <div className="flex items-center gap-1.5 text-[10px]">
+                            <span className="inline-flex items-center gap-1 rounded-md bg-amber-500/15 border border-amber-500/35 px-2 py-0.5 font-mono text-amber-300">
+                              <PhoneCall className="h-3 w-3" />
+                              <span>🚨🚨 {ord.notifiedLivreurPhone}</span>
+                            </span>
+                          </div>
+                        ) : (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              const phone = `0669${Math.floor(100000 + Math.random() * 899999)}`;
+                              const res = assignLivreurPhoneWithDualAlert(
+                                ord.id,
+                                phone,
+                                ord.livreurName ?? "Moussa Livreur",
+                                "AUTO_POLL_5MIN"
+                              );
+                              if (res.dualAlertSent) {
+                                showToast(
+                                  `🚨🚨 تم إرسال تنبيه مزدوج للطلبية ${ord.id}: رسالة مستعجلة للموزع (${phone}) + رقم الموزع للزبون.`
+                                );
+                              }
+                            }}
+                            className="inline-flex items-center gap-1 rounded-lg bg-[#121418] border border-amber-500/40 hover:border-amber-400 px-2 py-0.5 text-[10px] font-bold text-amber-300 cursor-pointer"
+                          >
+                            <PhoneCall className="h-3 w-3" />
+                            <span>إسناد هاتف الموزع + تنبيه 🚨🚨</span>
+                          </button>
+                        )}
+
+                        {/* Auto Livré Darija Message */}
+                        {ord.deliveredNotificationSentAt || ord.livreLock ? (
+                          <div className="flex items-center gap-1.5">
+                            <span className="inline-flex items-center gap-1 rounded-md bg-emerald-500/15 border border-emerald-500/30 px-2 py-0.5 text-[10px] font-bold text-emerald-300">
                               <Lock className="h-3 w-3" />
-                              <span>أُرسلت (مقفلة)</span>
+                              <span>Livré مقفلة</span>
                             </span>
                             <button
                               type="button"
                               onClick={() => {
                                 manualResendLivreMessage(ord.id);
-                                showToast(`تمت إعادة الإرسال اليدوية لرسالة Livré للطلبية ${ord.id}.`);
+                                showToast(`تمت إعادة إرسال رسالة التسليم للطلبية ${ord.id}.`);
                               }}
-                              title="إعادة إرسال يدوية"
-                              className="p-1 rounded-lg bg-[#121418] border border-[#262A34] hover:border-emerald-400 text-slate-300 hover:text-emerald-300 cursor-pointer"
+                              title="إعادة إرسال رسالة التسليم"
+                              className="p-1 rounded-md bg-[#121418] border border-[#262A34] hover:border-emerald-400 text-slate-300 hover:text-emerald-300 cursor-pointer"
                             >
                               <RotateCw className="h-3 w-3" />
                             </button>
@@ -647,14 +871,14 @@ export function CarrierWorkspaceClient({ carrierSlug }: { carrierSlug: string })
                               const tr = transitionOrderStatus(ord.id, "Livré", "AUTO_POLL_5MIN");
                               if (tr.autoLivreMessageSent) {
                                 showToast(
-                                  `تم تحديث ${ord.id} إلى Livré وإرسال رسالة العميل التلقائية فوراً (مع تفعيل قفل منع التكرار).`
+                                  `تم تحديث ${ord.id} إلى Livré وإرسال رسالة الدارجة تلقائياً (قفل delivered_notification_sent_at مفعّل).`
                                 );
                               }
                             }}
-                            className="inline-flex items-center gap-1 rounded-lg bg-[#121418] border border-[#262A34] hover:border-[#10B981] px-2 py-1 text-[10px] font-bold text-slate-300 hover:text-[#10B981] cursor-pointer"
+                            className="inline-flex items-center gap-1 rounded-lg bg-[#121418] border border-[#262A34] hover:border-[#10B981] px-2 py-0.5 text-[10px] font-bold text-slate-300 hover:text-[#10B981] cursor-pointer"
                           >
                             <Send className="h-3 w-3" />
-                            <span>تحويل إلى Livré + إرسال تلقائي</span>
+                            <span>تحويل Livré + رسالة دارجة</span>
                           </button>
                         )}
                       </td>
@@ -794,7 +1018,7 @@ export function CarrierWorkspaceClient({ carrierSlug }: { carrierSlug: string })
           <div className="rounded-2xl bg-[#1A1D24] border border-[#262A34] p-5 space-y-4 text-xs">
             <h3 className="text-sm font-bold text-white flex items-center gap-2">
               <Lock className="h-4 w-4 text-[#10B981]" />
-              <span>مزامنة 5 دقائق + رسالة Livré التلقائية للعميل</span>
+              <span>مزامنة 5 دقائق + التنبيه المزدوج 🚨🚨 + رسالة Livré الدارجة</span>
             </h3>
 
             <div className="space-y-3">
@@ -802,7 +1026,7 @@ export function CarrierWorkspaceClient({ carrierSlug }: { carrierSlug: string })
                 <div>
                   <p className="font-bold text-white">تفعيل الفحص التلقائي كل 5 دقائق</p>
                   <p className="text-[11px] text-slate-400">
-                    تحديث الحالة وإشعار العميل فقط عند تغيّر الحالة فعلياً
+                    تحديث الحالة فقط عند حدوث تغيير فعلي (صفر إشعارات مكررة)
                   </p>
                 </div>
                 <input
@@ -819,26 +1043,50 @@ export function CarrierWorkspaceClient({ carrierSlug }: { carrierSlug: string })
 
               <label className="flex items-center justify-between rounded-xl bg-[#121418] border border-[#262A34] p-3 cursor-pointer">
                 <div>
-                  <p className="font-bold text-white">رسالة العميل الفورية عند Livré (قفل منع التكرار)</p>
+                  <p className="font-bold text-white">
+                    التنبيه المزدوج 🚨🚨 عند ظهور/تغيير هاتف الموزع (livreur_phone)
+                  </p>
                   <p className="text-[11px] text-slate-400">
-                    تُرسل مرة واحدة فقط لكل طلبية مع إمكانية إعادة الإرسال اليدوية
+                    رسالة عاجلة 🚨🚨 للموزع + رسالة رقم الموزع للزبون (قفل notified_livreur_phone)
                   </p>
                 </div>
                 <input
                   type="checkbox"
-                  checked={carrier.apiConfig.autoLivreMessageEnabled}
+                  checked={carrier.apiConfig.autoDualLivreurAlertEnabled}
                   onChange={(e) =>
                     updateCarrierApiConfig(carrier.slug, {
-                      autoLivreMessageEnabled: e.target.checked,
+                      autoDualLivreurAlertEnabled: e.target.checked,
                     })
                   }
                   className="accent-[#10B981] h-4 w-4"
                 />
               </label>
 
+              <div className="flex items-center justify-between rounded-xl bg-[#121418] border border-[#262A34] p-3">
+                <div>
+                  <p className="font-bold text-white">مهلة تصعيد SLA الموزع لـ Widad (ساعات)</p>
+                  <p className="text-[11px] text-slate-400">
+                    تصعيد تلقائي إذا لم يحدث تقدم بعد تنبيه 🚨🚨
+                  </p>
+                </div>
+                <input
+                  type="number"
+                  min={1}
+                  max={48}
+                  value={carrier.apiConfig.courierSlaThresholdHours}
+                  onChange={(e) =>
+                    updateCarrierApiConfig(carrier.slug, {
+                      courierSlaThresholdHours: Math.max(1, Number(e.target.value) || 4),
+                    })
+                  }
+                  dir="ltr"
+                  className="w-20 rounded-lg bg-[#1A1D24] border border-[#262A34] px-2.5 py-1.5 text-center font-mono text-white tabular-nums"
+                />
+              </div>
+
               <div>
                 <label className="block text-slate-400 mb-1">
-                  قالب رسالة Livré التلقائية (يدعم المتغيرات)
+                  قالب رسالة Livré بالدارجة المغربية (delivered_notification_sent_at)
                 </label>
                 <textarea
                   rows={3}
@@ -854,7 +1102,7 @@ export function CarrierWorkspaceClient({ carrierSlug }: { carrierSlug: string })
 
               <div className="space-y-1.5">
                 <p className="font-bold text-slate-300">آخر عمليات المزامنة ({carrierSyncLogs.length})</p>
-                <div className="max-h-36 overflow-y-auto space-y-1.5">
+                <div className="max-h-32 overflow-y-auto space-y-1.5">
                   {carrierSyncLogs.slice(0, 4).map((log) => (
                     <div
                       key={log.id}
@@ -873,7 +1121,7 @@ export function CarrierWorkspaceClient({ carrierSlug }: { carrierSlug: string })
         </div>
       )}
 
-      {/* TAB 4: BL (Bon de Livraison Generator for Dispatched "مرسلة" Orders) */}
+      {/* TAB 4: BL (Bon de Livraison + Duplicate-BL Guard & Audit Override + Live Progress) */}
       {activeTab === "BL" && (
         <div className="space-y-4">
           <div className="rounded-2xl bg-[#1A1D24] border border-[#262A34] p-5 space-y-4">
@@ -883,7 +1131,7 @@ export function CarrierWorkspaceClient({ carrierSlug }: { carrierSlug: string })
                   توليد وثيقة التسليم (Bon de Livraison) للطلبيات المرسلة
                 </h3>
                 <p className="text-xs text-slate-400 mt-0.5">
-                  حدد طلبية واحدة أو مجموعة طلبيات مرسلة لإنشاء BL موحد مع ملخص COD ورسوم الشحن
+                  يدعم BL فردي أو جماعي مع قفل منع تكرار الإرسال (Duplicate-BL Guard) وتوثيق أي تجاوز صريح
                 </p>
               </div>
               <div className="flex items-center gap-2">
@@ -893,9 +1141,7 @@ export function CarrierWorkspaceClient({ carrierSlug }: { carrierSlug: string })
                   className="inline-flex items-center gap-1.5 rounded-xl bg-[#B51A2B] hover:bg-[#690C25] px-4 py-2 text-xs font-bold text-white cursor-pointer"
                 >
                   <FileText className="h-4 w-4" />
-                  <span>
-                    إنشاء BL ({selectedOrderIds.length || 0} محددة)
-                  </span>
+                  <span>إنشاء BL ({selectedOrderIds.length || 0} محددة)</span>
                 </button>
                 <button
                   type="button"
@@ -907,6 +1153,31 @@ export function CarrierWorkspaceClient({ carrierSlug }: { carrierSlug: string })
                 </button>
               </div>
             </div>
+
+            {/* Duplicate-BL Guard Banner & Explicit Override */}
+            {blGuardWarning && (
+              <div className="rounded-xl bg-[#EF4444]/15 border border-[#EF4444]/40 p-4 space-y-3 text-xs">
+                <p className="font-bold text-[#EF4444]">{blGuardWarning}</p>
+                <label className="flex items-center gap-2 text-slate-200 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={allowDuplicateBlOverride}
+                    onChange={(e) => setAllowDuplicateBlOverride(e.target.checked)}
+                    className="accent-[#EF4444]"
+                  />
+                  <span>تجاوز قفل التكرار وتوثيق السبب في سجل التدقيق (Audit Trail)</span>
+                </label>
+                {allowDuplicateBlOverride && (
+                  <input
+                    type="text"
+                    value={blOverrideReason}
+                    onChange={(e) => setBlOverrideReason(e.target.value)}
+                    placeholder="اكتب سبب إعادة إصدار الـ BL (مثال: تعديل العنوان أو إعادة الإرسال)..."
+                    className="w-full rounded-xl bg-[#121418] border border-[#262A34] px-3 py-2 text-white focus:border-[#EF4444] focus:outline-none"
+                  />
+                )}
+              </div>
+            )}
 
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
               {dispatchedOrders.map((ord) => {
@@ -933,7 +1204,10 @@ export function CarrierWorkspaceClient({ carrierSlug }: { carrierSlug: string })
                         </p>
                         <p className="text-slate-300 truncate">{ord.customerName}</p>
                         <p className="text-[11px] text-slate-400">
-                          {ord.city} • {ord.blRef ?? "بدون BL بعد"}
+                          {ord.city} •{" "}
+                          <span className={ord.blRef ? "text-amber-300 font-mono" : "text-emerald-400"}>
+                            {ord.blRef ?? "جاهز لـ BL جديد"}
+                          </span>
                         </p>
                       </div>
                     </div>
@@ -946,77 +1220,101 @@ export function CarrierWorkspaceClient({ carrierSlug }: { carrierSlug: string })
             </div>
           </div>
 
-          {/* Generated BL History */}
+          {/* Generated BL History with Live Delivery Progress */}
           <div className="rounded-2xl bg-[#1A1D24] border border-[#262A34] p-5 space-y-3">
-            <h4 className="text-sm font-bold text-white">سجل وثائق الـ BL الصادرة ({carrierBls.length})</h4>
+            <h4 className="text-sm font-bold text-white">
+              سجل وثائق الـ BL الصادرة ({carrierBls.length}) — التقدم الحي للتسليم
+            </h4>
             <div className="space-y-2.5">
-              {carrierBls.map((bl) => (
-                <div
-                  key={bl.blRef}
-                  className="rounded-xl bg-[#121418] border border-[#262A34] p-4 flex flex-wrap items-center justify-between gap-4 text-xs"
-                >
-                  <div>
-                    <div className="flex items-center gap-2">
-                      <span dir="ltr" className="font-mono font-black text-[#FFA586]">
-                        {bl.blRef}
-                      </span>
-                      <span className="rounded-full bg-emerald-500/15 border border-emerald-500/30 px-2 py-0.5 text-[10px] font-bold text-[#10B981]">
-                        {bl.status}
-                      </span>
-                    </div>
-                    <p className="text-[11px] text-slate-400 mt-1">
-                      {bl.displayDate} • {bl.orderIds.length} طلبيات ({bl.totalPieces} قطع) • المنشئ: {bl.createdBy}
-                    </p>
-                  </div>
+              {carrierBls.map((bl) => {
+                const blOrders = orders.filter((o) => bl.orderIds.includes(o.id));
+                const blLivre = blOrders.filter(
+                  (o) => o.status === "Livré" || o.status === "Payé"
+                ).length;
+                const blReturned = blOrders.filter(
+                  (o) => o.status === "Retourné" || o.status === "Refusé"
+                ).length;
+                const blTransit = Math.max(0, blOrders.length - blLivre - blReturned);
 
-                  <div className="flex flex-wrap items-center gap-4 font-mono tabular-nums">
-                    <div>
-                      <span className="block text-[10px] text-slate-400">إجمالي COD</span>
-                      <span className="font-bold text-white">
-                        {bl.totalCodMad.toLocaleString("en-US")} MAD
-                      </span>
+                return (
+                  <div
+                    key={bl.blRef}
+                    className="rounded-xl bg-[#121418] border border-[#262A34] p-4 flex flex-wrap items-center justify-between gap-4 text-xs"
+                  >
+                    <div className="space-y-1">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span dir="ltr" className="font-mono font-black text-[#FFA586]">
+                          {bl.blRef}
+                        </span>
+                        <span className="rounded-full bg-emerald-500/15 border border-emerald-500/30 px-2 py-0.5 text-[10px] font-bold text-[#10B981]">
+                          Livré: {blLivre}
+                        </span>
+                        <span className="rounded-full bg-amber-500/15 border border-amber-500/30 px-2 py-0.5 text-[10px] font-bold text-amber-300">
+                          En Transit: {blTransit}
+                        </span>
+                        {blReturned > 0 && (
+                          <span className="rounded-full bg-[#EF4444]/15 border border-[#EF4444]/30 px-2 py-0.5 text-[10px] font-bold text-[#EF4444]">
+                            Retours: {blReturned}
+                          </span>
+                        )}
+                      </div>
+                      <p className="text-[11px] text-slate-400">
+                        {bl.displayDate} • {bl.orderIds.length} طلبيات ({bl.totalPieces} قطع) • {bl.createdBy}
+                        {bl.overrideAudit && bl.overrideAudit.length > 0
+                          ? ` • Override Audit (${bl.overrideAudit[0].reason})`
+                          : ""}
+                      </p>
                     </div>
-                    <div>
-                      <span className="block text-[10px] text-slate-400">رسوم التوصيل</span>
-                      <span className="font-bold text-[#EF4444]">
-                        -{bl.totalCarrierFeesMad.toLocaleString("en-US")} MAD
-                      </span>
+
+                    <div className="flex flex-wrap items-center gap-4 font-mono tabular-nums">
+                      <div>
+                        <span className="block text-[10px] text-slate-400">إجمالي COD</span>
+                        <span className="font-bold text-white">
+                          {bl.totalCodMad.toLocaleString("en-US")} MAD
+                        </span>
+                      </div>
+                      <div>
+                        <span className="block text-[10px] text-slate-400">رسوم الشحن</span>
+                        <span className="font-bold text-[#EF4444]">
+                          -{bl.totalCarrierFeesMad.toLocaleString("en-US")} MAD
+                        </span>
+                      </div>
+                      <div>
+                        <span className="block text-[10px] text-slate-400">الصافي (5141)</span>
+                        <span className="font-bold text-[#10B981]">
+                          {bl.netRemittanceMad.toLocaleString("en-US")} MAD
+                        </span>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setSelectedOrderIds(bl.orderIds);
+                          setActiveTab("TICKET");
+                        }}
+                        className="rounded-xl bg-[#1A1D24] border border-[#262A34] hover:border-[#FFA586] px-3 py-1.5 font-sans font-bold text-[#FFA586] cursor-pointer"
+                      >
+                        طباعة تيكيت الـ BL
+                      </button>
                     </div>
-                    <div>
-                      <span className="block text-[10px] text-slate-400">الصافي المتوقع (5141)</span>
-                      <span className="font-bold text-[#10B981]">
-                        {bl.netRemittanceMad.toLocaleString("en-US")} MAD
-                      </span>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setSelectedOrderIds(bl.orderIds);
-                        setActiveTab("TICKET");
-                      }}
-                      className="rounded-xl bg-[#1A1D24] border border-[#262A34] hover:border-[#FFA586] px-3 py-1.5 font-sans font-bold text-[#FFA586] cursor-pointer"
-                    >
-                      طباعة تيكيت الـ BL
-                    </button>
                   </div>
-                </div>
-              ))}
+                );
+              })}
             </div>
           </div>
         </div>
       )}
 
-      {/* TAB 5: تيكيت (Printable Shipping Labels — Single or Bulk Using Same BL Selection Logic) */}
+      {/* TAB 5: تيكيت (Printable Shipping Labels — Single & Bulk with Full 6-Field Customer + SKU Specs) */}
       {activeTab === "TICKET" && (
         <div className="space-y-4">
           <div className="rounded-2xl bg-[#1A1D24] border border-[#262A34] p-5 flex flex-wrap items-center justify-between gap-3 print:hidden">
             <div>
               <h3 className="text-sm font-bold text-white flex items-center gap-2">
                 <Printer className="h-4 w-4 text-[#FFA586]" />
-                <span>تيكيت الشحن القابل للطباعة (100×150mm) — فردي أو جماعي</span>
+                <span>تيكيت الشحن (100×150mm) — فردي أو جماعي بنفس منطق BL</span>
               </h3>
               <p className="text-xs text-slate-400 mt-0.5">
-                يعمل بنفس منطق تحديد الطلبيات المرسلة / BL ({ticketPool.length} تيكيت جاهز للطباعة)
+                يتضمن الحقول الـ 6 الكاملة للزبون، شارة البراند، مواصفات القطع والـ SKU، ومبلغ COD ({ticketPool.length} تيكيت)
               </p>
             </div>
             <div className="flex items-center gap-2">
@@ -1046,15 +1344,15 @@ export function CarrierWorkspaceClient({ carrierSlug }: { carrierSlug: string })
             {ticketPool.map((ord) => (
               <div
                 key={ord.id}
-                className="rounded-2xl bg-[#1A1D24] border border-[#262A34] p-4 space-y-3 break-inside-avoid print:bg-white print:text-black print:border-black"
+                className="rounded-2xl bg-[#1A1D24] border border-[#262A34] p-4 space-y-2.5 break-inside-avoid print:bg-white print:text-black print:border-black"
               >
-                <div className="flex items-center justify-between border-b border-[#262A34] pb-2.5 print:border-black">
+                <div className="flex items-center justify-between border-b border-[#262A34] pb-2 print:border-black">
                   <div>
-                    <p className="text-xs font-black text-white print:text-black">
-                      {ord.brand} • MLAHFNA HOLDING
-                    </p>
-                    <p dir="ltr" className="text-[11px] font-mono text-[#FFA586] print:text-black">
-                      {carrier.name} ({carrier.code})
+                    <span className="inline-block rounded bg-[#690C25] px-2 py-0.5 text-[10px] font-mono font-black text-[#FFA586] print:bg-black print:text-white">
+                      {ord.brand}
+                    </span>
+                    <p dir="ltr" className="text-[11px] font-mono text-slate-300 mt-1 print:text-black">
+                      {carrier.name} ({carrier.code}) • {ord.trackingNumber ?? ord.qrCodeRef}
                     </p>
                   </div>
                   <div className="h-10 w-10 rounded-xl bg-[#121418] border border-[#262A34] flex items-center justify-center text-[#FFA586] print:border-black print:text-black">
@@ -1062,29 +1360,43 @@ export function CarrierWorkspaceClient({ carrierSlug }: { carrierSlug: string })
                   </div>
                 </div>
 
+                {/* 6-Field Customer & SKU Details */}
                 <div className="space-y-1 text-xs">
-                  <div className="flex items-center justify-between">
-                    <span className="text-slate-400 print:text-black">الطلبية:</span>
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-slate-400 print:text-black">الطلبية / BL:</span>
                     <span dir="ltr" className="font-mono font-bold text-white print:text-black">
-                      {ord.id}
+                      {ord.id} • {ord.blRef ?? "BL-PENDING"}
                     </span>
                   </div>
-                  <div className="flex items-center justify-between">
-                    <span className="text-slate-400 print:text-black">العميل:</span>
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-slate-400 print:text-black">الاسم الكامل:</span>
                     <span className="font-bold text-white print:text-black">{ord.customerName}</span>
                   </div>
-                  <div className="flex items-center justify-between">
-                    <span className="text-slate-400 print:text-black">الهاتف:</span>
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-slate-400 print:text-black">الهاتف النشط:</span>
                     <span dir="ltr" className="font-mono text-white print:text-black">{ord.phone}</span>
                   </div>
-                  <div className="flex items-center justify-between">
+                  <div className="flex items-center justify-between gap-2">
                     <span className="text-slate-400 print:text-black">المدينة:</span>
                     <span className="font-bold text-white print:text-black">{ord.city}</span>
                   </div>
-                  <div className="flex items-center justify-between">
-                    <span className="text-slate-400 print:text-black">مرجع BL:</span>
-                    <span dir="ltr" className="font-mono text-[11px] text-slate-300 print:text-black">
-                      {ord.blRef ?? "BL-PENDING"}
+                  <div className="flex items-start justify-between gap-2">
+                    <span className="text-slate-400 shrink-0 print:text-black">العنوان:</span>
+                    <span className="text-end text-slate-200 print:text-black">
+                      {ord.addressDetails ?? ord.city}
+                    </span>
+                  </div>
+                  {ord.preferredDeliverySlot && (
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-slate-400 print:text-black">موعد التسليم:</span>
+                      <span dir="ltr" className="font-mono text-[11px] text-[#FFA586] print:text-black">
+                        {ord.preferredDeliverySlot}
+                      </span>
+                    </div>
+                  )}
+                  <div className="pt-1 border-t border-[#262A34] print:border-black">
+                    <span className="text-[11px] text-slate-300 font-mono print:text-black">
+                      SKU: {ord.items?.[0]?.sku ?? "MLH-STD"} • {ord.fabricSpec ?? "4.50m × 1.50m"}
                     </span>
                   </div>
                 </div>
@@ -1098,12 +1410,12 @@ export function CarrierWorkspaceClient({ carrierSlug }: { carrierSlug: string })
                   </span>
                 </div>
 
-                <div className="flex items-center justify-between pt-1 text-[10px] font-mono text-slate-400 print:text-black">
-                  <span dir="ltr">{ord.trackingNumber ?? ord.qrCodeRef}</span>
+                <div className="flex items-center justify-between pt-1 text-[10px] font-mono text-slate-400 print:hidden">
+                  <span dir="ltr">{ord.qrCodeRef}</span>
                   <button
                     type="button"
                     onClick={() => handlePrintSelectedTickets([ord.id])}
-                    className="rounded-lg bg-[#121418] border border-[#262A34] hover:border-[#B51A2B] px-2.5 py-1 font-sans font-bold text-slate-200 print:hidden cursor-pointer"
+                    className="rounded-lg bg-[#121418] border border-[#262A34] hover:border-[#B51A2B] px-2.5 py-1 font-sans font-bold text-slate-200 cursor-pointer"
                   >
                     طباعة فردية
                   </button>

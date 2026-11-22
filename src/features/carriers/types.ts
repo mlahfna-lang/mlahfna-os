@@ -14,22 +14,30 @@ export const HOLDING_BRAND_NAMES = [
 export type HoldingBrandName = (typeof HOLDING_BRAND_NAMES)[number];
 
 export type TimelineDomainCategory =
-  | "ACCOUNTING"
   | "CARRIER_SYNC"
-  | "NOTIFICATIONS"
-  | "INVENTORY_QR"
+  | "MESSAGES_ALERTS"
+  | "INVENTORY_BL_LABEL"
+  | "ACCOUNTING_COMMISSIONS"
   | "SALES_ORIGIN";
+
+export type TimelineEventSource =
+  | "5m_poll"
+  | "webhook"
+  | "agent"
+  | "system"
+  | "qr_scan";
 
 export interface Order360TimelineEvent {
   id: string;
   orderId: string;
   category: TimelineDomainCategory;
+  source: TimelineEventSource;
   title: string;
   titleAr: string;
   description: string;
   actor: string;
   timestampIso: string;
-  displayTime: string;
+  displayTime: string; // YYYY-MM-DD HH:mm:ss
   tone: "emerald" | "amber" | "red" | "neutral";
   meta?: Record<string, string>;
 }
@@ -46,6 +54,30 @@ export interface LivreNotificationLockEntry {
   resendCount: number;
 }
 
+export interface DualLivreurAlertEntry {
+  orderId: string;
+  notifiedLivreurPhone: string;
+  livreurName?: string;
+  sentAtIso: string;
+  displayTime: string;
+  triggerSource: "AUTO_POLL_5MIN" | "AUTO_WEBHOOK";
+  courierMessageId: string;
+  courierMessagePreview: string;
+  clientMessageId: string;
+  clientMessagePreview: string;
+  slaThresholdHours: number;
+  slaEscalated: boolean;
+  slaEscalatedAtIso?: string;
+}
+
+export interface BlOverrideAuditEntry {
+  blRef: string;
+  orderId: string;
+  reason: string;
+  overriddenBy: string;
+  timestampIso: string;
+}
+
 export interface CarrierApiConfig {
   baseUrl: string;
   customerId: string;
@@ -55,6 +87,8 @@ export interface CarrierApiConfig {
   pollingEnabled: boolean;
   pollingIntervalMinutes: number;
   autoLivreMessageEnabled: boolean;
+  autoDualLivreurAlertEnabled: boolean;
+  courierSlaThresholdHours: number;
   autoLivreTemplateAr: string;
   connectionStatus: "CONNECTED" | "DEGRADED" | "DISCONNECTED";
   lastTestedAt: string;
@@ -88,27 +122,73 @@ export interface CarrierDispatchBL {
   netRemittanceMad: number;
   status: "DISPATCHED" | "VALIDATED" | "SETTLED";
   createdBy: string;
+  overrideAudit?: BlOverrideAuditEntry[];
 }
 
 export interface CarrierOrderRecord extends Order {
   carrierSlug: string;
   brand: HoldingBrandName;
-  channel: "WhatsApp" | "Instagram" | "TikTok" | "Facebook" | "Messenger" | "Snapchat" | "X";
+  orderType: "RETAIL" | "WHOLESALE";
+  preferredDeliverySlot?: string;
+  channel:
+    | "WhatsApp"
+    | "Instagram"
+    | "TikTok"
+    | "Facebook"
+    | "Messenger"
+    | "Snapchat"
+    | "X";
   salesAgent: string;
   followUpAgent: string;
-  dispatchedToCarrier: boolean; // "مرسلة" — eligible for BL & Ticket
+  dispatchedToCarrier: boolean;
   blRef?: string;
   ticketPrintedAt?: string;
   lastSyncedAtIso: string;
   lastSyncedStatus: MoroccanOrderStatus;
   hoursInTransit: number;
-  exceptionFlag?: "DELAYED" | "RETURNED_BLOCKED" | "FOLLOW_UP_REQUIRED" | null;
+  exceptionFlag?:
+    | "DELAYED"
+    | "RETURNED_BLOCKED"
+    | "FOLLOW_UP_REQUIRED"
+    | "COURIER_SLA_BREACH"
+    | null;
   pieceCommissionMad: number;
-  codSettlementStatus: "PENDING_DELIVERY" | "READY_FOR_5141" | "SETTLED_5141" | "RETURNED_ZERO";
-  stockStatus: "RESERVED" | "PACKED_QR_SCANNED" | "DELIVERED_DEDUCTED" | "RESTOCKED" | "RETOURS_BLOQUES";
+  carrierReportedCodMad?: number;
+  codSettlementStatus:
+    | "PENDING_DELIVERY"
+    | "READY_FOR_5141"
+    | "SETTLED_5141"
+    | "RETURNED_ZERO";
+  stockStatus:
+    | "RESERVED"
+    | "PACKED_QR_SCANNED"
+    | "DELIVERED_DEDUCTED"
+    | "RESTOCKED"
+    | "RETOURS_BLOQUES";
   qrCodeRef: string;
   fabricSpec?: string;
+  notifiedLivreurPhone?: string;
+  dualLivreurAlert?: DualLivreurAlertEntry;
+  deliveredNotificationSentAt?: string;
   livreLock?: LivreNotificationLockEntry;
+  blOverrideAudit?: BlOverrideAuditEntry[];
+}
+
+export interface DiscrepancyAlertItem {
+  id: string;
+  orderId: string;
+  carrierSlug: string;
+  brand: HoldingBrandName;
+  type:
+    | "COD_MISMATCH"
+    | "UNSETTLED_LIVRE"
+    | "UNRESTOCKED_RETURN"
+    | "COURIER_SLA_BREACH";
+  severity: "CRITICAL" | "WARNING";
+  titleAr: string;
+  details: string;
+  varianceMad?: number;
+  assignedTo: string;
 }
 
 export interface SyncPollLogEntry {
@@ -121,6 +201,7 @@ export interface SyncPollLogEntry {
   checkedCount: number;
   changedCount: number;
   autoLivreMessagesSent: number;
+  dualLivreurAlertsSent: number;
   dedupBlockedCount: number;
   summaryAr: string;
 }
@@ -137,7 +218,11 @@ export const AddCarrierSchema = z.object({
   baseUrl: z.string().trim().url("رابط API غير صالح"),
   customerId: z.string().trim().min(2, "معرّف الحساب مطلوب").max(80),
   apiKey: z.string().trim().min(4, "مفتاح API مطلوب").max(160),
-  webhookSecret: z.string().trim().min(6, "سر الويب هوك مطلوب (6 أحرف على الأقل)").max(160),
+  webhookSecret: z
+    .string()
+    .trim()
+    .min(6, "سر الويب هوك مطلوب (6 أحرف على الأقل)")
+    .max(160),
   defaultFeeMad: z.number().min(0).max(500),
   slaHours: z.number().int().min(6).max(240),
   accentColor: z.string().regex(/^#[0-9A-Fa-f]{6}$/),
@@ -158,9 +243,17 @@ export const CarrierPollSyncSchema = z.object({
       orderId: z.string().min(1),
       currentStatus: z.string().min(1),
       alreadyNotifiedLivre: z.boolean(),
+      notifiedLivreurPhone: z.string().optional(),
     })
   ),
   simulateTransitionToLivreOrderId: z.string().optional(),
+  simulateLivreurPhoneUpdate: z
+    .object({
+      orderId: z.string().min(1),
+      livreurPhone: z.string().min(8),
+      livreurName: z.string().optional(),
+    })
+    .optional(),
 });
 
 export const CreateDispatchBlSchema = z.object({
@@ -170,6 +263,8 @@ export const CreateDispatchBlSchema = z.object({
   totalCodMad: z.number().min(0),
   totalPieces: z.number().int().min(1),
   feePerOrderMad: z.number().min(0),
+  allowDuplicateOverride: z.boolean().optional(),
+  overrideReason: z.string().max(240).optional(),
 });
 
 export const AutoLivreMessageSchema = z.object({
