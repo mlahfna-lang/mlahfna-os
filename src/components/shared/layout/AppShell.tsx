@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { FloatingSidebar } from "@/components/layout/FloatingSidebar";
 import { Header, type HeaderUser } from "@/components/shared/layout/Header";
 import { CommandPalette } from "@/components/shared/CommandPalette";
+import { GlobalCrystalConductor } from "@/components/shared/motion/GlobalCrystalConductor";
 
 export interface AppShellProps {
   children: React.ReactNode;
@@ -107,8 +108,16 @@ function RootShell({ children, user: initialUser }: AppShellProps) {
             user={user}
             onOpenCommandPalette={() => setCommandPaletteOpen(true)}
           />
-          <main className="flex-1 p-4 lg:p-6 bg-[#121418]">{children}</main>
+          <main
+            key={pathname}
+            className="route-crystal-enter flex-1 p-4 lg:p-6 bg-transparent"
+          >
+            {children}
+          </main>
         </div>
+
+        {/* Global Crystal Spotlight Conductor (All 94 Routes) */}
+        <GlobalCrystalConductor />
 
         {/* Global Command Palette */}
         <CommandPalette

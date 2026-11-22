@@ -1011,3 +1011,60 @@ bdi {
     transform: none;
   }
 }
+
+/* ============================================================================
+ * MANDATORY ROUTE-BY-ROUTE UNIFICATION LAYER (ALL 94 ROUTES — ZERO OVERRIDE)
+ * ============================================================================ */
+@media screen {
+  .route-crystal-enter {
+    animation: mlahfna-stagger-enter var(--dur-surface, 240ms) var(--ease-enter, cubic-bezier(0.16, 1, 0.3, 1)) both;
+    will-change: transform, opacity;
+  }
+
+  button:active:not(:disabled) {
+    transform: scale(0.97);
+  }
+
+  [class*="min-h-screen"][class*="bg-slate-950"],
+  [class*="min-h-screen"][class*="bg-zinc-950"] {
+    background: transparent;
+  }
+
+  [class*="bg-[#1A1D24]"][class*="border"]:not(input):not(select):not(textarea):not(button):not(option):not(.no-glass),
+  [class*="bg-[#161922]"][class*="border"]:not(input):not(select):not(textarea):not(button):not(option):not(.no-glass),
+  [class*="bg-[#18181B]"][class*="border"]:not(input):not(select):not(textarea):not(button):not(option):not(.no-glass),
+  [class*="bg-[#0F172A]"][class*="border"]:not(input):not(select):not(textarea):not(button):not(option):not(.no-glass),
+  [class*="bg-[#0f172a]"][class*="border"]:not(input):not(select):not(textarea):not(button):not(option):not(.no-glass),
+  [class*="bg-slate-950"][class*="border"]:not(input):not(select):not(textarea):not(button):not(option):not(.no-glass),
+  [class*="bg-slate-800"][class*="border"]:not(input):not(select):not(textarea):not(button):not(option):not(.no-glass),
+  [class*="bg-zinc-900"][class*="border"]:not(input):not(select):not(textarea):not(button):not(option):not(.no-glass),
+  [class*="bg-zinc-950"][class*="border"]:not(input):not(select):not(textarea):not(button):not(option):not(.no-glass),
+  [class*="bg-neutral-900"][class*="border"]:not(input):not(select):not(textarea):not(button):not(option):not(.no-glass),
+  [class*="bg-gray-900"][class*="border"]:not(input):not(select):not(textarea):not(button):not(option):not(.no-glass) {
+    background: var(--glass-fill);
+    backdrop-filter: var(--glass-blur);
+    -webkit-backdrop-filter: var(--glass-blur);
+    border-color: rgba(255, 255, 255, 0.15);
+    border-top-color: rgba(255, 255, 255, 0.30);
+    box-shadow: var(--glass-shadow);
+    border-radius: var(--radius-card, 16px);
+    transition: border-color var(--dur-micro, 150ms) var(--ease-enter, cubic-bezier(0.16, 1, 0.3, 1)),
+      box-shadow var(--dur-surface, 240ms) var(--ease-enter, cubic-bezier(0.16, 1, 0.3, 1)),
+      transform var(--dur-micro, 150ms) var(--ease-enter, cubic-bezier(0.16, 1, 0.3, 1));
+  }
+
+  [role="dialog"] [class*="border"]:not(input):not(select):not(textarea):not(button) {
+    backdrop-filter: var(--glass-blur-strong);
+    -webkit-backdrop-filter: var(--glass-blur-strong);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .route-crystal-enter {
+    animation: none !important;
+    transform: none !important;
+  }
+  button:active:not(:disabled) {
+    transform: none !important;
+  }
+}
