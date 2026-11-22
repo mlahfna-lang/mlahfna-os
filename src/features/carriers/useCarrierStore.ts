@@ -27,6 +27,42 @@ import {
 import { dispatchBlBatchAction, triggerCarrierPollSyncAction } from "./actions";
 
 const STORAGE_KEY = "mlahfna_carriers_workspace_v2";
+export const CARRIERS_UPDATED_EVENT = "mlahfna_carriers_updated";
+
+export function loadCustomCarriers(): CarrierProfile[] {
+  if (typeof window === "undefined") return [];
+  try {
+    const raw = window.localStorage.getItem(STORAGE_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw) as Partial<PersistedCarrierState>;
+    const list = parsed.carriers ?? [];
+    return list.filter((c) => !c.isDefault);
+  } catch {
+    return [];
+  }
+}
+
+export function appendCustomCarrierToStorage(input: AddCarrierInput): CarrierProfile {
+  const current = readPersistedState();
+  const created = createCarrierProfileFromInput(input);
+  const exists = current.carriers.some((c) => c.slug === created.slug);
+  const uniqueCarrier = exists
+    ? { ...created, slug: `${created.slug}-${Date.now().toString().slice(-3)}` }
+    : created;
+  const next: PersistedCarrierState = {
+    ...current,
+    carriers: [...current.carriers, uniqueCarrier],
+  };
+  if (typeof window !== "undefined") {
+    try {
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+      window.dispatchEvent(new Event(CARRIERS_UPDATED_EVENT));
+    } catch {
+      // Ignore quota errors
+    }
+  }
+  return uniqueCarrier;
+}
 
 interface PersistedCarrierState {
   carriers: CarrierProfile[];
@@ -87,6 +123,7 @@ export function useCarrierStore() {
     if (!hydrated) return;
     try {
       window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      window.dispatchEvent(new Event(CARRIERS_UPDATED_EVENT));
     } catch {
       // Ignore quota errors
     }

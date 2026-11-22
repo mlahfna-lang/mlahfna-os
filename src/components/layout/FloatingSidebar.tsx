@@ -49,6 +49,13 @@ import {
 import { BrandSocialIcon, type BrandSocialIconKey } from "@/components/ui/BrandSocialIcons";
 import { SPRING_TRANSITION, SPRING_TAB_PILL } from "@/components/ui/MotionPrimitives";
 import { AddBrandModal } from "@/components/brands/AddBrandModal";
+import { AddCarrierModal } from "@/components/carriers/AddCarrierModal";
+import {
+  appendCustomCarrierToStorage,
+  CARRIERS_UPDATED_EVENT,
+  loadCustomCarriers,
+} from "@/features/carriers/useCarrierStore";
+import type { CarrierProfile } from "@/features/carriers/types";
 import {
   BRANDS_UPDATED_EVENT,
   CORE_HOLDING_BRANDS,
@@ -183,21 +190,30 @@ export const NAVIGATION_PILLARS: readonly NavGroup[] = [
 
   // 3. Commerce & Omnichannel
   {
-    id: "ecommerce-cod",
-    href: "/orders",
-    aliases: ["/ecommerce"],
+    id: "orders-colis",
+    href: "/colis",
+    aliases: ["/orders", "/customers"],
     icon: ShoppingBag,
     category: "Commerce & Omnichannel",
     categoryAr: "التجارة وقنوات البيع",
-    label: { ar: "الشحن", fr: "Hub Commandes & COD" },
+    label: { ar: "الطلبيات", fr: "Commandes & COLIS" },
     children: [
       { id: "colis-heartbeat", href: "/colis", label: { ar: "COLIS (القلب النابض)", fr: "COLIS & Parcels Hub" }, dotColor: "#EF4444" },
-      { id: "carriers-hub", href: "/carriers", label: { ar: "شركة التوصيل (الكل)", fr: "Sociétés de Livraison" }, dotColor: "#B51A2B" },
-      { id: "carrier-ozon", href: "/carriers/ozon-express", label: { ar: "أوزون إكسبريس (Ozon Express)", fr: "Ozon Express" }, dotColor: "#10B981" },
-      { id: "carrier-cathedis", href: "/carriers/cathedis", label: { ar: "كاتيديس (Cathedis)", fr: "Cathedis" }, dotColor: "#FFA586" },
-      { id: "carrier-aramex", href: "/carriers/aramex", label: { ar: "أرامكس (Aramex)", fr: "Aramex" }, dotColor: "#EF4444" },
       { id: "orders-hub", href: "/orders", label: { ar: "إدارة الطلبيات الموحدة", fr: "Hub des Commandes" } },
       { id: "customers-dir", href: "/customers", label: { ar: "دليل العملاء CRM 360", fr: "Annuaire Clients CRM" } },
+    ],
+  },
+  {
+    id: "delivery-carriers",
+    href: "/carriers",
+    aliases: ["/ecommerce", "/logistics/reconciliation"],
+    icon: Truck,
+    label: { ar: "شركة التوصيل", fr: "Sociétés de Livraison" },
+    children: [
+      { id: "carriers-hub", href: "/carriers", label: { ar: "شركة التوصيل (الكل)", fr: "Toutes les Sociétés" }, dotColor: "#B51A2B" },
+      { id: "carrier-ozon", href: "/carriers/ozon-express", label: { ar: "أوزون إكسبريس (Ozon Express)", fr: "Ozon Express" }, dotColor: "#10B981" },
+      { id: "carrier-cathedis", href: "/carriers/cathedis", label: { ar: "كاثيديس (Cathedis)", fr: "Cathedis" }, dotColor: "#FFA586" },
+      { id: "carrier-aramex", href: "/carriers/aramex", label: { ar: "أرامكس (Aramex)", fr: "Aramex" }, dotColor: "#EF4444" },
       { id: "ecommerce-ops", href: "/ecommerce", label: { ar: "عمليات التوصيل COD", fr: "Opérations COD" } },
       { id: "logistics-rec", href: "/logistics/reconciliation", label: { ar: "مطابقة أموال الشحن 5141", fr: "Rapprochement COD (5141)" } },
     ],
@@ -386,12 +402,20 @@ export function FloatingSidebar({
   const [selectedBrand, setSelectedBrand] = React.useState<string>("MLAHFNA");
   const [customBrands, setCustomBrands] = React.useState<HoldingBrandRecord[]>([]);
   const [addBrandOpen, setAddBrandOpen] = React.useState(false);
+  const [customCarriers, setCustomCarriers] = React.useState<CarrierProfile[]>([]);
+  const [addCarrierOpen, setAddCarrierOpen] = React.useState(false);
 
   React.useEffect(() => {
-    const sync = () => setCustomBrands(loadCustomBrands());
-    sync();
-    window.addEventListener(BRANDS_UPDATED_EVENT, sync);
-    return () => window.removeEventListener(BRANDS_UPDATED_EVENT, sync);
+    const syncBrands = () => setCustomBrands(loadCustomBrands());
+    const syncCarriers = () => setCustomCarriers(loadCustomCarriers());
+    syncBrands();
+    syncCarriers();
+    window.addEventListener(BRANDS_UPDATED_EVENT, syncBrands);
+    window.addEventListener(CARRIERS_UPDATED_EVENT, syncCarriers);
+    return () => {
+      window.removeEventListener(BRANDS_UPDATED_EVENT, syncBrands);
+      window.removeEventListener(CARRIERS_UPDATED_EVENT, syncCarriers);
+    };
   }, []);
 
   // Active check helper
@@ -654,6 +678,19 @@ export function FloatingSidebar({
                                     brandIconKey: undefined,
                                   })),
                                 ]
+                              : item.id === "delivery-carriers"
+                              ? [
+                                  ...(item.children ?? []).slice(0, 4),
+                                  ...customCarriers.map((c) => ({
+                                    id: `carrier-${c.slug}`,
+                                    href: `/carriers/${c.slug}`,
+                                    label: { ar: `${c.nameAr} (${c.name})`, fr: c.name },
+                                    dotColor: c.accentColor,
+                                    logoDataUrl: undefined,
+                                    brandIconKey: undefined,
+                                  })),
+                                  ...(item.children ?? []).slice(4),
+                                ]
                               : item.children!
                             ).map((child) => {
                               const childActive = pathname === child.href;
@@ -698,6 +735,20 @@ export function FloatingSidebar({
                               >
                                 <Plus className="h-3.5 w-3.5 shrink-0" />
                                 <span>{locale === "ar" ? "+ إضافة براند (+ Add Brand)" : "+ Add Brand"}</span>
+                              </button>
+                            )}
+                            {item.id === "delivery-carriers" && (
+                              <button
+                                type="button"
+                                onClick={() => setAddCarrierOpen(true)}
+                                className="flex items-center gap-2 w-full h-8 px-2.5 rounded-lg text-xs font-bold text-[#FFA586] hover:bg-[#B51A2B]/20 border border-dashed border-[#B51A2B]/50 transition-all cursor-pointer mt-1"
+                              >
+                                <Plus className="h-3.5 w-3.5 shrink-0" />
+                                <span>
+                                  {locale === "ar"
+                                    ? "+ إضافة شركة توصيل جديدة"
+                                    : "+ Ajouter Transporteur"}
+                                </span>
                               </button>
                             )}
                           </motion.div>
@@ -787,6 +838,13 @@ export function FloatingSidebar({
       </motion.aside>
 
       <AddBrandModal open={addBrandOpen} onClose={() => setAddBrandOpen(false)} />
+      <AddCarrierModal
+        isOpen={addCarrierOpen}
+        onClose={() => setAddCarrierOpen(false)}
+        onCreateCarrier={(input) => {
+          appendCustomCarrierToStorage(input);
+        }}
+      />
     </>
   );
 }
