@@ -1178,9 +1178,12 @@ export function Colis360LifecycleModal({
 
         {/* 3. TWO-COLUMN EXECUTIVE SPLIT LAYOUT (34% Right Summary | 66% Left Timeline) */}
         <div style={{ backgroundColor: "#121418" }} className="flex-1 overflow-y-auto p-6">
-          <div className="flex flex-col lg:flex-row gap-6 items-start">
+          <div className="flex flex-wrap lg:flex-nowrap gap-6 items-start">
             {/* RIGHT STICKY SUMMARY COLUMN (~34% width) */}
-            <aside className="w-full lg:w-1/3 shrink-0 space-y-4 lg:sticky lg:top-0">
+            <aside
+              style={{ flex: "0 0 34%", minWidth: "290px", maxWidth: "380px" }}
+              className="shrink-0 space-y-4 lg:sticky lg:top-0"
+            >
               {/* Card A: Product & Container */}
               <div className="rounded-2xl bg-[#1A1D24] border border-[#262A34] p-4 space-y-3">
                 <div className="flex items-center justify-between text-xs text-[#94A3B8]">
@@ -1355,7 +1358,7 @@ export function Colis360LifecycleModal({
             </aside>
 
             {/* LEFT MAIN COLUMN (~66% width — Spacious Vertical Timeline) */}
-            <section className="flex-1 w-full space-y-4 min-w-0">
+            <section style={{ flex: "1 1 60%", minWidth: "320px" }} className="space-y-4">
               {/* Single-Row Clean Filter Pills (No Multi-Line Pile) */}
               <div className="flex items-center gap-2 overflow-x-auto pb-1">
                 {EXECUTIVE_FILTER_TABS.map((tab) => {
