@@ -445,7 +445,7 @@ export function FloatingSidebar({
           width: collapsed ? 76 : 276,
         }}
         transition={SPRING_TRANSITION}
-        className={`fixed lg:sticky top-3 bottom-3 z-40 flex flex-col m-3 rounded-2xl bg-[#121418]/95 backdrop-blur-2xl border border-white/15 shadow-2xl overflow-hidden text-white transition-all ${
+        className={`fixed lg:sticky top-3 bottom-3 z-40 shrink-0 flex flex-col m-3 rounded-2xl bg-[#121418]/95 backdrop-blur-2xl border border-white/15 shadow-2xl overflow-hidden text-white transition-all ${
           mobileOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0"
         }`}
         style={{ height: "calc(100vh - 24px)" }}
