@@ -208,6 +208,8 @@ export const NAVIGATION_PILLARS: readonly NavGroup[] = [
     href: "/carriers",
     aliases: ["/ecommerce", "/logistics/reconciliation"],
     icon: Truck,
+    category: "Commerce & Omnichannel",
+    categoryAr: "التجارة وقنوات البيع",
     label: { ar: "شركة التوصيل", fr: "Sociétés de Livraison" },
     children: [
       { id: "carriers-hub", href: "/carriers", label: { ar: "شركة التوصيل (الكل)", fr: "Toutes les Sociétés" }, dotColor: "#B51A2B" },

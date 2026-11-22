@@ -1001,7 +1001,13 @@ export function Colis360LifecycleModal({
           e.stopPropagation();
           if (actionsMenuOpen) setActionsMenuOpen(false);
         }}
-        className="flex flex-col w-full lg:w-[78vw] max-w-[1280px] h-full bg-[#121418] border-s border-[#262A34] text-white shadow-2xl overflow-hidden"
+        style={{
+          width: "min(78vw, 1280px)",
+          maxWidth: "100vw",
+          backgroundColor: "#121418",
+          borderInlineStart: "1px solid #262A34",
+        }}
+        className="no-glass flex flex-col h-full text-white shadow-2xl overflow-hidden"
       >
         {/* 1. CLEAN SINGLE-ROW TOP HEADER BAR */}
         <header className="shrink-0 bg-[#1A1D24] border-b border-[#262A34] px-6 py-4 flex flex-wrap items-center justify-between gap-4">
@@ -1123,16 +1129,19 @@ export function Colis360LifecycleModal({
         </header>
 
         {/* 2. VISUAL 6-STAGE HORIZONTAL PROGRESS STEPPER (DNA BAR) */}
-        <div className="shrink-0 bg-[#121418] border-b border-[#262A34] px-6 py-4 overflow-x-auto">
-          <div className="flex items-center justify-between min-w-[720px] gap-2">
+        <div
+          style={{ backgroundColor: "#121418" }}
+          className="shrink-0 border-b border-[#262A34] px-6 py-3.5 overflow-x-auto"
+        >
+          <div className="flex items-center justify-between gap-2">
             {dnaStages.map((stage, idx) => {
               const isDone = stage.state === "completed";
               const isActive = stage.state === "active";
               return (
                 <React.Fragment key={stage.step}>
-                  <div className="flex items-center gap-2.5 shrink-0">
+                  <div className="flex items-center gap-2 shrink-0">
                     <div
-                      className={`h-7 w-7 rounded-full flex items-center justify-center text-[11px] font-mono font-bold border ${
+                      className={`h-6 w-6 rounded-full flex items-center justify-center text-[11px] font-mono font-bold border ${
                         isDone
                           ? "bg-[#10B981]/15 border-[#10B981] text-[#10B981]"
                           : isActive
@@ -1143,7 +1152,7 @@ export function Colis360LifecycleModal({
                       {isDone ? "✓" : isActive ? "⏳" : stage.step}
                     </div>
                     <span
-                      className={`text-xs font-semibold whitespace-nowrap ${
+                      className={`text-[11px] font-semibold whitespace-nowrap ${
                         isDone
                           ? "text-white"
                           : isActive
@@ -1156,7 +1165,7 @@ export function Colis360LifecycleModal({
                   </div>
                   {idx < dnaStages.length - 1 && (
                     <div
-                      className={`flex-1 h-[2px] rounded-full ${
+                      className={`flex-1 min-w-[12px] h-[2px] rounded-full ${
                         isDone ? "bg-[#10B981]/50" : "bg-[#262A34]"
                       }`}
                     />
@@ -1168,10 +1177,10 @@ export function Colis360LifecycleModal({
         </div>
 
         {/* 3. TWO-COLUMN EXECUTIVE SPLIT LAYOUT (34% Right Summary | 66% Left Timeline) */}
-        <div className="flex-1 overflow-y-auto p-6">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-            {/* RIGHT STICKY SUMMARY COLUMN (34% -> 4 of 12 cols) */}
-            <aside className="lg:col-span-4 space-y-4 lg:sticky lg:top-0">
+        <div style={{ backgroundColor: "#121418" }} className="flex-1 overflow-y-auto p-6">
+          <div className="flex flex-col lg:flex-row gap-6 items-start">
+            {/* RIGHT STICKY SUMMARY COLUMN (~34% width) */}
+            <aside className="w-full lg:w-1/3 shrink-0 space-y-4 lg:sticky lg:top-0">
               {/* Card A: Product & Container */}
               <div className="rounded-2xl bg-[#1A1D24] border border-[#262A34] p-4 space-y-3">
                 <div className="flex items-center justify-between text-xs text-[#94A3B8]">
@@ -1345,8 +1354,8 @@ export function Colis360LifecycleModal({
               </div>
             </aside>
 
-            {/* LEFT MAIN COLUMN (66% -> 8 of 12 cols — Spacious Vertical Timeline) */}
-            <section className="lg:col-span-8 space-y-4 min-w-0">
+            {/* LEFT MAIN COLUMN (~66% width — Spacious Vertical Timeline) */}
+            <section className="flex-1 w-full space-y-4 min-w-0">
               {/* Single-Row Clean Filter Pills (No Multi-Line Pile) */}
               <div className="flex items-center gap-2 overflow-x-auto pb-1">
                 {EXECUTIVE_FILTER_TABS.map((tab) => {
