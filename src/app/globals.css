@@ -23,6 +23,7 @@
 
   --radius-card: 16px;
   --radius-control: 12px;
+  --radius-pill: 9999px;
 
   --font-sans: var(--font-sans), "IBM Plex Sans Arabic", var(--font-inter), "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   --font-mono: var(--font-mono), "JetBrains Mono", "Fira Code", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
@@ -61,47 +62,66 @@
   }
 }
 
-/* Obsidian Glassmorphism Utilities */
-.obsidian-card {
-  background-color: rgba(18, 20, 24, 0.8);
-  backdrop-filter: blur(24px);
-  -webkit-backdrop-filter: blur(24px);
-  border: 1px solid rgba(255, 255, 255, 0.15);
-  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.6);
-  border-radius: 1rem;
-  transition: border-color 0.25s ease, box-shadow 0.25s ease;
+/* High-Clarity Crystal Glassmorphism Utilities (Part 1 Invariants) */
+.obsidian-card,
+.crystal-card {
+  background: var(--glass-fill);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  border: var(--glass-border);
+  border-top: var(--glass-border-top);
+  box-shadow: var(--glass-shadow);
+  border-radius: var(--radius-card, 16px);
+  transition: border-color var(--glass-ease), box-shadow var(--glass-ease), transform var(--glass-ease);
 }
 
-.obsidian-card:hover {
-  border-color: rgba(239, 68, 68, 0.3);
-  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.6), 0 0 25px rgba(239, 68, 68, 0.12);
+.obsidian-card:hover,
+.crystal-card:hover {
+  border-color: rgba(255, 255, 255, 0.24);
+  border-top-color: rgba(255, 165, 134, 0.38);
+  box-shadow: var(--glass-shadow-hover);
 }
 
-.obsidian-glass {
-  background: rgba(18, 20, 24, 0.8);
-  backdrop-filter: blur(24px);
-  -webkit-backdrop-filter: blur(24px);
-  border: 1px solid rgba(255, 255, 255, 0.15);
+.obsidian-glass,
+.crystal-glass {
+  background: var(--glass-fill);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  border: var(--glass-border);
+  border-top: var(--glass-border-top);
+  box-shadow: var(--glass-shadow);
 }
 
-.obsidian-glass-interactive {
-  background: rgba(18, 20, 24, 0.8);
-  backdrop-filter: blur(24px);
-  -webkit-backdrop-filter: blur(24px);
-  border: 1px solid rgba(255, 255, 255, 0.15);
-  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+.obsidian-glass-interactive,
+.crystal-control {
+  background: var(--glass-fill);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  border: var(--glass-border);
+  border-top: var(--glass-border-top);
+  border-radius: var(--radius-control, 12px);
+  transition: all var(--glass-ease);
 }
 
-.obsidian-glass-interactive:hover {
-  background: rgba(26, 29, 36, 0.9);
+.obsidian-glass-interactive:hover,
+.crystal-control:hover {
+  background: linear-gradient(145deg, rgba(36, 47, 73, 0.72) 0%, rgba(26, 29, 36, 0.68) 100%);
   border-color: rgba(239, 68, 68, 0.4);
-  box-shadow: 0 0 20px rgba(239, 68, 68, 0.12);
+  border-top-color: rgba(255, 165, 134, 0.42);
+  box-shadow: 0 0 20px rgba(181, 26, 43, 0.16);
 }
 
-/* Numeric Discipline Utilities */
+.crystal-pill {
+  border-radius: var(--radius-pill, 9999px);
+}
+
+/* Numeric Discipline Utilities (Strict Tabular Monospace Invariant) */
 .numeric-pill,
 .tabular-nums,
-.font-mono {
+.font-mono,
+[data-numeric="true"],
+time,
+code {
   font-variant-numeric: tabular-nums;
   font-feature-settings: "tnum" 1;
   font-family: var(--font-mono), "JetBrains Mono", "Fira Code", monospace;
@@ -310,16 +330,37 @@
     background-color: #0B0B0C;
   }
 
+  @keyframes mlahfna-ambient-drift {
+    0% {
+      transform: translate3d(0%, 0%, 0) scale(1);
+    }
+    50% {
+      transform: translate3d(1.8%, -1.4%, 0) scale(1.04);
+    }
+    100% {
+      transform: translate3d(-1.4%, 1.2%, 0) scale(1.02);
+    }
+  }
+
   body::before {
     content: "";
     position: fixed;
-    inset: 0;
+    inset: -5%;
     z-index: -1;
     pointer-events: none;
     background:
-      radial-gradient(circle at 10% 6%, rgba(181, 26, 43, 0.12) 0%, transparent 42%),
-      radial-gradient(circle at 90% 32%, rgba(36, 47, 73, 0.18) 0%, transparent 46%),
-      radial-gradient(circle at 38% 102%, rgba(105, 12, 37, 0.10) 0%, transparent 44%);
+      radial-gradient(circle at 12% 8%, rgba(181, 26, 43, 0.14) 0%, transparent 42%),
+      radial-gradient(circle at 88% 30%, rgba(36, 47, 73, 0.20) 0%, transparent 46%),
+      radial-gradient(circle at 38% 96%, rgba(105, 12, 37, 0.12) 0%, transparent 44%);
+    animation: mlahfna-ambient-drift 26s ease-in-out infinite alternate;
+    will-change: transform;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    body::before {
+      animation: none;
+      transform: none;
+    }
   }
 
   /* Page-level wrappers must be transparent so ambient glows show through */
