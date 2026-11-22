@@ -10,21 +10,20 @@ import {
   FileText,
   Printer,
   AlertTriangle,
-  ShieldCheck,
   Clock,
   RefreshCw,
-  CheckCircle2,
   PhoneCall,
-  Gift,
-  Repeat,
-  Flame,
-  Layers,
   UserCheck,
+  SlidersHorizontal,
+  LayoutGrid,
+  List,
+  MoreHorizontal,
+  Sparkles,
   Volume2,
+  X,
 } from "lucide-react";
 import { HOLDING_BRAND_NAMES } from "@/features/carriers/types";
 import {
-  formatExactTimestampUtc,
   renderClientCourierPhoneAlert,
   renderCourierUrgentAlert,
 } from "@/features/carriers/carrier-sync-engine";
@@ -93,11 +92,76 @@ const CARRIER_NAME_MAP: Record<string, string> = {
   aramex: "Aramex",
 };
 
-export function ColisHubClient() {
+function getArabicStatusPill(parcel: ColisParcelRecord): {
+  label: string;
+  cls: string;
+} {
+  if (parcel.status === "EN_ATTENTE") {
+    return {
+      label: "في الانتظار",
+      cls: "bg-white/10 text-slate-200 border-white/15",
+    };
+  }
+  if (isParcelInFiAlGhayeb(parcel)) {
+    const cls =
+      parcel.custodyDays > 7
+        ? "bg-[#EF4444]/15 text-[#EF4444] border-[#EF4444]/35"
+        : parcel.custodyDays >= 4
+        ? "bg-amber-500/15 text-amber-300 border-amber-500/35"
+        : "bg-amber-500/15 text-[#FFA586] border-amber-500/30";
+    return {
+      label: `في الغايب • ${parcel.custodyDays} أيام`,
+      cls,
+    };
+  }
+  if (parcel.status === "FACTURE_VIRE" || parcel.status === "LIVRE_ATTENTE_VIREMENT") {
+    return {
+      label: "مُسلّمة",
+      cls: "bg-emerald-500/15 text-[#10B981] border-emerald-500/35",
+    };
+  }
+  if (parcel.status === "STOCK_REINTEGRE") {
+    return {
+      label: "مرتجع مُعاد للمخزون",
+      cls: "bg-emerald-500/15 text-[#10B981] border-emerald-500/35",
+    };
+  }
+  return {
+    label: "مرتجع",
+    cls: "bg-[#EF4444]/15 text-[#EF4444] border-[#EF4444]/35",
+  };
+}
+
+function getSettlementLabel(parcel: ColisParcelRecord): {
+  label: string;
+  cls: string;
+} {
+  if (parcel.status === "FACTURE_VIRE" && parcel.bankVirementProof?.verified) {
+    return { label: "مؤكد بنكي ✓", cls: "text-[#10B981]" };
+  }
+  if (parcel.status === "LIVRE_ATTENTE_VIREMENT") {
+    return { label: "بانتظار الفيرمون", cls: "text-[#FFA586]" };
+  }
+  return { label: "بانتظار التحصيل", cls: "text-[#94A3B8]" };
+}
+
+export function ColisHubClient({
+  pageTitle = "قسم الطلبيات (COLIS)",
+  defaultViewMode = "TABLE",
+}: {
+  pageTitle?: string;
+  defaultViewMode?: "TABLE" | "KANBAN";
+}) {
   const [parcels, setParcels] = useState<ColisParcelRecord[]>(INITIAL_COLIS_PARCELS);
   const [hydrated, setHydrated] = useState(false);
 
-  // Top Live QR Scan Station state
+  // View Mode & Collapsible QR Station & Filter Popover
+  const [viewMode, setViewMode] = useState<"TABLE" | "KANBAN">(defaultViewMode);
+  const [qrStationOpen, setQrStationOpen] = useState(false);
+  const [filtersOpen, setFiltersOpen] = useState(false);
+  const [openRowMenuCode, setOpenRowMenuCode] = useState<string | null>(null);
+
+  // QR Scan Station
   const [scanMode, setScanMode] = useState<"RAMASSAGE" | "RETURN_INSPECTION">("RAMASSAGE");
   const [qrInput, setQrInput] = useState("");
   const [scanFeedback, setScanFeedback] = useState<{
@@ -105,15 +169,14 @@ export function ColisHubClient() {
     text: string;
   } | null>(null);
 
-  // Sub-Branch & Smart Filters
+  // Sub-Branch & Popover Filters
   const [subBranch, setSubBranch] = useState<ColisSubBranch>("ALL");
   const [custodyAging, setCustodyAging] = useState<CustodyAgingBucket>("ALL");
-  const [livreSplit, setLivreSplit] = useState<"ALL" | "ATTENTE_VIREMENT" | "FACTURE_VIRE">("ALL");
-  const [retourSplit, setRetourSplit] = useState<"ALL" | "RETOUR_EN_ROUTE" | "STOCK_REINTEGRE" | "RETOURS_BLOQUES">("ALL");
   const [searchQuery, setSearchQuery] = useState("");
   const [brandFilter, setBrandFilter] = useState("ALL");
+  const [cityFilter, setCityFilter] = useState("ALL");
   const [carrierFilter, setCarrierFilter] = useState("ALL");
-  const [orderTypeFilter, setOrderTypeFilter] = useState("ALL");
+  const [paymentFilter, setPaymentFilter] = useState<"ALL" | "PENDING" | "AWAITING_VIREMENT" | "BANK_CONFIRMED">("ALL");
   const [badgeFilter, setBadgeFilter] = useState<ColisPriorityBadge | "ALL">("ALL");
 
   // Selection & Modals
@@ -123,10 +186,8 @@ export function ColisHubClient() {
   const [virementModalOpen, setVirementModalOpen] = useState(false);
   const [inspectingParcelCode, setInspectingParcelCode] = useState<string | null>(null);
   const [lifecycleParcelCode, setLifecycleParcelCode] = useState<string | null>(null);
-  const [secondsToPoll, setSecondsToPoll] = useState(300);
   const [actionToast, setActionToast] = useState<string | null>(null);
 
-  // SSR-safe localStorage hydration
   useEffect(() => {
     try {
       const raw = window.localStorage.getItem(STORAGE_KEY);
@@ -137,7 +198,7 @@ export function ColisHubClient() {
         }
       }
     } catch {
-      // Fallback to INITIAL_COLIS_PARCELS
+      // Keep INITIAL_COLIS_PARCELS
     }
     setHydrated(true);
   }, []);
@@ -147,24 +208,16 @@ export function ColisHubClient() {
     try {
       window.localStorage.setItem(STORAGE_KEY, JSON.stringify(parcels));
     } catch {
-      // Ignore storage quota errors
+      // Ignore quota errors
     }
   }, [parcels, hydrated]);
-
-  // 5-Minute Polling Countdown
-  useEffect(() => {
-    const id = window.setInterval(() => {
-      setSecondsToPoll((prev) => (prev <= 1 ? 300 : prev - 1));
-    }, 1000);
-    return () => window.clearInterval(id);
-  }, []);
 
   const showToast = (msg: string) => {
     setActionToast(msg);
     window.setTimeout(() => setActionToast(null), 4500);
   };
 
-  // Sub-Branch Collections & Live COD Totals
+  // Sub-Branch Collections
   const enAttenteParcels = useMemo(
     () => parcels.filter((p) => p.status === "EN_ATTENTE"),
     [parcels]
@@ -191,10 +244,23 @@ export function ColisHubClient() {
     [parcels]
   );
 
+  const availableCities = useMemo(
+    () => Array.from(new Set(parcels.map((p) => p.city))),
+    [parcels]
+  );
+
+  const activeFiltersCount = [
+    brandFilter !== "ALL",
+    cityFilter !== "ALL",
+    carrierFilter !== "ALL",
+    paymentFilter !== "ALL",
+    badgeFilter !== "ALL",
+    subBranch === "FI_AL_GHAYEB" && custodyAging !== "ALL",
+  ].filter(Boolean).length;
+
   const sumCod = (list: ColisParcelRecord[]) =>
     list.reduce((acc, p) => acc + p.codAmountMad, 0);
 
-  // Filtered table dataset
   const visibleParcels = useMemo(() => {
     let base: ColisParcelRecord[] = parcels;
     if (subBranch === "EN_ATTENTE") base = enAttenteParcels;
@@ -203,24 +269,25 @@ export function ColisHubClient() {
         (p) => custodyAging === "ALL" || getCustodyAgingBucket(p.custodyDays) === custodyAging
       );
     } else if (subBranch === "LIVRE_FACTURATION") {
-      base = livreFacturationParcels.filter((p) => {
-        if (livreSplit === "ATTENTE_VIREMENT") return p.status === "LIVRE_ATTENTE_VIREMENT";
-        if (livreSplit === "FACTURE_VIRE") return p.status === "FACTURE_VIRE";
-        return true;
-      });
+      base = livreFacturationParcels;
     } else if (subBranch === "RETOURS_QR") {
-      base = retoursQrParcels.filter((p) => {
-        if (retourSplit === "ALL") return true;
-        return p.status === retourSplit;
-      });
+      base = retoursQrParcels;
     }
 
     const q = searchQuery.trim().toLowerCase();
     return base.filter((p) => {
       if (brandFilter !== "ALL" && p.brand !== brandFilter) return false;
+      if (cityFilter !== "ALL" && p.city !== cityFilter) return false;
       if (carrierFilter !== "ALL" && p.carrierSlug !== carrierFilter) return false;
-      if (orderTypeFilter !== "ALL" && p.orderType !== orderTypeFilter) return false;
       if (badgeFilter !== "ALL" && !p.priorityBadges.includes(badgeFilter)) return false;
+      if (paymentFilter === "BANK_CONFIRMED" && p.status !== "FACTURE_VIRE") return false;
+      if (paymentFilter === "AWAITING_VIREMENT" && p.status !== "LIVRE_ATTENTE_VIREMENT") return false;
+      if (
+        paymentFilter === "PENDING" &&
+        (p.status === "FACTURE_VIRE" || p.status === "LIVRE_ATTENTE_VIREMENT")
+      ) {
+        return false;
+      }
       if (q) {
         const hay = `${p.unifiedCode} ${p.customerName} ${p.activePhone} ${p.sku} ${p.city} ${p.brand}`.toLowerCase();
         if (!hay.includes(q)) return false;
@@ -235,12 +302,11 @@ export function ColisHubClient() {
     livreFacturationParcels,
     retoursQrParcels,
     custodyAging,
-    livreSplit,
-    retourSplit,
     searchQuery,
     brandFilter,
+    cityFilter,
     carrierFilter,
-    orderTypeFilter,
+    paymentFilter,
     badgeFilter,
   ]);
 
@@ -255,7 +321,6 @@ export function ColisHubClient() {
       setScanFeedback({ tone: "red", text: outcome.messageAr });
       return;
     }
-
     if (outcome.kind === "DUPLICATE_WARNING") {
       playScanTone("WARNING");
       setScanFeedback({ tone: "red", text: outcome.messageAr });
@@ -287,9 +352,7 @@ export function ColisHubClient() {
       carrierName
     );
     setParcels((prev) => [created, ...prev]);
-    showToast(
-      `تم إنشاء الطلبية ${created.unifiedCode} بنجاح (في الانتظار — جاهزة لمسح QR Ramassage).`
-    );
+    showToast(`تم إنشاء الطلبية ${created.unifiedCode} بنجاح (في الانتظار).`);
   };
 
   const handleConfirmRestock = (unifiedCode: string) => {
@@ -312,7 +375,7 @@ export function ColisHubClient() {
       )
     );
     playScanTone("SUCCESS");
-    showToast(`✅ تم التحقق البصري لـ ${unifiedCode} ➔ Stock Réintégré وإغلاقها من "في الغايب".`);
+    showToast(`✅ تم التحقق البصري لـ ${unifiedCode} وإعادته للمخزون.`);
   };
 
   const handleFlagReturnBlocked = (unifiedCode: string, reason: string) => {
@@ -337,7 +400,7 @@ export function ColisHubClient() {
       )
     );
     playScanTone("ERROR");
-    showToast(`⚠️ تم تصنيف ${unifiedCode} كـ Retours Bloqués / Écart وتبقى تحت المراقبة.`);
+    showToast(`⚠️ تم تصنيف ${unifiedCode} كـ مرتجع عالق (Retours Bloqués).`);
   };
 
   const handleMatchVirementPdf = (unifiedCode: string) => {
@@ -363,7 +426,7 @@ export function ColisHubClient() {
           : p
       )
     );
-    showToast(`✅ تمت مطابقة ${unifiedCode} مع إثبات CIH BANK PDF (Facturé & Viré) وإغلاقها من "في الغايب".`);
+    showToast(`✅ تمت مطابقة ${unifiedCode} مع إثبات CIH BANK PDF (مؤكد بنكي ✓).`);
   };
 
   const handleCreateVersionedShipment = (
@@ -378,9 +441,7 @@ export function ColisHubClient() {
       parcels.map((p) => p.unifiedCode)
     );
     setParcels((prev) => [next, ...prev]);
-    showToast(
-      `✅ تم إنشاء نسخة ${kind === "EXCHANGE" ? "استبدال" : "إعادة شحن"}: ${next.unifiedCode} (مرتبطة بالأصل ${next.parentUnifiedCode}).`
-    );
+    showToast(`✅ تم إنشاء ${next.unifiedCode} مرتبطة بالأصل ${next.parentUnifiedCode}.`);
   };
 
   const handleCommitApprovedVirement = (preview: VirementReconciliationPreview) => {
@@ -412,116 +473,21 @@ export function ColisHubClient() {
       })
     );
     playScanTone("SUCCESS");
-    showToast(
-      `✅ تم اعتماد الفيرمون ${preview.virementId} (${preview.bankName}) وترحيل ${matchedRows.length} طلبية إلى Facturé & Viré.`
-    );
+    showToast(`✅ تم اعتماد الفيرمون ${preview.virementId} (${matchedRows.length} طلبية).`);
   };
 
   const handleManualResendLivre = (unifiedCode: string) => {
-    const nowIso = new Date().toISOString();
     setParcels((prev) =>
       prev.map((p) =>
         p.unifiedCode === unifiedCode
-          ? {
-              ...p,
-              manualResendCount: p.manualResendCount + 1,
-              lastSyncAtIso: nowIso,
-            }
+          ? { ...p, manualResendCount: p.manualResendCount + 1 }
           : p
       )
     );
-    showToast(`تمت إعادة إرسال رسالة التسليم (Livré) للطلبية ${unifiedCode}.`);
+    showToast(`تمت إعادة إرسال رسالة التسليم للطلبية ${unifiedCode}.`);
   };
 
-  const handleInlineScheduleEdit = (
-    unifiedCode: string,
-    field: "preferredDeliveryDate" | "preferredTimeSlot",
-    value: string
-  ) => {
-    setParcels((prev) =>
-      prev.map((p) =>
-        p.unifiedCode === unifiedCode ? { ...p, [field]: value } : p
-      )
-    );
-  };
-
-  // Bulk Actions
-  const handleBulkAssignCarrier = () => {
-    if (selectedCodes.length === 0) return;
-    const cName = CARRIER_NAME_MAP[bulkCarrierSlug] ?? bulkCarrierSlug;
-    setParcels((prev) =>
-      prev.map((p) =>
-        selectedCodes.includes(p.unifiedCode)
-          ? { ...p, carrierSlug: bulkCarrierSlug, carrierName: cName }
-          : p
-      )
-    );
-    showToast(`تم إسناد ${selectedCodes.length} طلبيات إلى ${cName}.`);
-  };
-
-  const handleBulkGenerateBl = () => {
-    if (selectedCodes.length === 0) return;
-    const selected = parcels.filter((p) => selectedCodes.includes(p.unifiedCode));
-    const alreadyBl = selected.filter((p) => Boolean(p.blRef));
-    if (alreadyBl.length > 0) {
-      playScanTone("ERROR");
-      showToast(
-        `قفل منع تكرار الـ BL: الطلبيات (${alreadyBl.map((x) => x.unifiedCode).join(", ")}) لديها BL مسبقاً.`
-      );
-      return;
-    }
-    const nowIso = new Date().toISOString();
-    const blRef = `BL-COLIS-${nowIso.slice(0, 10).replace(/-/g, "")}-${String(Date.now()).slice(-3)}`;
-    setParcels((prev) =>
-      prev.map((p) =>
-        selectedCodes.includes(p.unifiedCode)
-          ? {
-              ...p,
-              blRef,
-              ramassageScannedAtIso: p.ramassageScannedAtIso ?? nowIso,
-              status: p.status === "EN_ATTENTE" ? "EN_TRANSIT" : p.status,
-              lastSyncAtIso: nowIso,
-            }
-          : p
-      )
-    );
-    playScanTone("SUCCESS");
-    showToast(`✅ تم إنشاء ${blRef} لـ ${selectedCodes.length} طلبيات (COD: ${sumCod(selected).toLocaleString("en-US")} MAD).`);
-  };
-
-  const handleBulkPrintTickets = () => {
-    if (selectedCodes.length === 0) return;
-    const nowIso = new Date().toISOString();
-    setParcels((prev) =>
-      prev.map((p) =>
-        selectedCodes.includes(p.unifiedCode)
-          ? { ...p, ticketPrintedAtIso: nowIso }
-          : p
-      )
-    );
-    showToast(`تم تجهيز وطباعة تيكيت الشحن (بنفس منطق BL) لـ ${selectedCodes.length} طلبيات.`);
-    if (typeof window !== "undefined") window.print();
-  };
-
-  const handleBulkEscalateWidad = () => {
-    if (selectedCodes.length === 0) return;
-    const nowIso = new Date().toISOString();
-    setParcels((prev) =>
-      prev.map((p) =>
-        selectedCodes.includes(p.unifiedCode)
-          ? {
-              ...p,
-              followUpAssignedTo: "Widad Belaaissoui",
-              followUpNote: `تصعيد جماعي للمتابعة السريعة (${formatExactTimestampUtc(nowIso)})`,
-              lastSyncAtIso: nowIso,
-            }
-          : p
-      )
-    );
-    showToast(`تم تصعيد ${selectedCodes.length} طلبيات إلى قائمة متابعة Widad Belaaissoui.`);
-  };
-
-  const handleTriggerDualAlertOrLivre = (
+  const handleTriggerDualOrLivre = (
     parcel: ColisParcelRecord,
     action: "DUAL_ALERT" | "MARK_LIVRE"
   ) => {
@@ -529,7 +495,7 @@ export function ColisHubClient() {
     if (action === "DUAL_ALERT") {
       const phone = parcel.livreurPhone ?? `0669${Math.floor(100000 + Math.random() * 899999)}`;
       if (parcel.notifiedLivreurPhone === phone) {
-        showToast(`قفل notified_livreur_phone مفعّل: تم إخطار ${phone} مسبقاً.`);
+        showToast(`تم إخطار الموزع ${phone} مسبقاً (قفل منع التكرار مفعّل).`);
         return;
       }
       const courierMsg = renderCourierUrgentAlert({
@@ -572,13 +538,12 @@ export function ColisHubClient() {
             : p
         )
       );
-      showToast(`🚨🚨 تم إرسال تنبيه عاجل للموزع (${phone}) وإرسال رقم الموزع للزبون عبر ${parcel.channel}.`);
+      showToast(`🚨🚨 تم إرسال تنبيه الموزع (${phone}) وإشعار الزبون.`);
       return;
     }
 
-    // MARK_LIVRE
     if (parcel.deliveredNotificationSentAtIso) {
-      showToast(`قفل منع التكرار مفعّل: رسالة Livré للطلبية ${parcel.unifiedCode} أُرسلت مسبقاً.`);
+      showToast(`رسالة Livré للطلبية ${parcel.unifiedCode} أُرسلت مسبقاً.`);
       return;
     }
     setParcels((prev) =>
@@ -593,7 +558,75 @@ export function ColisHubClient() {
           : p
       )
     );
-    showToast(`✅ تم تحديث ${parcel.unifiedCode} إلى Livré وإرسال رسالة الدارجة التلقائية للزبون (بانتظار إثبات التحويل البنكي).`);
+    showToast(`✅ تم تحديث ${parcel.unifiedCode} إلى مُسلّمة وإرسال رسالة الدارجة التلقائية.`);
+  };
+
+  // Bulk Dock Actions
+  const handleBulkSmartDispatch = () => {
+    if (selectedCodes.length === 0) return;
+    setParcels((prev) =>
+      prev.map((p) => {
+        if (!selectedCodes.includes(p.unifiedCode)) return p;
+        const rec = recommendCarrierForCity(p.city);
+        return { ...p, carrierSlug: rec.carrierSlug, carrierName: rec.carrierName };
+      })
+    );
+    showToast(`✅ تم التوزيع الذكي التلقائي لـ ${selectedCodes.length} طلبيات حسب المدينة والبراند.`);
+  };
+
+  const handleBulkAssignCarrier = () => {
+    if (selectedCodes.length === 0) return;
+    const cName = CARRIER_NAME_MAP[bulkCarrierSlug] ?? bulkCarrierSlug;
+    setParcels((prev) =>
+      prev.map((p) =>
+        selectedCodes.includes(p.unifiedCode)
+          ? { ...p, carrierSlug: bulkCarrierSlug, carrierName: cName }
+          : p
+      )
+    );
+    showToast(`تم تعيين ${cName} لـ ${selectedCodes.length} طلبيات.`);
+  };
+
+  const handleBulkBlAndTicket = () => {
+    if (selectedCodes.length === 0) return;
+    const selected = parcels.filter((p) => selectedCodes.includes(p.unifiedCode));
+    const alreadyBl = selected.filter((p) => Boolean(p.blRef));
+    if (alreadyBl.length > 0) {
+      playScanTone("ERROR");
+      showToast(`قفل منع التكرار: الطلبيات (${alreadyBl.map((x) => x.unifiedCode).join(", ")}) لديها BL مسبقاً.`);
+      return;
+    }
+    const nowIso = new Date().toISOString();
+    const blRef = `BL-COLIS-${nowIso.slice(0, 10).replace(/-/g, "")}-${String(Date.now()).slice(-3)}`;
+    setParcels((prev) =>
+      prev.map((p) =>
+        selectedCodes.includes(p.unifiedCode)
+          ? {
+              ...p,
+              blRef,
+              ticketPrintedAtIso: nowIso,
+              ramassageScannedAtIso: p.ramassageScannedAtIso ?? nowIso,
+              status: p.status === "EN_ATTENTE" ? "EN_TRANSIT" : p.status,
+              lastSyncAtIso: nowIso,
+            }
+          : p
+      )
+    );
+    playScanTone("SUCCESS");
+    showToast(`✅ تم توليد ${blRef} وتجهيز طباعة تيكيت الشحن لـ ${selectedCodes.length} طلبيات.`);
+    if (typeof window !== "undefined") window.print();
+  };
+
+  const handleBulkEscalateWidad = () => {
+    if (selectedCodes.length === 0) return;
+    setParcels((prev) =>
+      prev.map((p) =>
+        selectedCodes.includes(p.unifiedCode)
+          ? { ...p, followUpAssignedTo: "Widad Belaaissoui" }
+          : p
+      )
+    );
+    showToast(`تم تحويل ${selectedCodes.length} طلبيات للمتابعة — Widad Belaaissoui.`);
   };
 
   const inspectingParcel = useMemo(
@@ -611,155 +644,350 @@ export function ColisHubClient() {
     visibleParcels.every((p) => selectedCodes.includes(p.unifiedCode));
 
   return (
-    <div className="min-h-screen w-full bg-[#121418] text-white space-y-5 pb-24">
-      {/* TOP BAR */}
-      <div className="rounded-2xl bg-[#1A1D24] border border-[#262A34] p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-        <div className="flex items-center gap-3.5">
-          <div className="h-12 w-12 rounded-2xl bg-gradient-to-br from-[#690C25] to-[#B51A2B] border border-[#FFA586]/30 flex items-center justify-center text-[#FFA586] shadow-lg shadow-[#B51A2B]/25">
-            <Package className="h-6 w-6" />
-          </div>
-          <div>
-            <div className="flex flex-wrap items-center gap-2">
-              <h1 className="text-xl font-black text-white">
-                COLIS — القلب النابض للمنظومة
-              </h1>
-              <span className="rounded-full bg-[#690C25]/50 border border-[#B51A2B]/50 px-2.5 py-0.5 text-[11px] font-mono font-bold text-[#FFA586]">
-                كود موحد MLH-2026-XXXX
-              </span>
-            </div>
-            <p className="text-xs text-slate-400 mt-0.5">
-              إدارة الطلبيات والطرود عبر البراندات الـ 7 • محطة QR • عهدة في الغايب • التحقق البصري للمرتجعات • تتبع 360° من الحاوية إلى البنك
-            </p>
-          </div>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-2.5">
-          <div className="inline-flex items-center gap-2 rounded-xl bg-[#121418] border border-[#262A34] px-3 py-2 text-xs font-mono text-emerald-400">
-            <RefreshCw className="h-3.5 w-3.5" />
-            <span>5m Sync:</span>
-            <span dir="ltr" className="tabular-nums font-bold">
-              {String(Math.floor(secondsToPoll / 60)).padStart(2, "0")}:
-              {String(secondsToPoll % 60).padStart(2, "0")}
+    <div
+      className="min-h-screen w-full bg-[#121418] text-white space-y-4 pb-24"
+      onClick={() => {
+        if (openRowMenuCode) setOpenRowMenuCode(null);
+      }}
+    >
+      {/* ==================================================================== */}
+      {/* MAX 2 CLEAN ROWS ABOVE THE TABLE (ELIMINATING STACKED CLUTTER)       */}
+      {/* ==================================================================== */}
+      <div className="rounded-2xl bg-[#1A1D24] border border-[#262A34] divide-y divide-[#262A34]">
+        {/* ROW 1 — Title, View Switcher & Primary Actions */}
+        <div className="px-5 py-3.5 flex flex-wrap items-center justify-between gap-3">
+          {/* Right (RTL Start): Title + Live 5m Sync Badge */}
+          <div className="flex flex-wrap items-center gap-3">
+            <h1 className="text-lg font-black text-[#F8FAFC] tracking-tight">
+              {pageTitle}
+            </h1>
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/10 border border-emerald-500/30 px-2.5 py-0.5 text-[11px] font-mono font-bold text-[#10B981]">
+              <span className="h-1.5 w-1.5 rounded-full bg-[#10B981] animate-pulse" />
+              <span>5m Sync • نشط</span>
             </span>
           </div>
 
-          <button
-            type="button"
-            onClick={() => setVirementModalOpen(true)}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-[#121418] border border-emerald-500/40 hover:border-[#10B981] px-3.5 py-2 text-xs font-bold text-[#10B981] cursor-pointer"
-          >
-            <FileText className="h-4 w-4" />
-            <span>معاينة واعتماد فيرمون PDF</span>
-          </button>
+          {/* Left (RTL End): View Switcher | QR Toggle | Virement PDF | + طلبية جديدة */}
+          <div className="flex flex-wrap items-center gap-2">
+            <div className="inline-flex items-center rounded-xl bg-[#121418] border border-[#262A34] p-1 text-xs">
+              <button
+                type="button"
+                onClick={() => setViewMode("TABLE")}
+                className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 font-bold cursor-pointer ${
+                  viewMode === "TABLE" ? "bg-[#262A34] text-white" : "text-[#94A3B8] hover:text-white"
+                }`}
+              >
+                <List className="h-3.5 w-3.5" />
+                <span>جدول</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setViewMode("KANBAN")}
+                className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 font-bold cursor-pointer ${
+                  viewMode === "KANBAN" ? "bg-[#262A34] text-white" : "text-[#94A3B8] hover:text-white"
+                }`}
+              >
+                <LayoutGrid className="h-3.5 w-3.5" />
+                <span>كانبان</span>
+              </button>
+            </div>
 
-          <button
-            type="button"
-            onClick={() => setCreateModalOpen(true)}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-[#B51A2B] hover:bg-[#690C25] px-4 py-2 text-xs font-bold text-white shadow-lg shadow-[#B51A2B]/25 cursor-pointer"
-          >
-            <Plus className="h-4 w-4" />
-            <span>+ طلبية جديدة (6 حقول)</span>
-          </button>
+            <button
+              type="button"
+              onClick={() => setQrStationOpen((prev) => !prev)}
+              className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-bold cursor-pointer transition-colors ${
+                qrStationOpen
+                  ? "bg-[#690C25]/50 border-[#B51A2B] text-[#FFA586]"
+                  : "bg-[#121418] border-[#262A34] text-slate-200 hover:border-[#FFA586]"
+              }`}
+            >
+              <QrCode className="h-3.5 w-3.5 text-[#FFA586]" />
+              <span>محطة مسح QR ⚡</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setVirementModalOpen(true)}
+              className="inline-flex items-center gap-1.5 rounded-xl bg-[#121418] border border-emerald-500/40 hover:border-[#10B981] px-3 py-2 text-xs font-bold text-[#10B981] cursor-pointer"
+            >
+              <FileText className="h-3.5 w-3.5" />
+              <span>مطابقة فيرمون PDF</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setCreateModalOpen(true)}
+              className="inline-flex items-center gap-1.5 rounded-xl bg-[#B51A2B] hover:bg-[#690C25] px-4 py-2 text-xs font-bold text-white cursor-pointer"
+            >
+              <Plus className="h-4 w-4" />
+              <span>+ طلبية جديدة</span>
+            </button>
+          </div>
+        </div>
+
+        {/* ROW 2 — Branch Tabs + Unified Search & Single Filter Popover */}
+        <div className="px-5 py-3 flex flex-wrap items-center justify-between gap-3">
+          {/* Right (RTL Start): Clean Horizontal Sub-Branch Tabs */}
+          <div className="flex items-center gap-1.5 overflow-x-auto">
+            {(
+              [
+                { id: "ALL", label: "الكل", count: parcels.length, cod: sumCod(parcels) },
+                { id: "EN_ATTENTE", label: "في الانتظار", count: enAttenteParcels.length, cod: sumCod(enAttenteParcels) },
+                { id: "FI_AL_GHAYEB", label: "في الغايب", count: fiAlGhayebParcels.length, cod: sumCod(fiAlGhayebParcels) },
+                { id: "LIVRE_FACTURATION", label: "المُسلّمة والفوترة", count: livreFacturationParcels.length, cod: sumCod(livreFacturationParcels) },
+                { id: "RETOURS_QR", label: "المرتجعات والتحقق البصري", count: retoursQrParcels.length, cod: sumCod(retoursQrParcels) },
+              ] as const
+            ).map((tab) => {
+              const active = subBranch === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => setSubBranch(tab.id)}
+                  className={`shrink-0 inline-flex items-center gap-2 rounded-xl border px-3 py-1.5 text-xs font-bold transition-colors cursor-pointer ${
+                    active
+                      ? "bg-[#690C25]/45 border-[#B51A2B] text-white"
+                      : "bg-[#121418] border-[#262A34] text-[#94A3B8] hover:text-white"
+                  }`}
+                >
+                  <span>{tab.label}</span>
+                  <span dir="ltr" className="rounded-full bg-white/10 px-1.5 py-0.5 text-[10px] font-mono text-[#FFA586] tabular-nums">
+                    {tab.count}
+                  </span>
+                  <span dir="ltr" className="hidden xl:inline text-[10px] font-mono text-[#94A3B8] tabular-nums">
+                    {tab.cod.toLocaleString("en-US")} MAD
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+
+          {/* Left (RTL End): Single Smart Search + Single Filter Popover */}
+          <div className="flex items-center gap-2 flex-1 sm:flex-initial min-w-[260px]">
+            <div className="relative flex-1 sm:w-72">
+              <Search className="absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[#94A3B8]" />
+              <input
+                type="text"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="بحث بالكود الموحد، الزبون، الهاتف، SKU، المدينة..."
+                className="w-full rounded-xl bg-[#121418] border border-[#262A34] pr-9 pl-3 py-2 text-xs text-white focus:border-[#B51A2B] focus:outline-none"
+              />
+            </div>
+
+            <div className="relative">
+              <button
+                type="button"
+                onClick={() => setFiltersOpen((prev) => !prev)}
+                className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-bold cursor-pointer ${
+                  activeFiltersCount > 0 || filtersOpen
+                    ? "bg-[#690C25]/45 border-[#B51A2B] text-[#FFA586]"
+                    : "bg-[#121418] border-[#262A34] text-slate-200 hover:border-slate-500"
+                }`}
+              >
+                <SlidersHorizontal className="h-3.5 w-3.5" />
+                <span>فلاتر ▾</span>
+                {activeFiltersCount > 0 && (
+                  <span className="rounded-full bg-[#B51A2B] px-1.5 text-[10px] font-mono text-white">
+                    {activeFiltersCount}
+                  </span>
+                )}
+              </button>
+
+              {filtersOpen && (
+                <div className="absolute left-0 mt-2 w-72 rounded-2xl bg-[#1A1D24] border border-[#262A34] shadow-2xl p-4 z-40 space-y-3 text-xs">
+                  <div className="flex items-center justify-between border-b border-[#262A34] pb-2">
+                    <span className="font-bold text-white">تصفية الطلبيات</span>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setBrandFilter("ALL");
+                        setCityFilter("ALL");
+                        setCarrierFilter("ALL");
+                        setPaymentFilter("ALL");
+                        setBadgeFilter("ALL");
+                        setCustodyAging("ALL");
+                      }}
+                      className="text-[11px] text-[#FFA586] hover:underline cursor-pointer"
+                    >
+                      إعادة ضبط
+                    </button>
+                  </div>
+
+                  <div>
+                    <label className="block text-[#94A3B8] mb-1">العلامة التجارية</label>
+                    <select
+                      value={brandFilter}
+                      onChange={(e) => setBrandFilter(e.target.value)}
+                      className="w-full rounded-xl bg-[#121418] border border-[#262A34] px-2.5 py-1.5 text-white"
+                    >
+                      <option value="ALL">جميع البراندات (7)</option>
+                      {HOLDING_BRAND_NAMES.map((b) => (
+                        <option key={b} value={b}>
+                          {b}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+
+                  <div>
+                    <label className="block text-[#94A3B8] mb-1">المدينة</label>
+                    <select
+                      value={cityFilter}
+                      onChange={(e) => setCityFilter(e.target.value)}
+                      className="w-full rounded-xl bg-[#121418] border border-[#262A34] px-2.5 py-1.5 text-white"
+                    >
+                      <option value="ALL">كل المدن</option>
+                      {availableCities.map((c) => (
+                        <option key={c} value={c}>
+                          {c}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+
+                  <div>
+                    <label className="block text-[#94A3B8] mb-1">شركة التوصيل</label>
+                    <select
+                      value={carrierFilter}
+                      onChange={(e) => setCarrierFilter(e.target.value)}
+                      className="w-full rounded-xl bg-[#121418] border border-[#262A34] px-2.5 py-1.5 text-white"
+                    >
+                      <option value="ALL">كل شركات التوصيل</option>
+                      <option value="ozon-express">Ozon Express</option>
+                      <option value="cathedis">Cathedis</option>
+                      <option value="aramex">Aramex</option>
+                    </select>
+                  </div>
+
+                  <div>
+                    <label className="block text-[#94A3B8] mb-1">حالة التسوية البنكية</label>
+                    <select
+                      value={paymentFilter}
+                      onChange={(e) =>
+                        setPaymentFilter(
+                          e.target.value as "ALL" | "PENDING" | "AWAITING_VIREMENT" | "BANK_CONFIRMED"
+                        )
+                      }
+                      className="w-full rounded-xl bg-[#121418] border border-[#262A34] px-2.5 py-1.5 text-white"
+                    >
+                      <option value="ALL">الكل</option>
+                      <option value="PENDING">بانتظار التحصيل</option>
+                      <option value="AWAITING_VIREMENT">بانتظار الفيرمون</option>
+                      <option value="BANK_CONFIRMED">مؤكد بنكي ✓</option>
+                    </select>
+                  </div>
+
+                  <div>
+                    <label className="block text-[#94A3B8] mb-1">الأولوية / السياق</label>
+                    <select
+                      value={badgeFilter}
+                      onChange={(e) =>
+                        setBadgeFilter(e.target.value as ColisPriorityBadge | "ALL")
+                      }
+                      className="w-full rounded-xl bg-[#121418] border border-[#262A34] px-2.5 py-1.5 text-white"
+                    >
+                      <option value="ALL">الكل</option>
+                      <option value="URGENT">URGENT 🚨</option>
+                      <option value="GROS">GROS (جملة)</option>
+                      <option value="CADEAU_PACKAGING">CADEAU</option>
+                      <option value="ECHANGE_PARTIEL">ÉCHANGE</option>
+                    </select>
+                  </div>
+
+                  {subBranch === "FI_AL_GHAYEB" && (
+                    <div>
+                      <label className="block text-[#94A3B8] mb-1">عمر العهدة في الغايب</label>
+                      <select
+                        value={custodyAging}
+                        onChange={(e) =>
+                          setCustodyAging(e.target.value as CustodyAgingBucket)
+                        }
+                        className="w-full rounded-xl bg-[#121418] border border-[#262A34] px-2.5 py-1.5 text-white"
+                      >
+                        <option value="ALL">كل المدد</option>
+                        <option value="0_3_DAYS">0–3 أيام (عادي)</option>
+                        <option value="4_7_DAYS">4–7 أيام (متابعة Widad)</option>
+                        <option value="OVER_7_DAYS">+7 أيام (متأخر)</option>
+                      </select>
+                    </div>
+                  )}
+                </div>
+              )}
+            </div>
+          </div>
         </div>
       </div>
 
-      {/* LIVE QR SCAN STATION (محطة المسح السريع بالـ QR) */}
-      <div className="rounded-2xl bg-[#1A1D24] border border-[#262A34] p-4 space-y-3">
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-          <div className="flex items-center gap-2.5">
-            <div className="h-9 w-9 rounded-xl bg-[#B51A2B]/20 border border-[#B51A2B]/40 flex items-center justify-center text-[#FFA586]">
-              <QrCode className="h-5 w-5" />
-            </div>
-            <div>
-              <h2 className="text-sm font-bold text-white flex items-center gap-2">
-                <span>محطة المسح السريع بالـ QR (Live QR Scan Station)</span>
-                <Volume2 className="h-3.5 w-3.5 text-[#10B981]" />
-              </h2>
-              <p className="text-[11px] text-slate-400">
-                امسح الكود الموحد <span dir="ltr" className="font-mono text-slate-200">MLH-2026-XXXX</span> لتسليم الموزع (Ramassage) أو التحقق البصري للمرتجعات
-              </p>
-            </div>
-          </div>
-
-          <div className="flex items-center gap-1.5 rounded-xl bg-[#121418] border border-[#262A34] p-1">
-            <button
-              type="button"
-              onClick={() => setScanMode("RAMASSAGE")}
-              className={`rounded-lg px-3 py-1.5 text-xs font-bold cursor-pointer ${
-                scanMode === "RAMASSAGE"
-                  ? "bg-[#10B981] text-black"
-                  : "text-slate-300 hover:text-white"
-              }`}
+      {/* COLLAPSIBLE SINGLE-LINE QR SCAN BAR (ONLY WHEN TOGGLED) */}
+      {qrStationOpen && (
+        <div className="rounded-2xl bg-[#1A1D24] border border-[#262A34] px-4 py-3 space-y-2.5">
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              handleQrScanSubmit();
+            }}
+            className="flex flex-wrap items-center gap-2 text-xs"
+          >
+            <Volume2 className="h-4 w-4 text-[#10B981] shrink-0" />
+            <select
+              value={scanMode}
+              onChange={(e) =>
+                setScanMode(e.target.value as "RAMASSAGE" | "RETURN_INSPECTION")
+              }
+              className="rounded-xl bg-[#121418] border border-[#262A34] px-3 py-2 font-bold text-white"
             >
-              مسح تسليم للموزع (Ramassage)
-            </button>
-            <button
-              type="button"
-              onClick={() => setScanMode("RETURN_INSPECTION")}
-              className={`rounded-lg px-3 py-1.5 text-xs font-bold cursor-pointer ${
-                scanMode === "RETURN_INSPECTION"
-                  ? "bg-[#EF4444] text-white"
-                  : "text-slate-300 hover:text-white"
-              }`}
-            >
-              مسح تحقق بصري للمرتجع (Retour QR)
-            </button>
-          </div>
-        </div>
+              <option value="RAMASSAGE">مسح خروج للموزع (Ramassage)</option>
+              <option value="RETURN_INSPECTION">مسح تحقق بصري للمرتجع (Retour QR)</option>
+            </select>
 
-        <form
-          onSubmit={(e) => {
-            e.preventDefault();
-            handleQrScanSubmit();
-          }}
-          className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5"
-        >
-          <div className="relative flex-1">
-            <QrCode className="absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[#FFA586]" />
             <input
               type="text"
+              autoFocus
               value={qrInput}
               onChange={(e) => setQrInput(e.target.value)}
-              placeholder={
-                scanMode === "RAMASSAGE"
-                  ? "امسح أو أدخل الكود الموحد مثل MLH-2026-4101 للدخول إلى في الغايب..."
-                  : "امسح كود المرتجع مثل MLH-2026-4106 لفتح التحقق البصري بالصورة..."
-              }
+              placeholder="امسح الكود الموحد MLH-2026-XXXX..."
               dir="ltr"
-              className="w-full rounded-xl bg-[#121418] border border-[#262A34] pr-10 pl-3 py-2.5 font-mono text-xs text-white focus:border-[#B51A2B] focus:outline-none"
+              className="flex-1 min-w-[200px] rounded-xl bg-[#121418] border border-[#262A34] px-3 py-2 font-mono text-white focus:border-[#B51A2B] focus:outline-none"
             />
-          </div>
-          <button
-            type="submit"
-            className="rounded-xl bg-[#B51A2B] hover:bg-[#690C25] px-5 py-2.5 text-xs font-bold text-white cursor-pointer shrink-0"
-          >
-            تنفيذ المسح الفوري
-          </button>
-          <button
-            type="button"
-            onClick={() =>
-              handleQrScanSubmit(
-                scanMode === "RAMASSAGE" ? "MLH-2026-4101" : "MLH-2026-4106"
-              )
-            }
-            className="rounded-xl bg-[#121418] border border-[#262A34] hover:border-[#FFA586] px-3.5 py-2.5 text-[11px] font-mono text-[#FFA586] cursor-pointer shrink-0"
-          >
-            تجربة ({scanMode === "RAMASSAGE" ? "MLH-2026-4101" : "MLH-2026-4106"})
-          </button>
-        </form>
-
-        {scanFeedback && (
-          <div
-            className={`rounded-xl border px-3.5 py-2 text-xs font-bold ${
-              scanFeedback.tone === "emerald"
-                ? "bg-emerald-500/15 border-emerald-500/40 text-emerald-300"
-                : "bg-[#EF4444]/15 border-[#EF4444]/40 text-[#EF4444]"
-            }`}
-          >
-            {scanFeedback.text}
-          </div>
-        )}
-      </div>
+            <button
+              type="submit"
+              className="rounded-xl bg-[#B51A2B] hover:bg-[#690C25] px-4 py-2 font-bold text-white cursor-pointer"
+            >
+              مسح فوري
+            </button>
+            <button
+              type="button"
+              onClick={() =>
+                handleQrScanSubmit(
+                  scanMode === "RAMASSAGE" ? "MLH-2026-4101" : "MLH-2026-4106"
+                )
+              }
+              className="rounded-xl bg-[#121418] border border-[#262A34] px-3 py-2 font-mono text-[#FFA586] cursor-pointer"
+            >
+              تجربة ({scanMode === "RAMASSAGE" ? "4101" : "4106"})
+            </button>
+            <button
+              type="button"
+              onClick={() => setQrStationOpen(false)}
+              className="p-2 text-[#94A3B8] hover:text-white cursor-pointer"
+            >
+              <X className="h-4 w-4" />
+            </button>
+          </form>
+          {scanFeedback && (
+            <div
+              className={`rounded-xl border px-3 py-2 text-xs font-bold ${
+                scanFeedback.tone === "emerald"
+                  ? "bg-emerald-500/15 border-emerald-500/40 text-emerald-300"
+                  : "bg-[#EF4444]/15 border-[#EF4444]/40 text-[#EF4444]"
+              }`}
+            >
+              {scanFeedback.text}
+            </div>
+          )}
+        </div>
+      )}
 
       {actionToast && (
         <div className="rounded-xl bg-emerald-500/15 border border-emerald-500/40 px-4 py-2.5 text-xs font-bold text-emerald-300 flex items-center justify-between">
@@ -774,590 +1002,396 @@ export function ColisHubClient() {
         </div>
       )}
 
-      {/* 5 OPERATIONAL SUB-BRANCH TABS WITH COUNTERS & COD TOTALS */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
-        {(
-          [
-            {
-              id: "ALL",
-              title: "الكل (All Colis)",
-              count: parcels.length,
-              cod: sumCod(parcels),
-              accent: "#FFA586",
-            },
-            {
-              id: "EN_ATTENTE",
-              title: "في الانتظار (À Préparer)",
-              count: enAttenteParcels.length,
-              cod: sumCod(enAttenteParcels),
-              accent: "#F59E0B",
-            },
-            {
-              id: "FI_AL_GHAYEB",
-              title: "في الغايب (Garde Transporteur)",
-              count: fiAlGhayebParcels.length,
-              cod: sumCod(fiAlGhayebParcels),
-              accent: "#EF4444",
-            },
-            {
-              id: "LIVRE_FACTURATION",
-              title: "المُسلّمة والفوترة",
-              count: livreFacturationParcels.length,
-              cod: sumCod(livreFacturationParcels),
-              accent: "#10B981",
-            },
-            {
-              id: "RETOURS_QR",
-              title: "المرتجعات والتحقق البصري",
-              count: retoursQrParcels.length,
-              cod: sumCod(retoursQrParcels),
-              accent: "#B51A2B",
-            },
-          ] as const
-        ).map((tab) => {
-          const active = subBranch === tab.id;
-          return (
-            <button
-              key={tab.id}
-              type="button"
-              onClick={() => setSubBranch(tab.id)}
-              className={`rounded-2xl border p-3.5 text-start transition-all cursor-pointer ${
-                active
-                  ? "bg-[#690C25]/30 border-[#B51A2B] shadow-lg shadow-[#B51A2B]/20"
-                  : "bg-[#1A1D24] border-[#262A34] hover:border-white/20"
-              }`}
-            >
-              <div className="flex items-center justify-between gap-2">
-                <span className="text-xs font-bold text-white">{tab.title}</span>
-                <span
-                  dir="ltr"
-                  className="rounded-full px-2 py-0.5 text-[11px] font-mono font-black tabular-nums"
-                  style={{
-                    backgroundColor: `${tab.accent}22`,
-                    color: tab.accent,
-                  }}
-                >
-                  {tab.count}
-                </span>
-              </div>
-              <p dir="ltr" className="text-sm font-black font-mono text-slate-200 tabular-nums mt-2">
-                {tab.cod.toLocaleString("en-US")}{" "}
-                <span className="text-[10px] text-slate-400">MAD</span>
-              </p>
-            </button>
-          );
-        })}
-      </div>
-
-      {/* CONTEXTUAL SUB-FILTERS FOR "في الغايب" / "المُسلّمة والفوترة" / "المرتجعات" */}
-      {subBranch === "FI_AL_GHAYEB" && (
-        <div className="rounded-2xl bg-[#1A1D24] border border-[#262A34] p-3.5 flex flex-wrap items-center justify-between gap-3 text-xs">
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="font-bold text-[#FFA586]">عمر العهدة في الغايب (Custody Aging):</span>
-            {(
-              [
-                { id: "ALL", label: `الكل (${fiAlGhayebParcels.length})` },
-                {
-                  id: "0_3_DAYS",
-                  label: `0–3 أيام — عادي (${
-                    fiAlGhayebParcels.filter((p) => getCustodyAgingBucket(p.custodyDays) === "0_3_DAYS").length
-                  })`,
-                },
-                {
-                  id: "4_7_DAYS",
-                  label: `4–7 أيام — متابعة Widad (${
-                    fiAlGhayebParcels.filter((p) => getCustodyAgingBucket(p.custodyDays) === "4_7_DAYS").length
-                  })`,
-                },
-                {
-                  id: "OVER_7_DAYS",
-                  label: `+7 أيام — متأخر / مطالبة (${
-                    fiAlGhayebParcels.filter((p) => getCustodyAgingBucket(p.custodyDays) === "OVER_7_DAYS").length
-                  })`,
-                },
-              ] as const
-            ).map((bucket) => (
-              <button
-                key={bucket.id}
-                type="button"
-                onClick={() => setCustodyAging(bucket.id)}
-                className={`rounded-full border px-3 py-1 font-bold cursor-pointer ${
-                  custodyAging === bucket.id
-                    ? "bg-[#B51A2B] border-[#B51A2B] text-white"
-                    : "bg-[#121418] border-[#262A34] text-slate-300"
-                }`}
-              >
-                {bucket.label}
-              </button>
-            ))}
-          </div>
-          <span className="text-[11px] text-slate-400">
-            قاعدة العهدة: لا تغادر &ldquo;في الغايب&rdquo; إلا بإثبات Virement PDF أو مسح بصري QR للمرتجع
-          </span>
-        </div>
-      )}
-
-      {subBranch === "LIVRE_FACTURATION" && (
-        <div className="rounded-2xl bg-[#1A1D24] border border-[#262A34] p-3.5 flex flex-wrap items-center gap-2 text-xs">
-          {[
-            { id: "ALL", label: "الكل" },
-            { id: "ATTENTE_VIREMENT", label: "Livré - En Attente de Virement (بانتظار إثبات بنكي)" },
-            { id: "FACTURE_VIRE", label: "Facturé & Viré (Confirmé Banque — CIH BANK)" },
-          ].map((item) => (
-            <button
-              key={item.id}
-              type="button"
-              onClick={() =>
-                setLivreSplit(item.id as "ALL" | "ATTENTE_VIREMENT" | "FACTURE_VIRE")
-              }
-              className={`rounded-full border px-3 py-1 font-bold cursor-pointer ${
-                livreSplit === item.id
-                  ? "bg-[#10B981] border-[#10B981] text-black"
-                  : "bg-[#121418] border-[#262A34] text-slate-300"
-              }`}
-            >
-              {item.label}
-            </button>
-          ))}
-        </div>
-      )}
-
-      {subBranch === "RETOURS_QR" && (
-        <div className="rounded-2xl bg-[#1A1D24] border border-[#262A34] p-3.5 flex flex-wrap items-center gap-2 text-xs">
-          {[
-            { id: "ALL", label: "جميع المرتجعات" },
-            { id: "RETOUR_EN_ROUTE", label: "Retour en Route (في الغايب حتى المسح)" },
-            { id: "STOCK_REINTEGRE", label: "Stock Réintégré (مفحوص بالصورة)" },
-            { id: "RETOURS_BLOQUES", label: "Retours Bloqués / Écart" },
-          ].map((item) => (
-            <button
-              key={item.id}
-              type="button"
-              onClick={() =>
-                setRetourSplit(
-                  item.id as "ALL" | "RETOUR_EN_ROUTE" | "STOCK_REINTEGRE" | "RETOURS_BLOQUES"
-                )
-              }
-              className={`rounded-full border px-3 py-1 font-bold cursor-pointer ${
-                retourSplit === item.id
-                  ? "bg-[#EF4444] border-[#EF4444] text-white"
-                  : "bg-[#121418] border-[#262A34] text-slate-300"
-              }`}
-            >
-              {item.label}
-            </button>
-          ))}
-        </div>
-      )}
-
-      {/* SMART SEARCH & FILTERS BAR */}
-      <div className="rounded-2xl bg-[#1A1D24] border border-[#262A34] p-4 flex flex-wrap items-center gap-2.5 text-xs">
-        <div className="relative flex-1 min-w-[220px]">
-          <Search className="absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
-          <input
-            type="text"
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="بحث فوري: الكود الموحد MLH-2026-XXXX، اسم الزبون، الهاتف، SKU..."
-            className="w-full rounded-xl bg-[#121418] border border-[#262A34] pr-9 pl-3 py-2 text-white focus:border-[#B51A2B] focus:outline-none"
-          />
-        </div>
-
-        <select
-          value={brandFilter}
-          onChange={(e) => setBrandFilter(e.target.value)}
-          className="rounded-xl bg-[#121418] border border-[#262A34] px-3 py-2 text-white"
-        >
-          <option value="ALL">كل البراندات (7)</option>
-          {HOLDING_BRAND_NAMES.map((b) => (
-            <option key={b} value={b}>
-              {b}
-            </option>
-          ))}
-        </select>
-
-        <select
-          value={carrierFilter}
-          onChange={(e) => setCarrierFilter(e.target.value)}
-          className="rounded-xl bg-[#121418] border border-[#262A34] px-3 py-2 text-white"
-        >
-          <option value="ALL">كل شركات التوصيل</option>
-          <option value="ozon-express">Ozon Express</option>
-          <option value="cathedis">Cathedis</option>
-          <option value="aramex">Aramex</option>
-        </select>
-
-        <select
-          value={orderTypeFilter}
-          onChange={(e) => setOrderTypeFilter(e.target.value)}
-          className="rounded-xl bg-[#121418] border border-[#262A34] px-3 py-2 text-white"
-        >
-          <option value="ALL">تجزئة + جملة</option>
-          <option value="RETAIL">تجزئة (Retail)</option>
-          <option value="WHOLESALE">جملة (GROS)</option>
-        </select>
-
-        <select
-          value={badgeFilter}
-          onChange={(e) => setBadgeFilter(e.target.value as ColisPriorityBadge | "ALL")}
-          className="rounded-xl bg-[#121418] border border-[#262A34] px-3 py-2 text-white"
-        >
-          <option value="ALL">كل الشارات</option>
-          <option value="GROS">GROS (جملة)</option>
-          <option value="URGENT">URGENT 🚨</option>
-          <option value="CADEAU_PACKAGING">CADEAU / PACKAGING</option>
-          <option value="ECHANGE_PARTIEL">ÉCHANGE / PARTIEL</option>
-        </select>
-      </div>
-
-      {/* CLEAN TABULAR COLIS TABLE */}
-      <div className="rounded-2xl bg-[#1A1D24] border border-[#262A34] overflow-hidden">
-        <div className="overflow-x-auto">
-          <table className="w-full text-xs text-start border-collapse">
-            <thead>
-              <tr className="border-b border-[#262A34] bg-[#121418]/70 text-slate-400 font-mono">
-                <th className="py-3 px-3">
-                  <input
-                    type="checkbox"
-                    checked={allVisibleSelected}
-                    onChange={() => {
-                      if (allVisibleSelected) {
-                        setSelectedCodes((prev) =>
-                          prev.filter((c) => !visibleParcels.some((p) => p.unifiedCode === c))
-                        );
-                      } else {
-                        setSelectedCodes(
-                          Array.from(
-                            new Set([
-                              ...selectedCodes,
-                              ...visibleParcels.map((p) => p.unifiedCode),
-                            ])
-                          )
-                        );
-                      }
-                    }}
-                    className="accent-[#B51A2B] cursor-pointer"
-                    aria-label="تحديد الكل"
-                  />
-                </th>
-                <th className="py-3 px-3 text-start">الكود الموحد + البراند</th>
-                <th className="py-3 px-3 text-start">الزبون + الثقة + الموعد (Inline)</th>
-                <th className="py-3 px-3 text-start">المنتج / SKU / الأبعاد</th>
-                <th className="py-3 px-3 text-end">COD (MAD)</th>
-                <th className="py-3 px-3 text-start">التوصيل + هاتف الموزع</th>
-                <th className="py-3 px-3 text-start">العهدة / آخر مزامنة</th>
-                <th className="py-3 px-3 text-start">الحالة وإجراءات سريعة</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-[#262A34]">
-              {visibleParcels.map((parcel) => {
-                const isSelected = selectedCodes.includes(parcel.unifiedCode);
-                const trust = computeCustomerTrustProfile(
-                  parcel.activePhone,
-                  parcels,
-                  parcel.unifiedCode
-                );
-                const inGhayeb = isParcelInFiAlGhayeb(parcel);
-
-                return (
-                  <tr
-                    key={parcel.unifiedCode}
-                    onClick={() => setLifecycleParcelCode(parcel.unifiedCode)}
-                    className="hover:bg-white/[0.03] transition-colors cursor-pointer"
-                  >
-                    <td className="py-3 px-3" onClick={(e) => e.stopPropagation()}>
+      {/* ==================================================================== */}
+      {/* VIEW 1: HIGH-LEGIBILITY 6-COLUMN ORDERS TABLE                        */}
+      {/* ==================================================================== */}
+      {viewMode === "TABLE" ? (
+        <div className="rounded-2xl bg-[#1A1D24] border border-[#262A34] overflow-hidden">
+          <div className="overflow-x-auto">
+            <table className="w-full text-start border-collapse">
+              <thead>
+                <tr className="border-b border-[#262A34] bg-[#121418]/70 text-[12px] font-mono text-[#94A3B8]">
+                  <th className="py-3.5 px-4 text-start">
+                    <div className="flex items-center gap-2.5">
                       <input
                         type="checkbox"
-                        checked={isSelected}
-                        onChange={() =>
-                          setSelectedCodes((prev) =>
-                            prev.includes(parcel.unifiedCode)
-                              ? prev.filter((c) => c !== parcel.unifiedCode)
-                              : [...prev, parcel.unifiedCode]
-                          )
-                        }
+                        checked={allVisibleSelected}
+                        onChange={() => {
+                          if (allVisibleSelected) {
+                            setSelectedCodes((prev) =>
+                              prev.filter(
+                                (c) => !visibleParcels.some((p) => p.unifiedCode === c)
+                              )
+                            );
+                          } else {
+                            setSelectedCodes(
+                              Array.from(
+                                new Set([
+                                  ...selectedCodes,
+                                  ...visibleParcels.map((p) => p.unifiedCode),
+                                ])
+                              )
+                            );
+                          }
+                        }}
                         className="accent-[#B51A2B] cursor-pointer"
+                        aria-label="تحديد الكل"
                       />
-                    </td>
+                      <span>الطلبية والبراند</span>
+                    </div>
+                  </th>
+                  <th className="py-3.5 px-4 text-start">الزبون والتوصيل</th>
+                  <th className="py-3.5 px-4 text-start">المنتج والـ SKU</th>
+                  <th className="py-3.5 px-4 text-end">المبلغ (COD)</th>
+                  <th className="py-3.5 px-4 text-start">شركة التوصيل والموزع</th>
+                  <th className="py-3.5 px-4 text-end">الحالة والإجراء</th>
+                </tr>
+              </thead>
 
-                    {/* Unified Code + Brand + Priority Badges */}
-                    <td className="py-3 px-3 space-y-1">
-                      <div dir="ltr" className="font-mono font-black text-white">
-                        {parcel.unifiedCode}
-                      </div>
-                      <div className="flex flex-wrap items-center gap-1">
-                        <span className="rounded bg-[#690C25]/60 border border-[#B51A2B]/50 px-1.5 py-0.5 text-[10px] font-mono font-bold text-[#FFA586]">
-                          {parcel.brand}
-                        </span>
-                        {parcel.priorityBadges.map((b) => (
+              <tbody className="divide-y divide-[#262A34]">
+                {visibleParcels.map((parcel) => {
+                  const isSelected = selectedCodes.includes(parcel.unifiedCode);
+                  const trust = computeCustomerTrustProfile(
+                    parcel.activePhone,
+                    parcels,
+                    parcel.unifiedCode
+                  );
+                  const primaryBadge = parcel.priorityBadges[0];
+                  const statusPill = getArabicStatusPill(parcel);
+                  const settlement = getSettlementLabel(parcel);
+
+                  return (
+                    <tr
+                      key={parcel.unifiedCode}
+                      onClick={() => setLifecycleParcelCode(parcel.unifiedCode)}
+                      className="hover:bg-white/[0.03] transition-colors cursor-pointer"
+                    >
+                      {/* Col 1: الطلبية والبراند */}
+                      <td className="py-3.5 px-4">
+                        <div className="flex items-start gap-2.5">
+                          <input
+                            type="checkbox"
+                            checked={isSelected}
+                            onClick={(e) => e.stopPropagation()}
+                            onChange={() =>
+                              setSelectedCodes((prev) =>
+                                prev.includes(parcel.unifiedCode)
+                                  ? prev.filter((c) => c !== parcel.unifiedCode)
+                                  : [...prev, parcel.unifiedCode]
+                              )
+                            }
+                            className="mt-1 accent-[#B51A2B] cursor-pointer"
+                          />
+                          <div className="space-y-1">
+                            <div dir="ltr" className="text-[14px] font-bold font-mono text-[#F8FAFC]">
+                              {parcel.unifiedCode}
+                            </div>
+                            <div className="flex items-center gap-1.5">
+                              <span className="rounded bg-[#690C25]/70 border border-[#B51A2B]/40 px-2 py-0.5 text-[11px] font-mono font-bold text-[#FFA586]">
+                                {parcel.brand}
+                              </span>
+                              {primaryBadge && (
+                                <span
+                                  className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
+                                    primaryBadge === "URGENT"
+                                      ? "bg-[#EF4444]/15 text-[#EF4444]"
+                                      : primaryBadge === "GROS"
+                                      ? "bg-amber-500/15 text-amber-300"
+                                      : "bg-white/10 text-slate-200"
+                                  }`}
+                                >
+                                  {primaryBadge === "CADEAU_PACKAGING"
+                                    ? "CADEAU"
+                                    : primaryBadge === "ECHANGE_PARTIEL"
+                                    ? "ÉCHANGE"
+                                    : primaryBadge}
+                                </span>
+                              )}
+                            </div>
+                          </div>
+                        </div>
+                      </td>
+
+                      {/* Col 2: الزبون والتوصيل */}
+                      <td className="py-3.5 px-4 space-y-1">
+                        <div className="flex items-center gap-2">
+                          <span className="text-[14px] font-bold text-[#F8FAFC]">
+                            {parcel.customerName}
+                          </span>
                           <span
-                            key={b}
-                            className={`inline-flex items-center gap-0.5 rounded-full px-1.5 py-0.5 text-[9px] font-bold ${
-                              b === "URGENT"
-                                ? "bg-[#EF4444]/20 text-[#EF4444]"
-                                : b === "GROS"
-                                ? "bg-amber-500/20 text-amber-300"
-                                : b === "CADEAU_PACKAGING"
-                                ? "bg-pink-500/20 text-pink-300"
-                                : "bg-sky-500/20 text-sky-300"
+                            className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
+                              trust.tier === "VIP_TRUSTED"
+                                ? "bg-emerald-500/15 text-[#10B981]"
+                                : trust.tier === "HIGH_RISK"
+                                ? "bg-[#EF4444]/15 text-[#EF4444]"
+                                : "bg-white/10 text-[#94A3B8]"
                             }`}
                           >
-                            {b === "URGENT" && <Flame className="h-2.5 w-2.5" />}
-                            {b === "CADEAU_PACKAGING" && <Gift className="h-2.5 w-2.5" />}
-                            {b === "ECHANGE_PARTIEL" && <Repeat className="h-2.5 w-2.5" />}
-                            <span>{b}</span>
-                          </span>
-                        ))}
-                      </div>
-                    </td>
-
-                    {/* Customer + Trust Radar + Inline Preferred Delivery Date & Slot */}
-                    <td className="py-3 px-3 space-y-1" onClick={(e) => e.stopPropagation()}>
-                      <div className="flex items-center gap-1.5">
-                        <span className="font-bold text-white">{parcel.customerName}</span>
-                        <span
-                          className={`rounded-full px-1.5 py-0.5 text-[9px] font-bold ${
-                            trust.tier === "VIP_TRUSTED"
-                              ? "bg-emerald-500/15 text-[#10B981]"
+                            {trust.tier === "VIP_TRUSTED"
+                              ? "VIP"
                               : trust.tier === "HIGH_RISK"
-                              ? "bg-[#EF4444]/15 text-[#EF4444]"
-                              : "bg-white/10 text-slate-300"
-                          }`}
-                        >
-                          {trust.labelAr}
-                        </span>
-                      </div>
-                      <div className="text-[11px] font-mono text-slate-400">
-                        {parcel.activePhone} • {parcel.city} • {parcel.channel}
-                      </div>
-                      {trust.hasDuplicate24_48h && (
-                        <div className="inline-flex items-center gap-1 rounded bg-[#EF4444]/15 border border-[#EF4444]/35 px-1.5 py-0.5 text-[10px] font-bold text-[#EF4444]">
-                          <AlertTriangle className="h-3 w-3" />
-                          <span>تنبيه تكرار 24–48h ({trust.duplicateCodes.join(", ")})</span>
+                              ? "مخاطر"
+                              : "موثوق"}
+                          </span>
                         </div>
-                      )}
-                      <div className="flex items-center gap-1.5 pt-0.5">
-                        <input
-                          type="date"
-                          value={parcel.preferredDeliveryDate}
-                          onChange={(e) =>
-                            handleInlineScheduleEdit(
-                              parcel.unifiedCode,
-                              "preferredDeliveryDate",
-                              e.target.value
-                            )
-                          }
-                          dir="ltr"
-                          className="rounded bg-[#121418] border border-[#262A34] px-1.5 py-0.5 text-[10px] font-mono text-slate-200"
-                        />
-                        <select
-                          value={parcel.preferredTimeSlot}
-                          onChange={(e) =>
-                            handleInlineScheduleEdit(
-                              parcel.unifiedCode,
-                              "preferredTimeSlot",
-                              e.target.value
-                            )
-                          }
-                          className="rounded bg-[#121418] border border-[#262A34] px-1.5 py-0.5 text-[10px] font-mono text-slate-200"
-                        >
-                          <option value="09:00 - 12:00">09:00 - 12:00</option>
-                          <option value="10:00 - 13:00">10:00 - 13:00</option>
-                          <option value="14:00 - 17:00">14:00 - 17:00</option>
-                          <option value="16:00 - 19:00">16:00 - 19:00</option>
-                        </select>
-                      </div>
-                    </td>
+                        <div className="text-[12.5px] text-[#94A3B8]">
+                          {parcel.city} •{" "}
+                          <span dir="ltr" className="font-mono tabular-nums">
+                            {parcel.activePhone}
+                          </span>{" "}
+                          • {parcel.preferredDeliveryDate} ({parcel.preferredTimeSlot})
+                        </div>
+                      </td>
 
-                    {/* Product Thumbnail + SKU + Dimensions */}
-                    <td className="py-3 px-3">
-                      <div className="flex items-center gap-2.5">
+                      {/* Col 3: المنتج والـ SKU */}
+                      <td className="py-3.5 px-4">
+                        <div className="flex items-center gap-3">
+                          <div
+                            className="h-10 w-10 rounded-xl border border-white/15 flex items-center justify-center font-mono text-[10px] font-black shrink-0"
+                            style={{
+                              backgroundColor: parcel.thumbnailBg,
+                              color: parcel.thumbnailAccent,
+                            }}
+                          >
+                            ×{parcel.quantity}
+                          </div>
+                          <div className="min-w-0 space-y-0.5">
+                            <p className="text-[14px] font-bold text-[#F8FAFC] truncate max-w-[200px]">
+                              {parcel.productName}
+                            </p>
+                            <p dir="ltr" className="text-[12.5px] font-mono text-[#94A3B8]">
+                              {parcel.sku} • {parcel.productDimensions} • {parcel.quantity} pcs
+                            </p>
+                          </div>
+                        </div>
+                      </td>
+
+                      {/* Col 4: المبلغ (COD) */}
+                      <td className="py-3.5 px-4 text-end space-y-0.5">
                         <div
-                          className="h-9 w-9 rounded-lg border border-white/15 flex items-center justify-center font-mono text-[9px] font-black shrink-0"
-                          style={{
-                            backgroundColor: parcel.thumbnailBg,
-                            color: parcel.thumbnailAccent,
-                          }}
+                          dir="ltr"
+                          className="text-[15px] font-black font-mono text-[#F8FAFC] tabular-nums"
                         >
-                          ×{parcel.quantity}
+                          {parcel.codAmountMad.toLocaleString("en-US")} MAD
                         </div>
-                        <div className="min-w-0">
-                          <p className="font-semibold text-white truncate max-w-[160px]">
-                            {parcel.productName}
-                          </p>
-                          <p dir="ltr" className="text-[10px] font-mono text-slate-400">
-                            {parcel.sku} • {parcel.productDimensions}
-                          </p>
+                        <div className={`text-[12px] font-semibold ${settlement.cls}`}>
+                          {settlement.label}
                         </div>
-                      </div>
-                    </td>
+                      </td>
 
-                    {/* COD Amount */}
-                    <td dir="ltr" className="py-3 px-3 text-end font-mono font-black text-white tabular-nums">
-                      {parcel.codAmountMad.toLocaleString("en-US")} MAD
-                    </td>
-
-                    {/* Carrier + Livreur Phone */}
-                    <td className="py-3 px-3 space-y-1" onClick={(e) => e.stopPropagation()}>
-                      <div className="font-bold text-slate-200">{parcel.carrierName}</div>
-                      {parcel.blRef && (
-                        <div dir="ltr" className="text-[10px] font-mono text-[#FFA586]">
-                          {parcel.blRef}
+                      {/* Col 5: شركة التوصيل والموزع */}
+                      <td className="py-3.5 px-4 space-y-0.5">
+                        <div className="text-[14px] font-bold text-[#F8FAFC]">
+                          {parcel.carrierName}
                         </div>
-                      )}
-                      {parcel.livreurPhone ? (
-                        <span dir="ltr" className="inline-flex items-center gap-1 rounded bg-amber-500/15 px-1.5 py-0.5 text-[10px] font-mono text-amber-300">
-                          <PhoneCall className="h-2.5 w-2.5" />
-                          <span>{parcel.livreurPhone}</span>
-                        </span>
-                      ) : (
-                        <button
-                          type="button"
-                          onClick={() => handleTriggerDualAlertOrLivre(parcel, "DUAL_ALERT")}
-                          className="rounded bg-[#121418] border border-amber-500/40 px-1.5 py-0.5 text-[10px] font-bold text-amber-300 cursor-pointer"
-                        >
-                          🚨🚨 تنبيه الموزع + الزبون
-                        </button>
-                      )}
-                    </td>
+                        <div className="text-[12.5px] text-[#94A3B8] font-mono tabular-nums">
+                          الموزع:{" "}
+                          <span dir="ltr" className="text-slate-300">
+                            {parcel.livreurPhone ?? "قيد الإسناد"}
+                          </span>
+                        </div>
+                      </td>
 
-                    {/* Custody Age / Last Sync */}
-                    <td className="py-3 px-3 space-y-1">
-                      {inGhayeb ? (
-                        <span
-                          className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-mono font-bold ${
-                            parcel.custodyDays > 7
-                              ? "bg-[#EF4444]/20 text-[#EF4444]"
-                              : parcel.custodyDays >= 4
-                              ? "bg-amber-500/20 text-amber-300"
-                              : "bg-emerald-500/15 text-[#10B981]"
-                          }`}
-                        >
-                          <Clock className="h-3 w-3" />
-                          <span>في الغايب: {parcel.custodyDays} أيام</span>
-                        </span>
-                      ) : (
-                        <span className="text-[10px] font-mono text-slate-400">
-                          {parcel.status === "EN_ATTENTE" ? "بالمستودع" : "مغلقة ✓"}
-                        </span>
-                      )}
-                      <div dir="ltr" className="text-[10px] font-mono text-slate-500 tabular-nums">
-                        {formatExactTimestampUtc(parcel.lastSyncAtIso)}
-                      </div>
-                    </td>
-
-                    {/* Status Pill & Quick Actions */}
-                    <td className="py-3 px-3 space-y-1.5" onClick={(e) => e.stopPropagation()}>
-                      <span
-                        className={`inline-block rounded-full px-2.5 py-0.5 text-[10px] font-bold border ${
-                          parcel.status === "FACTURE_VIRE" ||
-                          parcel.status === "STOCK_REINTEGRE"
-                            ? "bg-emerald-500/15 text-[#10B981] border-emerald-500/35"
-                            : parcel.status === "RETOURS_BLOQUES" ||
-                              parcel.status === "RETOUR_EN_ROUTE"
-                            ? "bg-[#EF4444]/15 text-[#EF4444] border-[#EF4444]/35"
-                            : "bg-amber-500/15 text-amber-300 border-amber-500/35"
-                        }`}
+                      {/* Col 6: الحالة والإجراء (Minimal ••• Menu) */}
+                      <td
+                        className="py-3.5 px-4 text-end"
+                        onClick={(e) => e.stopPropagation()}
                       >
-                        {parcel.status}
-                      </span>
+                        <div className="inline-flex items-center justify-end gap-2 relative">
+                          <span
+                            className={`rounded-full border px-2.5 py-1 text-[11px] font-bold whitespace-nowrap ${statusPill.cls}`}
+                          >
+                            {statusPill.label}
+                          </span>
 
-                      <div className="flex flex-wrap gap-1">
-                        {parcel.status === "EN_TRANSIT" && (
                           <button
                             type="button"
-                            onClick={() => handleTriggerDualAlertOrLivre(parcel, "MARK_LIVRE")}
-                            className="rounded bg-[#121418] border border-emerald-500/40 px-2 py-0.5 text-[10px] font-bold text-[#10B981] cursor-pointer"
+                            aria-label="إجراءات سريعة"
+                            onClick={() =>
+                              setOpenRowMenuCode(
+                                openRowMenuCode === parcel.unifiedCode
+                                  ? null
+                                  : parcel.unifiedCode
+                              )
+                            }
+                            className="h-8 w-8 rounded-lg bg-[#121418] border border-[#262A34] hover:border-slate-500 flex items-center justify-center text-[#94A3B8] hover:text-white cursor-pointer"
                           >
-                            Livré ✓
+                            <MoreHorizontal className="h-4 w-4" />
                           </button>
-                        )}
-                        {parcel.status === "RETOUR_EN_ROUTE" && (
-                          <button
-                            type="button"
-                            onClick={() => setInspectingParcelCode(parcel.unifiedCode)}
-                            className="rounded bg-[#EF4444]/20 border border-[#EF4444]/40 px-2 py-0.5 text-[10px] font-bold text-[#EF4444] cursor-pointer"
-                          >
-                            فحص بصري QR
-                          </button>
-                        )}
-                        <button
-                          type="button"
-                          onClick={() => setLifecycleParcelCode(parcel.unifiedCode)}
-                          className="rounded bg-[#121418] border border-[#262A34] hover:border-[#FFA586] px-2 py-0.5 text-[10px] font-bold text-slate-200 cursor-pointer"
-                        >
-                          360°
-                        </button>
-                      </div>
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
-      </div>
 
-      {/* FLOATING BULK ACTION DOCK (APPEARS ON 1+ SELECTED ORDERS) */}
-      {selectedCodes.length > 0 && (
-        <div className="fixed bottom-5 inset-x-4 z-40 mx-auto max-w-5xl rounded-2xl bg-[#1A1D24]/95 backdrop-blur-xl border border-[#B51A2B]/60 p-3.5 shadow-2xl flex flex-wrap items-center justify-between gap-3 text-xs">
-          <div className="flex items-center gap-2.5">
-            <span className="rounded-full bg-[#B51A2B] px-3 py-1 font-mono font-black text-white tabular-nums">
-              {selectedCodes.length} محددة
-            </span>
-            <span className="text-slate-300 font-semibold">
-              توصية ذكية: {recommendCarrierForCity(
-                parcels.find((p) => p.unifiedCode === selectedCodes[0])?.city ?? "Casablanca"
-              ).carrierName}
-            </span>
+                          {openRowMenuCode === parcel.unifiedCode && (
+                            <div className="absolute left-0 top-10 w-52 rounded-xl bg-[#1A1D24] border border-[#262A34] shadow-2xl p-1.5 z-40 text-start text-xs space-y-1">
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setOpenRowMenuCode(null);
+                                  setLifecycleParcelCode(parcel.unifiedCode);
+                                }}
+                                className="w-full text-start px-3 py-2 rounded-lg hover:bg-white/[0.06] text-white font-semibold cursor-pointer"
+                              >
+                                عرض دورة الحياة 360°
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setOpenRowMenuCode(null);
+                                  handleTriggerDualOrLivre(parcel, "DUAL_ALERT");
+                                }}
+                                className="w-full text-start px-3 py-2 rounded-lg hover:bg-white/[0.06] text-amber-300 font-semibold cursor-pointer"
+                              >
+                                تنبيه مزدوج 🚨🚨 للموزع والزبون
+                              </button>
+                              {parcel.status === "EN_TRANSIT" && (
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    setOpenRowMenuCode(null);
+                                    handleTriggerDualOrLivre(parcel, "MARK_LIVRE");
+                                  }}
+                                  className="w-full text-start px-3 py-2 rounded-lg hover:bg-white/[0.06] text-[#10B981] font-semibold cursor-pointer"
+                                >
+                                  تأكيد التسليم (Livré)
+                                </button>
+                              )}
+                              {parcel.status === "RETOUR_EN_ROUTE" && (
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    setOpenRowMenuCode(null);
+                                    setInspectingParcelCode(parcel.unifiedCode);
+                                  }}
+                                  className="w-full text-start px-3 py-2 rounded-lg hover:bg-white/[0.06] text-[#EF4444] font-semibold cursor-pointer"
+                                >
+                                  فحص بصري للمرتجع (QR)
+                                </button>
+                              )}
+                            </div>
+                          )}
+                        </div>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
           </div>
+        </div>
+      ) : (
+        /* ==================================================================== */
+        /* VIEW 2: KANBAN PIPELINE VIEW (كانبان)                                */
+        /* ==================================================================== */
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+          {[
+            { title: "في الانتظار", items: enAttenteParcels, accent: "#94A3B8" },
+            { title: "في الغايب", items: fiAlGhayebParcels, accent: "#FFA586" },
+            { title: "المُسلّمة والفوترة", items: livreFacturationParcels, accent: "#10B981" },
+            { title: "المرتجعات والتحقق البصري", items: retoursQrParcels, accent: "#EF4444" },
+          ].map((col) => (
+            <div
+              key={col.title}
+              className="rounded-2xl bg-[#1A1D24] border border-[#262A34] p-3.5 space-y-3"
+            >
+              <div className="flex items-center justify-between pb-2 border-b border-[#262A34]">
+                <span className="text-xs font-bold text-white">{col.title}</span>
+                <span
+                  dir="ltr"
+                  className="rounded-full px-2 py-0.5 text-[11px] font-mono font-bold"
+                  style={{ backgroundColor: `${col.accent}22`, color: col.accent }}
+                >
+                  {col.items.length}
+                </span>
+              </div>
+              <div className="space-y-2.5">
+                {col.items.map((p) => (
+                  <button
+                    key={p.unifiedCode}
+                    type="button"
+                    onClick={() => setLifecycleParcelCode(p.unifiedCode)}
+                    className="w-full text-start rounded-xl bg-[#121418] border border-[#262A34] hover:border-[#B51A2B] p-3 space-y-1.5 cursor-pointer"
+                  >
+                    <div className="flex items-center justify-between">
+                      <span dir="ltr" className="font-mono text-xs font-bold text-white">
+                        {p.unifiedCode}
+                      </span>
+                      <span className="rounded bg-[#690C25]/70 px-1.5 py-0.5 text-[10px] font-mono text-[#FFA586]">
+                        {p.brand}
+                      </span>
+                    </div>
+                    <p className="text-xs font-semibold text-slate-200">{p.customerName}</p>
+                    <div className="flex items-center justify-between text-[11px] text-[#94A3B8]">
+                      <span>{p.city} • {p.carrierName}</span>
+                      <span dir="ltr" className="font-mono font-bold text-[#10B981] tabular-nums">
+                        {p.codAmountMad.toLocaleString("en-US")} MAD
+                      </span>
+                    </div>
+                  </button>
+                ))}
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+
+      {/* ==================================================================== */}
+      {/* FLOATING BOTTOM BULK ACTION DOCK (1+ SELECTED)                       */}
+      {/* ==================================================================== */}
+      {selectedCodes.length > 0 && (
+        <div className="fixed bottom-5 inset-x-4 z-40 mx-auto max-w-5xl rounded-2xl bg-[#1A1D24]/95 backdrop-blur-xl border border-[#262A34] p-3.5 shadow-2xl flex flex-wrap items-center justify-between gap-3 text-xs">
+          <span className="rounded-full bg-[#B51A2B] px-3 py-1 font-mono font-black text-white tabular-nums">
+            {selectedCodes.length} محددة
+          </span>
 
           <div className="flex flex-wrap items-center gap-2">
-            <select
-              value={bulkCarrierSlug}
-              onChange={(e) => setBulkCarrierSlug(e.target.value)}
-              className="rounded-xl bg-[#121418] border border-[#262A34] px-2.5 py-1.5 text-white"
-            >
-              <option value="ozon-express">Ozon Express</option>
-              <option value="cathedis">Cathedis</option>
-              <option value="aramex">Aramex</option>
-            </select>
             <button
               type="button"
-              onClick={handleBulkAssignCarrier}
-              className="inline-flex items-center gap-1 rounded-xl bg-[#121418] border border-[#262A34] hover:border-white/30 px-3 py-1.5 font-bold text-white cursor-pointer"
+              onClick={handleBulkSmartDispatch}
+              className="inline-flex items-center gap-1.5 rounded-xl bg-[#121418] border border-[#FFA586]/40 px-3 py-1.5 font-bold text-[#FFA586] cursor-pointer"
             >
-              <Truck className="h-3.5 w-3.5 text-[#FFA586]" />
-              <span>إسناد شركة التوصيل</span>
+              <Sparkles className="h-3.5 w-3.5" />
+              <span>توزيع ذكي تلقائي</span>
             </button>
+
+            <div className="inline-flex items-center gap-1 rounded-xl bg-[#121418] border border-[#262A34] p-1">
+              <select
+                value={bulkCarrierSlug}
+                onChange={(e) => setBulkCarrierSlug(e.target.value)}
+                className="bg-transparent px-2 py-0.5 text-white focus:outline-none"
+              >
+                <option value="ozon-express" className="bg-[#121418]">Ozon Express</option>
+                <option value="cathedis" className="bg-[#121418]">Cathedis</option>
+                <option value="aramex" className="bg-[#121418]">Aramex</option>
+              </select>
+              <button
+                type="button"
+                onClick={handleBulkAssignCarrier}
+                className="rounded-lg bg-[#262A34] hover:bg-slate-700 px-2.5 py-1 font-bold text-white cursor-pointer"
+              >
+                تعيين
+              </button>
+            </div>
+
             <button
               type="button"
-              onClick={handleBulkGenerateBl}
-              className="inline-flex items-center gap-1 rounded-xl bg-[#B51A2B] hover:bg-[#690C25] px-3 py-1.5 font-bold text-white cursor-pointer"
-            >
-              <FileText className="h-3.5 w-3.5" />
-              <span>إنشاء BL للمحدد</span>
-            </button>
-            <button
-              type="button"
-              onClick={handleBulkPrintTickets}
-              className="inline-flex items-center gap-1 rounded-xl bg-[#121418] border border-[#FFA586]/50 px-3 py-1.5 font-bold text-[#FFA586] cursor-pointer"
+              onClick={handleBulkBlAndTicket}
+              className="inline-flex items-center gap-1.5 rounded-xl bg-[#B51A2B] hover:bg-[#690C25] px-3 py-1.5 font-bold text-white cursor-pointer"
             >
               <Printer className="h-3.5 w-3.5" />
-              <span>طباعة تيكيت</span>
+              <span>توليد BL + طباعة تيكيت جماعي</span>
             </button>
+
             <button
               type="button"
               onClick={handleBulkEscalateWidad}
-              className="inline-flex items-center gap-1 rounded-xl bg-amber-500/15 border border-amber-500/40 px-3 py-1.5 font-bold text-amber-300 cursor-pointer"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-amber-500/15 border border-amber-500/40 px-3 py-1.5 font-bold text-amber-300 cursor-pointer"
             >
               <UserCheck className="h-3.5 w-3.5" />
-              <span>تصعيد Widad</span>
+              <span>تحويل للمتابعة — Widad</span>
             </button>
+
             <button
               type="button"
               onClick={() => setSelectedCodes([])}
-              className="text-slate-400 hover:text-white px-2 cursor-pointer"
+              className="text-[#94A3B8] hover:text-white px-2 cursor-pointer"
             >
               إلغاء
             </button>
@@ -1365,7 +1399,7 @@ export function ColisHubClient() {
         </div>
       )}
 
-      {/* CENTERED MODALS */}
+      {/* MODALS & 78vw EXECUTIVE 360° SLIDE-OVER DRAWER */}
       <CreateColisOrderModal
         isOpen={createModalOpen}
         onClose={() => setCreateModalOpen(false)}
