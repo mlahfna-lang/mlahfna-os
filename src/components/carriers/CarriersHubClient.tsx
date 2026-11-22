@@ -1,0 +1,354 @@
+"use client";
+
+import React, { useState } from "react";
+import Link from "next/link";
+import {
+  Truck,
+  Plus,
+  RefreshCw,
+  CheckCircle2,
+  AlertTriangle,
+  Coins,
+  ArrowUpLeft,
+  Clock,
+  MessageCircle,
+  ShieldCheck,
+  Power,
+} from "lucide-react";
+import { useCarrierStore } from "@/features/carriers/useCarrierStore";
+import { AddCarrierModal } from "./AddCarrierModal";
+import { OrderDrawer } from "@/components/dashboard/OrderDrawer";
+import type { CarrierOrderRecord } from "@/features/carriers/types";
+
+function formatCountdown(seconds: number): string {
+  const m = Math.floor(seconds / 60);
+  const s = seconds % 60;
+  return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+}
+
+export function CarriersHubClient() {
+  const {
+    carriers,
+    orders,
+    dispatchBls,
+    syncLogs,
+    globalPollingEnabled,
+    secondsToNextPoll,
+    isSyncing,
+    addCarrier,
+    toggleGlobalPolling,
+    runCarrierPollCycle,
+    manualResendLivreMessage,
+  } = useCarrierStore();
+
+  const [addModalOpen, setAddModalOpen] = useState(false);
+  const [selectedOrder, setSelectedOrder] = useState<CarrierOrderRecord | null>(null);
+
+  const deliveredOrders = orders.filter((o) => o.status === "Livré" || o.status === "Payé");
+  const exceptionOrders = orders.filter((o) => Boolean(o.exceptionFlag));
+  const autoLivreCount = orders.filter((o) => Boolean(o.livreLock)).length;
+  const readyForSettlementMad = orders
+    .filter((o) => o.codSettlementStatus === "READY_FOR_5141")
+    .reduce((acc, o) => acc + o.price, 0);
+
+  return (
+    <div className="min-h-screen w-full bg-[#121418] text-white space-y-6">
+      {/* Top Executive Header */}
+      <div className="rounded-2xl bg-[#1A1D24] border border-[#262A34] p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div className="flex items-center gap-3.5">
+          <div className="h-12 w-12 rounded-2xl bg-gradient-to-br from-[#690C25] to-[#B51A2B] border border-[#FFA586]/30 flex items-center justify-center text-[#FFA586] shadow-lg shadow-[#B51A2B]/25">
+            <Truck className="h-6 w-6" />
+          </div>
+          <div>
+            <div className="flex flex-wrap items-center gap-2">
+              <h1 className="text-xl font-black tracking-tight text-white">
+                شركة التوصيل
+              </h1>
+              <span className="rounded-full bg-[#690C25]/50 border border-[#B51A2B]/50 px-2.5 py-0.5 text-[11px] font-mono font-bold text-[#FFA586]">
+                {carriers.length} شركاء توصيل
+              </span>
+            </div>
+            <p className="text-xs text-slate-400 mt-0.5">
+              إدارة شركات الشحن، مزامنة الحالات كل 5 دقائق، إشعارات Livré التلقائية، BL، وتيكيت الشحن عبر 7 براندات
+            </p>
+          </div>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2.5">
+          <button
+            type="button"
+            onClick={toggleGlobalPolling}
+            className={`inline-flex items-center gap-2 rounded-xl border px-3.5 py-2 text-xs font-bold transition-colors cursor-pointer ${
+              globalPollingEnabled
+                ? "bg-emerald-500/15 border-emerald-500/40 text-emerald-300"
+                : "bg-[#121418] border-[#262A34] text-slate-400"
+            }`}
+          >
+            <Power className="h-3.5 w-3.5" />
+            <span>مزامنة 5 دقائق: {globalPollingEnabled ? "مفعّلة" : "متوقفة"}</span>
+            {globalPollingEnabled && (
+              <span dir="ltr" className="font-mono tabular-nums text-emerald-400">
+                ({formatCountdown(secondsToNextPoll)})
+              </span>
+            )}
+          </button>
+
+          <button
+            type="button"
+            disabled={isSyncing}
+            onClick={() => void runCarrierPollCycle(undefined, undefined, "MANUAL_SYNC")}
+            className="inline-flex items-center gap-1.5 rounded-xl bg-[#121418] border border-[#262A34] hover:border-[#FFA586]/60 px-3.5 py-2 text-xs font-bold text-slate-200 cursor-pointer disabled:opacity-60"
+          >
+            <RefreshCw className={`h-3.5 w-3.5 text-[#FFA586] ${isSyncing ? "animate-spin" : ""}`} />
+            <span>{isSyncing ? "جاري المزامنة..." : "مزامنة فورية"}</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setAddModalOpen(true)}
+            className="inline-flex items-center gap-1.5 rounded-xl bg-[#B51A2B] hover:bg-[#690C25] px-4 py-2 text-xs font-bold text-white shadow-lg shadow-[#B51A2B]/25 cursor-pointer"
+          >
+            <Plus className="h-4 w-4" />
+            <span>إضافة شركة توصيل جديدة</span>
+          </button>
+        </div>
+      </div>
+
+      {/* Global Operational KPI Strip */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="rounded-2xl bg-[#1A1D24] border border-[#262A34] p-4 space-y-1.5">
+          <div className="flex items-center justify-between text-xs text-slate-400">
+            <span>إجمالي الشحنات النشطة</span>
+            <Truck className="h-4 w-4 text-[#FFA586]" />
+          </div>
+          <p dir="ltr" className="text-2xl font-black font-mono text-white tabular-nums">
+            {orders.length}
+          </p>
+          <p className="text-[11px] text-slate-400">
+            تم التسليم: <span className="font-mono text-[#10B981] font-bold">{deliveredOrders.length}</span> • BL:{" "}
+            <span className="font-mono text-white">{dispatchBls.length}</span>
+          </p>
+        </div>
+
+        <div className="rounded-2xl bg-[#1A1D24] border border-[#262A34] p-4 space-y-1.5">
+          <div className="flex items-center justify-between text-xs text-slate-400">
+            <span>رسائل Livré التلقائية (مقفلة)</span>
+            <MessageCircle className="h-4 w-4 text-[#10B981]" />
+          </div>
+          <p dir="ltr" className="text-2xl font-black font-mono text-[#10B981] tabular-nums">
+            {autoLivreCount}
+          </p>
+          <p className="text-[11px] text-slate-400">
+            قفل منع التكرار يضمن 0 رسائل مزدوجة
+          </p>
+        </div>
+
+        <div className="rounded-2xl bg-[#1A1D24] border border-[#262A34] p-4 space-y-1.5">
+          <div className="flex items-center justify-between text-xs text-slate-400">
+            <span>COD جاهز للتسوية (5141)</span>
+            <Coins className="h-4 w-4 text-[#FFA586]" />
+          </div>
+          <p dir="ltr" className="text-2xl font-black font-mono text-white tabular-nums">
+            {readyForSettlementMad.toLocaleString("en-US")}{" "}
+            <span className="text-xs text-[#FFA586]">MAD</span>
+          </p>
+          <p className="text-[11px] text-slate-400">
+            مرتبط مباشرة بعمولات القطع و P&L البراند
+          </p>
+        </div>
+
+        <div className="rounded-2xl bg-[#1A1D24] border border-[#262A34] p-4 space-y-1.5">
+          <div className="flex items-center justify-between text-xs text-slate-400">
+            <span>استثناءات وتأخيرات للمتابعة</span>
+            <AlertTriangle className="h-4 w-4 text-[#EF4444]" />
+          </div>
+          <p dir="ltr" className="text-2xl font-black font-mono text-[#EF4444] tabular-nums">
+            {exceptionOrders.length}
+          </p>
+          <p className="text-[11px] text-slate-400">
+            مُحال إلى فريق المتابعة (Widad Belaaissoui)
+          </p>
+        </div>
+      </div>
+
+      {/* Carriers Grid (Mirroring Brands Hub) */}
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        {carriers.map((carrier) => {
+          const cOrders = orders.filter((o) => o.carrierSlug === carrier.slug);
+          const cDelivered = cOrders.filter((o) => o.status === "Livré" || o.status === "Payé").length;
+          const cExceptions = cOrders.filter((o) => Boolean(o.exceptionFlag)).length;
+          const cCod = cOrders.reduce((acc, o) => acc + o.price, 0);
+          const deliveryRate =
+            cOrders.length > 0 ? Math.round((cDelivered / cOrders.length) * 100) : 0;
+
+          return (
+            <Link
+              key={carrier.slug}
+              href={`/carriers/${carrier.slug}`}
+              className="group relative rounded-2xl bg-[#1A1D24] border border-[#262A34] hover:border-[#B51A2B] p-5 transition-all duration-200 flex flex-col justify-between gap-4 shadow-xl"
+            >
+              <div className="flex items-start justify-between gap-3">
+                <div className="flex items-center gap-3">
+                  <div
+                    className="h-11 w-11 rounded-xl border flex items-center justify-center font-mono font-black text-sm"
+                    style={{
+                      backgroundColor: `${carrier.accentColor}22`,
+                      borderColor: `${carrier.accentColor}55`,
+                      color: carrier.accentColor,
+                    }}
+                  >
+                    {carrier.code}
+                  </div>
+                  <div>
+                    <h2 className="text-base font-bold text-white group-hover:text-[#FFA586] transition-colors">
+                      {carrier.name}
+                    </h2>
+                    <p className="text-xs text-slate-400">{carrier.nameAr}</p>
+                  </div>
+                </div>
+
+                <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 px-2.5 py-0.5 text-[10px] font-mono font-bold text-[#10B981]">
+                  <CheckCircle2 className="h-3 w-3" />
+                  <span>{carrier.apiConfig.connectionStatus}</span>
+                </span>
+              </div>
+
+              <div className="grid grid-cols-3 gap-2 text-center">
+                <div className="rounded-xl bg-[#121418] border border-[#262A34] p-2.5">
+                  <p className="text-[10px] text-slate-400">الطلبيات</p>
+                  <p dir="ltr" className="text-sm font-black font-mono text-white tabular-nums mt-0.5">
+                    {cOrders.length}
+                  </p>
+                </div>
+                <div className="rounded-xl bg-[#121418] border border-[#262A34] p-2.5">
+                  <p className="text-[10px] text-slate-400">نسبة التسليم</p>
+                  <p dir="ltr" className="text-sm font-black font-mono text-[#10B981] tabular-nums mt-0.5">
+                    {deliveryRate}%
+                  </p>
+                </div>
+                <div className="rounded-xl bg-[#121418] border border-[#262A34] p-2.5">
+                  <p className="text-[10px] text-slate-400">استثناءات</p>
+                  <p
+                    dir="ltr"
+                    className={`text-sm font-black font-mono tabular-nums mt-0.5 ${
+                      cExceptions > 0 ? "text-[#EF4444]" : "text-slate-300"
+                    }`}
+                  >
+                    {cExceptions}
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex items-center justify-between pt-3 border-t border-[#262A34] text-xs">
+                <div className="flex items-center gap-2 text-[11px] font-mono text-slate-400 tabular-nums">
+                  <span>COD: {cCod.toLocaleString("en-US")} MAD</span>
+                  <span>•</span>
+                  <span>{carrier.defaultFeeMad} MAD/colis</span>
+                </div>
+                <span className="inline-flex items-center gap-1 text-[#FFA586] font-bold">
+                  <span>فتح المساحة</span>
+                  <ArrowUpLeft className="h-3.5 w-3.5" />
+                </span>
+              </div>
+            </Link>
+          );
+        })}
+      </div>
+
+      {/* Smart Exceptions Queue + 5-Min Sync Log */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <div className="rounded-2xl bg-[#1A1D24] border border-[#262A34] p-5 space-y-3">
+          <div className="flex items-center justify-between">
+            <h3 className="text-sm font-bold text-white flex items-center gap-2">
+              <AlertTriangle className="h-4 w-4 text-[#EF4444]" />
+              <span>قائمة الاستثناءات الذكية والمتابعة (Widad Belaaissoui)</span>
+            </h3>
+            <span className="text-[11px] font-mono text-[#EF4444] font-bold">
+              {exceptionOrders.length} حالات
+            </span>
+          </div>
+
+          {exceptionOrders.length === 0 ? (
+            <p className="text-xs text-slate-400 py-4 text-center">
+              لا توجد تأخيرات أو مرتجعات عالقة حالياً.
+            </p>
+          ) : (
+            <div className="space-y-2">
+              {exceptionOrders.map((ord) => (
+                <button
+                  key={ord.id}
+                  type="button"
+                  onClick={() => setSelectedOrder(ord)}
+                  className="w-full text-start rounded-xl bg-[#121418] border border-[#262A34] hover:border-[#EF4444]/60 p-3 flex items-center justify-between gap-3 transition-colors cursor-pointer"
+                >
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-2 text-xs">
+                      <span dir="ltr" className="font-mono font-bold text-[#FFA586]">
+                        {ord.id}
+                      </span>
+                      <span className="text-white font-semibold truncate">
+                        {ord.customerName}
+                      </span>
+                      <span className="rounded-full bg-[#EF4444]/15 border border-[#EF4444]/35 px-2 py-0.5 text-[10px] font-bold text-[#EF4444]">
+                        {ord.status}
+                      </span>
+                    </div>
+                    <p className="text-[11px] text-slate-400 truncate mt-0.5">
+                      {ord.brand} • {ord.carrier} • {ord.motif ?? "يتطلب اتصال متابعة"}
+                    </p>
+                  </div>
+                  <span dir="ltr" className="font-mono text-xs font-bold text-white tabular-nums shrink-0">
+                    {ord.price.toLocaleString("en-US")} MAD
+                  </span>
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+
+        <div className="rounded-2xl bg-[#1A1D24] border border-[#262A34] p-5 space-y-3">
+          <div className="flex items-center justify-between">
+            <h3 className="text-sm font-bold text-white flex items-center gap-2">
+              <Clock className="h-4 w-4 text-[#10B981]" />
+              <span>سجل المزامنة التلقائية (كل 5 دقائق) والويب هوك</span>
+            </h3>
+            <span className="inline-flex items-center gap-1 text-[10px] font-mono text-emerald-400">
+              <ShieldCheck className="h-3.5 w-3.5" />
+              <span>DEDUP ACTIVE</span>
+            </span>
+          </div>
+
+          <div className="space-y-2 max-h-60 overflow-y-auto">
+            {syncLogs.slice(0, 6).map((log) => (
+              <div
+                key={log.id}
+                className="rounded-xl bg-[#121418] border border-[#262A34] p-3 text-xs space-y-1"
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <span className="font-bold text-[#FFA586]">{log.carrierName}</span>
+                  <span dir="ltr" className="text-[10px] font-mono text-slate-400 tabular-nums">
+                    {log.displayTime}
+                  </span>
+                </div>
+                <p className="text-[11px] text-slate-300">{log.summaryAr}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      <AddCarrierModal
+        isOpen={addModalOpen}
+        onClose={() => setAddModalOpen(false)}
+        onCreateCarrier={addCarrier}
+      />
+
+      <OrderDrawer
+        order={selectedOrder}
+        isOpen={Boolean(selectedOrder)}
+        onClose={() => setSelectedOrder(null)}
+        onManualResendLivre={manualResendLivreMessage}
+      />
+    </div>
+  );
+}

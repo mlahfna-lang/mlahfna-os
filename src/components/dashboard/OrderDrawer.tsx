@@ -1,6 +1,7 @@
 "use client";
 
-import React, { useState, useEffect, useTransition } from "react";
+import React, { useState, useEffect, useTransition, useSyncExternalStore } from "react";
+import { createPortal } from "react-dom";
 import { motion } from "framer-motion";
 import QRCode from "qrcode";
 import {
@@ -20,6 +21,7 @@ import {
 import type { Order, OrderNote } from "@/types/orders";
 import { reconcileOrderDeliveredPaidAction } from "@/actions/orders";
 import { SPRING_TAB_PILL, AnimatedCashBarrier } from "@/components/ui/MotionPrimitives";
+import { Order360TimelinePanel } from "@/components/orders/Order360TimelinePanel";
 
 export interface OrderDrawerProps {
   order: Order | null;
@@ -27,22 +29,33 @@ export interface OrderDrawerProps {
   onClose: () => void;
   onUpdateOrderNotes?: (orderId: string, updatedNotes: OrderNote[]) => void;
   onOpenThermalLabel?: (order: Order) => void;
+  onManualResendLivre?: (orderId: string) => void;
 }
 
-type DrawerTab = "APERÇU" | "QR_CODE" | "CLIENT_RISK" | "CASH_BARRIER" | "WHATSAPP";
+type DrawerTab =
+  | "TIMELINE_360"
+  | "APERÇU"
+  | "QR_CODE"
+  | "CLIENT_RISK"
+  | "CASH_BARRIER"
+  | "WHATSAPP";
+
+const emptySubscribe = () => () => {};
 
 function OrderDrawerContent({
   order,
   onClose,
   onUpdateOrderNotes,
   onOpenThermalLabel,
+  onManualResendLivre,
 }: {
   order: Order;
   onClose: () => void;
   onUpdateOrderNotes?: (orderId: string, updatedNotes: OrderNote[]) => void;
   onOpenThermalLabel?: (order: Order) => void;
+  onManualResendLivre?: (orderId: string) => void;
 }) {
-  const [activeTab, setActiveTab] = useState<DrawerTab>("APERÇU");
+  const [activeTab, setActiveTab] = useState<DrawerTab>("TIMELINE_360");
   const [newNoteText, setNewNoteText] = useState("");
   const [localNotes, setLocalNotes] = useState<OrderNote[]>(order.notes || []);
   const [copiedPhone, setCopiedPhone] = useState(false);
@@ -184,6 +197,7 @@ function OrderDrawerContent({
       {/* ============================================================ */}
       <div className="flex items-center gap-1.5 px-4 py-2 bg-[#121418] border-b border-white/15 overflow-x-auto text-xs font-mono shrink-0">
         {[
+          { id: "TIMELINE_360", label: "الخط الزمني 360°" },
           { id: "APERÇU", label: "1. Aperçu & Articles" },
           { id: "QR_CODE", label: "2. QR Code & Suivi" },
           { id: "CLIENT_RISK", label: "3. Client & Risque IA" },
@@ -219,6 +233,14 @@ function OrderDrawerContent({
       {/* TAB CONTENT (Scrollable)                                     */}
       {/* ============================================================ */}
       <div className="flex-1 overflow-y-auto p-5 space-y-5 custom-scrollbar text-xs">
+        {/* TAB 0: 360° REVERSE-CHRONOLOGICAL LIFECYCLE TIMELINE */}
+        {activeTab === "TIMELINE_360" && (
+          <Order360TimelinePanel
+            order={{ ...order, notes: localNotes }}
+            onManualResendLivre={onManualResendLivre}
+          />
+        )}
+
         {/* TAB 1: APERÇU & ARTICLES */}
         {activeTab === "APERÇU" && (
           <div className="space-y-4">
@@ -544,17 +566,39 @@ export function OrderDrawer({
   onClose,
   onUpdateOrderNotes,
   onOpenThermalLabel,
+  onManualResendLivre,
 }: OrderDrawerProps) {
-  if (!isOpen || !order) return null;
+  const isClient = useSyncExternalStore(
+    emptySubscribe,
+    () => true,
+    () => false
+  );
 
-  return (
-    <div className="fixed inset-0 z-50 flex justify-end bg-black/60 backdrop-blur-sm">
+  useEffect(() => {
+    if (!isOpen) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [isOpen, onClose]);
+
+  if (!isOpen || !order || !isClient) return null;
+
+  return createPortal(
+    <div
+      className="fixed inset-0 z-50 flex justify-end bg-black/70 backdrop-blur-sm"
+      role="dialog"
+      aria-modal="true"
+      onClick={onClose}
+    >
       <motion.div
         initial={{ x: "100%" }}
         animate={{ x: 0 }}
         exit={{ x: "100%" }}
         transition={{ type: "spring", damping: 30, stiffness: 300 }}
-        className="w-full max-w-xl h-full shadow-2xl border-l border-[#384358]"
+        onClick={(e) => e.stopPropagation()}
+        className="w-full max-w-xl h-full shadow-2xl border-l border-[#262A34]"
       >
         <OrderDrawerContent
           key={order.id}
@@ -562,8 +606,10 @@ export function OrderDrawer({
           onClose={onClose}
           onUpdateOrderNotes={onUpdateOrderNotes}
           onOpenThermalLabel={onOpenThermalLabel}
+          onManualResendLivre={onManualResendLivre}
         />
       </motion.div>
-    </div>
+    </div>,
+    document.body
   );
 }
