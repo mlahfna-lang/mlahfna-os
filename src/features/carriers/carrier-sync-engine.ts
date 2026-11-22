@@ -742,17 +742,24 @@ export function buildOrder360Timeline(
   const qrRef = extended.qrCodeRef ?? order.qrToken ?? `QR-${order.id.replace("#", "")}`;
   const fabricSpec = extended.fabricSpec ?? "4.50m × 1.50m Standard Holding";
 
-  const baseTime = new Date("2026-11-22T06:00:00.000Z").getTime();
+  const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  const formatIsoUniform = (iso: string): string => {
+    const d = new Date(iso);
+    if (Number.isNaN(d.getTime())) return iso;
+    const dd = String(d.getUTCDate()).padStart(2, "0");
+    const mmm = MONTHS[d.getUTCMonth()] ?? "Nov";
+    const yyyy = d.getUTCFullYear();
+    const hh = String(d.getUTCHours()).padStart(2, "0");
+    const min = String(d.getUTCMinutes()).padStart(2, "0");
+    return `${dd} ${mmm} ${yyyy}, ${hh}:${min}`;
+  };
+
+  const baseTime = new Date("2026-11-22T06:50:00.000Z").getTime();
   const t = (offsetMinutes: number) => {
-    const d = new Date(baseTime + offsetMinutes * 60_000);
+    const iso = new Date(baseTime + offsetMinutes * 60_000).toISOString();
     return {
-      iso: d.toISOString(),
-      display: d.toLocaleString("fr-FR", {
-        day: "2-digit",
-        month: "short",
-        hour: "2-digit",
-        minute: "2-digit",
-      }),
+      iso,
+      display: formatIsoUniform(iso),
     };
   };
 
@@ -824,7 +831,7 @@ export function buildOrder360Timeline(
       description: note.text,
       actor: `${note.author} (${note.role})`,
       timestampIso: tNote.iso,
-      displayTime: note.timestamp || tNote.display,
+      displayTime: tNote.display,
       tone: "amber",
       meta: { Coordinateur: followUpAgent },
     });
@@ -845,7 +852,7 @@ export function buildOrder360Timeline(
     }.`,
     actor: `Moteur Sync 5-Min (${order.carrier})`,
     timestampIso: extended.lastSyncedAtIso ?? tSync.iso,
-    displayTime: tSync.display,
+    displayTime: formatIsoUniform(extended.lastSyncedAtIso ?? tSync.iso),
     tone: isDelivered ? "emerald" : isReturned ? "red" : "amber",
     meta: { Statut: order.status, "Sync Auto": "5 min" },
   });
@@ -875,7 +882,7 @@ export function buildOrder360Timeline(
         }),
       actor: lock?.triggerSource === "MANUAL_RESEND" ? followUpAgent : "Auto-Notifier WhatsApp (Lock Actif)",
       timestampIso: lock?.sentAtIso ?? tMsg.iso,
-      displayTime: lock?.displayTime ?? tMsg.display,
+      displayTime: formatIsoUniform(lock?.sentAtIso ?? tMsg.iso),
       tone: "emerald",
       meta: {
         Lock: "ANTI-DOUBLON ACTIF",

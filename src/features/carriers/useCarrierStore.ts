@@ -32,27 +32,21 @@ interface PersistedCarrierState {
   globalPollingEnabled: boolean;
 }
 
+const DEFAULT_STATE: PersistedCarrierState = {
+  carriers: DEFAULT_CARRIERS,
+  orders: INITIAL_CARRIER_ORDERS,
+  dispatchBls: INITIAL_DISPATCH_BLS,
+  syncLogs: INITIAL_SYNC_LOGS,
+  globalPollingEnabled: true,
+};
+
 function readPersistedState(): PersistedCarrierState {
   if (typeof window === "undefined") {
-    return {
-      carriers: DEFAULT_CARRIERS,
-      orders: INITIAL_CARRIER_ORDERS,
-      dispatchBls: INITIAL_DISPATCH_BLS,
-      syncLogs: INITIAL_SYNC_LOGS,
-      globalPollingEnabled: true,
-    };
+    return DEFAULT_STATE;
   }
   try {
     const raw = window.localStorage.getItem(STORAGE_KEY);
-    if (!raw) {
-      return {
-        carriers: DEFAULT_CARRIERS,
-        orders: INITIAL_CARRIER_ORDERS,
-        dispatchBls: INITIAL_DISPATCH_BLS,
-        syncLogs: INITIAL_SYNC_LOGS,
-        globalPollingEnabled: true,
-      };
-    }
+    if (!raw) return DEFAULT_STATE;
     const parsed = JSON.parse(raw) as Partial<PersistedCarrierState>;
     return {
       carriers: parsed.carriers && parsed.carriers.length > 0 ? parsed.carriers : DEFAULT_CARRIERS,
@@ -62,28 +56,29 @@ function readPersistedState(): PersistedCarrierState {
       globalPollingEnabled: parsed.globalPollingEnabled ?? true,
     };
   } catch {
-    return {
-      carriers: DEFAULT_CARRIERS,
-      orders: INITIAL_CARRIER_ORDERS,
-      dispatchBls: INITIAL_DISPATCH_BLS,
-      syncLogs: INITIAL_SYNC_LOGS,
-      globalPollingEnabled: true,
-    };
+    return DEFAULT_STATE;
   }
 }
 
 export function useCarrierStore() {
-  const [state, setState] = useState<PersistedCarrierState>(readPersistedState);
+  const [state, setState] = useState<PersistedCarrierState>(DEFAULT_STATE);
+  const [hydrated, setHydrated] = useState(false);
   const [secondsToNextPoll, setSecondsToNextPoll] = useState<number>(300);
   const [isSyncing, setIsSyncing] = useState(false);
 
   useEffect(() => {
+    setState(readPersistedState());
+    setHydrated(true);
+  }, []);
+
+  useEffect(() => {
+    if (!hydrated) return;
     try {
       window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
     } catch {
       // Ignore quota errors
     }
-  }, [state]);
+  }, [state, hydrated]);
 
   const addCarrier = useCallback((input: AddCarrierInput): CarrierProfile => {
     const created = createCarrierProfileFromInput(input);

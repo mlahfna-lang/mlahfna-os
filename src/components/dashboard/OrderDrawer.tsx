@@ -210,7 +210,7 @@ function OrderDrawerContent({
               key={tab.id}
               type="button"
               onClick={() => setActiveTab(tab.id as DrawerTab)}
-              className={`relative px-3 py-1.5 rounded-xl transition-all whitespace-nowrap cursor-pointer ${
+              className={`relative shrink-0 px-3 py-1.5 rounded-xl transition-all whitespace-nowrap cursor-pointer ${
                 isActive
                   ? "text-white font-bold"
                   : "text-slate-400 hover:text-white hover:bg-white/[0.04]"

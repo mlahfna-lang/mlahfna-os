@@ -29,7 +29,7 @@ function normalizeMoroccanPhone(phone: string): string {
 // ZOD INPUT SCHEMAS
 // ============================================================================
 
-export const CreateOrderInputSchema = z.object({
+const CreateOrderInputSchema = z.object({
   brand: z.enum([
     "MLAHFNA",
     "MUQAM",
@@ -76,7 +76,7 @@ export const CreateOrderInputSchema = z.object({
 
 export type CreateOrderInput = z.input<typeof CreateOrderInputSchema>;
 
-export const ScanQrOrderInputSchema = z.object({
+const ScanQrOrderInputSchema = z.object({
   qrTokenOrTracking: z.string().min(1, "Code QR ou Réf de suivi requis"),
   targetStage: z.enum([
     "PACK_VERIFY",
