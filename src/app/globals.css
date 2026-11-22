@@ -47,6 +47,13 @@
   --glass-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.18), 0 12px 32px -4px rgba(0, 0, 0, 0.65);
   --glass-shadow-hover: inset 0 1px 0 0 rgba(255, 255, 255, 0.22), 0 16px 36px -4px rgba(181, 26, 43, 0.18);
   --glass-ease: 200ms cubic-bezier(0.16, 1, 0.3, 1);
+
+  /* Part 2: Beast-Mode Motion Physics & Timing Tokens */
+  --ease-enter: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-dismiss: cubic-bezier(0.4, 0, 1, 1);
+  --dur-micro: 150ms;
+  --dur-surface: 240ms;
+  --dur-overlay: 280ms;
 }
 
 @layer base {
@@ -146,23 +153,119 @@ code {
   background: rgba(239, 68, 68, 0.5);
 }
 
-/* Staggered List Animation Engine (80ms interval, 60/120 FPS GPU-composited) */
+/* Flutter-Style Staggered Waterfall (35ms interval, capped at 10 items = 350ms max, 60fps GPU) */
 @keyframes mlahfna-stagger-enter {
   0% {
     opacity: 0;
-    transform: translateY(14px);
+    transform: translate3d(0, 12px, 0);
   }
   100% {
     opacity: 1;
-    transform: translateY(0);
+    transform: translate3d(0, 0, 0);
   }
 }
 
 .stagger-item {
   opacity: 0;
-  animation: mlahfna-stagger-enter 0.36s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-  animation-delay: calc(var(--stagger-index, 0) * 80ms);
+  animation: mlahfna-stagger-enter var(--dur-surface, 240ms) var(--ease-enter, cubic-bezier(0.16, 1, 0.3, 1)) forwards;
+  animation-delay: calc(min(var(--stagger-index, 0), 10) * 35ms);
   will-change: transform, opacity;
+}
+
+/* Interactive Specular Glass Spotlight */
+.crystal-spotlight {
+  position: relative;
+  overflow: hidden;
+}
+
+.crystal-spotlight::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(
+    280px circle at var(--spot-x, 50%) var(--spot-y, 50%),
+    rgba(255, 165, 134, 0.13) 0%,
+    rgba(255, 255, 255, 0.05) 36%,
+    transparent 70%
+  );
+  transition: opacity var(--dur-surface, 240ms) var(--ease-enter, cubic-bezier(0.16, 1, 0.3, 1));
+}
+
+.crystal-spotlight:hover::after {
+  opacity: 1;
+}
+
+/* Primary Crimson Tactile Button (Hover Lift + Active Compress + Sheen Sweep) */
+.crystal-btn-primary {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(135deg, #EF4444 0%, #B51A2B 100%);
+  border-radius: var(--radius-control, 12px);
+  border: 1px solid rgba(255, 165, 134, 0.28);
+  box-shadow: 0 8px 22px -6px rgba(181, 26, 43, 0.55), inset 0 1px 0 0 rgba(255, 255, 255, 0.24);
+  transition:
+    transform var(--dur-micro, 150ms) var(--ease-enter, cubic-bezier(0.16, 1, 0.3, 1)),
+    box-shadow var(--dur-micro, 150ms) var(--ease-enter, cubic-bezier(0.16, 1, 0.3, 1)),
+    opacity var(--dur-micro, 150ms) var(--ease-dismiss, cubic-bezier(0.4, 0, 1, 1));
+}
+
+.crystal-btn-primary::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(110deg, transparent 25%, rgba(255, 255, 255, 0.22) 50%, transparent 75%);
+  transform: translate3d(-130%, 0, 0);
+  transition: transform 420ms var(--ease-enter, cubic-bezier(0.16, 1, 0.3, 1));
+}
+
+.crystal-btn-primary:hover:not(:disabled) {
+  transform: translate3d(0, -1px, 0);
+  box-shadow: 0 12px 28px -6px rgba(239, 68, 68, 0.52), inset 0 1px 0 0 rgba(255, 255, 255, 0.34);
+}
+
+.crystal-btn-primary:hover:not(:disabled)::before {
+  transform: translate3d(130%, 0, 0);
+}
+
+.crystal-btn-primary:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+.crystal-btn-primary:disabled {
+  opacity: 0.48;
+  cursor: not-allowed;
+  filter: saturate(0.55);
+}
+
+/* Live Telemetry Diff Pulse Animations */
+@keyframes telemetry-diff-success {
+  0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.45); background-color: rgba(16, 185, 129, 0.18); }
+  100% { box-shadow: 0 0 0 10px rgba(16, 185, 129, 0); background-color: transparent; }
+}
+
+@keyframes telemetry-diff-warning {
+  0% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.45); background-color: rgba(245, 158, 11, 0.18); }
+  100% { box-shadow: 0 0 0 10px rgba(245, 158, 11, 0); background-color: transparent; }
+}
+
+@keyframes telemetry-diff-danger {
+  0% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.45); background-color: rgba(239, 68, 68, 0.18); }
+  100% { box-shadow: 0 0 0 10px rgba(239, 68, 68, 0); background-color: transparent; }
+}
+
+.telemetry-pulse-success {
+  animation: telemetry-diff-success 650ms var(--ease-enter, cubic-bezier(0.16, 1, 0.3, 1));
+}
+
+.telemetry-pulse-warning {
+  animation: telemetry-diff-warning 650ms var(--ease-enter, cubic-bezier(0.16, 1, 0.3, 1));
+}
+
+.telemetry-pulse-danger {
+  animation: telemetry-diff-danger 650ms var(--ease-enter, cubic-bezier(0.16, 1, 0.3, 1));
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -171,10 +274,17 @@ code {
     animation: none;
     transform: none;
   }
+  .crystal-btn-primary,
+  .crystal-btn-primary::before,
+  .crystal-spotlight::after,
+  .telemetry-pulse-success,
+  .telemetry-pulse-warning,
+  .telemetry-pulse-danger,
   .kpi-shimmer-sweep,
   .kpi-wave-flow,
   .kpi-beacon-ping {
     animation: none !important;
+    transition: none !important;
   }
 }
 
