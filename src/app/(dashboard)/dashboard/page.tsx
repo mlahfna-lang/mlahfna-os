@@ -50,6 +50,19 @@ const AICopilot = dynamic(
   }
 );
 
+const DashboardBentoAnalytics = dynamic(
+  () =>
+    import("@/components/dashboard/DashboardBentoAnalytics").then(
+      (mod) => mod.DashboardBentoAnalytics
+    ),
+  {
+    ssr: false,
+    loading: () => (
+      <div className="w-full h-[360px] rounded-2xl bg-[#1A1D24]/80 border border-[#262A34] animate-pulse" />
+    ),
+  }
+);
+
 interface LiveOrder {
   id: string;
   orderNumber: string;
@@ -269,6 +282,11 @@ export default function CommandCenterDashboardPage() {
       {/* PHASE 3: FOUNDER'S EXECUTIVE COMMAND PULSE, TRUE BANK PROFIT & CONTAINER ROI */}
       <section className="w-full">
         <FounderCommandPulseSection isPrivacyMode={isPrivacyMode} />
+      </section>
+
+      {/* ROW 2 EXECUTIVE BENTO: COD REVENUE VS. VERIFIED BANK NET PROFIT + CARRIER SHARE DONUT */}
+      <section className="w-full">
+        <DashboardBentoAnalytics isPrivacyMode={isPrivacyMode} />
       </section>
 
       {/* MODULE 1: UNIFIED SEARCH, DYNAMIC PIPELINE FUNNEL & QUICK ACTION BAR */}
