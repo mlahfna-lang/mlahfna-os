@@ -1,6 +1,16 @@
 import fs from "node:fs";
 import path from "node:path";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+
+vi.mock("@/lib/prisma", () => ({
+  prisma: {
+    brand: {
+      findFirst: vi.fn().mockResolvedValue(null),
+      findMany: vi.fn().mockResolvedValue([]),
+    },
+  },
+}));
+
 import { GET as getVcard } from "@/app/api/vcard/[slug]/route";
 import { assertBrandScopeAccess } from "@/lib/security/brand-scope-guard";
 import { maskMoroccanPhone } from "@/lib/security/pii-masker";
