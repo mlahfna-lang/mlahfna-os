@@ -483,7 +483,10 @@ export const MlahfnaFinancialDashboard: React.FC = () => {
         <button
           type="button"
           disabled={isExportingPdf}
-          onClick={handlePrintPDF}
+          onClick={(e) => {
+            e.stopPropagation();
+            void handlePrintPDF();
+          }}
           className="bg-[#EF4444] hover:bg-[#DC2626] disabled:opacity-60 text-white px-4 py-2 rounded-xl text-xs font-bold transition-all shadow-lg shadow-[#EF4444]/20 cursor-pointer"
         >
           {isExportingPdf

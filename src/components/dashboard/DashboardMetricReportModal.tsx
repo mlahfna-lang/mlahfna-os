@@ -1,6 +1,7 @@
 "use client";
 
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState, useSyncExternalStore } from "react";
+import { createPortal } from "react-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import QRCode from "qrcode";
 import {
@@ -60,12 +61,28 @@ function buildReportCode(id: string): string {
   return `MLH-${clean}-${y}${m}${d}`;
 }
 
+const emptySubscribe = () => () => {};
+
 export const DashboardMetricReportModal: React.FC<{
   report: UnifiedMetricReportData | null;
   onClose: () => void;
 }> = ({ report, onClose }) => {
   const [qrDataUrl, setQrDataUrl] = useState<string>("");
   const [copiedCode, setCopiedCode] = useState(false);
+  const isClient = useSyncExternalStore(
+    emptySubscribe,
+    () => true,
+    () => false
+  );
+
+  useEffect(() => {
+    if (!report) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [report, onClose]);
 
   const reportCode = useMemo(
     () => (report ? buildReportCode(report.id) : ""),
@@ -120,7 +137,7 @@ export const DashboardMetricReportModal: React.FC<{
     ? TELEMETRY_TONE_STYLES[report.tone]
     : TELEMETRY_TONE_STYLES.green;
 
-  return (
+  const modalTree = (
     <AnimatePresence>
       {report && (
         <div
@@ -143,6 +160,7 @@ export const DashboardMetricReportModal: React.FC<{
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.94, y: 18 }}
             transition={{ type: "spring", damping: 26, stiffness: 340 }}
+            onClick={(e) => e.stopPropagation()}
             className="relative z-10 w-full lg:w-1/2 max-h-[90vh] overflow-y-auto rounded-3xl bg-[#121418] border border-white/15 shadow-2xl text-white print:w-full print:max-h-none print:bg-white print:text-black print:border-none"
           >
             {/* Top Semantic Accent Strip */}
@@ -179,7 +197,8 @@ export const DashboardMetricReportModal: React.FC<{
                 <div className="flex items-center gap-2">
                   <button
                     type="button"
-                    onClick={() => {
+                    onClick={(e) => {
+                      e.stopPropagation();
                       if (!report) return;
                       void exportSingleMetricReportPdf({
                         report,
@@ -378,4 +397,7 @@ export const DashboardMetricReportModal: React.FC<{
       )}
     </AnimatePresence>
   );
+
+  if (!isClient) return null;
+  return createPortal(modalTree, document.body);
 };

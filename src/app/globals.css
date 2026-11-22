@@ -1015,10 +1015,20 @@ bdi {
 /* ============================================================================
  * MANDATORY ROUTE-BY-ROUTE UNIFICATION LAYER (ALL 94 ROUTES — ZERO OVERRIDE)
  * ============================================================================ */
+@keyframes mlahfna-route-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
 @media screen {
+  /* Opacity-only route fade: NEVER apply transform or will-change: transform on <main>,
+     otherwise CSS creates a containing block that traps position:fixed modals & drawers. */
   .route-crystal-enter {
-    animation: mlahfna-stagger-enter var(--dur-surface, 240ms) var(--ease-enter, cubic-bezier(0.16, 1, 0.3, 1)) both;
-    will-change: transform, opacity;
+    animation: mlahfna-route-fade var(--dur-surface, 200ms) var(--ease-enter, cubic-bezier(0.16, 1, 0.3, 1)) backwards;
   }
 
   button:active:not(:disabled) {
