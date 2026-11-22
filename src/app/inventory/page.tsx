@@ -1,10 +1,12 @@
-import { InventoryManager } from "@/features/inventory/components/InventoryManager";
+import React from "react";
+import { InventoryHubClient } from "@/components/inventory/InventoryHubClient";
 
 export const metadata = {
-  title: "Inventory & Traditional Fabrics | MLAHFNA OS",
-  description: "Mlahfa fabrics inventory, dimensions, wholesale rules, and multi-warehouse transfers.",
+  title: "قسم المخزون الذكي والـ QR | MLAHFNA OS",
+  description:
+    "Container-born SKUs, 4-bucket live stock, Dépotage QR reception, stock audit ledger, and Accounting valuation.",
 };
 
 export default function InventoryPage() {
-  return <InventoryManager />;
+  return <InventoryHubClient />;
 }
