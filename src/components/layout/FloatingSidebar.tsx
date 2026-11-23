@@ -161,12 +161,16 @@ export const NAVIGATION_PILLARS: readonly NavGroup[] = [
   {
     id: "distributed-wms",
     href: "/wms",
+    aliases: ["/inventory", "/products", "/traceability", "/cameras"],
     icon: Layers,
-    label: { ar: "المخزون", fr: "WMS & Stocks FIFO" },
-    allowedRoles: ["SUPER_ADMIN", "WAREHOUSE_WMS"],
+    label: { ar: "المخزون", fr: "WMS, Stocks FIFO & Catalogue" },
+    allowedRoles: ["SUPER_ADMIN", "ADMIN", "WAREHOUSE_WMS", "CUSTOMER_SUPPORT", "SALES"],
     children: [
-      { id: "wms-overview", href: "/wms", label: { ar: "مستودعات ورفوف FIFO", fr: "Dépôts & Rayonnages" } },
-      { id: "wms-cameras", href: "/cameras", label: { ar: "غرفة المراقبة والكاميرات", fr: "Caméras & Contrôle CCTV" } },
+      { id: "wms-overview", href: "/wms", label: { ar: "مستودعات ورفوف FIFO", fr: "Dépôts & Rayonnages FIFO" } },
+      { id: "wms-cameras", href: "/cameras", label: { ar: "غرف المراقبة والكاميرات", fr: "Caméras & Contrôle CCTV" } },
+      { id: "products-all", href: "/products", label: { ar: "جميع المنتجات", fr: "Tous les Produits & PDF" } },
+      { id: "products-inventory", href: "/inventory", label: { ar: "جرد المستودعات", fr: "Inventaire & Scan-to-Pack" } },
+      { id: "products-traceability", href: "/traceability", label: { ar: "تتبع الباركود والعنصر", fr: "Traçabilité Barcodes & Audit" } },
     ],
   },
   {
@@ -175,17 +179,6 @@ export const NAVIGATION_PILLARS: readonly NavGroup[] = [
     icon: Factory,
     label: { ar: "توسعة المصانع وعائد ROI", fr: "Extension Usine & ROI" },
     allowedRoles: ["SUPER_ADMIN"],
-  },
-  {
-    id: "products-catalog",
-    href: "/products",
-    icon: Package,
-    label: { ar: "الكتالوج", fr: "Catalogue & Articles" },
-    children: [
-      { id: "products-all", href: "/products", label: { ar: "جميع المنتجات", fr: "Tous les Produits" } },
-      { id: "products-inventory", href: "/inventory", label: { ar: "جرد المستودعات", fr: "Inventaire Dépôts" } },
-      { id: "products-traceability", href: "/traceability", label: { ar: "تتبع الباركود والمصدر", fr: "Traçabilité Barcodes" } },
-    ],
   },
 
   // 3. Commerce & Omnichannel

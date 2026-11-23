@@ -26,6 +26,21 @@ import {
   type ContainerBornSkuRecord,
   type StockMovementAuditEntry,
 } from "@/features/inventory-catalog/inventory-catalog-engine";
+import {
+  finalizePackedOrderFifoDeduction,
+  INITIAL_FIFO_BATCHES,
+  INITIAL_SCAN_TO_PACK_SESSIONS,
+  INITIAL_SMART_CARTONS,
+  INITIAL_STOCK_BALANCES,
+  processRetourScan,
+  receiveSmartCartonScan,
+  verifyOrderPackScan,
+  type FifoBatchRecord,
+  type ScanToPackOrderSession,
+  type ScanVerificationOutcome,
+  type SmartCartonRecord,
+  type StockBalanceRecord,
+} from "@/features/inventory-catalog/master-wms-catalog-engine";
 import { DashboardTelemetryCard } from "@/components/dashboard/DashboardTelemetryCard";
 import {
   DashboardMetricReportModal,
@@ -35,7 +50,13 @@ import {
 const STORAGE_KEY = "mlahfna_inventory_4bucket_v1";
 const emptySubscribe = () => () => {};
 
-type InventoryTab = "BUCKETS" | "DEPOTAGE" | "LEDGER" | "RADAR_ACCOUNTING";
+type InventoryTab =
+  | "BUCKETS"
+  | "SMART_CARTONS"
+  | "SCAN_TO_PACK"
+  | "DEPOTAGE"
+  | "LEDGER"
+  | "RADAR_ACCOUNTING";
 
 export function InventoryHubClient() {
   const isMounted = useSyncExternalStore(emptySubscribe, () => true, () => false);
@@ -57,6 +78,39 @@ export function InventoryHubClient() {
   const [damagedQty, setDamagedQty] = useState(1);
   const [lastStickerBatch, setLastStickerBatch] = useState<string | null>(null);
   const [toast, setToast] = useState<string | null>(null);
+
+  // Smart Cartons (MONO / MIXED) & FIFO Batches state
+  const [smartCartons, setSmartCartons] =
+    useState<SmartCartonRecord[]>(INITIAL_SMART_CARTONS);
+  const [fifoBatches, setFifoBatches] =
+    useState<FifoBatchRecord[]>(INITIAL_FIFO_BATCHES);
+  const [masterBalances, setMasterBalances] =
+    useState<StockBalanceRecord[]>(INITIAL_STOCK_BALANCES);
+  const [selectedCartonCode, setSelectedCartonCode] = useState("CTN-00008");
+  const [cartonDamagedOverride, setCartonDamagedOverride] = useState(0);
+
+  // Strict Scan-to-Pack & Retour Loop state
+  const [packSessions, setPackSessions] = useState<ScanToPackOrderSession[]>(
+    INITIAL_SCAN_TO_PACK_SESSIONS
+  );
+  const [activePackOrderNum, setActivePackOrderNum] = useState("MLH-2026-4101");
+  const [packScanInput, setPackScanInput] = useState("");
+  const [lastScanOutcome, setLastScanOutcome] =
+    useState<ScanVerificationOutcome | null>(null);
+  const [lastFifoDeductions, setLastFifoDeductions] = useState<
+    Array<{
+      sku: string;
+      batchCode: string;
+      fifoRackCode: string;
+      qtyDeducted: number;
+      unitLandedCostMad: number;
+    }>
+  >([]);
+  const [retourSku, setRetourSku] = useState("MLH-MHJ-450");
+  const [retourQty, setRetourQty] = useState(1);
+  const [retourDisposition, setRetourDisposition] = useState<
+    "RESTOCK_AVAILABLE" | "QUARANTINE_DAMAGED"
+  >("RESTOCK_AVAILABLE");
 
   useEffect(() => {
     try {
@@ -108,6 +162,107 @@ export function InventoryHubClient() {
 
   const selectedDepSku =
     skus.find((s) => s.sku === depSkuCode) ?? skus[0];
+
+  const activeCarton =
+    smartCartons.find((c) => c.cartonCode === selectedCartonCode) ??
+    smartCartons[0];
+
+  const activePackSession =
+    packSessions.find((s) => s.orderNumber === activePackOrderNum) ??
+    packSessions[0];
+
+  const handleReceiveSmartCarton = () => {
+    if (!activeCarton) return;
+    const overrides: Record<string, { receivedGoodQty: number; damagedQty: number }> =
+      {};
+    for (const item of activeCarton.items) {
+      overrides[item.sku] = {
+        receivedGoodQty: Math.max(0, item.expectedQty - cartonDamagedOverride),
+        damagedQty: cartonDamagedOverride,
+      };
+    }
+
+    const res = receiveSmartCartonScan({
+      carton: activeCarton,
+      scannedCountsBySku: overrides,
+      balances: masterBalances,
+      fifoBatches,
+      processedIdempotencyKeys: new Set<string>(),
+      idempotencyKey: `ui-ctn-${activeCarton.cartonCode}-${Date.now()}`,
+      actorId: "Responsable Dépôt Casa",
+    });
+
+    setSmartCartons((prev) =>
+      prev.map((c) =>
+        c.cartonCode === activeCarton.cartonCode ? res.updatedCarton : c
+      )
+    );
+    setMasterBalances(res.updatedBalances);
+    if (res.newFifoBatches.length > 0) {
+      setFifoBatches((prev) => [...res.newFifoBatches, ...prev]);
+    }
+    setToast(res.messageAr);
+    window.setTimeout(() => setToast(null), 5000);
+  };
+
+  const handlePackBarcodeScan = (codeToScan?: string) => {
+    if (!activePackSession) return;
+    const raw = (codeToScan ?? packScanInput).trim();
+    if (!raw) return;
+
+    const outcome = verifyOrderPackScan({
+      session: activePackSession,
+      scannedCodeRaw: raw,
+      catalogBalances: masterBalances,
+    });
+    setLastScanOutcome(outcome);
+    setPackScanInput("");
+
+    setPackSessions((prev) =>
+      prev.map((s) =>
+        s.orderNumber === activePackSession.orderNumber
+          ? outcome.updatedSession
+          : s
+      )
+    );
+
+    if (outcome.canGenerateWaybill) {
+      const fifo = finalizePackedOrderFifoDeduction({
+        session: outcome.updatedSession,
+        balances: masterBalances,
+        fifoBatches,
+      });
+      if (fifo.success) {
+        setMasterBalances(fifo.updatedBalances);
+        setFifoBatches(fifo.updatedFifoBatches);
+        setLastFifoDeductions(fifo.deductedSlices);
+      }
+    }
+  };
+
+  const handleProcessRetour = () => {
+    const res = processRetourScan({
+      orderNumber: activePackSession?.orderNumber ?? "MLH-2026-4101",
+      waybillRef: `WB-${activePackSession?.orderNumber ?? "MLH-2026-4101"}`,
+      courierName: activePackSession?.courierName ?? "Ozon Express",
+      sku: retourSku,
+      qty: retourQty,
+      disposition: retourDisposition,
+      notes:
+        retourDisposition === "RESTOCK_AVAILABLE"
+          ? "فحص بصري سليم — إعادة للمخزون المتاح"
+          : "تلف مصنعي/نقل — تحويل للحجر والفحص",
+      actorId: "Widad Belaaissoui / WMS",
+      idempotencyKey: `ui-ret-${Date.now()}`,
+      processedIdempotencyKeys: new Set<string>(),
+      balances: masterBalances,
+      fifoBatches,
+    });
+    setMasterBalances(res.updatedBalances);
+    setFifoBatches(res.updatedFifoBatches);
+    setToast(res.messageAr);
+    window.setTimeout(() => setToast(null), 5000);
+  };
 
   const handleConfirmDepotage = (e: React.FormEvent) => {
     e.preventDefault();
@@ -315,11 +470,13 @@ export function InventoryHubClient() {
         </div>
       )}
 
-      {/* 4 Section Tabs */}
+      {/* 6 Section Tabs */}
       <div className="flex flex-wrap items-center gap-2 rounded-2xl bg-[#1A1D24] border border-[#262A34] p-2">
         {[
           { id: "BUCKETS", label: "الأرصدة الأربعة (4-Bucket Stock)", icon: Layers },
-          { id: "DEPOTAGE", label: "تفريغ الحاويات (Dépotage QR)", icon: QrCode },
+          { id: "SMART_CARTONS", label: "كراتين الشحن الذكية (MONO / MIXED & FIFO)", icon: Ship },
+          { id: "SCAN_TO_PACK", label: "بوابة Scan-to-Pack الصارمة والمرتجعات", icon: QrCode },
+          { id: "DEPOTAGE", label: "تفريغ الحاويات (Dépotage QR)", icon: Package },
           { id: "LEDGER", label: `سجل حركات المخزون (${ledger.length})`, icon: History },
           { id: "RADAR_ACCOUNTING", label: "رادار النفاد والتقييم المحاسبي", icon: ShieldCheck },
         ].map((t) => {
@@ -427,6 +584,403 @@ export function InventoryHubClient() {
                 })}
               </tbody>
             </table>
+          </div>
+        </div>
+      )}
+
+      {/* TAB: PRE-SHIP CONTAINER & SMART CARTONS (MONO / MIXED & FIFO BATCHES) */}
+      {activeTab === "SMART_CARTONS" && (
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
+          <div className="lg:col-span-6 rounded-2xl bg-[#1A1D24] border border-[#262A34] p-5 space-y-4 text-xs">
+            <div className="flex items-center justify-between">
+              <h3 className="text-sm font-semibold text-white flex items-center gap-2">
+                <Ship className="h-4 w-4 text-[#FFA586]" />
+                <span>استلام الكراتين الذكية (Pre-Ship Smart Cartons MONO / MIXED)</span>
+              </h3>
+              <span
+                dir="ltr"
+                className="rounded-full bg-[#10B981]/15 border border-[#10B981]/35 px-2.5 py-0.5 text-[10px] font-mono text-[#10B981] tabular-nums"
+              >
+                Idempotency Lock ✓
+              </span>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label className="block text-white/70 mb-1">اختر الكرتونة الممسوحة (Carton QR)</label>
+                <select
+                  value={selectedCartonCode}
+                  onChange={(e) => setSelectedCartonCode(e.target.value)}
+                  className="w-full rounded-xl bg-[#121418] border border-[#262A34] px-3 py-2 font-mono text-white"
+                >
+                  {smartCartons.map((c) => (
+                    <option key={c.cartonCode} value={c.cartonCode}>
+                      {c.cartonCode} ({c.cartonType}) — {c.containerRef} [{c.status}]
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div>
+                <label className="block text-white/70 mb-1">
+                  تالف مكتشف أثناء الفحص (Damaged Qty)
+                </label>
+                <input
+                  type="number"
+                  min={0}
+                  dir="ltr"
+                  value={cartonDamagedOverride}
+                  onChange={(e) =>
+                    setCartonDamagedOverride(Math.max(0, Number(e.target.value)))
+                  }
+                  className="w-full rounded-xl bg-[#121418] border border-[#262A34] px-3 py-2 font-mono text-[#EF4444] tabular-nums"
+                />
+              </div>
+            </div>
+
+            {activeCarton && (
+              <div className="rounded-xl bg-[#121418] border border-[#262A34] p-3.5 space-y-2.5">
+                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#262A34] pb-2">
+                  <span dir="ltr" className="font-mono font-bold text-[#FFA586]">
+                    {activeCarton.cartonCode} • {activeCarton.barcodeValue}
+                  </span>
+                  <span
+                    dir="ltr"
+                    className="rounded-full bg-white/10 px-2.5 py-0.5 text-[10px] font-mono text-white/80"
+                  >
+                    {activeCarton.transportMode} • Cost Alloc: {activeCarton.costAllocationMethod}
+                  </span>
+                </div>
+
+                <div className="space-y-2">
+                  {activeCarton.items.map((item) => (
+                    <div
+                      key={item.sku}
+                      className="rounded-lg bg-[#1A1D24] border border-white/[0.06] p-2.5 flex items-center justify-between gap-3"
+                    >
+                      <div>
+                        <p className="font-semibold text-white">{item.productName}</p>
+                        <p dir="ltr" className="text-[11px] font-mono text-white/70">
+                          {item.sku} • {item.dimensions} • Rack: {item.suggestedFifoRack}
+                        </p>
+                      </div>
+                      <div dir="ltr" className="text-end font-mono tabular-nums">
+                        <span className="font-bold text-[#10B981]">
+                          Expected: {item.expectedQty} pcs
+                        </span>
+                        <span className="block text-[10px] text-white/65">
+                          Base: {item.baseUnitCostMad} MAD
+                        </span>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onClick={handleReceiveSmartCarton}
+                className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#10B981] hover:bg-emerald-500 px-4 py-2.5 font-semibold text-[#0B0B0C] cursor-pointer"
+              >
+                <CheckCircle2 className="h-4 w-4" />
+                <span>تأكيد استلام الكرتونة ➔ رفوف FIFO + تثبيت Landed Cost</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => typeof window !== "undefined" && window.print()}
+                className="inline-flex items-center gap-1.5 rounded-xl bg-[#121418] border border-[#262A34] px-3.5 py-2.5 font-medium text-[#FFA586] cursor-pointer"
+              >
+                <Printer className="h-4 w-4" />
+                <span>طباعة ملصق الكرتونة</span>
+              </button>
+            </div>
+          </div>
+
+          <div className="lg:col-span-6 rounded-2xl bg-[#1A1D24] border border-[#262A34] p-5 space-y-3 text-xs">
+            <h3 className="text-sm font-semibold text-white">
+              دفعات ورفوف FIFO النشطة (`fifo_batches` — الأقدم يُخصم أولاً مع تثبيت Landed Cost)
+            </h3>
+            <div className="space-y-2 font-mono tabular-nums">
+              {fifoBatches.map((b) => (
+                <div
+                  key={b.id}
+                  className="rounded-xl bg-[#121418] border border-[#262A34] p-3 flex items-center justify-between gap-3"
+                >
+                  <div>
+                    <p dir="ltr" className="font-bold text-white">
+                      {b.batchCode}
+                    </p>
+                    <p dir="ltr" className="text-[11px] text-white/70">
+                      SKU: {b.sku} • Rack:{" "}
+                      <span className="text-[#FFA586] font-semibold">{b.fifoRackCode}</span>{" "}
+                      • Landed: {b.unitLandedCostMad} MAD
+                    </p>
+                  </div>
+                  <div dir="ltr" className="text-end">
+                    <span className="rounded-full bg-[#10B981]/15 border border-[#10B981]/35 px-2.5 py-0.5 text-xs font-bold text-[#10B981]">
+                      {b.remainingQty} / {b.initialQty} pcs
+                    </span>
+                    <span className="block text-[10px] text-white/60 mt-1">
+                      {b.receivedAt.slice(0, 10)}
+                    </span>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* TAB: STRICT SCAN-TO-PACK VERIFICATION GATE & RETOUR LOOP */}
+      {activeTab === "SCAN_TO_PACK" && (
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
+          <div className="lg:col-span-7 rounded-2xl bg-[#1A1D24] border border-[#262A34] p-5 space-y-4 text-xs">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h3 className="text-sm font-semibold text-white flex items-center gap-2">
+                <QrCode className="h-4 w-4 text-[#10B981]" />
+                <span>بوابة Scan-to-Pack الصارمة (قفل البوليصة حتى تطابق `scanned_qty === ordered_qty`)</span>
+              </h3>
+              <select
+                value={activePackOrderNum}
+                onChange={(e) => {
+                  setActivePackOrderNum(e.target.value);
+                  setLastScanOutcome(null);
+                }}
+                className="rounded-xl bg-[#121418] border border-[#262A34] px-3 py-1.5 font-mono text-white"
+              >
+                {packSessions.map((s) => (
+                  <option key={s.orderNumber} value={s.orderNumber}>
+                    {s.orderNumber} — {s.customerName} ({s.brand}) [{s.fulfillmentStatus}]
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            {/* Barcode Scan Input + Quick Simulation Buttons */}
+            <div className="flex flex-wrap items-center gap-2">
+              <input
+                type="text"
+                dir="ltr"
+                value={packScanInput}
+                onChange={(e) => setPackScanInput(e.target.value)}
+                placeholder="امسح باركود Code 128 أو QR للمنتج..."
+                className="flex-1 min-w-[200px] rounded-xl bg-[#121418] border border-[#262A34] px-3 py-2 font-mono text-white tabular-nums"
+              />
+              <button
+                type="button"
+                onClick={() => handlePackBarcodeScan()}
+                className="rounded-xl bg-[#B51A2B] px-4 py-2 font-semibold text-white cursor-pointer"
+              >
+                مسح وتحقق
+              </button>
+              <button
+                type="button"
+                onClick={() =>
+                  handlePackBarcodeScan(
+                    activePackSession?.items[0]?.barcodeValue ?? "C128-MLHMHJ450"
+                  )
+                }
+                className="rounded-xl bg-[#10B981]/15 border border-[#10B981]/40 px-3 py-2 font-mono text-[#10B981] cursor-pointer"
+              >
+                تجربة تطابق ✓ ({activePackSession?.items[0]?.sku})
+              </button>
+              <button
+                type="button"
+                onClick={() => handlePackBarcodeScan("C128-DOUSLK450")}
+                className="rounded-xl bg-[#EF4444]/15 border border-[#EF4444]/40 px-3 py-2 font-mono text-[#EF4444] cursor-pointer"
+              >
+                تجربة خطأ 🚨 (DOU-SLK-450)
+              </button>
+            </div>
+
+            {/* Order Items Progress & Waybill Gate */}
+            {activePackSession && (
+              <div className="space-y-2.5">
+                {activePackSession.items.map((item) => (
+                  <div
+                    key={item.sku}
+                    className={`rounded-xl border p-3.5 flex items-center justify-between gap-3 ${
+                      item.isVerified
+                        ? "bg-[#10B981]/10 border-[#10B981]/40"
+                        : "bg-[#121418] border-[#262A34]"
+                    }`}
+                  >
+                    <div className="flex items-center gap-3">
+                      <div
+                        className="h-11 w-11 rounded-xl border border-white/15 flex items-center justify-center font-mono text-[10px] font-bold"
+                        style={{
+                          backgroundColor: item.thumbnailBg,
+                          color: item.thumbnailAccent,
+                        }}
+                      >
+                        {item.brand.slice(0, 3)}
+                      </div>
+                      <div>
+                        <p className="font-semibold text-white">{item.productName}</p>
+                        <p dir="ltr" className="text-[11px] font-mono text-white/70">
+                          {item.sku} • {item.barcodeValue} • {item.dimensions}
+                        </p>
+                      </div>
+                    </div>
+                    <div dir="ltr" className="text-end font-mono tabular-nums">
+                      <span
+                        className={`text-sm font-bold ${
+                          item.isVerified ? "text-[#10B981]" : "text-[#F59E0B]"
+                        }`}
+                      >
+                        {item.scannedQty} / {item.orderedQty} pcs
+                      </span>
+                      <span className="block text-[10px] text-white/65">
+                        {item.isVerified ? "VERIFIED ✓" : "LOCKED 🔒"}
+                      </span>
+                    </div>
+                  </div>
+                ))}
+
+                <div className="rounded-xl bg-[#121418] border border-[#262A34] p-3 flex items-center justify-between">
+                  <span className="text-white/75">حالة بوليصة الشحن (Waybill Gate):</span>
+                  {activePackSession.fulfillmentStatus === "PACKED_VERIFIED" ? (
+                    <span
+                      dir="ltr"
+                      className="rounded-full bg-[#10B981]/15 border border-[#10B981]/40 px-3 py-1 font-mono font-bold text-[#10B981]"
+                    >
+                      UNLOCKED • {activePackSession.waybillRef}
+                    </span>
+                  ) : (
+                    <span className="rounded-full bg-[#F59E0B]/15 border border-[#F59E0B]/40 px-3 py-1 font-medium text-[#F59E0B]">
+                      مقفلة حتى اكتمال المسح الضوئي 🔒
+                    </span>
+                  )}
+                </div>
+              </div>
+            )}
+
+            {/* Match (#10B981) or Side-by-Side Mismatch (#EF4444) Alert */}
+            {lastScanOutcome && (
+              <div
+                className="rounded-xl border p-3.5 space-y-2.5"
+                style={{
+                  borderColor: `${lastScanOutcome.tone}66`,
+                  backgroundColor: `${lastScanOutcome.tone}18`,
+                }}
+              >
+                <p
+                  className="font-semibold"
+                  style={{ color: lastScanOutcome.tone }}
+                >
+                  {lastScanOutcome.messageAr}
+                </p>
+
+                {lastScanOutcome.result === "MISMATCH" &&
+                  lastScanOutcome.expectedItem &&
+                  lastScanOutcome.scannedProductPreview && (
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
+                      <div className="rounded-lg bg-[#0B0B0C]/90 border border-[#10B981]/40 p-2.5">
+                        <span className="text-[10px] font-semibold text-[#10B981]">
+                          المنتج المتوقع في الطلبية (Expected):
+                        </span>
+                        <p className="font-semibold text-white mt-0.5">
+                          {lastScanOutcome.expectedItem.productName}
+                        </p>
+                        <p dir="ltr" className="font-mono text-[11px] text-[#FFA586]">
+                          {lastScanOutcome.expectedItem.sku} •{" "}
+                          {lastScanOutcome.expectedItem.dimensions}
+                        </p>
+                      </div>
+                      <div className="rounded-lg bg-[#0B0B0C]/90 border border-[#EF4444]/40 p-2.5">
+                        <span className="text-[10px] font-semibold text-[#EF4444]">
+                          المنتج الممسوح بالخطأ (Scanned):
+                        </span>
+                        <p className="font-semibold text-white mt-0.5">
+                          {lastScanOutcome.scannedProductPreview.productName}
+                        </p>
+                        <p dir="ltr" className="font-mono text-[11px] text-[#EF4444]">
+                          {lastScanOutcome.scannedProductPreview.sku} •{" "}
+                          {lastScanOutcome.scannedProductPreview.dimensions}
+                        </p>
+                      </div>
+                    </div>
+                  )}
+              </div>
+            )}
+
+            {lastFifoDeductions.length > 0 && (
+              <div className="rounded-xl bg-[#10B981]/10 border border-[#10B981]/30 p-3 space-y-1">
+                <p className="font-semibold text-[#10B981]">
+                  خصم تلقائي من أقدم دفعات FIFO (`ORDER_PACK_DEDUCT`):
+                </p>
+                {lastFifoDeductions.map((d, i) => (
+                  <p key={`${d.batchCode}-${i}`} dir="ltr" className="font-mono text-[11px] text-white">
+                    -{d.qtyDeducted} pcs from {d.batchCode} ({d.fifoRackCode}) @ {d.unitLandedCostMad} MAD
+                  </p>
+                ))}
+              </div>
+            )}
+          </div>
+
+          {/* Retour QR Scan & Disposition Loop */}
+          <div className="lg:col-span-5 rounded-2xl bg-[#1A1D24] border border-[#262A34] p-5 space-y-4 text-xs">
+            <h3 className="text-sm font-semibold text-white">
+              معالجة المرتجعات بالباركود (`Retour` Loop: المتاح vs الحجر التالف)
+            </h3>
+            <p className="text-white/65">
+              توجيه المرتجع السليم مباشرة إلى `available_qty` أو عزل التالف في `quarantine_damaged_qty` مع قفل منع الازدواجية `idempotency_key`.
+            </p>
+
+            <div className="space-y-3">
+              <div>
+                <label className="block text-white/70 mb-1">المنتج المرتجع (SKU)</label>
+                <select
+                  value={retourSku}
+                  onChange={(e) => setRetourSku(e.target.value)}
+                  className="w-full rounded-xl bg-[#121418] border border-[#262A34] px-3 py-2 font-mono text-white"
+                >
+                  {masterBalances.map((b) => (
+                    <option key={b.sku} value={b.sku}>
+                      {b.sku} — {b.productName} (Available: {b.availableQty} | Quarantine: {b.quarantineDamagedQty})
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-white/70 mb-1">الكمية (Qty)</label>
+                  <input
+                    type="number"
+                    min={1}
+                    dir="ltr"
+                    value={retourQty}
+                    onChange={(e) => setRetourQty(Math.max(1, Number(e.target.value)))}
+                    className="w-full rounded-xl bg-[#121418] border border-[#262A34] px-3 py-2 font-mono text-white tabular-nums"
+                  />
+                </div>
+                <div>
+                  <label className="block text-white/70 mb-1">قرار الفحص (Disposition)</label>
+                  <select
+                    value={retourDisposition}
+                    onChange={(e) =>
+                      setRetourDisposition(
+                        e.target.value as "RESTOCK_AVAILABLE" | "QUARANTINE_DAMAGED"
+                      )
+                    }
+                    className="w-full rounded-xl bg-[#121418] border border-[#262A34] px-3 py-2 text-white"
+                  >
+                    <option value="RESTOCK_AVAILABLE">سليم ➔ إعادة للمتاح للبيع</option>
+                    <option value="QUARANTINE_DAMAGED">تالف ➔ حجر وفحص (Quarantine)</option>
+                  </select>
+                </div>
+              </div>
+
+              <button
+                type="button"
+                onClick={handleProcessRetour}
+                className="w-full rounded-xl bg-gradient-to-l from-[#B51A2B] to-[#690C25] px-4 py-2.5 font-semibold text-white cursor-pointer"
+              >
+                اعتماد مسح المرتجع وتحديث الأرصدة
+              </button>
+            </div>
           </div>
         </div>
       )}

@@ -75,13 +75,17 @@ describe("Full-Squad 94-Route Integrity, Real-World Logic & Security Gate", () =
     expect(missing).toEqual([]);
   });
 
-  it("enforces decoupled Orders (الطلبيات) & Delivery Carriers (شركة التوصيل) and all core Arabic section labels in FloatingSidebar.tsx", () => {
+  it("enforces decoupled Orders (الطلبيات) & Delivery Carriers (شركة التوصيل), unified المخزون sub-views, and all core Arabic section labels in FloatingSidebar.tsx", () => {
     const sidebarSource = fs.readFileSync(SIDEBAR_PATH, "utf8");
     const requiredLabels = [
       "الرئيسية",
       "البراندات",
-      "الكتالوج",
       "المخزون",
+      "مستودعات ورفوف FIFO",
+      "غرف المراقبة والكاميرات",
+      "جميع المنتجات",
+      "جرد المستودعات",
+      "تتبع الباركود والعنصر",
       "الحاويات",
       "الطلبيات",
       "شركة التوصيل",

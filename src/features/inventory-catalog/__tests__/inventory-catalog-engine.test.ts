@@ -8,6 +8,23 @@ import {
   processDepotageReception,
   reconcileFourBucketStockWithColis,
 } from "../inventory-catalog-engine";
+import {
+  buildBotToCsHandoffPayload,
+  createSoftStockReservation,
+  expireStaleReservations,
+  finalizePackedOrderFifoDeduction,
+  generateAutoSkuAndBarcodeQr,
+  INITIAL_BRAND_CATALOG_METADATA,
+  INITIAL_BRAND_PDF_HISTORY,
+  INITIAL_FIFO_BATCHES,
+  INITIAL_SCAN_TO_PACK_SESSIONS,
+  INITIAL_SMART_CARTONS,
+  INITIAL_STOCK_BALANCES,
+  processRetourScan,
+  receiveSmartCartonScan,
+  runHourlyBrandPdfCatalogCycle,
+  verifyOrderPackScan,
+} from "../master-wms-catalog-engine";
 
 describe("Inventory & Catalog Modules + Accounting Bridge", () => {
   it("reconciles 4-bucket live stock directly with COLIS parcels", () => {
@@ -73,4 +90,196 @@ describe("Inventory & Catalog Modules + Accounting Bridge", () => {
     const crv = INITIAL_CONTAINER_SKUS.find((s) => s.sku === "CRV-CAP-450")!;
     expect(getDaysToStockout(crv)).toBeLessThan(14);
   });
+
+  it("generates unique Auto-SKU ([BRAND]-[SUBCAT]-[TAG]-[SEQ]) with Code 128 barcode and QR payload without collision", () => {
+    const first = generateAutoSkuAndBarcodeQr(
+      {
+        brandCode: "MLH",
+        subCategoryCode: "MHJ",
+        tagOrModelCode: "RYL",
+        productName: "Mlahfa Royal Gold",
+        dimensions: "4.50m × 1.50m",
+        baseCostMad: 180,
+        landedCostMad: 210,
+        salePriceMad: 490,
+      },
+      ["MLH-MHJ-RYL-001"]
+    );
+    expect(first.sku).toBe("MLH-MHJ-RYL-002");
+    expect(first.barcodeValue).toBe("C128-MLHMHJRYL002");
+    expect(JSON.parse(first.qrPayload).sku).toBe("MLH-MHJ-RYL-002");
+  });
+
+  it("enforces Smart Carton idempotency lock, FIFO batch landed cost snapshot, and discrepancy isolation", () => {
+    const idempotencyKeys = new Set<string>();
+    const carton = INITIAL_SMART_CARTONS[0]; // CTN-00008 (60 expected MLH-MHJ-450)
+
+    const intake = receiveSmartCartonScan({
+      carton,
+      scannedCountsBySku: {
+        "MLH-MHJ-450": { receivedGoodQty: 58, damagedQty: 2 },
+      },
+      balances: INITIAL_STOCK_BALANCES,
+      fifoBatches: INITIAL_FIFO_BATCHES,
+      processedIdempotencyKeys: idempotencyKeys,
+      idempotencyKey: "scan-ctn-00008-1",
+      actorId: "WH-OP-01",
+    });
+
+    expect(intake.status).toBe("DISCREPANCY_LOGGED");
+    expect(intake.updatedCarton.status).toBe("DISCREPANCY");
+    expect(intake.newFifoBatches).toHaveLength(1);
+    expect(intake.newFifoBatches[0].initialQty).toBe(58);
+    expect(intake.newFifoBatches[0].unitLandedCostMad).toBeGreaterThan(185);
+
+    const mlhAfter = intake.updatedBalances.find((b) => b.sku === "MLH-MHJ-450")!;
+    expect(mlhAfter.availableQty).toBe(148 + 58);
+    expect(mlhAfter.quarantineDamagedQty).toBe(2);
+    expect(mlhAfter.inTransitQty).toBe(0);
+
+    // Duplicate scan attempt must be blocked
+    const dup = receiveSmartCartonScan({
+      carton: intake.updatedCarton,
+      balances: intake.updatedBalances,
+      fifoBatches: INITIAL_FIFO_BATCHES,
+      processedIdempotencyKeys: idempotencyKeys,
+      idempotencyKey: "scan-ctn-00008-1",
+      actorId: "WH-OP-01",
+    });
+    expect(dup.status).toBe("DUPLICATE_SCAN_BLOCKED");
+  });
+
+  it("guards against Last-Unit race conditions, excludes in_transit_qty from sellable stock, and builds Bot-to-CS handoff context", () => {
+    // CRV-CAP-450 has availableQty=41, reservedQty=1 -> sellableQty=40 (inTransitQty=15 excluded)
+    const overReserve = createSoftStockReservation({
+      balances: INITIAL_STOCK_BALANCES,
+      reservations: [],
+      sku: "CRV-CAP-450",
+      qty: 45, // Exceeds sellable 40 even though available(41) + inTransit(15) = 56
+      sourceType: "BOT_SESSION",
+      sourceRef: "bot-conv-1",
+    });
+    expect(overReserve.success).toBe(false);
+
+    const validReserve = createSoftStockReservation({
+      balances: INITIAL_STOCK_BALANCES,
+      reservations: [],
+      sku: "CRV-CAP-450",
+      qty: 40,
+      sourceType: "BOT_SESSION",
+      sourceRef: "bot-conv-1",
+      ttlMinutes: 10,
+      now: new Date("2026-11-23T20:00:00.000Z"),
+    });
+    expect(validReserve.success).toBe(true);
+
+    // Second concurrent attempt for 1 unit must fail (0 sellable remaining)
+    const raceAttempt = createSoftStockReservation({
+      balances: validReserve.updatedBalances,
+      reservations: validReserve.updatedReservations,
+      sku: "CRV-CAP-450",
+      qty: 1,
+      sourceType: "CS_HOLD",
+      sourceRef: "cs-agent-2",
+    });
+    expect(raceAttempt.success).toBe(false);
+
+    // Expire reservation after TTL and verify stock is released
+    const expired = expireStaleReservations({
+      balances: validReserve.updatedBalances,
+      reservations: validReserve.updatedReservations,
+      now: new Date("2026-11-23T20:15:00.000Z"),
+    });
+    expect(expired.expiredCount).toBe(1);
+    const crvRestored = expired.updatedBalances.find((b) => b.sku === "CRV-CAP-450")!;
+    expect(crvRestored.reservedQty).toBe(1);
+
+    const handoff = buildBotToCsHandoffPayload({
+      conversationId: "conv-99",
+      brandCode: "CRD",
+      customerPhone: "0661223344",
+      requestedSkus: [{ sku: "CRV-CAP-450", requestedQty: 2 }],
+      balances: expired.updatedBalances,
+      brands: INITIAL_BRAND_CATALOG_METADATA,
+    });
+    expect(handoff.allItemsInStock).toBe(true);
+    expect(handoff.latestBrandPdfVersion).toContain("CRD");
+  });
+
+  it("enforces Scan-to-Pack verification gate (MISMATCH #EF4444 vs MATCH #10B981), FIFO oldest-batch deduction, and Retour disposition", () => {
+    const session = INITIAL_SCAN_TO_PACK_SESSIONS[0]; // MLH-2026-4101 needs 1 more MLH-MHJ-450
+
+    // Scan wrong SKU -> MISMATCH (#EF4444) with side-by-side preview
+    const mismatch = verifyOrderPackScan({
+      session,
+      scannedCodeRaw: "C128-DOUSLK450",
+      catalogBalances: INITIAL_STOCK_BALANCES,
+    });
+    expect(mismatch.result).toBe("MISMATCH");
+    expect(mismatch.tone).toBe("#EF4444");
+    expect(mismatch.canGenerateWaybill).toBe(false);
+    expect(mismatch.scannedProductPreview?.sku).toBe("DOU-SLK-450");
+
+    // Scan correct SKU -> MATCH (#10B981) & unlocks waybill
+    const match = verifyOrderPackScan({
+      session,
+      scannedCodeRaw: "C128-MLHMHJ450",
+      catalogBalances: INITIAL_STOCK_BALANCES,
+    });
+    expect(match.result).toBe("MATCH");
+    expect(match.tone).toBe("#10B981");
+    expect(match.canGenerateWaybill).toBe(true);
+    expect(match.updatedSession.fulfillmentStatus).toBe("PACKED_VERIFIED");
+
+    // Deduct FIFO (oldest batch FIFO-CTN-00001-MLH-MHJ-450 first)
+    const fifo = finalizePackedOrderFifoDeduction({
+      session: match.updatedSession,
+      balances: INITIAL_STOCK_BALANCES,
+      fifoBatches: INITIAL_FIFO_BATCHES,
+    });
+    expect(fifo.success).toBe(true);
+    expect(fifo.deductedSlices[0].batchCode).toBe("FIFO-CTN-00001-MLH-MHJ-450");
+    expect(fifo.deductedSlices[0].qtyDeducted).toBe(2);
+
+    // Retour scan routing to QUARANTINE_DAMAGED
+    const retourKeys = new Set<string>();
+    const retour = processRetourScan({
+      orderNumber: "MLH-2026-4101",
+      waybillRef: "WB-MLH-2026-4101",
+      courierName: "Ozon Express",
+      sku: "MLH-MHJ-450",
+      qty: 1,
+      disposition: "QUARANTINE_DAMAGED",
+      notes: "تغليف ممزق أثناء النقل",
+      actorId: "WH-OP-01",
+      idempotencyKey: "ret-4101-1",
+      processedIdempotencyKeys: retourKeys,
+      balances: fifo.updatedBalances,
+      fifoBatches: fifo.updatedFifoBatches,
+    });
+    expect(retour.status).toBe("QUARANTINED");
+    const mlhFinal = retour.updatedBalances.find((b) => b.sku === "MLH-MHJ-450")!;
+    expect(mlhFinal.quarantineDamagedQty).toBe(1);
+  });
+
+  it("regenerates Hourly Brand PDF Catalogs for sellable_qty > 0 only and deletes previous PDF only after new version is active", () => {
+    const cycle = runHourlyBrandPdfCatalogCycle({
+      brands: INITIAL_BRAND_CATALOG_METADATA,
+      balances: INITIAL_STOCK_BALANCES,
+      pdfHistory: INITIAL_BRAND_PDF_HISTORY,
+      now: new Date("2026-11-23T22:00:00.000Z"),
+    });
+
+    expect(cycle.generatedCount).toBe(7);
+    expect(cycle.supersededDeletedKeys).toHaveLength(7);
+
+    const activePdfs = cycle.updatedPdfHistory.filter((p) => p.status === "ACTIVE");
+    const supersededPdfs = cycle.updatedPdfHistory.filter(
+      (p) => p.status === "SUPERSEDED_DELETED"
+    );
+    expect(activePdfs).toHaveLength(7);
+    expect(supersededPdfs).toHaveLength(7);
+    expect(activePdfs[0].versionTag).toContain("v202611232200");
+  });
 });
+
