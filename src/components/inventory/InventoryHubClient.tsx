@@ -384,15 +384,18 @@ export function InventoryHubClient() {
           </div>
           <div>
             <div className="flex flex-wrap items-center gap-2">
-              <h1 className="text-xl font-black text-white">
-                قسم المخزون الذكي والـ QR (INVENTORY)
+              <h1 className="text-xl font-semibold text-white">
+                جرد المستودعات
               </h1>
-              <span className="rounded-full bg-[#690C25]/50 border border-[#B51A2B]/50 px-2.5 py-0.5 text-[11px] font-mono font-bold text-[#FFA586]">
-                Container-Born SKUs • 4-Bucket Live
+              <span
+                dir="ltr"
+                className="rounded-full bg-[#690C25]/50 border border-[#B51A2B]/50 px-2.5 py-0.5 text-[11px] font-mono font-semibold text-[#FFA586] tabular-nums"
+              >
+                FIFO • QR • WMS
               </span>
             </div>
-            <p className="text-xs text-[#94A3B8] mt-0.5">
-              استمرارية كاملة من الحاويات ← Dépotage QR ← الأرصدة الأربعة ← COLIS ← التقييم المحاسبي للأصل المخزني
+            <p className="text-xs text-white/65 mt-0.5">
+              جرد الأرصدة الأربعة، استلام الكراتين الذكية (`MONO / MIXED`)، بوابة التحضير `Scan-to-Pack`، وسجل الحركات
             </p>
           </div>
         </div>

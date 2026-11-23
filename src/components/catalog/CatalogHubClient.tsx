@@ -67,8 +67,8 @@ export function CatalogHubClient() {
   const [activeLabelSku, setActiveLabelSku] = useState<string | null>(null);
 
   // Hourly Brand PDF Catalog Engine + Safe Old-PDF Auto-Deletion state
-  const [pdfEngineOpen, setPdfEngineOpen] = useState(true);
-  const [storefrontsHubOpen, setStorefrontsHubOpen] = useState(true);
+  const [pdfEngineOpen, setPdfEngineOpen] = useState(false);
+  const [storefrontsHubOpen, setStorefrontsHubOpen] = useState(false);
   const [storefronts, setStorefronts] = useState<BrandStorefrontConfig[]>(
     INITIAL_BRAND_STOREFRONTS
   );
@@ -212,17 +212,17 @@ export function CatalogHubClient() {
           <div>
             <div className="flex flex-wrap items-center gap-2">
               <h1 className="text-xl font-semibold text-white">
-                جميع المنتجات واستوديو الباركود وكتالوجات PDF الساعية
+                جميع المنتجات
               </h1>
               <span
                 dir="ltr"
                 className="rounded-full bg-[#690C25]/50 border border-[#B51A2B]/50 px-3 py-0.5 text-[11px] font-mono font-semibold text-[#FFA586] tabular-nums"
               >
-                Auto-SKU • Code 128 + QR • Hourly PDF
+                SKU • Barcode • QR • PDF
               </span>
             </div>
-            <p className="text-xs text-white/70 mt-0.5">
-              موحد تحت قسم المخزون • توليد تلقائي لـ SKU والباركود وملصقات الطباعة + تحديث ساعي لكتالوجات PDF لكل براند مع الحذف الآمن للنسخ القديمة
+            <p className="text-xs text-white/65 mt-0.5">
+              بطاقات المنتجات المرئية، الأرصدة المتاحة للبيع، تسعير الجملة والتقسيط، وكتالوجات PDF الساعية لكل براند
             </p>
           </div>
         </div>
@@ -812,41 +812,58 @@ export function CatalogHubClient() {
             return (
               <div
                 key={s.sku}
-                className="rounded-2xl bg-[#121418]/80 backdrop-blur-md border border-white/[0.07] p-4 flex flex-col justify-between gap-4"
+                className="group rounded-2xl bg-[#121418]/80 backdrop-blur-md border border-white/[0.07] hover:border-[#B51A2B]/40 p-5 flex flex-col justify-between gap-4 transition-all duration-200"
               >
                 {/* Reference Photo + Header */}
-                <div className="flex items-start gap-3.5">
+                <div className="flex items-start gap-4">
                   <div
-                    className="h-16 w-16 rounded-2xl border border-white/15 flex flex-col items-center justify-center font-mono text-[10px] font-bold shrink-0"
+                    className="h-20 w-20 rounded-2xl border border-white/15 flex flex-col items-center justify-center font-mono text-xs font-bold shrink-0 shadow-inner"
                     style={{
                       backgroundColor: s.thumbnailBg,
                       color: s.thumbnailAccent,
                     }}
                   >
                     <span>{s.brand.slice(0, 3)}</span>
-                    <span className="text-[9px] opacity-80">WebP</span>
+                    <span className="text-[10px] opacity-85 mt-0.5">{s.variantSpec.slice(0, 5)}</span>
+                    <span className="mt-1 rounded bg-black/40 px-1.5 py-0.2 text-[9px]">WebP</span>
                   </div>
-                  <div className="min-w-0 flex-1 space-y-1">
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="rounded-full bg-[#690C25]/70 border border-[#B51A2B]/40 px-2.5 py-0.5 text-[10px] font-mono font-semibold text-[#FFA586]">
-                        {s.brand}
-                      </span>
+                  <div className="min-w-0 flex-1 space-y-1.5">
+                    <div className="flex flex-wrap items-center justify-between gap-1.5">
+                      <div className="flex items-center gap-1.5">
+                        <span className="rounded-full bg-[#690C25]/80 border border-[#B51A2B]/50 px-2.5 py-0.5 text-[10px] font-mono font-semibold text-[#FFA586]">
+                          {s.brand}
+                        </span>
+                        {sellable > 0 && (
+                          <span className="rounded-full bg-[#10B981]/10 border border-[#10B981]/30 px-2 py-0.5 text-[10px] font-medium text-[#10B981]">
+                            PDF نشط ✓
+                          </span>
+                        )}
+                      </div>
                       <span
                         dir="ltr"
-                        className={`rounded-full border px-2.5 py-0.5 text-[10px] font-mono font-semibold tabular-nums ${stockBadge.cls}`}
+                        className={`rounded-full border px-2.5 py-0.5 text-[10.5px] font-mono font-semibold tabular-nums ${stockBadge.cls}`}
                       >
                         {stockBadge.label}
                       </span>
                     </div>
-                    <h3 className="text-sm font-semibold text-white truncate">
+                    <h3 className="text-base font-semibold text-white truncate">
                       {s.titleAr}
                     </h3>
-                    <p
-                      dir="ltr"
-                      className="text-[11px] font-mono text-white/70 tabular-nums"
-                    >
-                      {s.sku} • {s.variantSpec} • C128-{s.sku.replace(/-/g, "")}
-                    </p>
+                    <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
+                      <span
+                        dir="ltr"
+                        className="rounded-md bg-white/[0.06] border border-white/[0.08] px-2 py-0.5 font-mono font-semibold text-white tabular-nums"
+                      >
+                        {s.sku}
+                      </span>
+                      <span
+                        dir="ltr"
+                        className="font-mono text-[#FFA586] tabular-nums"
+                      >
+                        {s.variantSpec}
+                      </span>
+                      <span className="text-white/55 truncate">• {s.category}</span>
+                    </div>
                   </div>
                 </div>
 

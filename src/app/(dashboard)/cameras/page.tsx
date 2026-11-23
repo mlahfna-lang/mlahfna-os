@@ -68,182 +68,187 @@ function CameraCard({
   const getTypeLabel = () => {
     switch (camera.type) {
       case "IP_CAMERA":
-        return "Caméra IP";
+        return "IP Camera";
       case "USB_WEBCAM":
-        return "Webcam USB";
+        return "USB Webcam";
       case "RTSP_STREAM":
-        return "Flux RTSP";
+        return "RTSP Stream";
     }
+  };
+
+  const getWarehouseZoneBadge = () => {
+    const loc = `${camera.name} ${camera.location}`.toLowerCase();
+    if (loc.includes("fifo") || loc.includes("rack") || loc.includes("dépôt")) {
+      return "منطقة رفوف FIFO";
+    }
+    if (loc.includes("pack") || loc.includes("colis") || loc.includes("quai")) {
+      return "محطة Scan-to-Pack والشحن";
+    }
+    return "منطقة استلام الكراتين والمستودع";
   };
 
   return (
     <motion.div
       layout
-      initial={{ opacity: 0, y: 15 }}
+      initial={{ opacity: 0, y: 12 }}
       animate={{ opacity: 1, y: 0 }}
-      exit={{ opacity: 0, scale: 0.95 }}
-      transition={{ duration: 0.25 }}
-      className="group relative flex flex-col justify-between overflow-hidden rounded-3xl border border-[#384358] bg-[#242F49]/80 p-5 shadow-xl backdrop-blur-xl transition-all duration-300 hover:border-[#EF4444]/40 hover:shadow-2xl hover:shadow-[#EF4444]/5"
+      exit={{ opacity: 0, scale: 0.96 }}
+      transition={{ duration: 0.2 }}
+      className="group relative flex flex-col justify-between overflow-hidden rounded-2xl border border-white/[0.07] bg-[#121418]/80 p-5 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.08)] backdrop-blur-md transition-all duration-200 hover:border-[#B51A2B]/40 hover:bg-[#1A1D24]/90"
     >
       {/* Top Header */}
       <div>
         <div className="flex items-start justify-between gap-3">
           <div className="flex-1 min-w-0">
-            <div className="flex items-center gap-2">
-              <span className="flex items-center gap-1 rounded-full border border-white/10 bg-white/5 px-2.5 py-0.5 text-[11px] font-medium text-slate-300">
+            <div className="flex flex-wrap items-center gap-2">
+              <span
+                dir="ltr"
+                className="flex items-center gap-1 rounded-full border border-white/10 bg-white/5 px-2.5 py-0.5 text-[11px] font-mono font-medium text-slate-300"
+              >
                 {getTypeIcon()}
                 <span>{getTypeLabel()}</span>
+              </span>
+
+              <span className="rounded-full bg-[#690C25]/50 border border-[#B51A2B]/40 px-2.5 py-0.5 text-[11px] font-medium text-[#FFA586]">
+                {getWarehouseZoneBadge()}
               </span>
 
               {/* Status Badge */}
               <div
                 className={`flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[11px] font-medium ${
                   camera.isActive
-                    ? "border border-emerald-500/30 bg-emerald-500/10 text-emerald-400"
-                    : "border border-red-500/30 bg-red-500/10 text-red-400"
+                    ? "border border-[#10B981]/35 bg-[#10B981]/15 text-[#10B981]"
+                    : "border border-[#EF4444]/35 bg-[#EF4444]/15 text-[#EF4444]"
                 }`}
               >
                 <span
                   className={`h-1.5 w-1.5 rounded-full ${
-                    camera.isActive ? "bg-emerald-400 animate-pulse" : "bg-red-400"
+                    camera.isActive ? "bg-[#10B981] animate-pulse" : "bg-[#EF4444]"
                   }`}
                 />
-                <span>{camera.isActive ? "En Ligne" : "Hors Ligne"}</span>
+                <span>{camera.isActive ? "متصل • مباشر" : "غير متصل"}</span>
               </div>
             </div>
 
-            <h4 className="mt-2.5 truncate text-base font-semibold text-white tracking-wide">
+            <h4 dir="auto" className="mt-2.5 truncate text-base font-semibold text-white">
               {camera.name}
             </h4>
 
-            <div className="mt-1 flex items-center gap-1.5 text-xs text-slate-400">
-              <MapPin className="h-3.5 w-3.5 shrink-0 text-[#EF4444]" />
-              <span className="truncate">{camera.location}</span>
+            <div className="mt-1 flex items-center gap-1.5 text-xs text-white/70">
+              <MapPin className="h-3.5 w-3.5 shrink-0 text-[#FFA586]" />
+              <span dir="auto" className="truncate">{camera.location}</span>
             </div>
           </div>
         </div>
 
-        {/* Video Feed Placeholder Area */}
+        {/* Video Feed Area */}
         <div
           onClick={() => camera.isActive && onOpenLiveViewer(camera)}
-          className={`relative mt-4 aspect-video w-full overflow-hidden rounded-2xl border transition-all ${
+          className={`relative mt-4 aspect-video w-full overflow-hidden rounded-xl border transition-all ${
             camera.isActive
-              ? "cursor-pointer border-[#384358] bg-[#121624] hover:border-[#EF4444]/60"
-              : "border-red-950/40 bg-[#161219]"
+              ? "cursor-pointer border-white/[0.1] bg-[#0B0B0C] hover:border-[#10B981]/50"
+              : "border-[#EF4444]/25 bg-[#0B0B0C]/90"
           }`}
         >
           {camera.isActive ? (
             <>
-              {/* Simulated CCTV Background & Grid */}
               <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-black/30" />
-              <div className="absolute inset-0 opacity-15 bg-[radial-gradient(#EF4444_1px,transparent_1px)] [background-size:16px_16px]" />
-
-              {/* Scanlines effect */}
-              <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(rgba(18,16,16,0)_50%,rgba(0,0,0,0.25)_50%)] bg-[length:100%_4px]" />
+              <div className="absolute inset-0 opacity-15 bg-[radial-gradient(#10B981_1px,transparent_1px)] [background-size:16px_16px]" />
 
               {/* HUD Elements */}
               <div className="absolute left-3 top-3 flex items-center gap-2">
-                <span className="flex items-center gap-1 rounded bg-black/60 px-1.5 py-0.5 text-[10px] font-mono text-red-400 backdrop-blur-sm">
-                  <span className="h-1.5 w-1.5 rounded-full bg-red-500 animate-ping" />
-                  REC
-                </span>
-                <span className="rounded bg-black/60 px-1.5 py-0.5 text-[10px] font-mono text-slate-300 backdrop-blur-sm">
-                  1080p • 25 FPS
+                <span
+                  dir="ltr"
+                  className="flex items-center gap-1 rounded-md bg-black/70 border border-white/10 px-2 py-0.5 text-[10px] font-mono text-[#10B981] tabular-nums"
+                >
+                  <span className="h-1.5 w-1.5 rounded-full bg-[#10B981] animate-pulse" />
+                  LIVE • 1080p • 25 FPS
                 </span>
               </div>
 
               <div className="absolute right-3 top-3">
-                <span className="rounded bg-black/60 px-1.5 py-0.5 text-[10px] font-mono text-emerald-400 backdrop-blur-sm">
-                  LIVE RTSP
+                <span
+                  dir="ltr"
+                  className="rounded-md bg-black/70 border border-white/10 px-2 py-0.5 text-[10px] font-mono text-[#FFA586]"
+                >
+                  RTSP
                 </span>
               </div>
 
               {/* Center Play Button Overlay */}
               <div className="absolute inset-0 flex items-center justify-center">
-                <motion.div
-                  whileHover={{ scale: 1.15 }}
-                  whileTap={{ scale: 0.95 }}
-                  className="flex h-12 w-12 items-center justify-center rounded-full border border-white/20 bg-white/10 text-white shadow-2xl backdrop-blur-md transition-colors group-hover:bg-[#EF4444] group-hover:text-[#1B1E2F]"
-                >
-                  <Play className="ml-0.5 h-5 w-5 fill-current" />
-                </motion.div>
-              </div>
-
-              {/* Crosshair Overlay */}
-              <div className="pointer-events-none absolute inset-0 flex items-center justify-center opacity-30">
-                <div className="h-8 w-8 border-l border-t border-white/50" />
-                <div className="h-8 w-8 border-r border-b border-white/50" />
+                <div className="flex h-11 w-11 items-center justify-center rounded-full border border-white/20 bg-white/10 text-white shadow-xl backdrop-blur-md transition-colors group-hover:bg-[#B51A2B]">
+                  <Play className="ml-0.5 h-4 w-4 fill-current" />
+                </div>
               </div>
 
               {/* Bottom Stream Info */}
-              <div className="absolute bottom-2.5 left-3 right-3 flex items-center justify-between text-[10px] font-mono text-slate-300">
+              <div
+                dir="ltr"
+                className="absolute bottom-2.5 left-3 right-3 flex items-center justify-between text-[10px] font-mono text-white/75 tabular-nums"
+              >
                 <span className="truncate">
                   {camera.ipAddress
                     ? `${camera.ipAddress}:${camera.port || 554}`
-                    : camera.streamUrl || "USB Native Video"}
+                    : camera.streamUrl || "USB Direct Stream"}
                 </span>
-                <span className="shrink-0 text-slate-400">CH-01</span>
+                <span className="shrink-0 text-[#10B981]">ONLINE</span>
               </div>
             </>
           ) : (
-            /* Offline State */
+            /* Clean Inactive Stream Empty State */
             <div className="flex h-full flex-col items-center justify-center p-4 text-center">
-              <div className="flex h-10 w-10 items-center justify-center rounded-full bg-red-500/10 text-red-400 border border-red-500/20">
+              <div className="flex h-10 w-10 items-center justify-center rounded-full bg-[#EF4444]/15 text-[#EF4444] border border-[#EF4444]/30">
                 <AlertTriangle className="h-5 w-5" />
               </div>
-              <p className="mt-2 text-xs font-semibold text-red-300">Signal Perdu / Hors Ligne</p>
-              <p className="mt-0.5 text-[10px] text-slate-500">
-                Activez la caméra pour rétablir la connexion
+              <p className="mt-2 text-xs font-semibold text-[#EF4444]">
+                البث غير نشط حالياً
+              </p>
+              <p className="mt-0.5 text-[11px] text-white/60">
+                فعّل مفتاح الكاميرا بالأسفل لاستئناف المراقبة المباشرة
               </p>
             </div>
           )}
         </div>
 
         {/* Technical Metadata Bar */}
-        <div className="mt-3.5 space-y-1 rounded-2xl border border-[#384358]/50 bg-[#1B1E2F]/60 p-2.5 text-[11px] font-mono text-slate-400">
-          <div className="flex items-center justify-between">
-            <span className="text-slate-500">Adresse IP:</span>
-            <span className="text-slate-200">{camera.ipAddress || "N/A (Webcam Local)"}</span>
-          </div>
-          <div className="flex items-center justify-between">
-            <span className="text-slate-500">Port / Auth:</span>
-            <span className="text-slate-200">
-              {camera.port ? `${camera.port} (RTSP)` : "USB Bridge"} {camera.username ? `• ${camera.username}` : ""}
-            </span>
-          </div>
+        <div
+          dir="ltr"
+          className="mt-3.5 rounded-xl border border-white/[0.06] bg-[#0B0B0C]/80 px-3 py-2 text-[11px] font-mono text-white/70 flex items-center justify-between tabular-nums"
+        >
+          <span>IP: {camera.ipAddress || "Local USB"}</span>
+          <span>Port: {camera.port ? `${camera.port} (RTSP)` : "USB"}</span>
         </div>
       </div>
 
       {/* Footer Actions */}
-      <div className="mt-4 flex items-center justify-between border-t border-[#384358]/60 pt-3">
-        {/* Toggle Switch */}
+      <div className="mt-4 flex items-center justify-between border-t border-white/[0.06] pt-3">
         <div className="flex items-center gap-2">
           <button
             type="button"
             disabled={isToggling}
             onClick={() => onToggleStatus(camera.id, camera.isActive)}
             className={`relative inline-flex h-5 w-9 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none disabled:opacity-50 ${
-              camera.isActive ? "bg-emerald-500" : "bg-slate-700"
+              camera.isActive ? "bg-[#10B981]" : "bg-white/20"
             }`}
           >
             <span
               className={`pointer-events-none inline-block h-4 w-4 transform rounded-full bg-white shadow ring-0 transition duration-200 ease-in-out ${
-                camera.isActive ? "translate-x-4" : "translate-x-0"
+                camera.isActive ? "-translate-x-4" : "translate-x-0"
               }`}
             />
           </button>
-          <span className="text-[11px] font-medium text-slate-400">
-            {camera.isActive ? "Actif" : "Inactif"}
+          <span className="text-[11px] font-medium text-white/70">
+            {camera.isActive ? "مفعلة" : "متوقفة"}
           </span>
         </div>
 
-        {/* Action Buttons */}
         <div className="flex items-center gap-1.5">
           {camera.isActive && (
             <button
               onClick={() => onOpenLiveViewer(camera)}
-              title="Agrandir le flux"
-              className="rounded-xl p-2 text-slate-400 transition-colors hover:bg-white/5 hover:text-white"
+              title="تكبير البث المباشر"
+              className="rounded-xl p-2 text-white/70 transition-colors hover:bg-white/10 hover:text-white cursor-pointer"
             >
               <Maximize2 className="h-4 w-4" />
             </button>
@@ -251,16 +256,16 @@ function CameraCard({
 
           <button
             onClick={() => onEdit(camera)}
-            title="Modifier la caméra"
-            className="rounded-xl p-2 text-slate-400 transition-colors hover:bg-white/5 hover:text-[#EF4444]"
+            title="تعديل إعدادات الكاميرا"
+            className="rounded-xl p-2 text-white/70 transition-colors hover:bg-white/10 hover:text-[#FFA586] cursor-pointer"
           >
             <Edit3 className="h-4 w-4" />
           </button>
 
           <button
             onClick={() => onDelete(camera.id, camera.name)}
-            title="Supprimer la caméra"
-            className="rounded-xl p-2 text-slate-400 transition-colors hover:bg-red-500/10 hover:text-red-400"
+            title="حذف الكاميرا"
+            className="rounded-xl p-2 text-white/70 transition-colors hover:bg-[#EF4444]/15 hover:text-[#EF4444] cursor-pointer"
           >
             <Trash2 className="h-4 w-4" />
           </button>
@@ -572,7 +577,7 @@ export default function CamerasPage() {
   }, [cameras]);
 
   return (
-    <div className="min-h-screen bg-[#1B1E2F] p-6 lg:p-8 text-white">
+    <div className="min-h-screen bg-[#0B0B0C] p-4 sm:p-6 text-white font-sans leading-relaxed">
       {/* Toast Alert */}
       <AnimatePresence>
         {feedback && (
@@ -582,49 +587,55 @@ export default function CamerasPage() {
             exit={{ opacity: 0, y: -20, x: "-50%" }}
             className={`fixed top-6 left-1/2 z-50 flex items-center gap-2 rounded-2xl border px-4 py-3 text-xs font-semibold shadow-2xl backdrop-blur-xl ${
               feedback.type === "success"
-                ? "border-emerald-500/40 bg-emerald-500/20 text-emerald-300"
-                : "border-red-500/40 bg-red-500/20 text-red-300"
+                ? "border-[#10B981]/40 bg-[#10B981]/20 text-[#10B981]"
+                : "border-[#EF4444]/40 bg-[#EF4444]/20 text-[#EF4444]"
             }`}
           >
             {feedback.type === "success" ? (
-              <CheckCircle2 className="h-4 w-4 text-emerald-400" />
+              <CheckCircle2 className="h-4 w-4 text-[#10B981]" />
             ) : (
-              <AlertTriangle className="h-4 w-4 text-red-400" />
+              <AlertTriangle className="h-4 w-4 text-[#EF4444]" />
             )}
             <span>{feedback.message}</span>
           </motion.div>
         )}
       </AnimatePresence>
 
-      <div className="mx-auto max-w-7xl space-y-6">
+      <div className="mx-auto max-w-7xl space-y-5">
         {/* ==================================================================== */}
         {/* HEADER SECTION */}
         {/* ==================================================================== */}
-        <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-          <div>
-            <div className="flex items-center gap-3">
-              <div className="flex h-12 w-12 items-center justify-center rounded-2xl border border-[#EF4444]/20 bg-[#EF4444]/10 text-[#EF4444]">
-                <CameraIcon className="h-6 w-6" />
-              </div>
-              <div>
-                <h1 className="text-2xl font-bold tracking-tight text-white lg:text-3xl">
-                  Camera Control Room
+        <div className="rounded-2xl bg-[#121418]/80 backdrop-blur-md border border-white/[0.07] p-5 flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+          <div className="flex items-center gap-3.5">
+            <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-br from-[#690C25] to-[#B51A2B] border border-[#FFA586]/30 text-[#FFA586]">
+              <CameraIcon className="h-5 w-5" />
+            </div>
+            <div>
+              <div className="flex flex-wrap items-center gap-2">
+                <h1 className="text-xl font-semibold text-white">
+                  غرف المراقبة والكاميرات
                 </h1>
-                <p className="text-xs text-slate-400">
-                  Surveillance vidéo en temps réel • Entrepôts, Ateliers & Quais Logistiques
-                </p>
+                <span
+                  dir="ltr"
+                  className="rounded-full bg-[#10B981]/15 border border-[#10B981]/35 px-2.5 py-0.5 text-[11px] font-mono font-semibold text-[#10B981] tabular-nums"
+                >
+                  RTSP • FIFO • QR
+                </span>
               </div>
+              <p className="text-xs text-white/65 mt-0.5">
+                مراقبة حية لرفوف FIFO، بوابة استلام الكراتين، ومحطة التحضير Scan-to-Pack
+              </p>
             </div>
           </div>
 
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2.5">
             <button
               onClick={handleManualRefresh}
-              title="Rafraîchir les flux"
-              className="flex items-center gap-2 rounded-2xl border border-[#384358] bg-[#242F49]/80 px-4 py-2.5 text-xs font-medium text-slate-300 shadow-md backdrop-blur-xl transition-all hover:bg-white/5 hover:text-white"
+              title="تحديث حالة الكاميرات"
+              className="flex items-center gap-2 rounded-xl border border-white/[0.1] bg-[#0B0B0C] px-3.5 py-2 text-xs font-medium text-white/80 transition-all hover:border-white/25 hover:text-white cursor-pointer"
             >
-              <RefreshCw className={`h-4 w-4 ${loading ? "animate-spin text-[#EF4444]" : ""}`} />
-              <span className="hidden sm:inline">Actualiser</span>
+              <RefreshCw className={`h-3.5 w-3.5 ${loading ? "animate-spin text-[#FFA586]" : ""}`} />
+              <span>تحديث</span>
             </button>
 
             <button
@@ -632,10 +643,10 @@ export default function CamerasPage() {
                 setCameraToEdit(null);
                 setIsModalOpen(true);
               }}
-              className="flex items-center gap-2 rounded-2xl bg-[#EF4444] px-5 py-2.5 text-xs font-semibold text-[#1B1E2F] shadow-lg shadow-[#EF4444]/20 transition-all hover:bg-[#ff9773] active:scale-95"
+              className="flex items-center gap-1.5 rounded-xl bg-gradient-to-l from-[#B51A2B] to-[#690C25] px-4 py-2 text-xs font-semibold text-white shadow-[0_0_18px_rgba(181,26,43,0.35)] cursor-pointer"
             >
               <Plus className="h-4 w-4" />
-              <span>+ Add Camera</span>
+              <span>+ إضافة كاميرا</span>
             </button>
           </div>
         </div>
@@ -644,71 +655,71 @@ export default function CamerasPage() {
         {/* STATS TILES */}
         {/* ==================================================================== */}
         <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
-          <div className="rounded-3xl border border-[#384358] bg-[#242F49]/80 p-4 backdrop-blur-xl">
-            <div className="flex items-center justify-between text-xs text-slate-400">
-              <span>Total Caméras</span>
-              <CameraIcon className="h-4 w-4 text-slate-500" />
+          <div className="rounded-2xl border border-white/[0.07] bg-[#121418]/80 p-4 backdrop-blur-md">
+            <div className="flex items-center justify-between text-xs text-white/70">
+              <span>إجمالي الكاميرات</span>
+              <CameraIcon className="h-4 w-4 text-[#FFA586]" />
             </div>
-            <div className="mt-2 text-2xl font-bold font-mono text-white">
+            <div dir="ltr" className="mt-2 text-2xl font-bold font-mono text-white tabular-nums">
               {stats.total}
             </div>
-            <div className="mt-0.5 text-[11px] text-slate-500">Parc matériel connecté</div>
+            <div className="mt-0.5 text-[11px] text-white/55">مربوطة بالمستودعات والفروع</div>
           </div>
 
-          <div className="rounded-3xl border border-[#384358] bg-[#242F49]/80 p-4 backdrop-blur-xl">
-            <div className="flex items-center justify-between text-xs text-slate-400">
-              <span>Caméras En Ligne</span>
-              <span className="h-2 w-2 rounded-full bg-emerald-400 animate-pulse" />
+          <div className="rounded-2xl border border-white/[0.07] bg-[#121418]/80 p-4 backdrop-blur-md">
+            <div className="flex items-center justify-between text-xs text-white/70">
+              <span>متصلة ومباشرة</span>
+              <span className="h-2 w-2 rounded-full bg-[#10B981] animate-pulse" />
             </div>
-            <div className="mt-2 text-2xl font-bold font-mono text-emerald-400">
+            <div dir="ltr" className="mt-2 text-2xl font-bold font-mono text-[#10B981] tabular-nums">
               {stats.online}
             </div>
-            <div className="mt-0.5 text-[11px] text-emerald-500/80">Flux actifs 100% opérationnels</div>
+            <div className="mt-0.5 text-[11px] text-[#10B981]/85">بث حي نشط 100%</div>
           </div>
 
-          <div className="rounded-3xl border border-[#384358] bg-[#242F49]/80 p-4 backdrop-blur-xl">
-            <div className="flex items-center justify-between text-xs text-slate-400">
-              <span>Hors Ligne</span>
-              <AlertTriangle className="h-4 w-4 text-red-400" />
+          <div className="rounded-2xl border border-white/[0.07] bg-[#121418]/80 p-4 backdrop-blur-md">
+            <div className="flex items-center justify-between text-xs text-white/70">
+              <span>غير متصلة</span>
+              <AlertTriangle className="h-4 w-4 text-[#EF4444]" />
             </div>
-            <div className="mt-2 text-2xl font-bold font-mono text-red-400">
+            <div dir="ltr" className="mt-2 text-2xl font-bold font-mono text-[#EF4444] tabular-nums">
               {stats.offline}
             </div>
-            <div className="mt-0.5 text-[11px] text-red-400/80">Vérifier alimentation / IP</div>
+            <div className="mt-0.5 text-[11px] text-[#EF4444]/85">بانتظار التفعيل أو فحص الشبكة</div>
           </div>
 
-          <div className="rounded-3xl border border-[#384358] bg-[#242F49]/80 p-4 backdrop-blur-xl">
-            <div className="flex items-center justify-between text-xs text-slate-400">
-              <span>Flux IP & RTSP</span>
-              <Radio className="h-4 w-4 text-[#EF4444]" />
+          <div className="rounded-2xl border border-white/[0.07] bg-[#121418]/80 p-4 backdrop-blur-md">
+            <div className="flex items-center justify-between text-xs text-white/70">
+              <span>بث الشبكة (IP / RTSP)</span>
+              <Radio className="h-4 w-4 text-[#FFA586]" />
             </div>
-            <div className="mt-2 text-2xl font-bold font-mono text-[#EF4444]">
+            <div dir="ltr" className="mt-2 text-2xl font-bold font-mono text-[#FFA586] tabular-nums">
               {stats.rtsp}
             </div>
-            <div className="mt-0.5 text-[11px] text-slate-500">Flux réseau distants</div>
+            <div className="mt-0.5 text-[11px] text-white/55">مناطق FIFO و Scan-to-Pack</div>
           </div>
         </div>
 
         {/* ==================================================================== */}
         {/* FILTER & SEARCH CONTROLS */}
         {/* ==================================================================== */}
-        <div className="flex flex-col gap-3 rounded-3xl border border-[#384358] bg-[#242F49]/60 p-4 backdrop-blur-xl sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-col gap-3 rounded-2xl border border-white/[0.07] bg-[#121418]/80 p-4 backdrop-blur-md sm:flex-row sm:items-center sm:justify-between">
           {/* Location Tabs */}
           <div className="flex flex-wrap items-center gap-1.5">
             {[
-              { id: "ALL", label: "Tous les Hubs" },
-              { id: "Laâyoune", label: "Laâyoune Hub" },
-              { id: "Marrakech", label: "Marrakech Atelier" },
-              { id: "Casablanca", label: "Casablanca Crossdock" },
-              { id: "Tanger", label: "Tanger Hub" },
+              { id: "ALL", label: "كل المستودعات والمناطق" },
+              { id: "Laâyoune", label: "مستودع العيون" },
+              { id: "Marrakech", label: "مشغل مراكش" },
+              { id: "Casablanca", label: "مستودع الدار البيضاء FIFO" },
+              { id: "Tanger", label: "محطة طنجة" },
             ].map((tab) => (
               <button
                 key={tab.id}
                 onClick={() => setLocationFilter(tab.id)}
-                className={`rounded-2xl px-3.5 py-1.5 text-xs font-medium transition-all ${
+                className={`rounded-full px-3.5 py-1.5 text-xs font-medium transition-all cursor-pointer ${
                   locationFilter === tab.id
-                    ? "bg-[#EF4444] text-[#1B1E2F] font-semibold shadow-md shadow-[#EF4444]/10"
-                    : "text-slate-400 hover:bg-white/5 hover:text-white"
+                    ? "bg-gradient-to-l from-[#B51A2B] to-[#690C25] text-white font-semibold"
+                    : "bg-[#0B0B0C] border border-white/[0.07] text-white/70 hover:text-white"
                 }`}
               >
                 {tab.label}
@@ -718,13 +729,13 @@ export default function CamerasPage() {
 
           {/* Search Bar */}
           <div className="relative sm:w-64">
-            <Search className="absolute left-3 top-2.5 h-4 w-4 text-slate-500" />
+            <Search className="absolute right-3 top-2.5 h-4 w-4 text-white/55" />
             <input
               type="text"
-              placeholder="Rechercher caméra, IP..."
+              placeholder="بحث باسم الكاميرا، المنطقة، IP..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full rounded-2xl border border-[#384358] bg-[#1B1E2F] py-2 pl-9 pr-3 text-xs text-white placeholder-slate-500 focus:border-[#EF4444] focus:outline-none focus:ring-1 focus:ring-[#EF4444]"
+              className="w-full rounded-xl border border-white/[0.08] bg-[#0B0B0C] py-2 pr-9 pl-3 text-xs text-white placeholder-white/50 focus:border-[#B51A2B] focus:outline-none"
             />
           </div>
         </div>
@@ -733,30 +744,30 @@ export default function CamerasPage() {
         {/* CAMERA GRID */}
         {/* ==================================================================== */}
         {loading ? (
-          <div className="flex h-64 flex-col items-center justify-center rounded-3xl border border-[#384358] bg-[#242F49]/40 backdrop-blur-xl">
-            <Loader2 className="h-8 w-8 animate-spin text-[#EF4444]" />
-            <p className="mt-3 text-xs text-slate-400">Chargement des flux vidéo et caméras...</p>
+          <div className="flex h-64 flex-col items-center justify-center rounded-2xl border border-white/[0.07] bg-[#121418]/60 backdrop-blur-md">
+            <Loader2 className="h-8 w-8 animate-spin text-[#B51A2B]" />
+            <p className="mt-3 text-xs text-white/70">جاري تحميل كاميرات المستودعات ومناطق FIFO...</p>
           </div>
         ) : filteredCameras.length === 0 ? (
-          <div className="flex h-64 flex-col items-center justify-center rounded-3xl border border-[#384358] bg-[#242F49]/40 p-6 text-center backdrop-blur-xl">
-            <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-white/5 text-slate-400">
+          <div className="flex h-64 flex-col items-center justify-center rounded-2xl border border-white/[0.07] bg-[#121418]/60 p-6 text-center backdrop-blur-md">
+            <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-white/5 text-white/60">
               <CameraIcon className="h-6 w-6" />
             </div>
-            <h3 className="mt-3 text-sm font-semibold text-white">Aucune caméra trouvée</h3>
-            <p className="mt-1 text-xs text-slate-500">
+            <h3 className="mt-3 text-sm font-semibold text-white">لا توجد كاميرات مطابقة</h3>
+            <p className="mt-1 text-xs text-white/60">
               {searchQuery
-                ? `Aucun appareil ne correspond à la recherche "${searchQuery}"`
-                : "Commencez par ajouter une première caméra IP, webcam USB ou flux RTSP."}
+                ? `لم يتم العثور على كاميرا تطابق "${searchQuery}"`
+                : "أضف كاميرا جديدة لمراقبة رفوف FIFO أو محطة Scan-to-Pack."}
             </p>
             <button
               onClick={() => {
                 setCameraToEdit(null);
                 setIsModalOpen(true);
               }}
-              className="mt-4 flex items-center gap-2 rounded-2xl bg-[#EF4444] px-4 py-2 text-xs font-semibold text-[#1B1E2F]"
+              className="mt-4 flex items-center gap-2 rounded-xl bg-gradient-to-l from-[#B51A2B] to-[#690C25] px-4 py-2 text-xs font-semibold text-white cursor-pointer"
             >
               <Plus className="h-4 w-4" />
-              <span>Ajouter une Caméra</span>
+              <span>+ إضافة كاميرا</span>
             </button>
           </div>
         ) : (

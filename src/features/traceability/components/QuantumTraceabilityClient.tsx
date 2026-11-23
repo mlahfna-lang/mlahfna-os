@@ -434,36 +434,39 @@ export function QuantumTraceabilityClient({
   }
 
   return (
-    <div dir="rtl" className="min-h-screen bg-slate-950 text-slate-100 p-4 sm:p-6 lg:p-8 space-y-8">
+    <div dir="rtl" className="min-h-screen bg-[#0B0B0C] text-white font-sans leading-relaxed p-4 sm:p-6 lg:p-8 space-y-6">
       {/* Header Banner */}
-      <header className="rounded-2xl bg-gradient-to-l from-emerald-950/80 via-slate-900 to-slate-900 border border-emerald-500/30 p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4 shadow-2xl">
+      <header className="rounded-2xl bg-[#121418]/80 backdrop-blur-md border border-white/[0.07] p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div className="space-y-1.5">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/20 border border-emerald-500/40 px-3 py-0.5 text-xs font-bold text-emerald-300">
+            <h1 className="text-xl sm:text-2xl font-semibold text-white tracking-tight">
+              تتبع الباركود والعنصر
+            </h1>
+            <span
+              dir="ltr"
+              className="inline-flex items-center gap-1.5 rounded-full bg-[#10B981]/15 border border-[#10B981]/35 px-3 py-0.5 text-xs font-mono font-semibold text-[#10B981] tabular-nums"
+            >
               <Radio className="h-3.5 w-3.5 animate-pulse" />
-              OMEGA-QUANTUM TRACEABILITY ENGINE v2026
-            </span>
-            <span className="rounded-md bg-slate-800 px-2.5 py-0.5 font-mono text-xs text-slate-300">
-              CGNC Classes 3, 4, 6 & 7 Linked
-            </span>
-            <span className="rounded-md bg-slate-800 px-2.5 py-0.5 font-mono text-xs text-emerald-400">
-              React 19 useOptimistic Active
+              Barcode • QR • FIFO • SKU
             </span>
           </div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
-            منظومة التتبع الكمي الشامل (من القطن والغزل والكرتون إلى العميل النهائي)
-          </h1>
-          <p className="text-xs sm:text-sm text-slate-300">
-            تتبع لحظي بالبصمة المشفرة (Hash-Chain) وحساسات IoT وكاميرات YOLOv8 عبر ممر تادلة ← طنجة المتوسط ← الدار البيضاء ← العميل وما بعد البيع
+          <p className="text-xs text-white/70">
+            سجل التتبع الكامل من الحاوية والكرتونة ودفعة FIFO إلى التحضير (`Scan-to-Pack`) وشركة التوصيل والمرتجعات
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-3">
+        <div className="flex flex-wrap items-center gap-2.5">
           <Link
-            href="/"
-            className="rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 px-4 py-2.5 text-xs font-semibold text-slate-200 transition-colors"
+            href="/inventory"
+            className="rounded-xl bg-[#0B0B0C] hover:bg-[#1A1D24] border border-white/[0.1] px-4 py-2 text-xs font-medium text-[#FFA586] transition-colors"
           >
-            العودة للوحة القيادة (CGNC)
+            جرد المستودعات
+          </Link>
+          <Link
+            href="/products"
+            className="rounded-xl bg-[#0B0B0C] hover:bg-[#1A1D24] border border-white/[0.1] px-4 py-2 text-xs font-medium text-white/80 transition-colors"
+          >
+            جميع المنتجات
           </Link>
         </div>
       </header>
