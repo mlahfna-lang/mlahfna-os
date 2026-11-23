@@ -31,8 +31,13 @@ import {
   getBrandStorefrontFeed,
   ingestBrandStorefrontOrder,
   INITIAL_BRAND_STOREFRONTS,
+  INITIAL_STOREFRONT_CODE_SNIPPETS,
+  INITIAL_STOREFRONT_STUDIO_STATES,
+  publishOrRollbackBrandStorefrontTheme,
   replayOfflineScanQueue,
+  resolveScopedStorefrontSnippetsForRoute,
   sanitizeProductCostForRole,
+  buildStorefrontWhatsAppSocialHandoff,
 } from "../master-wms-catalog-engine";
 
 describe("Inventory & Catalog Modules + Accounting Bridge", () => {
@@ -403,6 +408,60 @@ describe("Inventory & Catalog Modules + Accounting Bridge", () => {
     expect(orderRes.codRiskFlag).toBe("DUPLICATE_WARNING");
     expect(orderRes.totalCodMad).toBe(480 * 2);
     expect(orderRes.webhookEvent?.eventType).toBe("BRAND_STORE_STOCK_SYNC");
+
+    // 4. Theme Publish + One-Click Rollback & Admin Shell Script Isolation
+    const mlhStudio = INITIAL_STOREFRONT_STUDIO_STATES[0];
+    const pub = publishOrRollbackBrandStorefrontTheme({
+      studioState: mlhStudio,
+      action: "PUBLISH",
+      draftPatch: { heroTitleAr: "إصدار رمضان الملكي" },
+      revisions: [],
+      actorId: "SUPER_ADMIN",
+    });
+    expect(pub.updatedState.themeVersion).toBe(2);
+    expect(pub.updatedState.publishedTheme.heroTitleAr).toBe("إصدار رمضان الملكي");
+    expect(pub.updatedRevisions).toHaveLength(1);
+
+    const rolled = publishOrRollbackBrandStorefrontTheme({
+      studioState: pub.updatedState,
+      action: "ROLLBACK",
+      revisions: pub.updatedRevisions,
+      actorId: "SUPER_ADMIN",
+    });
+    expect(rolled.updatedState.themeVersion).toBe(1);
+    expect(rolled.updatedState.publishedTheme.heroTitleAr).toBe(
+      mlhStudio.publishedTheme.heroTitleAr
+    );
+
+    // Admin route (/inventory) must NEVER inject custom storefront scripts
+    const adminIsolation = resolveScopedStorefrontSnippetsForRoute({
+      pathname: "/inventory",
+      brandCode: "MLH",
+      snippets: INITIAL_STOREFRONT_CODE_SNIPPETS,
+    });
+    expect(adminIsolation.isIsolatedAdminRoute).toBe(true);
+    expect(adminIsolation.injectedSnippets).toHaveLength(0);
+
+    // Storefront route (/b/mlahfna) injects enabled published snippets
+    const storeInjection = resolveScopedStorefrontSnippetsForRoute({
+      pathname: "/b/mlahfna",
+      brandCode: "MLH",
+      snippets: INITIAL_STOREFRONT_CODE_SNIPPETS,
+    });
+    expect(storeInjection.isIsolatedAdminRoute).toBe(false);
+    expect(storeInjection.injectedSnippets.length).toBeGreaterThan(0);
+
+    const waHandoff = buildStorefrontWhatsAppSocialHandoff({
+      brandCode: "MLH",
+      sku: "MLH-MHJ-450",
+      productName: "Mlahfa Al-Mahjar Royal",
+      dimensions: "4.50m × 1.50m",
+      retailPriceMad: 480,
+      storefrontSellableQty: 144,
+      latestPdfVersion: "v202611232100-MLH",
+    });
+    expect(waHandoff.whatsappDeepLink).toContain("wa.me");
+    expect(JSON.parse(waHandoff.qrHandoffPayload).sku).toBe("MLH-MHJ-450");
   });
 });
 

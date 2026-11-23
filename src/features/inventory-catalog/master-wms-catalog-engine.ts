@@ -59,7 +59,10 @@ CREATE TABLE brand_storefronts (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   brand_id UUID NOT NULL UNIQUE REFERENCES brands(id) ON DELETE CASCADE,
   store_name VARCHAR(120) NOT NULL,
+  primary_domain VARCHAR(120),
+  subdomain_slug VARCHAR(120) NOT NULL UNIQUE,
   domain_or_slug VARCHAR(120) NOT NULL UNIQUE,
+  ssl_status VARCHAR(24) NOT NULL DEFAULT 'ACTIVE',
   pricing_mode VARCHAR(32) NOT NULL DEFAULT 'DUAL_WHOLESALE_RETAIL' CHECK (
     pricing_mode IN ('RETAIL_ONLY', 'WHOLESALE_ONLY', 'DUAL_WHOLESALE_RETAIL')
   ),
@@ -68,8 +71,36 @@ CREATE TABLE brand_storefronts (
   out_of_stock_behavior VARCHAR(24) NOT NULL DEFAULT 'HIDE' CHECK (
     out_of_stock_behavior IN ('HIDE', 'SHOW_OUT_OF_STOCK')
   ),
+  draft_theme_json JSONB NOT NULL DEFAULT '{}'::jsonb,
+  published_theme_json JSONB NOT NULL DEFAULT '{}'::jsonb,
+  theme_version INT NOT NULL DEFAULT 1,
+  is_published BOOLEAN NOT NULL DEFAULT TRUE,
   is_active BOOLEAN NOT NULL DEFAULT TRUE,
   updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE TABLE brand_storefront_code_snippets (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  brand_id UUID NOT NULL REFERENCES brands(id) ON DELETE CASCADE,
+  slot VARCHAR(32) NOT NULL CHECK (
+    slot IN ('CUSTOM_CSS', 'CUSTOM_HTML_BLOCK', 'HEAD_SCRIPT', 'BODY_FOOTER_SCRIPT')
+  ),
+  name VARCHAR(120) NOT NULL,
+  code_content TEXT NOT NULL,
+  is_enabled BOOLEAN NOT NULL DEFAULT TRUE, -- Instant Kill-Switch
+  environment VARCHAR(16) NOT NULL DEFAULT 'PUBLISHED' CHECK (environment IN ('DRAFT', 'PUBLISHED')),
+  version INT NOT NULL DEFAULT 1,
+  updated_by VARCHAR(64) NOT NULL,
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE TABLE brand_storefront_revisions (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  brand_id UUID NOT NULL REFERENCES brands(id) ON DELETE CASCADE,
+  revision_type VARCHAR(16) NOT NULL CHECK (revision_type IN ('THEME', 'CODE')),
+  snapshot_json JSONB NOT NULL,
+  created_by VARCHAR(64) NOT NULL,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
 CREATE TABLE sub_categories (
@@ -2373,5 +2404,270 @@ export function ingestBrandStorefrontOrder(params: {
     updatedBalances: reservationRes.updatedBalances,
     updatedReservations: reservationRes.updatedReservations,
     webhookEvent,
+  };
+}
+
+// ============================================================================
+// 11. STANDALONE MULTI-BRAND STOREFRONTS STUDIO (/stores):
+//     THEME DRAFT/PUBLISH/ROLLBACK, SCOPED CODE KILL-SWITCH & QR SOCIAL HANDOFF (v4.0)
+// ============================================================================
+
+export type StorefrontSnippetSlot =
+  | "CUSTOM_CSS"
+  | "CUSTOM_HTML_BLOCK"
+  | "HEAD_SCRIPT"
+  | "BODY_FOOTER_SCRIPT";
+
+export interface StorefrontThemeSpec {
+  accentColor: string;
+  heroTitleAr: string;
+  showStockPressureBadge: boolean;
+  showHourlyPdfBlock: boolean;
+  showExpressCodForm: boolean;
+  showQrWhatsAppHandoff: boolean;
+  sectionsOrder: string[];
+}
+
+export interface BrandStorefrontStudioState {
+  brandCode: BrandShortCode;
+  brandName: HoldingBrandName;
+  primaryDomain: string;
+  subdomainSlug: string;
+  sslStatus: "ACTIVE" | "PROVISIONING";
+  draftTheme: StorefrontThemeSpec;
+  publishedTheme: StorefrontThemeSpec;
+  themeVersion: number;
+  isPublished: boolean;
+}
+
+export interface StorefrontCodeSnippetRecord {
+  id: string;
+  brandCode: BrandShortCode;
+  slot: StorefrontSnippetSlot;
+  name: string;
+  codeContent: string;
+  isEnabled: boolean; // Instant Kill-Switch
+  environment: "DRAFT" | "PUBLISHED";
+  version: number;
+  updatedBy: string;
+  updatedAt: string;
+}
+
+export interface StorefrontRevisionRecord {
+  id: string;
+  brandCode: BrandShortCode;
+  revisionType: "THEME" | "CODE";
+  version: number;
+  snapshotJson: Record<string, unknown>;
+  createdBy: string;
+  createdAt: string;
+}
+
+export const INITIAL_STOREFRONT_STUDIO_STATES: BrandStorefrontStudioState[] =
+  INITIAL_BRAND_STOREFRONTS.map((sf) => {
+    const defaultTheme: StorefrontThemeSpec = {
+      accentColor: "#B51A2B",
+      heroTitleAr: `تشكيلة ${sf.brandName} الملكية — شحن سريع لكافة المدن`,
+      showStockPressureBadge: true,
+      showHourlyPdfBlock: true,
+      showExpressCodForm: true,
+      showQrWhatsAppHandoff: true,
+      sectionsOrder: [
+        "HERO_BANNER",
+        "PRODUCT_GRID_WITH_STICKERS",
+        "HOURLY_PDF_CATALOG_BLOCK",
+        "EXPRESS_6FIELD_COD_FORM",
+        "QR_WHATSAPP_SOCIAL_HANDOFF",
+      ],
+    };
+    return {
+      brandCode: sf.brandCode,
+      brandName: sf.brandName,
+      primaryDomain: sf.domainOrSlug,
+      subdomainSlug: sf.brandCode.toLowerCase(),
+      sslStatus: "ACTIVE",
+      draftTheme: defaultTheme,
+      publishedTheme: defaultTheme,
+      themeVersion: 1,
+      isPublished: true,
+    };
+  });
+
+export const INITIAL_STOREFRONT_CODE_SNIPPETS: StorefrontCodeSnippetRecord[] = [
+  {
+    id: "snip-mlh-1",
+    brandCode: "MLH",
+    slot: "HEAD_SCRIPT",
+    name: "Meta & TikTok Pixel (MLAHFNA Storefront Only)",
+    codeContent: "/* Scoped Storefront Pixel: MLH-PIXEL-2026 */",
+    isEnabled: true,
+    environment: "PUBLISHED",
+    version: 1,
+    updatedBy: "SUPER_ADMIN",
+    updatedAt: "2026-11-23T21:00:00.000Z",
+  },
+  {
+    id: "snip-mlh-2",
+    brandCode: "MLH",
+    slot: "CUSTOM_CSS",
+    name: "Royal Burgundy Gold Card Glow",
+    codeContent: ".store-card { border-color: rgba(255, 165, 134, 0.35); }",
+    isEnabled: true,
+    environment: "PUBLISHED",
+    version: 1,
+    updatedBy: "SUPER_ADMIN",
+    updatedAt: "2026-11-23T21:00:00.000Z",
+  },
+];
+
+/**
+ * Publishes or rolls back a brand storefront's visual theme with immutable revision snapshots.
+ */
+export function publishOrRollbackBrandStorefrontTheme(params: {
+  studioState: BrandStorefrontStudioState;
+  action: "SAVE_DRAFT" | "PUBLISH" | "ROLLBACK";
+  draftPatch?: Partial<StorefrontThemeSpec>;
+  revisions: StorefrontRevisionRecord[];
+  actorId: string;
+  now?: Date;
+}): {
+  updatedState: BrandStorefrontStudioState;
+  updatedRevisions: StorefrontRevisionRecord[];
+  messageAr: string;
+} {
+  const nowIso = (params.now ?? new Date()).toISOString();
+
+  if (params.action === "SAVE_DRAFT") {
+    const nextDraft = {
+      ...params.studioState.draftTheme,
+      ...(params.draftPatch ?? {}),
+    };
+    return {
+      updatedState: {
+        ...params.studioState,
+        draftTheme: nextDraft,
+      },
+      updatedRevisions: params.revisions,
+      messageAr: `تم حفظ مسودة تصميم متجر ${params.studioState.brandName} في بيئة المعاينة (Draft Sandbox).`,
+    };
+  }
+
+  if (params.action === "PUBLISH") {
+    const nextDraft = {
+      ...params.studioState.draftTheme,
+      ...(params.draftPatch ?? {}),
+    };
+    const nextVersion = params.studioState.themeVersion + 1;
+    const rev: StorefrontRevisionRecord = {
+      id: `rev-theme-${params.studioState.brandCode}-v${params.studioState.themeVersion}-${Date.now()}`,
+      brandCode: params.studioState.brandCode,
+      revisionType: "THEME",
+      version: params.studioState.themeVersion,
+      snapshotJson: { ...params.studioState.publishedTheme },
+      createdBy: params.actorId,
+      createdAt: nowIso,
+    };
+
+    return {
+      updatedState: {
+        ...params.studioState,
+        draftTheme: nextDraft,
+        publishedTheme: nextDraft,
+        themeVersion: nextVersion,
+        isPublished: true,
+      },
+      updatedRevisions: [rev, ...params.revisions],
+      messageAr: `✅ تم نشر تصميم متجر ${params.studioState.brandName} (الإصدار v${nextVersion}) وحفظ نسخة استرجاع فورية.`,
+    };
+  }
+
+  // ROLLBACK to latest THEME revision for this brand
+  const lastRev = params.revisions.find(
+    (r) =>
+      r.brandCode === params.studioState.brandCode && r.revisionType === "THEME"
+  );
+
+  if (!lastRev) {
+    return {
+      updatedState: params.studioState,
+      updatedRevisions: params.revisions,
+      messageAr: "لا توجد نسخة سابقة للاسترجاع.",
+    };
+  }
+
+  const restoredTheme = lastRev.snapshotJson as unknown as StorefrontThemeSpec;
+  return {
+    updatedState: {
+      ...params.studioState,
+      draftTheme: restoredTheme,
+      publishedTheme: restoredTheme,
+      themeVersion: lastRev.version,
+    },
+    updatedRevisions: params.revisions.filter((r) => r.id !== lastRev.id),
+    messageAr: `↩️ تم استرجاع تصميم متجر ${params.studioState.brandName} فوراً إلى الإصدار v${lastRev.version}.`,
+  };
+}
+
+/**
+ * Manages scoped custom code/pixel snippets for a brand storefront with instant Kill-Switch
+ * and strict Admin Dashboard Shell isolation guard.
+ */
+export function resolveScopedStorefrontSnippetsForRoute(params: {
+  pathname: string;
+  brandCode: BrandShortCode;
+  snippets: StorefrontCodeSnippetRecord[];
+}): {
+  isIsolatedAdminRoute: boolean;
+  injectedSnippets: StorefrontCodeSnippetRecord[];
+} {
+  // Edge Case #7: Never inject custom storefront scripts into dash.mlahfna.com admin routes
+  const isAdminRoute =
+    !params.pathname.startsWith("/storefront-preview/") &&
+    !params.pathname.startsWith("/b/");
+
+  if (isAdminRoute) {
+    return {
+      isIsolatedAdminRoute: true,
+      injectedSnippets: [],
+    };
+  }
+
+  return {
+    isIsolatedAdminRoute: false,
+    injectedSnippets: params.snippets.filter(
+      (s) =>
+        s.brandCode === params.brandCode &&
+        s.isEnabled &&
+        s.environment === "PUBLISHED"
+    ),
+  };
+}
+
+/**
+ * Builds a pre-attached SKU + Image WhatsApp / Social Handoff link & QR payload for a storefront item.
+ */
+export function buildStorefrontWhatsAppSocialHandoff(params: {
+  brandCode: BrandShortCode;
+  sku: string;
+  productName: string;
+  dimensions: string;
+  retailPriceMad: number;
+  storefrontSellableQty: number;
+  latestPdfVersion: string | null;
+}) {
+  const brandName = BRAND_CODE_TO_NAME[params.brandCode];
+  const textAr = `مرحباً ${brandName}، أود طلب المنتج [${params.sku}] (${params.productName} • ${params.dimensions}) بالسعر ${params.retailPriceMad} MAD. (المتوفر: ${params.storefrontSellableQty} قطعة • كتالوج ${params.latestPdfVersion ?? "v1"})`;
+  return {
+    brandCode: params.brandCode,
+    sku: params.sku,
+    whatsappDeepLink: `https://wa.me/212661445566?text=${encodeURIComponent(textAr)}`,
+    qrHandoffPayload: JSON.stringify({
+      type: "STOREFRONT_SOCIAL_HANDOFF",
+      brand: params.brandCode,
+      sku: params.sku,
+      priceMad: params.retailPriceMad,
+      sellableQty: params.storefrontSellableQty,
+    }),
+    messagePreviewAr: textAr,
   };
 }

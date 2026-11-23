@@ -154,6 +154,7 @@ export const NAVIGATION_PILLARS: readonly NavGroup[] = [
   {
     id: "supply-chain",
     href: "/supply-chain",
+    aliases: ["/containers"],
     icon: Ship,
     label: { ar: "الحاويات", fr: "Imports Chine & Maritime" },
     allowedRoles: ["SUPER_ADMIN", "WAREHOUSE_WMS"],
@@ -172,6 +173,13 @@ export const NAVIGATION_PILLARS: readonly NavGroup[] = [
       { id: "products-inventory", href: "/inventory", label: { ar: "جرد المستودعات", fr: "Inventaire & Scan-to-Pack" } },
       { id: "products-traceability", href: "/traceability", label: { ar: "تتبع الباركود والعنصر", fr: "Traçabilité Barcodes & Audit" } },
     ],
+  },
+  {
+    id: "brand-storefronts-studio",
+    href: "/stores",
+    icon: Globe,
+    label: { ar: "المتاجر", fr: "Boutiques Marques & Studio" },
+    allowedRoles: ["SUPER_ADMIN", "ADMIN", "SALES", "CUSTOMER_SUPPORT"],
   },
   {
     id: "factory-roi",

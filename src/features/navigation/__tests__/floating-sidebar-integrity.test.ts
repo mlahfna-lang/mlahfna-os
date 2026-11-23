@@ -86,6 +86,7 @@ describe("Full-Squad 94-Route Integrity, Real-World Logic & Security Gate", () =
       "جميع المنتجات",
       "جرد المستودعات",
       "تتبع الباركود والعنصر",
+      "المتاجر",
       "الحاويات",
       "الطلبيات",
       "شركة التوصيل",
