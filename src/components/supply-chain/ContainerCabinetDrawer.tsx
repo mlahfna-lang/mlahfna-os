@@ -17,6 +17,7 @@ import {
 } from "lucide-react";
 import { INITIAL_CONTAINER_SKUS } from "@/features/inventory-catalog/inventory-catalog-engine";
 import { INITIAL_COLIS_PARCELS } from "@/features/colis/colis-engine";
+import { CompactProductSticker } from "@/components/shared/CompactProductSticker";
 
 export interface MaritimeContainerProfile {
   containerId: string;
@@ -371,6 +372,7 @@ export function ContainerCabinetDrawer({
                 <thead>
                   <tr className="border-b border-[#262A34] bg-[#121418] text-[#94A3B8] font-mono">
                     <th className="py-3 px-4 text-start">SKU / المنتج</th>
+                    <th className="py-3 px-4 text-start">ملصق (50×30mm)</th>
                     <th className="py-3 px-4 text-start">البراند</th>
                     <th className="py-3 px-4 text-end">المتوفر (Disponible)</th>
                     <th className="py-3 px-4 text-end">في الغايب</th>
@@ -385,6 +387,17 @@ export function ContainerCabinetDrawer({
                         <p dir="ltr" className="text-[11px] font-mono text-[#94A3B8]">
                           {s.sku} • {s.variantSpec}
                         </p>
+                      </td>
+                      <td className="py-3 px-4">
+                        <CompactProductSticker
+                          sku={s.sku}
+                          barcodeValue={`C128-${s.sku.replace(/-/g, "")}`}
+                          brand={s.brand}
+                          subtitle={s.variantSpec}
+                          priceMad={s.retailPriceMad}
+                          size="sm"
+                          showPrintButton
+                        />
                       </td>
                       <td className="py-3 px-4 text-[#FFA586] font-bold">{s.brand}</td>
                       <td dir="ltr" className="py-3 px-4 text-end text-[#10B981] font-bold">

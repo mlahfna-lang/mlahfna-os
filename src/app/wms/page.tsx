@@ -1,4 +1,5 @@
 import { ContainerTreeWms } from "@/features/wms/components/ContainerTreeWms";
+import { CompactProductSticker } from "@/components/shared/CompactProductSticker";
 import { Layers, Package, QrCode, ShieldCheck } from "lucide-react";
 
 export const metadata = {
@@ -93,6 +94,55 @@ export default function WmsPage() {
       </div>
 
       <ContainerTreeWms />
+
+      {/* Compact Product & Rack Thermal Stickers (50x30mm) */}
+      <div className="rounded-2xl bg-[#121418]/80 backdrop-blur-md border border-white/[0.07] p-5 space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 className="text-sm font-semibold text-white">
+            ملصقات الرفوف والمنتجات الحرارية المعتمدة (`50mm × 30mm` — Barcode + QR + SKU)
+          </h2>
+          <span dir="ltr" className="text-xs font-mono text-[#FFA586] tabular-nums">
+            CODE 128 • QR ECC-H • FIFO
+          </span>
+        </div>
+        <div className="flex flex-wrap items-center gap-3">
+          <CompactProductSticker
+            sku="MLH-MHJ-450"
+            barcodeValue="C128-MLHMHJ450"
+            brand="MLAHFNA"
+            subtitle="RACK-A1-01"
+            priceMad={480}
+            size="sm"
+            showPrintButton
+          />
+          <CompactProductSticker
+            sku="MUQ-SIG-450"
+            barcodeValue="C128-MUQSIG450"
+            brand="MUQAM"
+            subtitle="RACK-B2-01"
+            priceMad={520}
+            size="sm"
+            showPrintButton
+          />
+          <CompactProductSticker
+            sku="DOU-SLK-450"
+            barcodeValue="C128-DOUSLK450"
+            brand="DÔU"
+            subtitle="RACK-C1-04"
+            priceMad={620}
+            size="sm"
+            showPrintButton
+          />
+          <CompactProductSticker
+            sku="CTN-00008"
+            barcodeValue="C128-CTN00008"
+            brand="CARTON MONO"
+            subtitle="MSCU-849201-4"
+            size="sm"
+            showPrintButton
+          />
+        </div>
+      </div>
     </div>
   );
 }

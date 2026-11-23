@@ -1158,8 +1158,20 @@ bdi {
 
   tr,
   .print-card,
-  .print-label-card {
+  .print-label-card,
+  .print-compact-sticker {
     break-inside: avoid !important;
     page-break-inside: avoid !important;
+  }
+
+  .print-compact-sticker {
+    width: 50mm !important;
+    height: 30mm !important;
+    padding: 2mm 2.5mm !important;
+    border: 1px solid #0B0B0C !important;
+    border-radius: 2mm !important;
+    background: #FFFFFF !important;
+    color: #0B0B0C !important;
+    box-shadow: none !important;
   }
 }

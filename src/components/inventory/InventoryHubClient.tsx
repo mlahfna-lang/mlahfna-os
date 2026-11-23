@@ -46,6 +46,7 @@ import {
   DashboardMetricReportModal,
   type UnifiedMetricReportData,
 } from "@/components/dashboard/DashboardMetricReportModal";
+import { CompactProductSticker } from "@/components/shared/CompactProductSticker";
 
 const STORAGE_KEY = "mlahfna_inventory_4bucket_v1";
 const emptySubscribe = () => () => {};
@@ -643,9 +644,15 @@ export function InventoryHubClient() {
             {activeCarton && (
               <div className="rounded-xl bg-[#121418] border border-[#262A34] p-3.5 space-y-2.5">
                 <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#262A34] pb-2">
-                  <span dir="ltr" className="font-mono font-bold text-[#FFA586]">
-                    {activeCarton.cartonCode} • {activeCarton.barcodeValue}
-                  </span>
+                  <CompactProductSticker
+                    sku={activeCarton.cartonCode}
+                    barcodeValue={activeCarton.barcodeValue}
+                    qrPayload={activeCarton.qrPayload}
+                    brand={activeCarton.items[0]?.brand ?? "MLAHFNA"}
+                    subtitle={`${activeCarton.cartonType} • ${activeCarton.containerRef}`}
+                    size="sm"
+                    showPrintButton
+                  />
                   <span
                     dir="ltr"
                     className="rounded-full bg-white/10 px-2.5 py-0.5 text-[10px] font-mono text-white/80"
@@ -1075,8 +1082,16 @@ export function InventoryHubClient() {
               <Printer className="h-4 w-4 text-[#FFA586]" />
               <span>ملصقات QR المولّدة للوحدات / الدفعة (Unit &amp; Batch QR Stickers)</span>
             </h3>
-            <div className="rounded-2xl bg-[#121418] border border-[#262A34] p-5 space-y-3 text-center">
-              <QrCode className="h-16 w-16 mx-auto text-[#FFA586]" />
+            <div className="rounded-2xl bg-[#121418] border border-[#262A34] p-5 space-y-3 flex flex-col items-center text-center">
+              <CompactProductSticker
+                sku={selectedDepSku.sku}
+                barcodeValue={`C128-${selectedDepSku.sku.replace(/-/g, "")}`}
+                brand={selectedDepSku.brand}
+                subtitle={selectedDepSku.variantSpec}
+                priceMad={selectedDepSku.retailPriceMad}
+                size="md"
+                showPrintButton
+              />
               <p dir="ltr" className="font-mono font-black text-sm text-white">
                 {lastStickerBatch ?? `QR-DEP-${selectedDepSku.originContainerId}-${selectedDepSku.sku}`}
               </p>
@@ -1089,7 +1104,7 @@ export function InventoryHubClient() {
                 className="inline-flex items-center gap-1.5 rounded-xl bg-[#B51A2B] hover:bg-[#690C25] px-4 py-2 font-bold text-white cursor-pointer"
               >
                 <Printer className="h-4 w-4" />
-                <span>طباعة ملصقات QR للدفعة</span>
+                <span>طباعة ملصقات QR للدفعة (50×30mm)</span>
               </button>
             </div>
           </div>

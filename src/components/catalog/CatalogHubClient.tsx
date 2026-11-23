@@ -42,6 +42,7 @@ import {
   type BrandShortCode,
   type BrandStorefrontConfig,
 } from "@/features/inventory-catalog/master-wms-catalog-engine";
+import { CompactProductSticker } from "@/components/shared/CompactProductSticker";
 
 export function CatalogHubClient() {
   const [skus, setSkus] = useState<ContainerBornSkuRecord[]>(() =>
@@ -436,27 +437,16 @@ export function CatalogHubClient() {
               </span>
             </div>
 
-            <div className="rounded-xl bg-white text-[#0B0B0C] p-3.5 space-y-2 shadow-inner">
-              <div className="flex items-center justify-between border-b border-slate-200 pb-1.5">
-                <span className="font-mono font-bold text-xs">
-                  {BRAND_CODE_TO_NAME[newBrandCode]} ({newBrandCode})
-                </span>
-                <span dir="ltr" className="font-mono font-bold text-xs tabular-nums">
-                  {newRetailPrice} MAD
-                </span>
-              </div>
-              <div className="flex items-center justify-between gap-3">
-                <div className="space-y-1 min-w-0">
-                  <p className="font-semibold text-xs truncate">{newTitleAr}</p>
-                  <p dir="ltr" className="font-mono font-bold text-xs text-[#690C25]">
-                    {autoSkuPreview.sku}
-                  </p>
-                  <p dir="ltr" className="font-mono text-[10px] text-slate-600">
-                    {newDimensions} • {autoSkuPreview.barcodeValue}
-                  </p>
-                </div>
-                <QrCode className="h-12 w-12 shrink-0 text-[#0B0B0C]" />
-              </div>
+            <div className="flex items-center justify-center py-2">
+              <CompactProductSticker
+                sku={autoSkuPreview.sku}
+                barcodeValue={autoSkuPreview.barcodeValue}
+                qrPayload={autoSkuPreview.qrPayload}
+                brand={BRAND_CODE_TO_NAME[newBrandCode]}
+                subtitle={newDimensions}
+                priceMad={newRetailPrice}
+                size="md"
+              />
             </div>
 
             <button
@@ -867,6 +857,28 @@ export function CatalogHubClient() {
                   </div>
                 </div>
 
+                {/* Compact Product Sticker (50x30mm Proportions: Barcode + QR + SKU) */}
+                <div className="flex items-center justify-between gap-3 rounded-xl bg-[#0B0B0C]/65 border border-white/[0.06] px-3 py-2.5">
+                  <CompactProductSticker
+                    sku={s.sku}
+                    barcodeValue={`C128-${s.sku.replace(/-/g, "")}`}
+                    brand={s.brand}
+                    subtitle={s.variantSpec}
+                    priceMad={pricingView === "RETAIL" ? s.retailPriceMad : s.wholesalePriceMad}
+                    size="sm"
+                    showPrintButton
+                    onPrint={() => {
+                      setActiveLabelSku(s.sku);
+                      if (typeof window !== "undefined") window.print();
+                    }}
+                  />
+                  <div className="text-end space-y-1 text-[11px] font-mono tabular-nums">
+                    <span className="block text-white/60 font-sans">ملصق حراري 50×30mm</span>
+                    <span className="block text-[#10B981] font-semibold">CODE 128 + QR</span>
+                    <span className="block text-white/70">{s.originContainerId}</span>
+                  </div>
+                </div>
+
                 {/* Pricing & Live Margin Preview */}
                 <div className="rounded-xl bg-[#0B0B0C]/90 border border-white/[0.07] p-3 space-y-2 text-xs font-mono tabular-nums">
                   <div className="flex items-center justify-between">
@@ -1080,51 +1092,21 @@ export function CatalogHubClient() {
           </div>
         </div>
 
-        <div className="grid grid-cols-2 gap-3">
+        <div className="flex flex-wrap gap-3">
           {(activeLabelSku
             ? visibleSkus.filter((s) => s.sku === activeLabelSku)
             : visibleSkus
-          ).map((s) => {
-            const sellable = Math.max(
-              0,
-              s.buckets.stockDisponible - s.buckets.stockReserve
-            );
-            return (
-              <div
-                key={`print-${s.sku}`}
-                className="print-label-card rounded-xl border-2 border-[#0B0B0C] p-3.5 flex items-center justify-between gap-3 bg-white text-[#0B0B0C]"
-              >
-                <div className="space-y-1 min-w-0">
-                  <div className="flex items-center gap-2">
-                    <span className="rounded bg-[#0B0B0C] text-white px-2 py-0.5 text-[10px] font-mono font-bold">
-                      {s.brand}
-                    </span>
-                    <span className="text-[11px] font-medium text-slate-700">
-                      {s.category}
-                    </span>
-                  </div>
-                  <p className="text-sm font-bold text-[#0B0B0C] truncate">
-                    {s.titleAr}
-                  </p>
-                  <p dir="ltr" className="font-mono text-xs font-bold text-[#690C25] tabular-nums">
-                    SKU: {s.sku} • {s.variantSpec}
-                  </p>
-                  <p dir="ltr" className="font-mono text-[10.5px] text-slate-700 tabular-nums">
-                    BARCODE: C128-{s.sku.replace(/-/g, "")}
-                  </p>
-                  <p dir="ltr" className="font-mono text-xs font-bold text-[#0B0B0C] tabular-nums">
-                    Retail: {s.retailPriceMad} MAD | Gros: {s.wholesalePriceMad} MAD (Stock: {sellable})
-                  </p>
-                </div>
-                <div className="flex flex-col items-center gap-1 shrink-0">
-                  <QrCode className="h-14 w-14 text-[#0B0B0C]" />
-                  <span dir="ltr" className="font-mono text-[9px] font-bold tabular-nums">
-                    {s.sku}
-                  </span>
-                </div>
-              </div>
-            );
-          })}
+          ).map((s) => (
+            <CompactProductSticker
+              key={`print-${s.sku}`}
+              sku={s.sku}
+              barcodeValue={`C128-${s.sku.replace(/-/g, "")}`}
+              brand={s.brand}
+              subtitle={s.variantSpec}
+              priceMad={s.retailPriceMad}
+              size="md"
+            />
+          ))}
         </div>
       </div>
     </div>

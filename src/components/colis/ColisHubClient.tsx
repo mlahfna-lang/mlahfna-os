@@ -54,6 +54,7 @@ import {
   VirementReconciliationModal,
   VisualReturnInspectionModal,
 } from "./ColisModals";
+import { CompactProductSticker } from "@/components/shared/CompactProductSticker";
 
 const STORAGE_KEY = "mlahfna_colis_hub_v1";
 
@@ -2099,6 +2100,30 @@ export function ColisHubClient({
         parcels={parcels}
         onCommitApprovedVirement={handleCommitApprovedVirement}
       />
+
+      {/* DEDICATED @MEDIA PRINT COMPACT STICKERS SHEET (50x30mm) */}
+      <div className="hidden print:flex print:flex-wrap print:gap-3 print:p-2 print:bg-white">
+        {(selectedCodes.length > 0
+          ? visibleParcels.filter((p) => selectedCodes.includes(p.unifiedCode))
+          : visibleParcels
+        ).map((p) => (
+          <CompactProductSticker
+            key={`sticker-${p.unifiedCode}`}
+            sku={p.unifiedCode}
+            barcodeValue={`C128-${p.sku.replace(/-/g, "")}`}
+            qrPayload={JSON.stringify({
+              order: p.unifiedCode,
+              sku: p.sku,
+              brand: p.brand,
+              cod: p.codAmountMad,
+            })}
+            brand={p.brand}
+            subtitle={`${p.sku} ×${p.quantity}`}
+            priceMad={p.codAmountMad}
+            size="md"
+          />
+        ))}
+      </div>
     </div>
   );
 }

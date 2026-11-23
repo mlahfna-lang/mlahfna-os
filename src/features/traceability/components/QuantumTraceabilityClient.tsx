@@ -28,6 +28,7 @@ import type {
   MaterialCategoryType,
   TraceabilityStageType,
 } from "@/features/traceability/schemas";
+import { CompactProductSticker } from "@/components/shared/CompactProductSticker";
 
 export type SerializedTraceabilityLog = {
   id: string;
@@ -741,21 +742,18 @@ export function QuantumTraceabilityClient({
                 </div>
               </div>
 
-              {/* Digital Product Passport (QR + Carbon + Water + Hash) */}
+              {/* Digital Product Passport (Compact Sticker: QR + Barcode + SKU + Carbon + Water) */}
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                <div className="rounded-xl bg-slate-950 border border-slate-800 p-4 flex items-center gap-3.5">
-                  <div className="h-14 w-14 rounded-xl bg-emerald-500/15 border border-emerald-500/40 flex items-center justify-center text-emerald-300 shrink-0">
-                    <QrCode className="h-8 w-8" />
-                  </div>
-                  <div className="min-w-0">
-                    <p className="text-xs font-bold text-white">جواز المنتج الرقمي (QR)</p>
-                    <p className="text-[11px] font-mono text-emerald-400 truncate mt-0.5" dir="ltr">
-                      {selectedBatch.qrPayload}
-                    </p>
-                    <p className="text-[10px] font-mono text-slate-500 truncate mt-0.5" dir="ltr">
-                      {selectedBatch.blockchainHash}
-                    </p>
-                  </div>
+                <div className="rounded-xl bg-[#121418] border border-white/[0.07] p-3.5 flex items-center justify-center">
+                  <CompactProductSticker
+                    sku={selectedBatch.batchCode}
+                    barcodeValue={`C128-${selectedBatch.batchCode.replace(/[^A-Za-z0-9]/g, "")}`}
+                    qrPayload={selectedBatch.qrPayload}
+                    brand="MLAHFNA"
+                    subtitle={`${selectedBatch.quantity} ${selectedBatch.unit}`}
+                    size="sm"
+                    showPrintButton
+                  />
                 </div>
 
                 <div className="rounded-xl bg-slate-950 border border-slate-800 p-4 flex items-center gap-3.5">
