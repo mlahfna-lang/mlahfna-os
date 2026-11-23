@@ -36,8 +36,10 @@ CREATE TABLE brands (
   logo_url TEXT,
   is_active BOOLEAN NOT NULL DEFAULT TRUE,
   hourly_pdf_enabled BOOLEAN NOT NULL DEFAULT TRUE,
+  latest_pdf_storage_key TEXT,
   latest_pdf_key_or_url TEXT,
   latest_pdf_version VARCHAR(64),
+  latest_pdf_hash VARCHAR(64),
   latest_pdf_generated_at TIMESTAMPTZ,
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
@@ -65,15 +67,27 @@ CREATE TABLE products (
   sub_category_id UUID NOT NULL REFERENCES sub_categories(id) ON DELETE RESTRICT,
   sku VARCHAR(64) NOT NULL UNIQUE, -- Auto-generated [BRAND]-[SUBCAT]-[TAG/MODEL]-[SEQ]
   name VARCHAR(200) NOT NULL,
+  product_kind VARCHAR(16) NOT NULL DEFAULT 'STANDARD' CHECK (product_kind IN ('STANDARD', 'BUNDLE')),
+  base_unit VARCHAR(16) NOT NULL DEFAULT 'PIECE' CHECK (base_unit IN ('PIECE', 'ROLL', 'SET', 'PACK')),
+  unit_conversion_factor NUMERIC(10,4) NOT NULL DEFAULT 1 CHECK (unit_conversion_factor > 0),
   specs_json JSONB NOT NULL DEFAULT '{}'::jsonb,
   barcode_value VARCHAR(64) NOT NULL UNIQUE, -- Code 128
   qr_payload TEXT NOT NULL,
+  reorder_point INT NOT NULL DEFAULT 10 CHECK (reorder_point >= 0),
   base_cost NUMERIC(12,2) NOT NULL DEFAULT 0 CHECK (base_cost >= 0),
   landed_cost NUMERIC(12,2) NOT NULL DEFAULT 0 CHECK (landed_cost >= 0),
   sale_price NUMERIC(12,2) NOT NULL DEFAULT 0 CHECK (sale_price >= 0),
   is_active BOOLEAN NOT NULL DEFAULT TRUE,
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE TABLE product_bundle_items (
+  bundle_product_id UUID NOT NULL REFERENCES products(id) ON DELETE CASCADE,
+  component_product_id UUID NOT NULL REFERENCES products(id) ON DELETE RESTRICT,
+  component_qty INT NOT NULL CHECK (component_qty > 0),
+  PRIMARY KEY (bundle_product_id, component_product_id),
+  CONSTRAINT chk_no_self_bundle CHECK (bundle_product_id <> component_product_id)
 );
 
 CREATE TABLE product_tags (
@@ -109,9 +123,10 @@ CREATE TABLE stock_reservations (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   product_id UUID NOT NULL REFERENCES products(id) ON DELETE CASCADE,
   qty INT NOT NULL CHECK (qty > 0),
-  source_type VARCHAR(24) NOT NULL CHECK (source_type IN ('ORDER', 'BOT_SESSION', 'CS_HOLD', 'PRE_ALLOCATION')),
+  priority_tier VARCHAR(24) NOT NULL DEFAULT '3_CS_BOT_HOLD' CHECK (priority_tier IN ('1_CONFIRMED_ORDER', '2_WHOLESALE_BRANCH', '3_CS_BOT_HOLD')),
+  source_type VARCHAR(24) NOT NULL CHECK (source_type IN ('ORDER', 'WHOLESALE', 'BOT_SESSION', 'CS_HOLD', 'PRE_ALLOCATION')),
   source_ref VARCHAR(64) NOT NULL,
-  expires_at TIMESTAMPTZ NOT NULL,
+  expires_at TIMESTAMPTZ,
   status VARCHAR(16) NOT NULL CHECK (status IN ('ACTIVE', 'CONSUMED', 'RELEASED', 'EXPIRED')),
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
@@ -228,10 +243,36 @@ CREATE TABLE brand_catalog_pdfs (
   storage_key TEXT NOT NULL,
   public_url TEXT NOT NULL,
   version_tag VARCHAR(64) NOT NULL,
+  content_hash VARCHAR(64) NOT NULL,
   item_count INT NOT NULL CHECK (item_count >= 0),
-  status VARCHAR(24) NOT NULL CHECK (status IN ('ACTIVE', 'SUPERSEDED_DELETED', 'FAILED')),
+  status VARCHAR(24) NOT NULL CHECK (status IN ('ACTIVE', 'EMPTY_NO_STOCK', 'SUPERSEDED_DELETED', 'FAILED')),
   generated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   deleted_at TIMESTAMPTZ
+);
+
+CREATE TABLE webhook_outbox (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  event_type VARCHAR(32) NOT NULL CHECK (event_type IN (
+    'SKU_OUT_OF_STOCK', 'SKU_LOW_STOCK', 'BRAND_PDF_UPDATED',
+    'CARTON_RECEIVED', 'ORDER_PACKED_VERIFIED', 'RETOUR_PROCESSED'
+  )),
+  payload_json JSONB NOT NULL,
+  status VARCHAR(16) NOT NULL DEFAULT 'PENDING' CHECK (status IN ('PENDING', 'DELIVERED', 'FAILED')),
+  retry_count INT NOT NULL DEFAULT 0,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE TABLE audit_logs (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  actor_id VARCHAR(64) NOT NULL,
+  role VARCHAR(32) NOT NULL,
+  action VARCHAR(64) NOT NULL,
+  entity_type VARCHAR(32) NOT NULL,
+  entity_id VARCHAR(64) NOT NULL,
+  before_json JSONB,
+  after_json JSONB,
+  ip_address VARCHAR(45),
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 `;
 
@@ -258,11 +299,43 @@ export interface BrandCatalogPdfRecord {
   storageKey: string;
   publicUrl: string;
   versionTag: string;
+  contentHash?: string;
   itemCount: number;
   includedSkus: string[];
-  status: "ACTIVE" | "SUPERSEDED_DELETED" | "FAILED";
+  status: "ACTIVE" | "EMPTY_NO_STOCK" | "SUPERSEDED_DELETED" | "FAILED";
   generatedAt: string;
   deletedAt?: string;
+}
+
+export type ReservationPriorityTier =
+  | "1_CONFIRMED_ORDER"
+  | "2_WHOLESALE_BRANCH"
+  | "3_CS_BOT_HOLD";
+
+export interface ProductBundleDefinition {
+  bundleSku: string;
+  bundleName: string;
+  brand: HoldingBrandName;
+  baseUnit: "SET" | "PACK" | "ROLL" | "PIECE";
+  components: Array<{
+    componentSku: string;
+    componentQty: number;
+  }>;
+}
+
+export interface WebhookOutboxRecord {
+  id: string;
+  eventType:
+    | "SKU_OUT_OF_STOCK"
+    | "SKU_LOW_STOCK"
+    | "BRAND_PDF_UPDATED"
+    | "CARTON_RECEIVED"
+    | "ORDER_PACKED_VERIFIED"
+    | "RETOUR_PROCESSED";
+  payloadJson: Record<string, unknown>;
+  status: "PENDING" | "DELIVERED" | "FAILED";
+  retryCount: number;
+  createdAt: string;
 }
 
 export interface FifoBatchRecord {
@@ -1084,6 +1157,42 @@ export function runHourlyBrandPdfCatalogCycle(params: {
     );
 
     const versionTag = `v${compactTs}-${brand.code}`;
+    const contentHash = `sha256-${brand.code.toLowerCase()}-${inStockProducts.map((p) => `${p.sku}:${computeSellableQty(p)}`).join("|") || "empty"}`;
+
+    // Edge Case: If item_count === 0, mark EMPTY_NO_STOCK, delete stale PDF, and clear active pointer
+    if (inStockProducts.length === 0) {
+      nextHistory = nextHistory.map((oldRec) => {
+        if (oldRec.brandCode === brand.code && oldRec.status === "ACTIVE") {
+          supersededDeletedKeys.push(oldRec.storageKey);
+          return {
+            ...oldRec,
+            status: "SUPERSEDED_DELETED" as const,
+            deletedAt: nowIso,
+          };
+        }
+        return oldRec;
+      });
+      nextHistory.unshift({
+        id: `pdf-empty-${brand.code}-${now.getTime()}`,
+        brandCode: brand.code,
+        brandName: brand.name,
+        storageKey: "",
+        publicUrl: "",
+        versionTag,
+        contentHash,
+        itemCount: 0,
+        includedSkus: [],
+        status: "EMPTY_NO_STOCK",
+        generatedAt: nowIso,
+      });
+      return {
+        ...brand,
+        latestPdfKeyOrUrl: null,
+        latestPdfVersion: `${versionTag}-EMPTY`,
+        latestPdfGeneratedAt: nowIso,
+      };
+    }
+
     const newStorageKey = `catalogs/${brand.slug}/${brand.code}-catalog-${versionTag}.pdf`;
     const newPublicUrl = `/api/catalogs/${brand.slug}/latest.pdf?v=${versionTag}`;
 
@@ -1095,6 +1204,7 @@ export function runHourlyBrandPdfCatalogCycle(params: {
       storageKey: newStorageKey,
       publicUrl: newPublicUrl,
       versionTag,
+      contentHash,
       itemCount: inStockProducts.length,
       includedSkus: inStockProducts.map((p) => p.sku),
       status: "ACTIVE",
@@ -1594,6 +1704,7 @@ export const INITIAL_BRAND_PDF_HISTORY: BrandCatalogPdfRecord[] =
     storageKey: `catalogs/${b.slug}/${b.code}-catalog-${b.latestPdfVersion}.pdf`,
     publicUrl: b.latestPdfKeyOrUrl ?? "",
     versionTag: b.latestPdfVersion ?? "v1",
+    contentHash: `sha256-init-${b.code.toLowerCase()}`,
     itemCount: INITIAL_STOCK_BALANCES.filter(
       (s) => s.brandCode === b.code && computeSellableQty(s) > 0
     ).length,
@@ -1603,3 +1714,212 @@ export const INITIAL_BRAND_PDF_HISTORY: BrandCatalogPdfRecord[] =
     status: "ACTIVE",
     generatedAt: "2026-11-23T21:00:00.000Z",
   }));
+
+// ============================================================================
+// 9. MULTI-UNIT BUNDLE EXPANSION, OPERATOR ACCURACY, RBAC COST PRIVACY & WEBHOOKS
+// ============================================================================
+
+export const INITIAL_PRODUCT_BUNDLES: ProductBundleDefinition[] = [
+  {
+    bundleSku: "MLH-BND-SAHARA-001",
+    bundleName: "Pack Sahara Royal (2× Mlahfa Al-Mahjar + 1× DÔU Voile Soie)",
+    brand: "MLAHFNA",
+    baseUnit: "PACK",
+    components: [
+      { componentSku: "MLH-MHJ-450", componentQty: 2 },
+      { componentSku: "DOU-SLK-450", componentQty: 1 },
+    ],
+  },
+];
+
+/**
+ * Expands a BUNDLE SKU into its component SKUs and required quantities so Scan-to-Pack
+ * verifies every physical component barcode and deducts component FIFO balances atomically.
+ */
+export function expandBundleOrStandardOrderItems(params: {
+  orderedSku: string;
+  orderedQty: number;
+  bundles?: ProductBundleDefinition[];
+  catalogBalances?: StockBalanceRecord[];
+}): ScanToPackOrderItem[] {
+  const bundles = params.bundles ?? INITIAL_PRODUCT_BUNDLES;
+  const catalog = params.catalogBalances ?? INITIAL_STOCK_BALANCES;
+  const matchedBundle = bundles.find((b) => b.bundleSku === params.orderedSku);
+
+  if (!matchedBundle) {
+    const std = catalog.find((c) => c.sku === params.orderedSku);
+    return [
+      {
+        productId: std?.productId ?? `prd-${params.orderedSku}`,
+        sku: params.orderedSku,
+        productName: std?.productName ?? params.orderedSku,
+        brand: std?.brand ?? "MLAHFNA",
+        dimensions: std?.dimensions ?? "4.50m × 1.50m",
+        barcodeValue: std?.barcodeValue ?? `C128-${params.orderedSku.replace(/-/g, "")}`,
+        orderedQty: params.orderedQty,
+        scannedQty: 0,
+        isVerified: false,
+        thumbnailBg: std?.thumbnailBg ?? "#690C25",
+        thumbnailAccent: std?.thumbnailAccent ?? "#FFA586",
+      },
+    ];
+  }
+
+  return matchedBundle.components.map((comp) => {
+    const cBal = catalog.find((c) => c.sku === comp.componentSku);
+    return {
+      productId: cBal?.productId ?? `prd-${comp.componentSku}`,
+      sku: comp.componentSku,
+      productName: cBal?.productName ?? comp.componentSku,
+      brand: cBal?.brand ?? matchedBundle.brand,
+      dimensions: cBal?.dimensions ?? "4.50m × 1.50m",
+      barcodeValue: cBal?.barcodeValue ?? `C128-${comp.componentSku.replace(/-/g, "")}`,
+      orderedQty: comp.componentQty * params.orderedQty,
+      scannedQty: 0,
+      isVerified: false,
+      thumbnailBg: cBal?.thumbnailBg ?? "#690C25",
+      thumbnailAccent: cBal?.thumbnailAccent ?? "#FFA586",
+    };
+  });
+}
+
+/**
+ * RBAC Field-Level Cost & Margin Security:
+ * Strips baseCostMad and landedCostMad for any role other than SUPER_ADMIN.
+ */
+export function sanitizeProductCostForRole(
+  record: StockBalanceRecord,
+  role: "SUPER_ADMIN" | "WAREHOUSE_WMS" | "CUSTOMER_SUPPORT" | "SALES"
+): Omit<StockBalanceRecord, "baseCostMad" | "landedCostMad"> & {
+  baseCostMad: number | null;
+  landedCostMad: number | null;
+} {
+  if (role === "SUPER_ADMIN") {
+    return record;
+  }
+  return {
+    ...record,
+    baseCostMad: null,
+    landedCostMad: null,
+  };
+}
+
+/**
+ * Computes per-operator Scan-to-Pack verification accuracy (MATCH vs MISMATCH / OVER_SCAN).
+ */
+export function computeOperatorScanAccuracy(
+  logs: Array<{
+    scannedBy: string;
+    scanResult: "MATCH" | "MISMATCH" | "OVER_SCAN" | "NOT_FOUND";
+  }>
+): Array<{
+  operatorId: string;
+  totalScans: number;
+  matchCount: number;
+  errorCount: number;
+  accuracyPct: number;
+}> {
+  const byOp = new Map<string, { total: number; matches: number; errors: number }>();
+  for (const log of logs) {
+    const curr = byOp.get(log.scannedBy) ?? { total: 0, matches: 0, errors: 0 };
+    curr.total += 1;
+    if (log.scanResult === "MATCH") curr.matches += 1;
+    else curr.errors += 1;
+    byOp.set(log.scannedBy, curr);
+  }
+
+  return Array.from(byOp.entries()).map(([operatorId, stats]) => ({
+    operatorId,
+    totalScans: stats.total,
+    matchCount: stats.matches,
+    errorCount: stats.errors,
+    accuracyPct:
+      stats.total > 0 ? Math.round((stats.matches / stats.total) * 1000) / 10 : 100,
+  }));
+}
+
+/**
+ * Offline Warehouse Scan Queue Replay with Idempotency Key Deduplication
+ */
+export function replayOfflineScanQueue(params: {
+  session: ScanToPackOrderSession;
+  queuedScans: Array<{ idempotencyKey: string; scannedCodeRaw: string }>;
+  processedIdempotencyKeys: Set<string>;
+  catalogBalances: StockBalanceRecord[];
+}): {
+  updatedSession: ScanToPackOrderSession;
+  appliedCount: number;
+  skippedDuplicateCount: number;
+} {
+  let currSession = params.session;
+  let appliedCount = 0;
+  let skippedDuplicateCount = 0;
+
+  for (const scan of params.queuedScans) {
+    if (params.processedIdempotencyKeys.has(scan.idempotencyKey)) {
+      skippedDuplicateCount += 1;
+      continue;
+    }
+    params.processedIdempotencyKeys.add(scan.idempotencyKey);
+    const outcome = verifyOrderPackScan({
+      session: currSession,
+      scannedCodeRaw: scan.scannedCodeRaw,
+      catalogBalances: params.catalogBalances,
+    });
+    currSession = outcome.updatedSession;
+    appliedCount += 1;
+  }
+
+  return {
+    updatedSession: currSession,
+    appliedCount,
+    skippedDuplicateCount,
+  };
+}
+
+/**
+ * Evaluates stock thresholds and emits SKU_OUT_OF_STOCK / SKU_LOW_STOCK webhook outbox events.
+ */
+export function evaluateStockThresholdWebhooks(
+  balances: StockBalanceRecord[],
+  reorderPoint: number = 10,
+  now: Date = new Date()
+): WebhookOutboxRecord[] {
+  const nowIso = now.toISOString();
+  const events: WebhookOutboxRecord[] = [];
+
+  for (const bal of balances) {
+    const sellable = computeSellableQty(bal);
+    if (sellable === 0) {
+      events.push({
+        id: `wh-oos-${bal.sku}-${now.getTime()}`,
+        eventType: "SKU_OUT_OF_STOCK",
+        payloadJson: {
+          sku: bal.sku,
+          brand: bal.brand,
+          sellableQty: 0,
+          inTransitQty: bal.inTransitQty,
+        },
+        status: "PENDING",
+        retryCount: 0,
+        createdAt: nowIso,
+      });
+    } else if (sellable <= reorderPoint) {
+      events.push({
+        id: `wh-low-${bal.sku}-${now.getTime()}`,
+        eventType: "SKU_LOW_STOCK",
+        payloadJson: {
+          sku: bal.sku,
+          brand: bal.brand,
+          sellableQty: sellable,
+          reorderPoint,
+        },
+        status: "PENDING",
+        retryCount: 0,
+        createdAt: nowIso,
+      });
+    }
+  }
+
+  return events;
+}

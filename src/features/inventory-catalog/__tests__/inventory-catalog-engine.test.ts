@@ -24,6 +24,11 @@ import {
   receiveSmartCartonScan,
   runHourlyBrandPdfCatalogCycle,
   verifyOrderPackScan,
+  computeOperatorScanAccuracy,
+  evaluateStockThresholdWebhooks,
+  expandBundleOrStandardOrderItems,
+  replayOfflineScanQueue,
+  sanitizeProductCostForRole,
 } from "../master-wms-catalog-engine";
 
 describe("Inventory & Catalog Modules + Accounting Bridge", () => {
@@ -280,6 +285,73 @@ describe("Inventory & Catalog Modules + Accounting Bridge", () => {
     expect(activePdfs).toHaveLength(7);
     expect(supersededPdfs).toHaveLength(7);
     expect(activePdfs[0].versionTag).toContain("v202611232200");
+  });
+
+  it("expands BUNDLE products into component SKUs, marks EMPTY_NO_STOCK PDFs, enforces RBAC cost privacy, and replays offline scan queues idempotently", () => {
+    // 1. Bundle expansion: 2x MLH-BND-SAHARA-001 -> 4x MLH-MHJ-450 + 2x DOU-SLK-450
+    const expanded = expandBundleOrStandardOrderItems({
+      orderedSku: "MLH-BND-SAHARA-001",
+      orderedQty: 2,
+    });
+    expect(expanded).toHaveLength(2);
+    expect(expanded[0]).toMatchObject({ sku: "MLH-MHJ-450", orderedQty: 4 });
+    expect(expanded[1]).toMatchObject({ sku: "DOU-SLK-450", orderedQty: 2 });
+
+    // 2. EMPTY_NO_STOCK when a brand's sellable stock drops to 0
+    const zeroedCrdBalances = INITIAL_STOCK_BALANCES.map((b) =>
+      b.brandCode === "CRD" ? { ...b, availableQty: 1, reservedQty: 1 } : b
+    );
+    const emptyCycle = runHourlyBrandPdfCatalogCycle({
+      brands: INITIAL_BRAND_CATALOG_METADATA,
+      balances: zeroedCrdBalances,
+      pdfHistory: INITIAL_BRAND_PDF_HISTORY,
+      targetBrandCode: "CRD",
+      now: new Date("2026-11-23T23:00:00.000Z"),
+    });
+    const crdBrandAfter = emptyCycle.updatedBrands.find((b) => b.code === "CRD")!;
+    expect(crdBrandAfter.latestPdfKeyOrUrl).toBeNull();
+    expect(
+      emptyCycle.updatedPdfHistory.some(
+        (p) => p.brandCode === "CRD" && p.status === "EMPTY_NO_STOCK"
+      )
+    ).toBe(true);
+
+    // 3. RBAC Cost Privacy: strips baseCostMad and landedCostMad for non-SUPER_ADMIN
+    const sample = INITIAL_STOCK_BALANCES[0];
+    expect(sanitizeProductCostForRole(sample, "SUPER_ADMIN").landedCostMad).toBe(215);
+    expect(sanitizeProductCostForRole(sample, "CUSTOMER_SUPPORT").landedCostMad).toBeNull();
+    expect(sanitizeProductCostForRole(sample, "WAREHOUSE_WMS").baseCostMad).toBeNull();
+
+    // 4. Operator Scan Accuracy & Offline Scan Queue Replay
+    const acc = computeOperatorScanAccuracy([
+      { scannedBy: "OP-1", scanResult: "MATCH" },
+      { scannedBy: "OP-1", scanResult: "MATCH" },
+      { scannedBy: "OP-1", scanResult: "MATCH" },
+      { scannedBy: "OP-1", scanResult: "MISMATCH" },
+    ]);
+    expect(acc[0].accuracyPct).toBe(75);
+
+    const replayKeys = new Set<string>();
+    const replay = replayOfflineScanQueue({
+      session: INITIAL_SCAN_TO_PACK_SESSIONS[1], // MLH-2026-4107 needs 1 CRV-CAP-450
+      queuedScans: [
+        { idempotencyKey: "off-1", scannedCodeRaw: "C128-CRVCAP450" },
+        { idempotencyKey: "off-1", scannedCodeRaw: "C128-CRVCAP450" }, // duplicate
+      ],
+      processedIdempotencyKeys: replayKeys,
+      catalogBalances: INITIAL_STOCK_BALANCES,
+    });
+    expect(replay.appliedCount).toBe(1);
+    expect(replay.skippedDuplicateCount).toBe(1);
+    expect(replay.updatedSession.fulfillmentStatus).toBe("PACKED_VERIFIED");
+
+    // 5. Stock threshold webhook outbox events (SKU_OUT_OF_STOCK)
+    const webhooks = evaluateStockThresholdWebhooks(zeroedCrdBalances, 10);
+    expect(
+      webhooks.some(
+        (w) => w.eventType === "SKU_OUT_OF_STOCK" && w.payloadJson.sku === "CRV-CAP-450"
+      )
+    ).toBe(true);
   });
 });
 
