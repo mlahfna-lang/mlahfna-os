@@ -1059,6 +1059,74 @@ export function CatalogHubClient() {
           </table>
         </div>
       )}
+
+      {/* ==================================================================== */}
+      {/* DEDICATED @MEDIA PRINT SHEET (LABELS: BARCODE + QR + SKU + CATALOG)  */}
+      {/* ==================================================================== */}
+      <div className="hidden print:block bg-white text-[#0B0B0C] p-4 space-y-4">
+        <div className="flex items-center justify-between border-b-2 border-[#0B0B0C] pb-3">
+          <div>
+            <h2 className="text-lg font-bold text-[#0B0B0C]">
+              كتالوج المنتجات وملصقات الباركود والـ QR — MLAHFNA HOLDING OS
+            </h2>
+            <p className="text-xs text-slate-600">
+              {brandFilter === "ALL" ? "جميع البراندات (7 Brands)" : `براند: ${brandFilter}`} •{" "}
+              {activeLabelSku ? `ملصق محدد: ${activeLabelSku}` : `${visibleSkus.length} منتجات`}
+            </p>
+          </div>
+          <div dir="ltr" className="text-end font-mono text-xs tabular-nums">
+            <p className="font-bold">CODE 128 + QR ECC-H</p>
+            <p className="text-slate-600">dash.mlahfna.com</p>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-2 gap-3">
+          {(activeLabelSku
+            ? visibleSkus.filter((s) => s.sku === activeLabelSku)
+            : visibleSkus
+          ).map((s) => {
+            const sellable = Math.max(
+              0,
+              s.buckets.stockDisponible - s.buckets.stockReserve
+            );
+            return (
+              <div
+                key={`print-${s.sku}`}
+                className="print-label-card rounded-xl border-2 border-[#0B0B0C] p-3.5 flex items-center justify-between gap-3 bg-white text-[#0B0B0C]"
+              >
+                <div className="space-y-1 min-w-0">
+                  <div className="flex items-center gap-2">
+                    <span className="rounded bg-[#0B0B0C] text-white px-2 py-0.5 text-[10px] font-mono font-bold">
+                      {s.brand}
+                    </span>
+                    <span className="text-[11px] font-medium text-slate-700">
+                      {s.category}
+                    </span>
+                  </div>
+                  <p className="text-sm font-bold text-[#0B0B0C] truncate">
+                    {s.titleAr}
+                  </p>
+                  <p dir="ltr" className="font-mono text-xs font-bold text-[#690C25] tabular-nums">
+                    SKU: {s.sku} • {s.variantSpec}
+                  </p>
+                  <p dir="ltr" className="font-mono text-[10.5px] text-slate-700 tabular-nums">
+                    BARCODE: C128-{s.sku.replace(/-/g, "")}
+                  </p>
+                  <p dir="ltr" className="font-mono text-xs font-bold text-[#0B0B0C] tabular-nums">
+                    Retail: {s.retailPriceMad} MAD | Gros: {s.wholesalePriceMad} MAD (Stock: {sellable})
+                  </p>
+                </div>
+                <div className="flex flex-col items-center gap-1 shrink-0">
+                  <QrCode className="h-14 w-14 text-[#0B0B0C]" />
+                  <span dir="ltr" className="font-mono text-[9px] font-bold tabular-nums">
+                    {s.sku}
+                  </span>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </div>
     </div>
   );
 }

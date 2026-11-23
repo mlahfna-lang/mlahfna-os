@@ -1102,4 +1102,64 @@ bdi {
     content-visibility: auto;
     contain-intrinsic-size: auto 420px;
   }
+
+  /* ---- Global Typography, Input & Table Legibility Guard (All Sections) ---- */
+  label {
+    line-height: 1.55;
+    letter-spacing: 0.01em;
+  }
+
+  input:not([type="checkbox"]):not([type="radio"]),
+  select,
+  textarea {
+    line-height: 1.5;
+    min-height: 2.35rem;
+  }
+
+  th,
+  td {
+    line-height: 1.55;
+  }
+}
+
+/* ============================================================================
+ * DEDICATED PRINT & PDF EXPORT LAYOUT (@media print — ALL SECTIONS)
+ * ============================================================================ */
+@media print {
+  @page {
+    size: A4;
+    margin: 10mm;
+  }
+
+  html,
+  body {
+    background: #FFFFFF !important;
+    color: #0B0B0C !important;
+    font-family: var(--font-ibm-arabic), var(--font-cairo), "IBM Plex Sans Arabic", "Cairo", sans-serif !important;
+    line-height: 1.5 !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  aside,
+  nav,
+  .no-print,
+  .print\:hidden,
+  [role="navigation"] {
+    display: none !important;
+  }
+
+  main {
+    width: 100% !important;
+    max-width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  tr,
+  .print-card,
+  .print-label-card {
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+  }
 }

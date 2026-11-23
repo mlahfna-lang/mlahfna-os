@@ -87,30 +87,34 @@ function RootShell({ children, user: initialUser }: AppShellProps) {
     <ShellContext.Provider value={ctx}>
       <div
         dir={isRtl ? "rtl" : "ltr"}
-        className="flex min-h-screen w-full bg-[#121418] text-slate-100"
+        className="flex min-h-screen w-full bg-[#121418] text-slate-100 print:block print:bg-white print:text-[#0B0B0C]"
       >
-        <FloatingSidebar
-          locale={locale}
-          user={user}
-          collapsed={collapsed}
-          onToggleCollapse={() => setCollapsed((prev) => !prev)}
-          mobileOpen={mobileOpen}
-          onCloseMobile={() => setMobileOpen(false)}
-          companyName={user?.companyName ?? "MLAHFNA SARL AU"}
-          onOpenCommandPalette={() => setCommandPaletteOpen(true)}
-        />
-
-        <div className="flex min-w-0 flex-1 flex-col">
-          <Header
+        <div className="print:hidden">
+          <FloatingSidebar
             locale={locale}
-            onToggleLocale={() => setLocale((prev) => (prev === "ar" ? "fr" : "ar"))}
-            onOpenMobileMenu={() => setMobileOpen(true)}
             user={user}
+            collapsed={collapsed}
+            onToggleCollapse={() => setCollapsed((prev) => !prev)}
+            mobileOpen={mobileOpen}
+            onCloseMobile={() => setMobileOpen(false)}
+            companyName={user?.companyName ?? "MLAHFNA SARL AU"}
             onOpenCommandPalette={() => setCommandPaletteOpen(true)}
           />
+        </div>
+
+        <div className="flex min-w-0 flex-1 flex-col print:block print:w-full">
+          <div className="print:hidden">
+            <Header
+              locale={locale}
+              onToggleLocale={() => setLocale((prev) => (prev === "ar" ? "fr" : "ar"))}
+              onOpenMobileMenu={() => setMobileOpen(true)}
+              user={user}
+              onOpenCommandPalette={() => setCommandPaletteOpen(true)}
+            />
+          </div>
           <main
             key={pathname}
-            className="route-crystal-enter flex-1 p-4 lg:p-6 bg-transparent"
+            className="route-crystal-enter flex-1 p-4 lg:p-6 bg-transparent print:p-0 print:w-full"
           >
             {children}
           </main>
