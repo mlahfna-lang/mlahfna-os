@@ -30,13 +30,17 @@ import {
   BRAND_CODE_TO_NAME,
   buildBotToCsHandoffPayload,
   generateAutoSkuAndBarcodeQr,
+  getBrandStorefrontFeed,
+  ingestBrandStorefrontOrder,
   INITIAL_BRAND_CATALOG_METADATA,
   INITIAL_BRAND_PDF_HISTORY,
+  INITIAL_BRAND_STOREFRONTS,
   INITIAL_STOCK_BALANCES,
   runHourlyBrandPdfCatalogCycle,
   type BrandCatalogMetadata,
   type BrandCatalogPdfRecord,
   type BrandShortCode,
+  type BrandStorefrontConfig,
 } from "@/features/inventory-catalog/master-wms-catalog-engine";
 
 export function CatalogHubClient() {
@@ -64,6 +68,11 @@ export function CatalogHubClient() {
 
   // Hourly Brand PDF Catalog Engine + Safe Old-PDF Auto-Deletion state
   const [pdfEngineOpen, setPdfEngineOpen] = useState(true);
+  const [storefrontsHubOpen, setStorefrontsHubOpen] = useState(true);
+  const [storefronts, setStorefronts] = useState<BrandStorefrontConfig[]>(
+    INITIAL_BRAND_STOREFRONTS
+  );
+  const [selectedStoreBrand, setSelectedStoreBrand] = useState<BrandShortCode>("MLH");
   const [brandsMeta, setBrandsMeta] = useState<BrandCatalogMetadata[]>(
     INITIAL_BRAND_CATALOG_METADATA
   );
@@ -226,6 +235,15 @@ export function CatalogHubClient() {
           >
             <Plus className="h-3.5 w-3.5" />
             <span>+ منتج جديد (Auto-SKU &amp; Label)</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setStorefrontsHubOpen((prev) => !prev)}
+            className="inline-flex items-center gap-1.5 rounded-xl bg-[#0B0B0C] border border-[#FFA586]/40 px-3.5 py-2 text-xs font-medium text-[#FFA586] cursor-pointer"
+          >
+            <Package className="h-3.5 w-3.5" />
+            <span>متاجر البراندات (7 Storefronts)</span>
           </button>
 
           <button
@@ -449,6 +467,146 @@ export function CatalogHubClient() {
               <Printer className="h-4 w-4" />
               <span>طباعة ملصق الحراري / A4 ({activeLabelSku ?? autoSkuPreview.sku})</span>
             </button>
+          </div>
+        </div>
+      )}
+
+      {/* ==================================================================== */}
+      {/* MODULE A2: IN-APP MULTI-BRAND STOREFRONTS HUB & LINKED WAREHOUSES    */}
+      {/* ==================================================================== */}
+      {storefrontsHubOpen && (
+        <div className="rounded-2xl bg-[#121418]/80 backdrop-blur-md border border-white/[0.07] p-5 space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 className="text-sm font-semibold text-white flex items-center gap-2">
+                <CheckCircle2 className="h-4 w-4 text-[#FFA586]" />
+                <span>
+                  متاجر البراندات والمستودعات المربوطة (In-App Multi-Brand Storefronts &amp; Publish Readiness Gate)
+                </span>
+              </h2>
+              <p className="text-xs text-white/65 mt-0.5">
+                إدارة متاجر البراندات السبعة 100% من داخل المنظومة • ربط صارم بكل مستودع (`default_warehouse_id`) • بوابة جاهزية النشر (`Publish Readiness Gate`) + هامش أمان المخزون (`storefront_safety_buffer_qty`).
+              </p>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => {
+                const feed = getBrandStorefrontFeed({
+                  brandCode: selectedStoreBrand,
+                  storefronts,
+                  balances: INITIAL_STOCK_BALANCES,
+                  brandsMeta,
+                });
+                const firstProd = feed.products[0];
+                if (!firstProd) return;
+                const ingested = ingestBrandStorefrontOrder({
+                  brandCode: selectedStoreBrand,
+                  sku: firstProd.sku,
+                  qty: 2,
+                  orderTier: "RETAIL",
+                  customerName: "Salma Benkirane",
+                  customerPhone: "0661445566",
+                  city: "Casablanca",
+                  exactAddress: "Quartier Maarif, Rue Jura 14",
+                  preferredDeliveryDate: "2026-11-25",
+                  preferredTimeSlot: "14:00 - 17:00",
+                  existingActiveOrders: [
+                    { customerPhone: "0661445566", sku: firstProd.sku },
+                  ],
+                  storefronts,
+                  balances: INITIAL_STOCK_BALANCES,
+                  reservations: [],
+                });
+                if (ingested.success) {
+                  setCatalogToast(
+                    `✅ تم استقبال طلبية متجر (${feed.storefront.domainOrSlug}) رقم ${ingested.orderNumber} (${firstProd.sku} × 2 = ${ingested.totalCodMad} MAD) في المستودع (${ingested.warehouseId}) • تنبيه COD: ${ingested.codRiskFlag}.`
+                  );
+                  window.setTimeout(() => setCatalogToast(null), 5500);
+                }
+              }}
+              className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-l from-[#B51A2B] to-[#690C25] px-3.5 py-2 text-xs font-semibold text-white cursor-pointer"
+            >
+              <Plus className="h-3.5 w-3.5" />
+              <span>محاكاة طلبية متجر براند (6 حقول + COD Guard)</span>
+            </button>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-7 gap-2.5 text-xs">
+            {storefronts.map((sf) => {
+              const feed = getBrandStorefrontFeed({
+                brandCode: sf.brandCode,
+                storefronts,
+                balances: INITIAL_STOCK_BALANCES,
+                brandsMeta,
+              });
+              const active = selectedStoreBrand === sf.brandCode;
+              const topProd = feed.products[0];
+
+              return (
+                <div
+                  key={sf.id}
+                  onClick={() => setSelectedStoreBrand(sf.brandCode)}
+                  className={`rounded-xl border p-3 space-y-2 flex flex-col justify-between cursor-pointer transition-all duration-200 ${
+                    active
+                      ? "bg-[#1A1D24]/95 border-[#B51A2B] shadow-[0_0_18px_rgba(181,26,43,0.28)]"
+                      : "bg-[#0B0B0C]/90 border-white/[0.07] hover:border-white/25"
+                  }`}
+                >
+                  <div className="space-y-1">
+                    <div className="flex items-center justify-between">
+                      <span className="font-mono font-bold text-[#FFA586]">
+                        {sf.brandName}
+                      </span>
+                      <span
+                        dir="ltr"
+                        className="rounded-full bg-[#10B981]/15 border border-[#10B981]/35 px-2 py-0.5 text-[10px] font-mono text-[#10B981] tabular-nums"
+                      >
+                        {feed.publishedCount} Published
+                      </span>
+                    </div>
+                    <p
+                      dir="ltr"
+                      className="text-[10.5px] font-mono text-white/75 truncate"
+                    >
+                      {sf.domainOrSlug}
+                    </p>
+                    <p
+                      dir="ltr"
+                      className="text-[10px] font-mono text-white/60 tabular-nums"
+                    >
+                      WH: {sf.defaultWarehouseCode} • Buf: {sf.storefrontSafetyBufferQty}
+                    </p>
+                  </div>
+
+                  <div className="pt-2 border-t border-white/[0.06] flex items-center justify-between text-[10px] font-mono tabular-nums">
+                    <span className="text-[#10B981]">
+                      WebQty: {topProd?.storefrontSellableQty ?? 0} pcs
+                    </span>
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setStorefronts((prev) =>
+                          prev.map((item) =>
+                            item.id === sf.id
+                              ? {
+                                  ...item,
+                                  storefrontSafetyBufferQty:
+                                    (item.storefrontSafetyBufferQty + 2) % 8,
+                                }
+                              : item
+                          )
+                        );
+                      }}
+                      className="text-[#FFA586] hover:underline font-sans cursor-pointer"
+                    >
+                      تعديل Buffer
+                    </button>
+                  </div>
+                </div>
+              );
+            })}
           </div>
         </div>
       )}

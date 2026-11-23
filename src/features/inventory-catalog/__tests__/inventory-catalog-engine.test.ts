@@ -25,8 +25,12 @@ import {
   runHourlyBrandPdfCatalogCycle,
   verifyOrderPackScan,
   computeOperatorScanAccuracy,
+  evaluateProductStorefrontReadiness,
   evaluateStockThresholdWebhooks,
   expandBundleOrStandardOrderItems,
+  getBrandStorefrontFeed,
+  ingestBrandStorefrontOrder,
+  INITIAL_BRAND_STOREFRONTS,
   replayOfflineScanQueue,
   sanitizeProductCostForRole,
 } from "../master-wms-catalog-engine";
@@ -352,6 +356,53 @@ describe("Inventory & Catalog Modules + Accounting Bridge", () => {
         (w) => w.eventType === "SKU_OUT_OF_STOCK" && w.payloadJson.sku === "CRV-CAP-450"
       )
     ).toBe(true);
+  });
+
+  it("enforces Brand-to-Warehouse Storefront Isolation, Publish Readiness Gate (safety buffer), and 6-field Storefront Order Ingestion with COD Risk Guard", () => {
+    const mlhStore = INITIAL_BRAND_STOREFRONTS.find((s) => s.brandCode === "MLH")!;
+    const mlhBal = INITIAL_STOCK_BALANCES.find((b) => b.sku === "MLH-MHJ-450")!;
+    const douBal = INITIAL_STOCK_BALANCES.find((b) => b.sku === "DOU-SLK-450")!;
+
+    // 1. Cross-brand storefront isolation: DOU product cannot be published on MLH storefront
+    const crossBrand = evaluateProductStorefrontReadiness({
+      balance: douBal,
+      storefront: mlhStore,
+    });
+    expect(crossBrand.isReadyToPublish).toBe(false);
+
+    // 2. Safety buffer gate: MLH has sellable=146 (148-2), safetyBuffer=2 -> storefrontSellableQty=144
+    const ready = evaluateProductStorefrontReadiness({
+      balance: mlhBal,
+      storefront: mlhStore,
+    });
+    expect(ready.isReadyToPublish).toBe(true);
+    expect(ready.storefrontSellableQty).toBe(144);
+
+    const feed = getBrandStorefrontFeed({ brandCode: "MLH" });
+    expect(feed.publishedCount).toBe(1);
+    expect(feed.products[0].storefrontSellableQty).toBe(144);
+
+    // 3. In-app Storefront 6-field Order Ingestion + COD Duplicate Warning + BRAND_STORE_STOCK_SYNC webhook
+    const orderRes = ingestBrandStorefrontOrder({
+      brandCode: "MLH",
+      sku: "MLH-MHJ-450",
+      qty: 2,
+      orderTier: "RETAIL",
+      customerName: "Salma Benkirane",
+      customerPhone: "0661445566",
+      city: "Casablanca",
+      exactAddress: "Quartier Maarif, Rue Jura 14",
+      preferredDeliveryDate: "2026-11-24",
+      preferredTimeSlot: "14:00 - 17:00",
+      existingActiveOrders: [{ customerPhone: "0661445566", sku: "MLH-MHJ-450" }],
+      balances: INITIAL_STOCK_BALANCES,
+      reservations: [],
+    });
+    expect(orderRes.success).toBe(true);
+    expect(orderRes.warehouseId).toBe("WH-CASA-01");
+    expect(orderRes.codRiskFlag).toBe("DUPLICATE_WARNING");
+    expect(orderRes.totalCodMad).toBe(480 * 2);
+    expect(orderRes.webhookEvent?.eventType).toBe("BRAND_STORE_STOCK_SYNC");
   });
 });
 

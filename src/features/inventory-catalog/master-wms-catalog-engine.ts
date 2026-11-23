@@ -26,7 +26,16 @@ export const BRAND_NAME_TO_CODE: Record<HoldingBrandName, BrandShortCode> = {
 // ============================================================================
 // 1. POSTGRESQL RELATIONAL DDL BLUEPRINT (CONSTRAINTS, CHECKS & INDEXES)
 // ============================================================================
-export const MASTER_WMS_POSTGRES_DDL = `-- MLAHFNA HOLDING OS — UNIFIED INVENTORY, CATALOG, SMART CARTONS, SCAN-TO-PACK & HOURLY PDF SCHEMA
+export const MASTER_WMS_POSTGRES_DDL = `-- MLAHFNA HOLDING OS (v3.0) — UNIFIED INVENTORY, CATALOG, LINKED WAREHOUSES, BRAND STOREFRONTS, SMART CARTONS, SCAN-TO-PACK & HOURLY PDF SCHEMA
+
+CREATE TABLE warehouses (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  code VARCHAR(32) NOT NULL UNIQUE, -- WH-LAY-MAIN, WH-CASA-01, WH-BR-01
+  name VARCHAR(120) NOT NULL,
+  city VARCHAR(80) NOT NULL,
+  is_active BOOLEAN NOT NULL DEFAULT TRUE,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
 
 CREATE TABLE brands (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -34,6 +43,7 @@ CREATE TABLE brands (
   name VARCHAR(120) NOT NULL,
   slug VARCHAR(64) NOT NULL UNIQUE,
   logo_url TEXT,
+  default_warehouse_id VARCHAR(32) NOT NULL REFERENCES warehouses(code) ON DELETE RESTRICT,
   is_active BOOLEAN NOT NULL DEFAULT TRUE,
   hourly_pdf_enabled BOOLEAN NOT NULL DEFAULT TRUE,
   latest_pdf_storage_key TEXT,
@@ -42,6 +52,23 @@ CREATE TABLE brands (
   latest_pdf_hash VARCHAR(64),
   latest_pdf_generated_at TIMESTAMPTZ,
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE TABLE brand_storefronts (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  brand_id UUID NOT NULL UNIQUE REFERENCES brands(id) ON DELETE CASCADE,
+  store_name VARCHAR(120) NOT NULL,
+  domain_or_slug VARCHAR(120) NOT NULL UNIQUE,
+  pricing_mode VARCHAR(32) NOT NULL DEFAULT 'DUAL_WHOLESALE_RETAIL' CHECK (
+    pricing_mode IN ('RETAIL_ONLY', 'WHOLESALE_ONLY', 'DUAL_WHOLESALE_RETAIL')
+  ),
+  auto_publish_ready_products BOOLEAN NOT NULL DEFAULT TRUE,
+  storefront_safety_buffer_qty INT NOT NULL DEFAULT 0 CHECK (storefront_safety_buffer_qty >= 0),
+  out_of_stock_behavior VARCHAR(24) NOT NULL DEFAULT 'HIDE' CHECK (
+    out_of_stock_behavior IN ('HIDE', 'SHOW_OUT_OF_STOCK')
+  ),
+  is_active BOOLEAN NOT NULL DEFAULT TRUE,
   updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
@@ -76,7 +103,10 @@ CREATE TABLE products (
   reorder_point INT NOT NULL DEFAULT 10 CHECK (reorder_point >= 0),
   base_cost NUMERIC(12,2) NOT NULL DEFAULT 0 CHECK (base_cost >= 0),
   landed_cost NUMERIC(12,2) NOT NULL DEFAULT 0 CHECK (landed_cost >= 0),
+  wholesale_price NUMERIC(12,2) NOT NULL DEFAULT 0 CHECK (wholesale_price >= 0),
+  retail_price NUMERIC(12,2) NOT NULL DEFAULT 0 CHECK (retail_price >= 0),
   sale_price NUMERIC(12,2) NOT NULL DEFAULT 0 CHECK (sale_price >= 0),
+  publish_to_brand_store BOOLEAN NOT NULL DEFAULT TRUE,
   is_active BOOLEAN NOT NULL DEFAULT TRUE,
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
@@ -253,7 +283,7 @@ CREATE TABLE brand_catalog_pdfs (
 CREATE TABLE webhook_outbox (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   event_type VARCHAR(32) NOT NULL CHECK (event_type IN (
-    'SKU_OUT_OF_STOCK', 'SKU_LOW_STOCK', 'BRAND_PDF_UPDATED',
+    'BRAND_STORE_STOCK_SYNC', 'SKU_OUT_OF_STOCK', 'SKU_LOW_STOCK', 'BRAND_PDF_UPDATED',
     'CARTON_RECEIVED', 'ORDER_PACKED_VERIFIED', 'RETOUR_PROCESSED'
   )),
   payload_json JSONB NOT NULL,
@@ -326,6 +356,7 @@ export interface ProductBundleDefinition {
 export interface WebhookOutboxRecord {
   id: string;
   eventType:
+    | "BRAND_STORE_STOCK_SYNC"
     | "SKU_OUT_OF_STOCK"
     | "SKU_LOW_STOCK"
     | "BRAND_PDF_UPDATED"
@@ -336,6 +367,28 @@ export interface WebhookOutboxRecord {
   status: "PENDING" | "DELIVERED" | "FAILED";
   retryCount: number;
   createdAt: string;
+}
+
+export interface WarehouseRecord {
+  id: string;
+  code: string; // e.g., WH-LAY-MAIN, WH-CASA-01
+  name: string;
+  city: string;
+  isActive: boolean;
+}
+
+export interface BrandStorefrontConfig {
+  id: string;
+  brandCode: BrandShortCode;
+  brandName: HoldingBrandName;
+  storeName: string;
+  domainOrSlug: string;
+  defaultWarehouseCode: string;
+  pricingMode: "RETAIL_ONLY" | "WHOLESALE_ONLY" | "DUAL_WHOLESALE_RETAIL";
+  autoPublishReadyProducts: boolean;
+  storefrontSafetyBufferQty: number;
+  outOfStockBehavior: "HIDE" | "SHOW_OUT_OF_STOCK";
+  isActive: boolean;
 }
 
 export interface FifoBatchRecord {
@@ -1922,4 +1975,403 @@ export function evaluateStockThresholdWebhooks(
   }
 
   return events;
+}
+
+// ============================================================================
+// 10. IN-APP MULTI-BRAND STOREFRONTS, LINKED WAREHOUSES, PUBLISH READINESS GATE
+//     & 6-FIELD STOREFRONT ORDER INGESTION WITH COD RISK GUARD (v3.0)
+// ============================================================================
+
+export const INITIAL_WAREHOUSES: WarehouseRecord[] = [
+  {
+    id: "wh-1",
+    code: "WH-CASA-01",
+    name: "المستودع المركزي الدار البيضاء (FIFO Hub)",
+    city: "Casablanca",
+    isActive: true,
+  },
+  {
+    id: "wh-2",
+    code: "WH-LAY-MAIN",
+    name: "مستودع العيون الرئيسي (Sahara Flagship)",
+    city: "Laâyoune",
+    isActive: true,
+  },
+  {
+    id: "wh-3",
+    code: "WH-BR-01",
+    name: "مستودع الفروع والجملة (B2B Branches)",
+    city: "Marrakech",
+    isActive: true,
+  },
+];
+
+export const INITIAL_BRAND_STOREFRONTS: BrandStorefrontConfig[] = [
+  {
+    id: "sf-mlh",
+    brandCode: "MLH",
+    brandName: "MLAHFNA",
+    storeName: "MLAHFNA Official Storefront",
+    domainOrSlug: "store.mlahfna.com",
+    defaultWarehouseCode: "WH-CASA-01",
+    pricingMode: "DUAL_WHOLESALE_RETAIL",
+    autoPublishReadyProducts: true,
+    storefrontSafetyBufferQty: 2,
+    outOfStockBehavior: "HIDE",
+    isActive: true,
+  },
+  {
+    id: "sf-mqm",
+    brandCode: "MQM",
+    brandName: "MUQAM",
+    storeName: "MUQAM Couture Storefront",
+    domainOrSlug: "muqam.mlahfna.com",
+    defaultWarehouseCode: "WH-CASA-01",
+    pricingMode: "DUAL_WHOLESALE_RETAIL",
+    autoPublishReadyProducts: true,
+    storefrontSafetyBufferQty: 2,
+    outOfStockBehavior: "HIDE",
+    isActive: true,
+  },
+  {
+    id: "sf-dou",
+    brandCode: "DOU",
+    brandName: "DÔU",
+    storeName: "DÔU Soie Storefront",
+    domainOrSlug: "dou.mlahfna.com",
+    defaultWarehouseCode: "WH-CASA-01",
+    pricingMode: "RETAIL_ONLY",
+    autoPublishReadyProducts: true,
+    storefrontSafetyBufferQty: 1,
+    outOfStockBehavior: "HIDE",
+    isActive: true,
+  },
+  {
+    id: "sf-sbr",
+    brandCode: "SBR",
+    brandName: "SABR",
+    storeName: "SABR Supima Storefront",
+    domainOrSlug: "sabr.mlahfna.com",
+    defaultWarehouseCode: "WH-CASA-01",
+    pricingMode: "DUAL_WHOLESALE_RETAIL",
+    autoPublishReadyProducts: true,
+    storefrontSafetyBufferQty: 2,
+    outOfStockBehavior: "HIDE",
+    isActive: true,
+  },
+  {
+    id: "sf-lrm",
+    brandCode: "LRM",
+    brandName: "LE REEM",
+    storeName: "LE REEM Satin Storefront",
+    domainOrSlug: "lereem.mlahfna.com",
+    defaultWarehouseCode: "WH-CASA-01",
+    pricingMode: "RETAIL_ONLY",
+    autoPublishReadyProducts: true,
+    storefrontSafetyBufferQty: 1,
+    outOfStockBehavior: "HIDE",
+    isActive: true,
+  },
+  {
+    id: "sf-arz",
+    brandCode: "ARZ",
+    brandName: "ARZI",
+    storeName: "ARZI Atlas Storefront",
+    domainOrSlug: "arzi.mlahfna.com",
+    defaultWarehouseCode: "WH-CASA-01",
+    pricingMode: "DUAL_WHOLESALE_RETAIL",
+    autoPublishReadyProducts: true,
+    storefrontSafetyBufferQty: 1,
+    outOfStockBehavior: "HIDE",
+    isActive: true,
+  },
+  {
+    id: "sf-crd",
+    brandCode: "CRD",
+    brandName: "CERVID",
+    storeName: "CERVID Capsule Storefront",
+    domainOrSlug: "cervid.mlahfna.com",
+    defaultWarehouseCode: "WH-CASA-01",
+    pricingMode: "RETAIL_ONLY",
+    autoPublishReadyProducts: true,
+    storefrontSafetyBufferQty: 1,
+    outOfStockBehavior: "HIDE",
+    isActive: true,
+  },
+];
+
+/**
+ * Publish Readiness Gate:
+ * A product is ready to publish on its brand storefront ONLY when:
+ * 1. It belongs to the brand & its linked defaultWarehouseCode (strict brand-warehouse isolation)
+ * 2. isActive === true
+ * 3. Has a non-empty primaryWebpUrl and valid SKU
+ * 4. (sellableQty - storefrontSafetyBufferQty) > 0
+ */
+export function evaluateProductStorefrontReadiness(params: {
+  balance: StockBalanceRecord;
+  storefront: BrandStorefrontConfig;
+}): {
+  isReadyToPublish: boolean;
+  storefrontSellableQty: number;
+  blockReasonAr?: string;
+} {
+  const { balance, storefront } = params;
+
+  if (balance.brandCode !== storefront.brandCode) {
+    return {
+      isReadyToPublish: false,
+      storefrontSellableQty: 0,
+      blockReasonAr: "عزل البراندات: المنتج لا يتبع لهذا البراند.",
+    };
+  }
+
+  if (balance.warehouseId !== storefront.defaultWarehouseCode) {
+    return {
+      isReadyToPublish: false,
+      storefrontSellableQty: 0,
+      blockReasonAr: `عزل المستودعات: المنتج في (${balance.warehouseId}) بينما المتجر مربوط بـ (${storefront.defaultWarehouseCode}).`,
+    };
+  }
+
+  if (!balance.isActive) {
+    return {
+      isReadyToPublish: false,
+      storefrontSellableQty: 0,
+      blockReasonAr: "المنتج غير نشط.",
+    };
+  }
+
+  if (!balance.primaryWebpUrl || !balance.sku) {
+    return {
+      isReadyToPublish: false,
+      storefrontSellableQty: 0,
+      blockReasonAr: "ينقص المنتج صورة رئيسية WebP أو SKU.",
+    };
+  }
+
+  const rawSellable = computeSellableQty(balance);
+  const storefrontSellableQty = Math.max(
+    0,
+    rawSellable - storefront.storefrontSafetyBufferQty
+  );
+
+  if (storefrontSellableQty <= 0) {
+    return {
+      isReadyToPublish: false,
+      storefrontSellableQty: 0,
+      blockReasonAr: `الرصيد المتاح (${rawSellable}) أقل أو يساوي هامش الأمان للمتجر (${storefront.storefrontSafetyBufferQty}).`,
+    };
+  }
+
+  return {
+    isReadyToPublish: true,
+    storefrontSellableQty,
+  };
+}
+
+/**
+ * Builds the live in-app storefront feed for a brand from its linked warehouse.
+ */
+export function getBrandStorefrontFeed(params: {
+  brandCode: BrandShortCode;
+  storefronts?: BrandStorefrontConfig[];
+  balances?: StockBalanceRecord[];
+  brandsMeta?: BrandCatalogMetadata[];
+}) {
+  const storefronts = params.storefronts ?? INITIAL_BRAND_STOREFRONTS;
+  const balances = params.balances ?? INITIAL_STOCK_BALANCES;
+  const brandsMeta = params.brandsMeta ?? INITIAL_BRAND_CATALOG_METADATA;
+
+  const storefront = storefronts.find((s) => s.brandCode === params.brandCode)!;
+  const brandMeta = brandsMeta.find((b) => b.code === params.brandCode);
+
+  const brandProducts = balances
+    .filter(
+      (b) =>
+        b.brandCode === params.brandCode &&
+        b.warehouseId === storefront.defaultWarehouseCode
+    )
+    .map((bal) => {
+      const readiness = evaluateProductStorefrontReadiness({
+        balance: bal,
+        storefront,
+      });
+      return {
+        sku: bal.sku,
+        productName: bal.productName,
+        dimensions: bal.dimensions,
+        primaryWebpUrl: bal.primaryWebpUrl,
+        retailPriceMad: bal.salePriceMad,
+        wholesalePriceMad: bal.wholesalePriceMad,
+        rawSellableQty: computeSellableQty(bal),
+        storefrontSellableQty: readiness.storefrontSellableQty,
+        inTransitQty: bal.inTransitQty,
+        isPublished: readiness.isReadyToPublish,
+        blockReasonAr: readiness.blockReasonAr,
+      };
+    });
+
+  const visibleProducts =
+    storefront.outOfStockBehavior === "HIDE"
+      ? brandProducts.filter((p) => p.isPublished)
+      : brandProducts;
+
+  return {
+    storefront,
+    latestPdfUrl: brandMeta?.latestPdfKeyOrUrl ?? null,
+    latestPdfVersion: brandMeta?.latestPdfVersion ?? null,
+    publishedCount: brandProducts.filter((p) => p.isPublished).length,
+    hiddenBufferOrOutCount: brandProducts.filter((p) => !p.isPublished).length,
+    products: visibleProducts,
+  };
+}
+
+/**
+ * Ingests a 6-field order placed on an in-app brand storefront, evaluates COD duplicate/return risk,
+ * reserves stock in the brand's linked warehouse, and routes directly into Scan-to-Pack.
+ */
+export function ingestBrandStorefrontOrder(params: {
+  brandCode: BrandShortCode;
+  sku: string;
+  qty: number;
+  orderTier: "RETAIL" | "WHOLESALE";
+  customerName: string;
+  customerPhone: string;
+  city: string;
+  exactAddress: string;
+  preferredDeliveryDate: string;
+  preferredTimeSlot: string;
+  existingActiveOrders?: Array<{ customerPhone: string; sku: string }>;
+  customerBlockedReturnsCount?: number;
+  storefronts?: BrandStorefrontConfig[];
+  balances: StockBalanceRecord[];
+  reservations: StockReservationRecord[];
+  now?: Date;
+}): {
+  success: boolean;
+  errorAr?: string;
+  orderNumber?: string;
+  warehouseId?: string;
+  codRiskFlag?: "NORMAL" | "DUPLICATE_WARNING" | "HIGH_RETURN_RISK";
+  unitPriceMad?: number;
+  totalCodMad?: number;
+  updatedBalances: StockBalanceRecord[];
+  updatedReservations: StockReservationRecord[];
+  webhookEvent?: WebhookOutboxRecord;
+} {
+  const now = params.now ?? new Date();
+  const storefronts = params.storefronts ?? INITIAL_BRAND_STOREFRONTS;
+  const storefront = storefronts.find((s) => s.brandCode === params.brandCode);
+
+  if (!storefront || !storefront.isActive) {
+    return {
+      success: false,
+      errorAr: "متجر البراند غير مفعل حالياً.",
+      updatedBalances: params.balances,
+      updatedReservations: params.reservations,
+    };
+  }
+
+  // Enforce strict brand-to-warehouse isolation
+  const productBal = params.balances.find(
+    (b) =>
+      b.sku === params.sku &&
+      b.brandCode === params.brandCode &&
+      b.warehouseId === storefront.defaultWarehouseCode
+  );
+
+  if (!productBal) {
+    return {
+      success: false,
+      errorAr: `عزل البراند والمستودع: المنتج (${params.sku}) غير متاح في مستودع البراند (${storefront.defaultWarehouseCode}).`,
+      updatedBalances: params.balances,
+      updatedReservations: params.reservations,
+    };
+  }
+
+  const readiness = evaluateProductStorefrontReadiness({
+    balance: productBal,
+    storefront,
+  });
+
+  if (!readiness.isReadyToPublish || readiness.storefrontSellableQty < params.qty) {
+    return {
+      success: false,
+      errorAr: `الكمية المطلوبة (${params.qty}) تتجاوز الرصيد المتاح في متجر البراند بعد احتساب هامش الأمان (${readiness.storefrontSellableQty} قطعة).`,
+      updatedBalances: params.balances,
+      updatedReservations: params.reservations,
+    };
+  }
+
+  // COD Duplicate & Return Risk Check
+  const isDuplicate = (params.existingActiveOrders ?? []).some(
+    (o) =>
+      o.customerPhone.replace(/\s+/g, "") ===
+        params.customerPhone.replace(/\s+/g, "") && o.sku === params.sku
+  );
+  const codRiskFlag: "NORMAL" | "DUPLICATE_WARNING" | "HIGH_RETURN_RISK" =
+    (params.customerBlockedReturnsCount ?? 0) >= 2
+      ? "HIGH_RETURN_RISK"
+      : isDuplicate
+      ? "DUPLICATE_WARNING"
+      : "NORMAL";
+
+  const orderNumber = `MLH-2026-${String(now.getTime()).slice(-4)}`;
+  const reservationRes = createSoftStockReservation({
+    balances: params.balances,
+    reservations: params.reservations,
+    sku: params.sku,
+    qty: params.qty,
+    sourceType: "ORDER",
+    sourceRef: orderNumber,
+    ttlMinutes: 1440,
+    now,
+  });
+
+  if (!reservationRes.success) {
+    return {
+      success: false,
+      errorAr: reservationRes.errorAr,
+      updatedBalances: params.balances,
+      updatedReservations: params.reservations,
+    };
+  }
+
+  const unitPriceMad =
+    params.orderTier === "WHOLESALE"
+      ? productBal.wholesalePriceMad
+      : productBal.salePriceMad;
+
+  const updatedProductBal = reservationRes.updatedBalances.find(
+    (b) => b.sku === params.sku
+  )!;
+
+  const webhookEvent: WebhookOutboxRecord = {
+    id: `wh-sync-${orderNumber}`,
+    eventType: "BRAND_STORE_STOCK_SYNC",
+    payloadJson: {
+      brandCode: params.brandCode,
+      warehouseId: storefront.defaultWarehouseCode,
+      sku: params.sku,
+      newSellableQty: computeSellableQty(updatedProductBal),
+      orderNumber,
+      codRiskFlag,
+    },
+    status: "PENDING",
+    retryCount: 0,
+    createdAt: now.toISOString(),
+  };
+
+  return {
+    success: true,
+    orderNumber,
+    warehouseId: storefront.defaultWarehouseCode,
+    codRiskFlag,
+    unitPriceMad,
+    totalCodMad: unitPriceMad * params.qty,
+    updatedBalances: reservationRes.updatedBalances,
+    updatedReservations: reservationRes.updatedReservations,
+    webhookEvent,
+  };
 }
