@@ -15,6 +15,8 @@ import {
   Receipt,
   Users,
   ShieldAlert,
+  Sparkles,
+  Bot,
   ChevronLeft,
   ChevronRight,
   MoreHorizontal,
@@ -85,6 +87,7 @@ interface NavGroup {
   id: string;
   href: string;
   icon: LucideIcon;
+  shortLabel: Record<Locale, string>;
   label: Record<Locale, string>;
   aliases?: string[];
   allowedRoles?: string[];
@@ -92,40 +95,38 @@ interface NavGroup {
 }
 
 /**
- * 10 Real-World Holding Pillars (Supreme Constitution v5.0)
+ * 10 Real-World Holding Pillars (Supreme Constitution Chapter 3.2)
  * Zero dead links — every operational route maps cleanly into its pillar.
  */
 export const NAVIGATION_PILLARS: readonly NavGroup[] = [
   {
     id: "executive-command",
     href: "/dashboard",
-    aliases: ["/", "/bi"],
+    aliases: ["/", "/bi", "/crisis"],
     icon: LayoutDashboard,
+    shortLabel: { ar: "الرئيسية", fr: "Accueil", en: "Home" },
     label: {
       ar: "لوحة القيادة",
       fr: "Tableau de Bord",
       en: "Executive Dashboard",
     },
-    allowedRoles: ["SUPER_ADMIN", "ADMIN"],
+    allowedRoles: ["SUPER_ADMIN", "ADMIN", "BRAND_MANAGER", "FOLLOW_UP_AGENT", "ACCOUNTANT", "WAREHOUSE_MANAGER"],
     children: [
       {
         id: "exec-home",
         href: "/dashboard",
-        label: {
-          ar: "القيادة التنفيذية",
-          fr: "Vue Exécutive",
-          en: "Executive Overview",
-        },
+        label: { ar: "المؤشرات الرئيسية", fr: "Vue Exécutive", en: "Dashboard" },
         dotColor: "#A4C639",
       },
       {
         id: "exec-bi",
         href: "/bi",
-        label: {
-          ar: "ذكاء الأعمال والتحليلات",
-          fr: "Business Intelligence",
-          en: "Business Intelligence",
-        },
+        label: { ar: "التقارير والتحليلات", fr: "Rapports BI", en: "BI Reports" },
+      },
+      {
+        id: "exec-crisis",
+        href: "/crisis",
+        label: { ar: "إدارة الطوارئ", fr: "Gestion Crise", en: "Crisis Desk" },
       },
     ],
   },
@@ -134,40 +135,29 @@ export const NAVIGATION_PILLARS: readonly NavGroup[] = [
     href: "/containers",
     aliases: ["/supply-chain", "/manufacturing", "/factory-roi"],
     icon: Ship,
+    shortLabel: { ar: "التوريد", fr: "Import", en: "Sourcing" },
     label: {
       ar: "الاستيراد والحاويات",
       fr: "Import & Conteneurs",
       en: "Sourcing & Containers",
     },
-    allowedRoles: ["SUPER_ADMIN", "WAREHOUSE_WMS"],
+    allowedRoles: ["SUPER_ADMIN", "WAREHOUSE_MANAGER", "WAREHOUSE_WMS"],
     children: [
       {
         id: "sc-containers",
         href: "/containers",
-        label: {
-          ar: "خزنة الحاويات (5 أدراج)",
-          fr: "Cabine Conteneurs (5 Tiroirs)",
-          en: "5-Drawer Container Vault",
-        },
+        label: { ar: "خزانة الحاويات (5 أدراج)", fr: "Conteneurs (5 Tiroirs)", en: "5-Drawer Containers" },
         dotColor: "#A4C639",
       },
       {
         id: "sc-manufacturing",
         href: "/manufacturing",
-        label: {
-          ar: "ورشة النسيج والتصنيع",
-          fr: "Atelier & Fabrication",
-          en: "Textile Workshop",
-        },
+        label: { ar: "ورشة النسيج والمصنع", fr: "Atelier & Usine", en: "Factory Workshop" },
       },
       {
         id: "sc-roi",
         href: "/factory-roi",
-        label: {
-          ar: "توسعة المصانع وعائد ROI",
-          fr: "Extension Usine & ROI",
-          en: "Factory ROI",
-        },
+        label: { ar: "عائد المصانع ROI", fr: "ROI Usine", en: "Factory ROI" },
       },
     ],
   },
@@ -176,64 +166,39 @@ export const NAVIGATION_PILLARS: readonly NavGroup[] = [
     href: "/wms",
     aliases: ["/inventory", "/products", "/traceability", "/cameras"],
     icon: Layers,
+    shortLabel: { ar: "المخزون", fr: "Stocks", en: "Inventory" },
     label: {
       ar: "المخزون والباركود",
       fr: "Stocks & Codes-Barres",
       en: "Inventory & Barcodes",
     },
-    allowedRoles: [
-      "SUPER_ADMIN",
-      "ADMIN",
-      "WAREHOUSE_WMS",
-      "CUSTOMER_SUPPORT",
-      "SALES",
-    ],
+    allowedRoles: ["SUPER_ADMIN", "ADMIN", "WAREHOUSE_MANAGER", "WAREHOUSE_WMS", "BRAND_MANAGER", "FOLLOW_UP_AGENT"],
     children: [
-      {
-        id: "wms-overview",
-        href: "/wms",
-        label: {
-          ar: "مستودعات ورفوف FIFO",
-          fr: "Dépôts & Rayonnages FIFO",
-          en: "FIFO Warehouses & Racks",
-        },
-        dotColor: "#A4C639",
-      },
       {
         id: "products-all",
         href: "/products",
-        label: {
-          ar: "جميع المنتجات (7 علامات)",
-          fr: "Produits & Catalogues PDF",
-          en: "All Products (7 Brands)",
-        },
+        label: { ar: "الكتالوج والمنتجات", fr: "Catalogue Produits", en: "Catalog & Products" },
+        dotColor: "#A4C639",
       },
       {
         id: "products-inventory",
         href: "/inventory",
-        label: {
-          ar: "جرد المستودعات والباركود",
-          fr: "Inventaire & EAN-13",
-          en: "Stock Count & EAN-13",
-        },
+        label: { ar: "الستوك والجرد EAN-13", fr: "Stock & EAN-13", en: "Stock & EAN-13" },
+      },
+      {
+        id: "wms-overview",
+        href: "/wms",
+        label: { ar: "المستودع ورفوف FIFO", fr: "Dépôt & FIFO", en: "Warehouse & FIFO" },
       },
       {
         id: "products-traceability",
         href: "/traceability",
-        label: {
-          ar: "تتبع الباركود و Lot QR",
-          fr: "Traçabilité Lot QR",
-          en: "Barcode & Lot QR Trace",
-        },
+        label: { ar: "تتبع الباركود و Lot QR", fr: "Traçabilité Lot QR", en: "Lot QR Traceability" },
       },
       {
         id: "wms-cameras",
         href: "/cameras",
-        label: {
-          ar: "غرف المراقبة والكاميرات",
-          fr: "Caméras & Contrôle CCTV",
-          en: "CCTV & Vision AI",
-        },
+        label: { ar: "غرف المراقبة CCTV", fr: "Caméras CCTV", en: "CCTV & Vision AI" },
       },
     ],
   },
@@ -242,21 +207,18 @@ export const NAVIGATION_PILLARS: readonly NavGroup[] = [
     href: "/stores",
     aliases: ["/holding", "/brands"],
     icon: Globe,
+    shortLabel: { ar: "البراندات", fr: "Marques", en: "Brands" },
     label: {
       ar: "المتاجر الإلكترونية",
       fr: "Boutiques & Builder",
       en: "Brand Storefronts",
     },
-    allowedRoles: ["SUPER_ADMIN", "ADMIN", "SALES", "CUSTOMER_SUPPORT"],
+    allowedRoles: ["SUPER_ADMIN", "ADMIN", "BRAND_MANAGER", "SALES", "CUSTOMER_SUPPORT"],
     children: [
       {
         id: "stores-studio",
         href: "/stores",
-        label: {
-          ar: "استوديو المتاجر (7 علامات)",
-          fr: "Studio Boutiques (7 Marques)",
-          en: "Storefront Builder (7 Brands)",
-        },
+        label: { ar: "استوديو المتاجر (7 علامات)", fr: "Studio Boutiques (7)", en: "Storefront Builder (7)" },
         dotColor: "#A4C639",
       },
       ...CORE_HOLDING_BRANDS.map((b) => ({
@@ -270,50 +232,36 @@ export const NAVIGATION_PILLARS: readonly NavGroup[] = [
   {
     id: "orders-colis",
     href: "/colis",
-    aliases: ["/orders", "/pos", "/wholesale", "/portal"],
+    aliases: ["/orders", "/customers", "/pos", "/wholesale", "/portal"],
     icon: ShoppingBag,
+    shortLabel: { ar: "الطلبيات", fr: "Colis", en: "Orders" },
     label: {
       ar: "الطلبيات و COLIS",
       fr: "Commandes & COLIS",
       en: "Orders & Scan-to-Pack",
     },
+    allowedRoles: ["SUPER_ADMIN", "ADMIN", "BRAND_MANAGER", "FOLLOW_UP_AGENT", "WAREHOUSE_MANAGER", "CUSTOMER_SUPPORT"],
     children: [
       {
         id: "colis-heartbeat",
         href: "/colis",
-        label: {
-          ar: "الطلبيات الموحدة (Table & Kanban)",
-          fr: "Commandes Unifiées (Kanban)",
-          en: "Unified Orders (Table & Kanban)",
-        },
+        label: { ar: "Orders (Table & Kanban)", fr: "Orders (Table & Kanban)", en: "Orders (Table & Kanban)" },
         dotColor: "#A4C639",
       },
       {
         id: "orders-hub",
         href: "/orders",
-        label: {
-          ar: "محطة المسح الضوئي QR",
-          fr: "Station Scan-to-Pack QR",
-          en: "Live QR Scan Station",
-        },
+        label: { ar: "محطة مسح QR ⚡", fr: "Station Scan QR ⚡", en: "Live QR Station ⚡" },
+      },
+      {
+        id: "customers-dir",
+        href: "/customers",
+        label: { ar: "العملاء CRM 360", fr: "Clients CRM 360", en: "CRM 360 Customers" },
       },
       {
         id: "multi-branch-pos",
         href: "/pos",
-        label: {
-          ar: "نقاط البيع POS",
-          fr: "Boutiques POS",
-          en: "Retail POS",
-        },
-      },
-      {
-        id: "wholesale-crm",
-        href: "/wholesale",
-        label: {
-          ar: "تجارة الجملة B2B",
-          fr: "Grossistes B2B",
-          en: "B2B Wholesale",
-        },
+        label: { ar: "نقاط البيع POS", fr: "Boutiques POS", en: "Retail POS" },
       },
     ],
   },
@@ -322,92 +270,130 @@ export const NAVIGATION_PILLARS: readonly NavGroup[] = [
     href: "/carriers",
     aliases: ["/ecommerce", "/logistics", "/logistics/reconciliation", "/fleet"],
     icon: Truck,
+    shortLabel: { ar: "التوصيل", fr: "Livraison", en: "Delivery" },
     label: {
       ar: "التوصيل و COD",
       fr: "Livraison & COD",
       en: "COD Logistics & Carriers",
     },
+    allowedRoles: ["SUPER_ADMIN", "ADMIN", "FOLLOW_UP_AGENT", "WAREHOUSE_MANAGER", "ACCOUNTANT"],
     children: [
       {
         id: "carriers-hub",
         href: "/carriers",
-        label: {
-          ar: "جميع شركات التوصيل (مزامنة 5د)",
-          fr: "Tous Transporteurs (Sync 5m)",
-          en: "All Carriers (5m Sync)",
-        },
+        label: { ar: "شركات التوصيل (مزامنة 5د)", fr: "Transporteurs (Sync 5m)", en: "Carriers (5m Sync)" },
         dotColor: "#A4C639",
       },
       {
         id: "carrier-ozon",
         href: "/carriers/ozon-express",
-        label: {
-          ar: "أوزون إكسبريس (Ozon Express)",
-          fr: "Ozon Express",
-          en: "Ozon Express",
-        },
+        label: { ar: "Ozon Express", fr: "Ozon Express", en: "Ozon Express" },
         dotColor: "#A4C639",
       },
       {
         id: "carrier-cathedis",
         href: "/carriers/cathedis",
-        label: {
-          ar: "كاثيديس (Cathedis)",
-          fr: "Cathedis",
-          en: "Cathedis",
-        },
+        label: { ar: "Cathedis", fr: "Cathedis", en: "Cathedis" },
         dotColor: "#D8EB8A",
       },
       {
         id: "carrier-aramex",
         href: "/carriers/aramex",
-        label: {
-          ar: "أرامكس (Aramex)",
-          fr: "Aramex",
-          en: "Aramex",
-        },
+        label: { ar: "Aramex", fr: "Aramex", en: "Aramex" },
         dotColor: "#F59E0B",
       },
       {
         id: "logistics-rec",
         href: "/logistics/reconciliation",
-        label: {
-          ar: "مطابقة أموال COD (5141)",
-          fr: "Rapprochement COD (5141)",
-          en: "COD Reconciliation (5141)",
-        },
+        label: { ar: "مطابقة أموال COD (5141)", fr: "Rapprochement COD", en: "COD Reconciliation" },
       },
     ],
   },
   {
-    id: "customer-service",
-    href: "/omnichannel",
-    aliases: ["/customers", "/ai-agents", "/viral-marketing", "/adtech"],
-    icon: Headphones,
+    id: "moroccan-accounting",
+    href: "/accounting",
+    aliases: ["/finance", "/invoicing", "/wallets", "/smart-contracts", "/legal"],
+    icon: Receipt,
+    shortLabel: { ar: "المالية", fr: "Finance", en: "Finance" },
     label: {
-      ar: "العملاء والذكاء الاصطناعي",
-      fr: "CRM & Agents IA",
-      en: "CRM & Omnichannel AI",
+      ar: "المالية والفيرمون",
+      fr: "Finance & Virements",
+      en: "Treasury & Bank Virement",
     },
+    allowedRoles: ["SUPER_ADMIN", "ACCOUNTANT"],
     children: [
       {
-        id: "customers-dir",
-        href: "/customers",
-        label: {
-          ar: "دليل العملاء CRM 360",
-          fr: "Annuaire Clients CRM",
-          en: "CRM 360 Directory",
-        },
+        id: "accounting-ledger",
+        href: "/accounting",
+        label: { ar: "المحاسبة CGNC", fr: "Comptabilité CGNC", en: "CGNC Accounting" },
         dotColor: "#A4C639",
       },
       {
+        id: "accounting-invoicing",
+        href: "/invoicing",
+        label: { ar: "الفواتير ومطابقة الفيرمون PDF", fr: "Factures & Virements PDF", en: "Invoices & Virement PDF" },
+      },
+      {
+        id: "vip-wallets",
+        href: "/wallets",
+        label: { ar: "الخزينة والمحافظ", fr: "Trésorerie & Wallets", en: "Treasury & Wallets" },
+      },
+      {
+        id: "legal-contracts",
+        href: "/legal",
+        label: { ar: "الخزينة القانونية ICE/RC", fr: "Coffre Légal ICE/RC", en: "Legal Vault ICE/RC" },
+      },
+    ],
+  },
+  {
+    id: "viral-marketing",
+    href: "/adtech",
+    aliases: ["/viral-marketing", "/gamification"],
+    icon: Sparkles,
+    shortLabel: { ar: "التسويق", fr: "Marketing", en: "Marketing" },
+    label: {
+      ar: "التسويق والمؤثرون",
+      fr: "Marketing & KOL",
+      en: "Marketing & Loyalty",
+    },
+    allowedRoles: ["SUPER_ADMIN", "ADMIN", "BRAND_MANAGER"],
+    children: [
+      {
+        id: "adtech-media",
+        href: "/adtech",
+        label: { ar: "الإعلانات و ROAS", fr: "Publicités & ROAS", en: "AdTech & ROAS" },
+        dotColor: "#A4C639",
+      },
+      {
+        id: "kol-viral",
+        href: "/viral-marketing",
+        label: { ar: "المؤثرون والتسويق الفيروسي", fr: "Influenceurs KOL", en: "KOL & Viral" },
+      },
+      {
+        id: "loyalty-honor",
+        href: "/gamification",
+        label: { ar: "الولاء ولوحة الشرف", fr: "Fidélité & Honneur", en: "Loyalty & Leaderboard" },
+      },
+    ],
+  },
+  {
+    id: "ai-tech-security",
+    href: "/ai-agents",
+    aliases: ["/omnichannel", "/automation", "/predictive", "/security", "/audit"],
+    icon: Bot,
+    shortLabel: { ar: "الذكاء", fr: "IA & Tech", en: "AI & Sec" },
+    label: {
+      ar: "الذكاء الاصطناعي والأمان",
+      fr: "IA, Omnicanal & Sécurité",
+      en: "AI Agents & Security",
+    },
+    allowedRoles: ["SUPER_ADMIN", "ADMIN", "BRAND_MANAGER", "FOLLOW_UP_AGENT"],
+    children: [
+      {
         id: "autonomous-ai-agents",
         href: "/ai-agents",
-        label: {
-          ar: "وكلاء الذكاء الاصطناعي",
-          fr: "Agents IA Autonomes",
-          en: "Autonomous AI Agents",
-        },
+        label: { ar: "وكلاء الذكاء الاصطناعي", fr: "Agents IA Autonomes", en: "AI Agents" },
+        dotColor: "#A4C639",
       },
       {
         id: "channel-whatsapp",
@@ -424,151 +410,45 @@ export const NAVIGATION_PILLARS: readonly NavGroup[] = [
         dotColor: "#E1306C",
       },
       {
-        id: "channel-tiktok",
-        href: "/omnichannel/tiktok",
-        label: { ar: "تيك توك (TikTok)", fr: "TikTok", en: "TikTok" },
-        brandIconKey: "TIKTOK",
-        dotColor: "#00F2FE",
+        id: "n8n-automation",
+        href: "/automation",
+        label: { ar: "الأتمتة n8n", fr: "Automatisation n8n", en: "n8n Automation" },
+      },
+      {
+        id: "sec-vault",
+        href: "/security",
+        label: { ar: "الأمان و SHA-256 Vault", fr: "Sécurité & Vault", en: "Security & Vault" },
       },
     ],
   },
   {
-    id: "moroccan-accounting",
-    href: "/accounting",
-    aliases: [
-      "/finance",
-      "/invoicing",
-      "/wallets",
-      "/smart-contracts",
-      "/legal",
-    ],
-    icon: Receipt,
-    label: {
-      ar: "المالية والفيرمون",
-      fr: "Finance & Virements",
-      en: "Treasury & Bank Virement",
-    },
-    allowedRoles: ["SUPER_ADMIN", "ACCOUNTANT"],
-    children: [
-      {
-        id: "accounting-ledger",
-        href: "/accounting",
-        label: {
-          ar: "دفتر الحسابات CGNC ومطابقة PDF",
-          fr: "Grand Livre CGNC & Virements",
-          en: "CGNC Ledger & Virement PDF",
-        },
-        dotColor: "#A4C639",
-      },
-      {
-        id: "accounting-invoicing",
-        href: "/invoicing",
-        label: {
-          ar: "الفواتير والإشعارات",
-          fr: "Facturation & Avoirs",
-          en: "Invoicing & Credit Notes",
-        },
-      },
-      {
-        id: "accounting-reports",
-        href: "/accounting/reports",
-        label: {
-          ar: "التقارير والميزان",
-          fr: "Bilan & Déclarations DGI",
-          en: "Financial Reports & DGI",
-        },
-      },
-      {
-        id: "legal-contracts",
-        href: "/legal",
-        label: {
-          ar: "الخزينة القانونية ICE/RC",
-          fr: "Coffre Légal & ICE",
-          en: "Legal Vault ICE/RC",
-        },
-      },
-    ],
-  },
-  {
-    id: "hr-payroll",
+    id: "admin-governance",
     href: "/hr",
-    aliases: ["/gamification"],
+    aliases: ["/settings", "/infrastructure"],
     icon: Users,
+    shortLabel: { ar: "الإدارة", fr: "Admin", en: "Admin" },
     label: {
-      ar: "الموارد البشرية",
-      fr: "RH & Précision",
-      en: "HR & Operator Accuracy",
+      ar: "الإدارة والموارد البشرية",
+      fr: "Administration & RH",
+      en: "Admin, HR & Settings",
     },
     allowedRoles: ["SUPER_ADMIN", "ACCOUNTANT"],
     children: [
       {
         id: "hr-main",
         href: "/hr",
-        label: {
-          ar: "الموظفون والرواتب CNSS/IR",
-          fr: "RH & Paie CNSS/IR",
-          en: "Staff & CNSS/IR Payroll",
-        },
-        dotColor: "#A4C639",
-      },
-      {
-        id: "gamification-honor",
-        href: "/gamification",
-        label: {
-          ar: "دقة الماسح ولوحة الشرف",
-          fr: "Précision Scan & Honneur",
-          en: "Scan Accuracy & Leaderboard",
-        },
-      },
-    ],
-  },
-  {
-    id: "cybersecurity-governance",
-    href: "/security",
-    aliases: [
-      "/audit",
-      "/settings",
-      "/infrastructure",
-      "/automation",
-      "/predictive",
-      "/cross-border",
-      "/crisis",
-    ],
-    icon: ShieldAlert,
-    label: {
-      ar: "الحوكمة والأمان",
-      fr: "Gouvernance & RBAC",
-      en: "Governance, RBAC & Vault",
-    },
-    allowedRoles: ["SUPER_ADMIN"],
-    children: [
-      {
-        id: "sec-vault",
-        href: "/security",
-        label: {
-          ar: "الأمان و RBAC والخزنة",
-          fr: "Cybersécurité, RBAC & Vault",
-          en: "Security, RBAC & SHA-256 Vault",
-        },
+        label: { ar: "الموظفون والرواتب CNSS", fr: "Employés & Paie CNSS", en: "HR & CNSS Payroll" },
         dotColor: "#A4C639",
       },
       {
         id: "sys-settings",
         href: "/settings",
-        label: {
-          ar: "إعدادات النظام",
-          fr: "Paramètres Système",
-          en: "System Settings",
-        },
+        label: { ar: "إعدادات النظام RBAC", fr: "Paramètres RBAC", en: "RBAC & Settings" },
       },
       {
         id: "devops-infra",
         href: "/infrastructure",
-        label: {
-          ar: "البنية السحابية وDocker",
-          fr: "DevOps & Infrastructure",
-          en: "DevOps & Infrastructure",
-        },
+        label: { ar: "البنية السحابية", fr: "Infrastructure", en: "Infrastructure" },
       },
     ],
   },
@@ -692,10 +572,10 @@ export function FloatingSidebar({
         />
       )}
 
-      {/* Dual-Rail Animated Sidebar (Primary Icon Rail 72px + Animated Sub-Rail 232px) */}
+      {/* Dual-Rail Animated Sidebar (Primary Icon Rail 76px + Animated Sub-Rail 232px) */}
       <motion.aside
         initial={false}
-        animate={{ width: collapsed ? 72 : 304 }}
+        animate={{ width: collapsed ? 76 : 308 }}
         transition={SPRING_TRANSITION}
         className={`fixed lg:sticky top-3 bottom-3 z-40 shrink-0 flex m-3 rounded-2xl bg-[var(--bg-surface)]/95 backdrop-blur-2xl border border-[#A4C639]/25 shadow-2xl overflow-hidden text-[var(--text-primary)] transition-transform ${
           mobileOpen
@@ -706,8 +586,8 @@ export function FloatingSidebar({
         }`}
         style={{ height: "calc(100vh - 24px)" }}
       >
-        {/* RAIL 1: Primary 10-Pillar Icon Rail (72px) */}
-        <div className="w-[72px] shrink-0 flex flex-col items-center py-3 border-e border-[#A4C639]/15 bg-[#151C08]/60 dark:bg-[#0E1306]/75">
+        {/* RAIL 1: Primary 10-Pillar Icon Rail (76px in #151C08) */}
+        <div className="w-[76px] shrink-0 flex flex-col items-center py-3 border-e border-[#A4C639]/15 bg-[#151C08]">
           {/* Organic Emerald & Lime Brand Emblem */}
           <Link
             href="/dashboard"
@@ -717,8 +597,8 @@ export function FloatingSidebar({
             M
           </Link>
 
-          {/* 10 Real-World Pillar Icons */}
-          <div className="flex-1 w-full overflow-y-auto px-2 space-y-1.5 flex flex-col items-center">
+          {/* 10 Real-World Pillar Icons (24px + 1-word label underneath) */}
+          <div className="flex-1 w-full overflow-y-auto px-1.5 space-y-1.5 flex flex-col items-center">
             {filteredNavigation.map((pillar) => {
               const Icon = pillar.icon;
               const isSelected = activePillar?.id === pillar.id;
@@ -745,10 +625,10 @@ export function FloatingSidebar({
                       setSelectedPillarId(pillar.id);
                       if (collapsed && onToggleCollapse) onToggleCollapse();
                     }}
-                    className={`relative flex h-11 w-11 items-center justify-center rounded-xl transition-colors ${
+                    className={`relative flex flex-col w-full py-1.5 px-1 items-center justify-center rounded-xl transition-colors ${
                       isSelected || isRouteActive
                         ? "text-[#151C08] font-bold"
-                        : "text-[var(--text-secondary)] hover:text-[#F5F9DC] hover:bg-[#4C621A]/25"
+                        : "text-[#D8EB8A]/80 hover:text-[#F5F9DC] hover:bg-[#4C621A]/35"
                     }`}
                     aria-label={pillar.label[locale]}
                   >
@@ -759,7 +639,10 @@ export function FloatingSidebar({
                         className="absolute inset-0 rounded-xl bg-gradient-to-br from-[#D8EB8A] to-[#A4C639] shadow-md shadow-[#A4C639]/30"
                       />
                     )}
-                    <Icon className="relative z-10 h-5 w-5" strokeWidth={1.9} />
+                    <Icon className="relative z-10 h-6 w-6" strokeWidth={1.9} />
+                    <span className="relative z-10 mt-0.5 text-[9px] leading-tight truncate max-w-full">
+                      {pillar.shortLabel[locale]}
+                    </span>
                   </Link>
                 </div>
               );
