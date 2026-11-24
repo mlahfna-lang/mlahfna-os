@@ -13,7 +13,7 @@ export interface AddCarrierModalProps {
 
 const emptySubscribe = () => () => {};
 
-const ACCENT_PRESETS = ["#B51A2B", "#FFA586", "#10B981", "#EF4444", "#F59E0B", "#38BDF8"];
+const ACCENT_PRESETS = ["#4C621A", "#D8EB8A", "#10B981", "#EF4444", "#F59E0B", "#38BDF8"];
 
 export function AddCarrierModal({
   isOpen,
@@ -35,7 +35,7 @@ export function AddCarrierModal({
   const [webhookSecret, setWebhookSecret] = useState("");
   const [defaultFeeMad, setDefaultFeeMad] = useState("45");
   const [slaHours, setSlaHours] = useState("24");
-  const [accentColor, setAccentColor] = useState("#B51A2B");
+  const [accentColor, setAccentColor] = useState("#4C621A");
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -91,11 +91,11 @@ export function AddCarrierModal({
         onClick={(e) => e.stopPropagation()}
         className="w-full max-w-xl max-h-[90vh] overflow-y-auto rounded-2xl bg-[#1A1D24] border border-[#262A34] shadow-2xl text-white"
       >
-        <div className="h-1 w-full bg-gradient-to-r from-[#690C25] via-[#B51A2B] to-[#FFA586]" />
+        <div className="h-1 w-full bg-gradient-to-r from-[#151C08] via-[#4C621A] to-[#D8EB8A]" />
 
         <div className="p-5 border-b border-[#262A34] flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="h-10 w-10 rounded-xl bg-[#B51A2B]/20 border border-[#B51A2B]/40 flex items-center justify-center text-[#FFA586]">
+            <div className="h-10 w-10 rounded-xl bg-[#4C621A]/20 border border-[#4C621A]/40 flex items-center justify-center text-[#D8EB8A]">
               <Truck className="h-5 w-5" />
             </div>
             <div>
@@ -132,7 +132,7 @@ export function AddCarrierModal({
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 placeholder="مثال: Digylog Express"
-                className="w-full rounded-xl bg-[#121418] border border-[#262A34] px-3 py-2 text-white focus:border-[#B51A2B] focus:outline-none"
+                className="w-full rounded-xl bg-[#121418] border border-[#262A34] px-3 py-2 text-white focus:border-[#4C621A] focus:outline-none"
               />
             </div>
             <div>
@@ -145,7 +145,7 @@ export function AddCarrierModal({
                 value={nameAr}
                 onChange={(e) => setNameAr(e.target.value)}
                 placeholder="مثال: ديجيلوغ إكسبريس"
-                className="w-full rounded-xl bg-[#121418] border border-[#262A34] px-3 py-2 text-white focus:border-[#B51A2B] focus:outline-none"
+                className="w-full rounded-xl bg-[#121418] border border-[#262A34] px-3 py-2 text-white focus:border-[#4C621A] focus:outline-none"
               />
             </div>
           </div>
@@ -163,7 +163,7 @@ export function AddCarrierModal({
                 placeholder="DGL"
                 maxLength={8}
                 dir="ltr"
-                className="w-full rounded-xl bg-[#121418] border border-[#262A34] px-3 py-2 font-mono text-white focus:border-[#B51A2B] focus:outline-none"
+                className="w-full rounded-xl bg-[#121418] border border-[#262A34] px-3 py-2 font-mono text-white focus:border-[#4C621A] focus:outline-none"
               />
             </div>
             <div>
@@ -176,7 +176,7 @@ export function AddCarrierModal({
                 value={defaultFeeMad}
                 onChange={(e) => setDefaultFeeMad(e.target.value)}
                 dir="ltr"
-                className="w-full rounded-xl bg-[#121418] border border-[#262A34] px-3 py-2 font-mono text-white tabular-nums focus:border-[#B51A2B] focus:outline-none"
+                className="w-full rounded-xl bg-[#121418] border border-[#262A34] px-3 py-2 font-mono text-white tabular-nums focus:border-[#4C621A] focus:outline-none"
               />
             </div>
             <div>
@@ -189,7 +189,7 @@ export function AddCarrierModal({
                 value={slaHours}
                 onChange={(e) => setSlaHours(e.target.value)}
                 dir="ltr"
-                className="w-full rounded-xl bg-[#121418] border border-[#262A34] px-3 py-2 font-mono text-white tabular-nums focus:border-[#B51A2B] focus:outline-none"
+                className="w-full rounded-xl bg-[#121418] border border-[#262A34] px-3 py-2 font-mono text-white tabular-nums focus:border-[#4C621A] focus:outline-none"
               />
             </div>
           </div>
@@ -204,7 +204,7 @@ export function AddCarrierModal({
               value={baseUrl}
               onChange={(e) => setBaseUrl(e.target.value)}
               dir="ltr"
-              className="w-full rounded-xl bg-[#121418] border border-[#262A34] px-3 py-2 font-mono text-white focus:border-[#B51A2B] focus:outline-none"
+              className="w-full rounded-xl bg-[#121418] border border-[#262A34] px-3 py-2 font-mono text-white focus:border-[#4C621A] focus:outline-none"
             />
           </div>
 
@@ -220,7 +220,7 @@ export function AddCarrierModal({
                 onChange={(e) => setCustomerId(e.target.value)}
                 placeholder="MLH-CARRIER-01"
                 dir="ltr"
-                className="w-full rounded-xl bg-[#121418] border border-[#262A34] px-3 py-2 font-mono text-white focus:border-[#B51A2B] focus:outline-none"
+                className="w-full rounded-xl bg-[#121418] border border-[#262A34] px-3 py-2 font-mono text-white focus:border-[#4C621A] focus:outline-none"
               />
             </div>
             <div>
@@ -234,7 +234,7 @@ export function AddCarrierModal({
                 onChange={(e) => setApiKey(e.target.value)}
                 placeholder="••••••••••••"
                 dir="ltr"
-                className="w-full rounded-xl bg-[#121418] border border-[#262A34] px-3 py-2 font-mono text-white focus:border-[#B51A2B] focus:outline-none"
+                className="w-full rounded-xl bg-[#121418] border border-[#262A34] px-3 py-2 font-mono text-white focus:border-[#4C621A] focus:outline-none"
               />
             </div>
           </div>
@@ -250,7 +250,7 @@ export function AddCarrierModal({
               onChange={(e) => setWebhookSecret(e.target.value)}
               placeholder="whsec_••••••••"
               dir="ltr"
-              className="w-full rounded-xl bg-[#121418] border border-[#262A34] px-3 py-2 font-mono text-white focus:border-[#B51A2B] focus:outline-none"
+              className="w-full rounded-xl bg-[#121418] border border-[#262A34] px-3 py-2 font-mono text-white focus:border-[#4C621A] focus:outline-none"
             />
           </div>
 
@@ -289,7 +289,7 @@ export function AddCarrierModal({
               </button>
               <button
                 type="submit"
-                className="inline-flex items-center gap-1.5 rounded-xl bg-[#B51A2B] hover:bg-[#690C25] px-4 py-2 font-bold text-white cursor-pointer"
+                className="inline-flex items-center gap-1.5 rounded-xl bg-[#4C621A] hover:bg-[#151C08] px-4 py-2 font-bold text-white cursor-pointer"
               >
                 <Plus className="h-4 w-4" />
                 <span>إضافة وتفعيل الشركة</span>

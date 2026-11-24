@@ -80,7 +80,7 @@ export function CarriersHubClient() {
       {/* Top Executive Header */}
       <div className="rounded-2xl bg-[#1A1D24] border border-[#262A34] p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div className="flex items-center gap-3.5">
-          <div className="h-12 w-12 rounded-2xl bg-gradient-to-br from-[#690C25] to-[#B51A2B] border border-[#FFA586]/30 flex items-center justify-center text-[#FFA586] shadow-lg shadow-[#B51A2B]/25">
+          <div className="h-12 w-12 rounded-2xl bg-gradient-to-br from-[#151C08] to-[#4C621A] border border-[#D8EB8A]/30 flex items-center justify-center text-[#D8EB8A] shadow-lg shadow-[#4C621A]/25">
             <Truck className="h-6 w-6" />
           </div>
           <div>
@@ -88,7 +88,7 @@ export function CarriersHubClient() {
               <h1 className="text-xl font-black tracking-tight text-white">
                 شركة التوصيل
               </h1>
-              <span className="rounded-full bg-[#690C25]/50 border border-[#B51A2B]/50 px-2.5 py-0.5 text-[11px] font-mono font-bold text-[#FFA586]">
+              <span className="rounded-full bg-[#151C08]/50 border border-[#4C621A]/50 px-2.5 py-0.5 text-[11px] font-mono font-bold text-[#D8EB8A]">
                 {carriers.length} شركاء توصيل
               </span>
             </div>
@@ -126,16 +126,16 @@ export function CarriersHubClient() {
             type="button"
             disabled={isSyncing}
             onClick={() => void runCarrierPollCycle(undefined, undefined, "MANUAL_SYNC")}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-[#121418] border border-[#262A34] hover:border-[#FFA586]/60 px-3.5 py-2 text-xs font-bold text-slate-200 cursor-pointer disabled:opacity-60"
+            className="inline-flex items-center gap-1.5 rounded-xl bg-[#121418] border border-[#262A34] hover:border-[#D8EB8A]/60 px-3.5 py-2 text-xs font-bold text-slate-200 cursor-pointer disabled:opacity-60"
           >
-            <RefreshCw className={`h-3.5 w-3.5 text-[#FFA586] ${isSyncing ? "animate-spin" : ""}`} />
+            <RefreshCw className={`h-3.5 w-3.5 text-[#D8EB8A] ${isSyncing ? "animate-spin" : ""}`} />
             <span>{isSyncing ? "جاري المزامنة..." : "مزامنة فورية"}</span>
           </button>
 
           <button
             type="button"
             onClick={() => setAddModalOpen(true)}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-[#B51A2B] hover:bg-[#690C25] px-4 py-2 text-xs font-bold text-white shadow-lg shadow-[#B51A2B]/25 cursor-pointer"
+            className="inline-flex items-center gap-1.5 rounded-xl bg-[#4C621A] hover:bg-[#151C08] px-4 py-2 text-xs font-bold text-white shadow-lg shadow-[#4C621A]/25 cursor-pointer"
           >
             <Plus className="h-4 w-4" />
             <span>إضافة شركة توصيل جديدة</span>
@@ -148,7 +148,7 @@ export function CarriersHubClient() {
         <div className="rounded-2xl bg-[#1A1D24] border border-[#262A34] p-4 space-y-1.5">
           <div className="flex items-center justify-between text-xs text-slate-400">
             <span>إجمالي الشحنات النشطة</span>
-            <Truck className="h-4 w-4 text-[#FFA586]" />
+            <Truck className="h-4 w-4 text-[#D8EB8A]" />
           </div>
           <p dir="ltr" className="text-2xl font-black font-mono text-white tabular-nums">
             {orders.length}
@@ -175,11 +175,11 @@ export function CarriersHubClient() {
         <div className="rounded-2xl bg-[#1A1D24] border border-[#262A34] p-4 space-y-1.5">
           <div className="flex items-center justify-between text-xs text-slate-400">
             <span>COD جاهز للتسوية (5141)</span>
-            <Coins className="h-4 w-4 text-[#FFA586]" />
+            <Coins className="h-4 w-4 text-[#D8EB8A]" />
           </div>
           <p dir="ltr" className="text-2xl font-black font-mono text-white tabular-nums">
             {readyForSettlementMad.toLocaleString("en-US")}{" "}
-            <span className="text-xs text-[#FFA586]">MAD</span>
+            <span className="text-xs text-[#D8EB8A]">MAD</span>
           </p>
           <p className="text-[11px] text-slate-400">
             مرتبط مباشرة بعمولات القطع و P&L البراند
@@ -195,7 +195,7 @@ export function CarriersHubClient() {
             {discrepancyAlerts.length}
           </p>
           <p className="text-[11px] text-slate-400">
-            تنبيهات الموزع 🚨🚨: <span className="font-mono text-[#FFA586] font-bold">{dualAlertCount}</span> • متابعة Widad
+            تنبيهات الموزع 🚨🚨: <span className="font-mono text-[#D8EB8A] font-bold">{dualAlertCount}</span> • متابعة Widad
           </p>
         </div>
       </div>
@@ -214,7 +214,7 @@ export function CarriersHubClient() {
             <Link
               key={carrier.slug}
               href={`/carriers/${carrier.slug}`}
-              className="group relative rounded-2xl bg-[#1A1D24] border border-[#262A34] hover:border-[#B51A2B] p-5 transition-all duration-200 flex flex-col justify-between gap-4 shadow-xl"
+              className="group relative rounded-2xl bg-[#1A1D24] border border-[#262A34] hover:border-[#4C621A] p-5 transition-all duration-200 flex flex-col justify-between gap-4 shadow-xl"
             >
               <div className="flex items-start justify-between gap-3">
                 <div className="flex items-center gap-3">
@@ -229,7 +229,7 @@ export function CarriersHubClient() {
                     {carrier.code}
                   </div>
                   <div>
-                    <h2 className="text-base font-bold text-white group-hover:text-[#FFA586] transition-colors">
+                    <h2 className="text-base font-bold text-white group-hover:text-[#D8EB8A] transition-colors">
                       {carrier.name}
                     </h2>
                     <p className="text-xs text-slate-400">{carrier.nameAr}</p>
@@ -274,7 +274,7 @@ export function CarriersHubClient() {
                   <span>•</span>
                   <span>{carrier.defaultFeeMad} MAD/colis</span>
                 </div>
-                <span className="inline-flex items-center gap-1 text-[#FFA586] font-bold">
+                <span className="inline-flex items-center gap-1 text-[#D8EB8A] font-bold">
                   <span>فتح المساحة</span>
                   <ArrowUpLeft className="h-3.5 w-3.5" />
                 </span>
@@ -328,7 +328,7 @@ export function CarriersHubClient() {
                       <p className="text-[11px] text-slate-400 mt-0.5 leading-relaxed">
                         {alert.details}
                       </p>
-                      <p className="text-[10px] text-[#FFA586] mt-0.5">
+                      <p className="text-[10px] text-[#D8EB8A] mt-0.5">
                         المسؤول: {alert.assignedTo}
                       </p>
                     </div>
@@ -358,7 +358,7 @@ export function CarriersHubClient() {
                 className="rounded-xl bg-[#121418] border border-[#262A34] p-3 text-xs space-y-1"
               >
                 <div className="flex items-center justify-between gap-2">
-                  <span className="font-bold text-[#FFA586]">{log.carrierName}</span>
+                  <span className="font-bold text-[#D8EB8A]">{log.carrierName}</span>
                   <span dir="ltr" className="text-[10px] font-mono text-slate-400 tabular-nums">
                     {log.displayTime}
                   </span>

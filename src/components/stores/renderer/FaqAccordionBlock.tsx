@@ -21,7 +21,7 @@ export function FaqAccordionBlock({ config, theme }: FaqAccordionBlockProps) {
       {/* Header */}
       <div className="text-center max-w-xl mx-auto space-y-2">
         <div className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3.5 py-1 text-xs font-semibold text-white/80">
-          <HelpCircle className="h-3.5 w-3.5 text-[#FFA586]" />
+          <HelpCircle className="h-3.5 w-3.5 text-[#D8EB8A]" />
           <span>إجابات واضحة ومباشرة</span>
         </div>
         <h2 className="text-2xl sm:text-3xl font-bold text-white">
@@ -52,13 +52,13 @@ export function FaqAccordionBlock({ config, theme }: FaqAccordionBlockProps) {
                 <span className="text-sm sm:text-base font-bold text-white flex items-center gap-2.5">
                   <span
                     className="h-2 w-2 rounded-full"
-                    style={{ backgroundColor: theme.accentColor || "#B51A2B" }}
+                    style={{ backgroundColor: theme.accentColor || "#4C621A" }}
                   />
                   <span>{faq.questionAr}</span>
                 </span>
                 <ChevronDown
                   className={`h-4 w-4 text-white/60 transition-transform duration-300 flex-shrink-0 ${
-                    isOpen ? "rotate-180 text-[#FFA586]" : ""
+                    isOpen ? "rotate-180 text-[#D8EB8A]" : ""
                   }`}
                 />
               </button>

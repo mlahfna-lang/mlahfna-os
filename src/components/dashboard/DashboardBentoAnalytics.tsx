@@ -26,8 +26,8 @@ const REVENUE_VS_BANK_PROFIT_DATA = [
 ];
 
 const CARRIER_SHARE_DATA = [
-  { name: "Ozon Express", value: 48, color: "#B51A2B" },
-  { name: "Cathedis", value: 31, color: "#FFA586" },
+  { name: "Ozon Express", value: 48, color: "#4C621A" },
+  { name: "Cathedis", value: 31, color: "#D8EB8A" },
   { name: "Aramex", value: 21, color: "#10B981" },
 ];
 
@@ -53,8 +53,8 @@ export function DashboardBentoAnalytics({
             </p>
           </div>
           <div className="flex items-center gap-4 text-[11px] font-mono">
-            <span className="inline-flex items-center gap-1.5 text-[#FFA586]">
-              <span className="h-2 w-2 rounded-full bg-[#FFA586]" />
+            <span className="inline-flex items-center gap-1.5 text-[#D8EB8A]">
+              <span className="h-2 w-2 rounded-full bg-[#D8EB8A]" />
               COD Revenue
             </span>
             <span className="inline-flex items-center gap-1.5 text-[#10B981]">
@@ -73,8 +73,8 @@ export function DashboardBentoAnalytics({
               >
                 <defs>
                   <linearGradient id="bentoCodGrad" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#FFA586" stopOpacity={0.35} />
-                    <stop offset="95%" stopColor="#FFA586" stopOpacity={0} />
+                    <stop offset="5%" stopColor="#D8EB8A" stopOpacity={0.35} />
+                    <stop offset="95%" stopColor="#D8EB8A" stopOpacity={0} />
                   </linearGradient>
                   <linearGradient id="bentoBankGrad" x1="0" y1="0" x2="0" y2="1">
                     <stop offset="5%" stopColor="#10B981" stopOpacity={0.45} />
@@ -108,7 +108,7 @@ export function DashboardBentoAnalytics({
                   type="monotone"
                   dataKey="codRevenueMad"
                   name="COD Revenue (MAD)"
-                  stroke="#FFA586"
+                  stroke="#D8EB8A"
                   strokeWidth={2}
                   fill="url(#bentoCodGrad)"
                 />
@@ -132,7 +132,7 @@ export function DashboardBentoAnalytics({
       <div className="lg:col-span-4 rounded-2xl bg-[#1A1D24]/80 backdrop-blur-xl border border-[#262A34] p-5 flex flex-col justify-between gap-4">
         <div>
           <h3 className="text-sm font-bold text-[#F8FAFC] flex items-center gap-2">
-            <Truck className="h-4 w-4 text-[#FFA586]" />
+            <Truck className="h-4 w-4 text-[#D8EB8A]" />
             <span>حصة شركات التوصيل (Carrier Share)</span>
           </h3>
           <p className="text-xs text-[#94A3B8] mt-0.5">

@@ -195,7 +195,7 @@ export function CompactProductSticker({
                 else if (typeof window !== "undefined") window.print();
               }}
               title="طباعة الملصق الحراري (50×30mm)"
-              className="print:hidden ml-0.5 rounded bg-slate-100 hover:bg-[#B51A2B] text-slate-700 hover:text-white p-0.5 transition-colors cursor-pointer"
+              className="print:hidden ml-0.5 rounded bg-slate-100 hover:bg-[#4C621A] text-slate-700 hover:text-white p-0.5 transition-colors cursor-pointer"
             >
               <Printer className="h-2.5 w-2.5" />
             </button>

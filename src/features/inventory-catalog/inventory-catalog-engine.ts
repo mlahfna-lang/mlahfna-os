@@ -118,8 +118,8 @@ export const INITIAL_CONTAINER_SKUS: ContainerBornSkuRecord[] = [
     estimatedCarrierFraisMad: 45,
     estimatedAdSpendMad: 55,
     weeklyDeliveryVelocity: 52,
-    thumbnailBg: "#690C25",
-    thumbnailAccent: "#FFA586",
+    thumbnailBg: "#151C08",
+    thumbnailAccent: "#D8EB8A",
     buckets: {
       stockDisponible: 148,
       stockReserve: 2,
@@ -148,7 +148,7 @@ export const INITIAL_CONTAINER_SKUS: ContainerBornSkuRecord[] = [
     estimatedAdSpendMad: 65,
     weeklyDeliveryVelocity: 38,
     thumbnailBg: "#242F49",
-    thumbnailAccent: "#FFA586",
+    thumbnailAccent: "#D8EB8A",
     buckets: {
       stockDisponible: 92,
       stockReserve: 0,

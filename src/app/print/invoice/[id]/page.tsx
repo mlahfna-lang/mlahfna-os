@@ -257,14 +257,14 @@ export default async function PrintDgiInvoicePage({
         <header className="flex flex-col sm:flex-row sm:items-start justify-between gap-6 border-b-2 border-slate-900 pb-6">
           <div className="space-y-1.5">
             <div className="flex items-center gap-2">
-              <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#690C25] text-sm font-black text-white">
+              <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#151C08] text-sm font-black text-white">
                 M
               </span>
               <div>
                 <h1 className="text-xl font-black tracking-tight text-slate-950">
                   {invoice.seller.name}
                 </h1>
-                <p className="text-[11px] font-semibold uppercase tracking-wider text-[#690C25]">
+                <p className="text-[11px] font-semibold uppercase tracking-wider text-[#151C08]">
                   Holding Textile & Haute Couture — Laâyoune, Maroc
                 </p>
               </div>
@@ -279,7 +279,7 @@ export default async function PrintDgiInvoicePage({
 
           <div className="text-left sm:text-right space-y-1">
             <div className="inline-flex items-center gap-1.5 rounded-md border border-slate-300 bg-slate-100 px-2.5 py-1 text-[11px] font-bold text-slate-800">
-              <FileCheck2 className="h-3.5 w-3.5 text-[#690C25]" />
+              <FileCheck2 className="h-3.5 w-3.5 text-[#151C08]" />
               <span>FACTURE FISCALE DGI</span>
             </div>
             <div className="text-lg font-black font-mono tabular-nums text-slate-950">
@@ -446,7 +446,7 @@ export default async function PrintDgiInvoicePage({
             </div>
             <div className="border-t-2 border-slate-900 pt-2.5 flex items-center justify-between text-sm font-black text-slate-950">
               <span>NET À PAYER (TTC)</span>
-              <span className="font-mono tabular-nums text-base text-[#690C25]">
+              <span className="font-mono tabular-nums text-base text-[#151C08]">
                 {formatMad(invoice.ttcAmountMad)} MAD
               </span>
             </div>

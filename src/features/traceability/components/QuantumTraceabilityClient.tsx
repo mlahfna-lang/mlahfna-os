@@ -459,7 +459,7 @@ export function QuantumTraceabilityClient({
         <div className="flex flex-wrap items-center gap-2.5">
           <Link
             href="/inventory"
-            className="rounded-xl bg-[#0B0B0C] hover:bg-[#1A1D24] border border-white/[0.1] px-4 py-2 text-xs font-medium text-[#FFA586] transition-colors"
+            className="rounded-xl bg-[#0B0B0C] hover:bg-[#1A1D24] border border-white/[0.1] px-4 py-2 text-xs font-medium text-[#D8EB8A] transition-colors"
           >
             جرد المستودعات
           </Link>

@@ -56,7 +56,7 @@ export function CartDrawer({
           {/* Header */}
           <div className="p-5 border-b border-white/[0.08] flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <ShoppingBag className="h-5 w-5 text-[#FFA586]" />
+              <ShoppingBag className="h-5 w-5 text-[#D8EB8A]" />
               <h2 className="text-lg font-bold text-white">سلة المشتريات</h2>
               <span className="rounded-full bg-white/10 px-2 py-0.5 text-xs font-mono tabular-nums">
                 {items.reduce((acc, it) => acc + it.quantity, 0)}
@@ -76,10 +76,10 @@ export function CartDrawer({
           <div className="px-5 py-3 bg-[#1A1D24] border-b border-white/[0.08] space-y-1.5">
             <div className="flex items-center justify-between text-xs">
               <span className="flex items-center gap-1.5 font-medium">
-                <Truck className="h-4 w-4 text-[#FFA586]" />
+                <Truck className="h-4 w-4 text-[#D8EB8A]" />
                 {remainingForFreeShipping > 0 ? (
                   <span>
-                    باقي لك <span className="font-bold text-[#FFA586] tabular-nums font-mono">{remainingForFreeShipping} درهم</span> للحصول على شحن مجاني!
+                    باقي لك <span className="font-bold text-[#D8EB8A] tabular-nums font-mono">{remainingForFreeShipping} درهم</span> للحصول على شحن مجاني!
                   </span>
                 ) : (
                   <span className="text-[#10B981] font-bold">
@@ -94,7 +94,7 @@ export function CartDrawer({
                 className="h-full rounded-full transition-all duration-500"
                 style={{
                   width: `${shippingProgress}%`,
-                  backgroundColor: remainingForFreeShipping === 0 ? "#10B981" : theme.accentColor || "#B51A2B",
+                  backgroundColor: remainingForFreeShipping === 0 ? "#10B981" : theme.accentColor || "#4C621A",
                 }}
               />
             </div>
@@ -127,7 +127,7 @@ export function CartDrawer({
                       <span>•</span>
                       <span>{item.sku}</span>
                     </div>
-                    <div className="flex items-baseline gap-1 text-sm font-bold text-[#FFA586] font-mono tabular-nums">
+                    <div className="flex items-baseline gap-1 text-sm font-bold text-[#D8EB8A] font-mono tabular-nums">
                       <span>{item.priceMad * item.quantity}</span>
                       <span className="text-[10px] text-white/60 font-sans">درهم</span>
                     </div>
@@ -169,9 +169,9 @@ export function CartDrawer({
 
             {/* Upsell Widget */}
             {!isUpsellInCart && items.length > 0 && (
-              <div className="rounded-2xl bg-gradient-to-l from-[#690C25]/40 to-[#1A1D24] border border-[#FFA586]/20 p-3.5 space-y-2">
+              <div className="rounded-2xl bg-gradient-to-l from-[#151C08]/40 to-[#1A1D24] border border-[#D8EB8A]/20 p-3.5 space-y-2">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold text-[#FFA586] flex items-center gap-1.5">
+                  <span className="text-xs font-bold text-[#D8EB8A] flex items-center gap-1.5">
                     <Sparkles className="h-3.5 w-3.5" />
                     عرض خاص بالسلة
                   </span>
@@ -211,7 +211,7 @@ export function CartDrawer({
                 <div className="flex items-center justify-between text-base font-bold text-white pt-2 border-t border-white/5">
                   <span>المجموع الصافي للدفع:</span>
                   <div className="flex items-baseline gap-1">
-                    <span className="text-2xl font-black text-[#FFA586] font-mono tabular-nums">
+                    <span className="text-2xl font-black text-[#D8EB8A] font-mono tabular-nums">
                       {subtotal + (remainingForFreeShipping === 0 ? 0 : 35)}
                     </span>
                     <span className="text-xs text-white/70 font-sans">درهم</span>
@@ -224,7 +224,7 @@ export function CartDrawer({
                 onClick={onProceedToCheckout}
                 className="w-full inline-flex items-center justify-center gap-2 rounded-2xl py-3.5 text-sm font-bold text-white shadow-xl transition-all hover:scale-[1.01] active:scale-[0.98] cursor-pointer"
                 style={{
-                  background: `linear-gradient(135deg, ${theme.darkAccent || "#690C25"}, ${theme.accentColor || "#B51A2B"})`,
+                  background: `linear-gradient(135deg, ${theme.darkAccent || "#151C08"}, ${theme.accentColor || "#4C621A"})`,
                 }}
               >
                 <span>متابعة الطلب والدفع عند الاستلام (COD)</span>

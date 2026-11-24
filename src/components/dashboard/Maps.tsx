@@ -46,7 +46,7 @@ const MOROCCO_CITIES: MapCityMarker[] = [
     isHighDelivery: false,
     statusText: "Spike Retours & Volume Critique",
     color: "#DC2626", // Deep Red (High returns warning)
-    glowColor: "rgba(181, 26, 43, 0.6)",
+    glowColor: "rgba(164, 198, 57, 0.6)",
   },
   {
     id: "rabat",
@@ -61,7 +61,7 @@ const MOROCCO_CITIES: MapCityMarker[] = [
     isHighDelivery: false,
     statusText: "Opérations Fluides & B2G",
     color: "#EF4444", // Peach
-    glowColor: "rgba(255, 165, 134, 0.6)",
+    glowColor: "rgba(216, 235, 138, 0.6)",
   },
   {
     id: "tanger",
@@ -91,7 +91,7 @@ const MOROCCO_CITIES: MapCityMarker[] = [
     isHighDelivery: false,
     statusText: "Hub Régional Agro & Textile",
     color: "#EF4444", // Peach
-    glowColor: "rgba(255, 165, 134, 0.6)",
+    glowColor: "rgba(216, 235, 138, 0.6)",
   },
   {
     id: "laayoune",

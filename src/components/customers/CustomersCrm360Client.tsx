@@ -134,7 +134,7 @@ export function CustomersCrm360Client() {
       {/* Row 1: Clean Executive Header */}
       <div className="rounded-2xl bg-[#1A1D24] border border-[#262A34] px-5 py-4 flex flex-wrap items-center justify-between gap-4">
         <div className="flex items-center gap-3">
-          <div className="h-11 w-11 rounded-2xl bg-gradient-to-br from-[#690C25] to-[#B51A2B] border border-[#FFA586]/30 flex items-center justify-center text-[#FFA586]">
+          <div className="h-11 w-11 rounded-2xl bg-gradient-to-br from-[#151C08] to-[#4C621A] border border-[#D8EB8A]/30 flex items-center justify-center text-[#D8EB8A]">
             <Users className="h-5 w-5" />
           </div>
           <div>
@@ -154,7 +154,7 @@ export function CustomersCrm360Client() {
 
         <Link
           href="/colis"
-          className="inline-flex items-center gap-1.5 rounded-xl bg-[#B51A2B] hover:bg-[#690C25] px-4 py-2 text-xs font-bold text-white"
+          className="inline-flex items-center gap-1.5 rounded-xl bg-[#4C621A] hover:bg-[#151C08] px-4 py-2 text-xs font-bold text-white"
         >
           <span>قسم الطلبيات (COLIS)</span>
           <ArrowUpLeft className="h-3.5 w-3.5" />
@@ -290,7 +290,7 @@ export function CustomersCrm360Client() {
               onClick={() => setRiskFilter(tab.id)}
               className={`rounded-full border px-3 py-1.5 font-bold cursor-pointer transition-colors ${
                 riskFilter === tab.id
-                  ? "bg-[#B51A2B] border-[#B51A2B] text-white"
+                  ? "bg-[#4C621A] border-[#4C621A] text-white"
                   : "bg-[#121418] border-[#262A34] text-[#94A3B8] hover:text-white"
               }`}
             >
@@ -306,7 +306,7 @@ export function CustomersCrm360Client() {
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="بحث باسم الزبون، الهاتف النشط، المدينة أو البراند..."
-            className="w-full rounded-xl bg-[#121418] border border-[#262A34] pr-9 pl-3 py-2 text-xs text-white focus:border-[#B51A2B] focus:outline-none"
+            className="w-full rounded-xl bg-[#121418] border border-[#262A34] pr-9 pl-3 py-2 text-xs text-white focus:border-[#4C621A] focus:outline-none"
           />
         </div>
       </div>
@@ -359,7 +359,7 @@ export function CustomersCrm360Client() {
                           {c.brandsPurchased.map((b) => (
                             <span
                               key={b}
-                              className="rounded bg-[#690C25]/70 border border-[#B51A2B]/40 px-2 py-0.5 text-[11px] font-mono font-bold text-[#FFA586]"
+                              className="rounded bg-[#151C08]/70 border border-[#4C621A]/40 px-2 py-0.5 text-[11px] font-mono font-bold text-[#D8EB8A]"
                             >
                               {b}
                             </span>
@@ -417,7 +417,7 @@ export function CustomersCrm360Client() {
                           <a
                             href={`tel:${c.activePhone}`}
                             title="اتصال"
-                            className="h-8 w-8 rounded-lg bg-[#121418] border border-[#262A34] hover:border-[#FFA586] flex items-center justify-center text-slate-300"
+                            className="h-8 w-8 rounded-lg bg-[#121418] border border-[#262A34] hover:border-[#D8EB8A] flex items-center justify-center text-slate-300"
                           >
                             <Phone className="h-3.5 w-3.5" />
                           </a>
@@ -435,7 +435,7 @@ export function CustomersCrm360Client() {
                             onClick={() =>
                               setExpandedCustomerId(isExpanded ? null : c.id)
                             }
-                            className="inline-flex items-center gap-1 rounded-lg bg-[#121418] border border-[#262A34] hover:border-[#B51A2B] px-2.5 py-1.5 text-xs font-bold text-slate-200 cursor-pointer"
+                            className="inline-flex items-center gap-1 rounded-lg bg-[#121418] border border-[#262A34] hover:border-[#4C621A] px-2.5 py-1.5 text-xs font-bold text-slate-200 cursor-pointer"
                           >
                             <span>{c.orders.length} طلبية</span>
                             {isExpanded ? (
@@ -453,7 +453,7 @@ export function CustomersCrm360Client() {
                       <tr className="bg-[#121418]/80">
                         <td colSpan={7} className="px-6 py-4">
                           <div className="space-y-2">
-                            <p className="text-xs font-bold text-[#FFA586]">
+                            <p className="text-xs font-bold text-[#D8EB8A]">
                               جميع طلبيات {c.customerName} (انقر لفتح دورة حياة الطلبية 360°)
                             </p>
                             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2.5">
@@ -462,7 +462,7 @@ export function CustomersCrm360Client() {
                                   key={ord.unifiedCode}
                                   type="button"
                                   onClick={() => setSelectedOrderCode(ord.unifiedCode)}
-                                  className="text-start rounded-xl bg-[#1A1D24] border border-[#262A34] hover:border-[#B51A2B] p-3 flex items-center justify-between gap-3 cursor-pointer"
+                                  className="text-start rounded-xl bg-[#1A1D24] border border-[#262A34] hover:border-[#4C621A] p-3 flex items-center justify-between gap-3 cursor-pointer"
                                 >
                                   <div>
                                     <p dir="ltr" className="font-mono text-xs font-bold text-white">

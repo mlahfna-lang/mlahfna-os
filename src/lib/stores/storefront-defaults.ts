@@ -322,7 +322,7 @@ snaptr('track', 'PAGE_VIEW');
       pixelId: "css-override",
       scriptCode: `/* Custom CSS scoped to storefront elements */
 .storefront-accent-glow {
-  box-shadow: 0 0 20px rgba(181, 26, 43, 0.35);
+  box-shadow: 0 0 20px rgba(164, 198, 57, 0.35);
 }`,
       isEnabled: true,
       isValid: true,
@@ -406,9 +406,9 @@ export function getDefaultStorefrontData(brandSlug: string): StorefrontPageData 
     brandNameAr: brand.nameAr,
     brandCode,
     theme: {
-      accentColor: brand.dotColor || "#B51A2B",
-      darkAccent: "#690C25",
-      lightAccent: "#FFA586",
+      accentColor: brand.dotColor || "#4C621A",
+      darkAccent: "#151C08",
+      lightAccent: "#D8EB8A",
       borderRadius: "rounded-2xl",
       headerTitleAr: brand.nameAr,
       currencySymbol: "MAD",

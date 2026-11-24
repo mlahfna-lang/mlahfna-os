@@ -234,7 +234,7 @@ export default async function PrintThermalReceiptPage({
         </Link>
         <PrintTriggerButton
           label="طباعة 80mm"
-          className="print:hidden inline-flex items-center gap-1.5 rounded-xl bg-[#C8102E] px-3 py-1.5 text-[11px] font-bold text-white hover:bg-[#B51A2B]"
+          className="print:hidden inline-flex items-center gap-1.5 rounded-xl bg-[#A4C639] px-3 py-1.5 text-[11px] font-bold text-white hover:bg-[#4C621A]"
         />
       </div>
 

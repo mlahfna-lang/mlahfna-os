@@ -163,7 +163,7 @@ export function FounderCommandPulseSection({
       {/* Section Header */}
       <div className="flex flex-wrap items-center justify-between gap-3 px-1">
         <div className="flex items-center gap-2.5">
-          <span className="h-2.5 w-2.5 rounded-full bg-[#B51A2B] animate-pulse" />
+          <span className="h-2.5 w-2.5 rounded-full bg-[#4C621A] animate-pulse" />
           <h2 className="text-sm font-black tracking-wide text-white">
             برج المراقبة التنفيذي • Founder&apos;s Command Pulse &amp; True Bank Profit
           </h2>
@@ -171,14 +171,14 @@ export function FounderCommandPulseSection({
         <div className="flex items-center gap-2 text-xs">
           <Link
             href="/colis"
-            className="inline-flex items-center gap-1 rounded-xl bg-[#1A1D24] border border-[#262A34] hover:border-[#B51A2B] px-3 py-1.5 font-bold text-[#FFA586]"
+            className="inline-flex items-center gap-1 rounded-xl bg-[#1A1D24] border border-[#262A34] hover:border-[#4C621A] px-3 py-1.5 font-bold text-[#D8EB8A]"
           >
             <span>COLIS (القلب النابض)</span>
             <ArrowUpLeft className="h-3.5 w-3.5" />
           </Link>
           <Link
             href="/carriers"
-            className="inline-flex items-center gap-1 rounded-xl bg-[#1A1D24] border border-[#262A34] hover:border-[#B51A2B] px-3 py-1.5 font-bold text-slate-200"
+            className="inline-flex items-center gap-1 rounded-xl bg-[#1A1D24] border border-[#262A34] hover:border-[#4C621A] px-3 py-1.5 font-bold text-slate-200"
           >
             <span>شركة التوصيل</span>
             <ArrowUpLeft className="h-3.5 w-3.5" />
@@ -252,7 +252,7 @@ export function FounderCommandPulseSection({
             </div>
             <span
               dir="ltr"
-              className={`font-mono font-black text-[#FFA586] tabular-nums ${
+              className={`font-mono font-black text-[#D8EB8A] tabular-nums ${
                 isPrivacyMode ? "blur-sm select-none" : ""
               }`}
             >
@@ -271,7 +271,7 @@ export function FounderCommandPulseSection({
               onClick={() => setActiveBottomTab("BANK_PROFIT")}
               className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-bold cursor-pointer ${
                 activeBottomTab === "BANK_PROFIT"
-                  ? "bg-[#B51A2B] text-white"
+                  ? "bg-[#4C621A] text-white"
                   : "bg-[#121418] text-slate-300 hover:text-white"
               }`}
             >
@@ -283,7 +283,7 @@ export function FounderCommandPulseSection({
               onClick={() => setActiveBottomTab("CONTAINER_ROI")}
               className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-bold cursor-pointer ${
                 activeBottomTab === "CONTAINER_ROI"
-                  ? "bg-[#B51A2B] text-white"
+                  ? "bg-[#4C621A] text-white"
                   : "bg-[#121418] text-slate-300 hover:text-white"
               }`}
             >
@@ -295,7 +295,7 @@ export function FounderCommandPulseSection({
               onClick={() => setActiveBottomTab("REORDER_RADAR")}
               className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-bold cursor-pointer ${
                 activeBottomTab === "REORDER_RADAR"
-                  ? "bg-[#B51A2B] text-white"
+                  ? "bg-[#4C621A] text-white"
                   : "bg-[#121418] text-slate-300 hover:text-white"
               }`}
             >
@@ -339,7 +339,7 @@ export function FounderCommandPulseSection({
                 </div>
                 <p
                   dir="ltr"
-                  className={`text-2xl font-black font-mono text-[#FFA586] tabular-nums ${
+                  className={`text-2xl font-black font-mono text-[#D8EB8A] tabular-nums ${
                     isPrivacyMode ? "blur-sm select-none" : ""
                   }`}
                 >
@@ -366,7 +366,7 @@ export function FounderCommandPulseSection({
                 <tbody className="divide-y divide-[#262A34] font-mono tabular-nums">
                   {ledger.perBrand.map((row) => (
                     <tr key={row.brand} className="hover:bg-white/[0.02]">
-                      <td className="py-2.5 px-3 font-bold text-[#FFA586]">{row.brand}</td>
+                      <td className="py-2.5 px-3 font-bold text-[#D8EB8A]">{row.brand}</td>
                       <td className="py-2.5 px-3 text-end text-slate-300">{row.ordersCount}</td>
                       <td dir="ltr" className="py-2.5 px-3 text-end font-bold text-[#10B981]">
                         {row.realizedBankNetProfitMad.toLocaleString("en-US")} MAD
@@ -401,7 +401,7 @@ export function FounderCommandPulseSection({
                     <p dir="ltr" className="font-mono font-black text-white">
                       {c.containerId}
                     </p>
-                    <p className="text-[10px] text-[#FFA586] font-mono">
+                    <p className="text-[10px] text-[#D8EB8A] font-mono">
                       {c.brands.join(" • ")}
                     </p>
                   </div>
@@ -434,7 +434,7 @@ export function FounderCommandPulseSection({
                   </div>
                   <div className="rounded-lg bg-[#1A1D24] p-2">
                     <span className="block text-slate-400 text-[10px]">المخزون المتبقي</span>
-                    <span className="font-bold text-[#FFA586]">
+                    <span className="font-bold text-[#D8EB8A]">
                       {c.remainingWarehouseStock} pcs
                     </span>
                   </div>
@@ -466,7 +466,7 @@ export function FounderCommandPulseSection({
               >
                 <div className="flex items-start justify-between gap-2">
                   <div>
-                    <span className="font-mono font-bold text-[#FFA586]">
+                    <span className="font-mono font-bold text-[#D8EB8A]">
                       {item.sku} • {item.brand}
                     </span>
                     <p className="font-bold text-white mt-0.5">

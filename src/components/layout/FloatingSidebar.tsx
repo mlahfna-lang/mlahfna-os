@@ -25,6 +25,8 @@ import {
   ShieldCheck,
   Plus,
   Settings,
+  Pin,
+  PinOff,
   type LucideIcon,
 } from "lucide-react";
 import {
@@ -466,10 +468,8 @@ export function FloatingSidebar({
 }: FloatingSidebarProps) {
   const pathname = usePathname() ?? "/dashboard";
   const isRtl = locale === "ar";
-  const [hoveredTooltip, setHoveredTooltip] = React.useState<{
-    text: string;
-    top: number;
-  } | null>(null);
+  const [flyoutOpen, setFlyoutOpen] = React.useState(false);
+  const [pinned, setPinned] = React.useState(false);
   const [showQuickActions, setShowQuickActions] = React.useState(false);
   const [selectedBrand, setSelectedBrand] = React.useState<string>("MLAHFNA");
   const [customBrands, setCustomBrands] = React.useState<HoldingBrandRecord[]>([]);
@@ -563,8 +563,27 @@ export function FloatingSidebar({
     return activePillar.children;
   }, [activePillar, customBrands, customCarriers]);
 
+  const sidebarRef = React.useRef<HTMLDivElement | null>(null);
+
+  React.useEffect(() => {
+    if (!flyoutOpen || pinned) return;
+    const handleOutside = (event: MouseEvent) => {
+      if (sidebarRef.current && !sidebarRef.current.contains(event.target as Node)) {
+        setFlyoutOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", handleOutside);
+    return () => document.removeEventListener("mousedown", handleOutside);
+  }, [flyoutOpen, pinned]);
+
   return (
-    <>
+    <div
+      ref={sidebarRef}
+      onMouseLeave={() => {
+        if (!pinned) setFlyoutOpen(false);
+      }}
+      className="relative shrink-0"
+    >
       {mobileOpen && (
         <div
           onClick={onCloseMobile}
@@ -572,10 +591,10 @@ export function FloatingSidebar({
         />
       )}
 
-      {/* Dual-Rail Animated Sidebar (Primary Icon Rail 76px + Animated Sub-Rail 232px) */}
+      {/* Dual-Rail Animated Sidebar: 76px Primary Rail in-flow (94%+ workspace width), 220px Floating Flyout Overlay */}
       <motion.aside
         initial={false}
-        animate={{ width: collapsed ? 76 : 308 }}
+        animate={{ width: pinned && !collapsed ? 296 : 76 }}
         transition={SPRING_TRANSITION}
         className={`fixed lg:sticky top-3 bottom-3 z-40 shrink-0 flex m-3 rounded-2xl bg-[var(--bg-surface)]/95 backdrop-blur-2xl border border-[#A4C639]/25 shadow-2xl overflow-hidden text-[var(--text-primary)] transition-transform ${
           mobileOpen
@@ -587,7 +606,7 @@ export function FloatingSidebar({
         style={{ height: "calc(100vh - 24px)" }}
       >
         {/* RAIL 1: Primary 10-Pillar Icon Rail (76px in #151C08) */}
-        <div className="w-[76px] shrink-0 flex flex-col items-center py-3 border-e border-[#A4C639]/15 bg-[#151C08]">
+        <div className="sidebar-primary-rail w-[76px] shrink-0 flex flex-col items-center py-3 border-e border-[#A4C639]/15 bg-[#151C08] text-[#F5F9DC]">
           {/* Organic Emerald & Lime Brand Emblem */}
           <Link
             href="/dashboard"
@@ -608,27 +627,22 @@ export function FloatingSidebar({
                 <div
                   key={pillar.id}
                   className="relative w-full flex justify-center"
-                  onMouseEnter={(e) => {
-                    if (collapsed) {
-                      const rect = e.currentTarget.getBoundingClientRect();
-                      setHoveredTooltip({
-                        text: pillar.label[locale],
-                        top: rect.top + rect.height / 2,
-                      });
-                    }
+                  onMouseEnter={() => {
+                    setSelectedPillarId(pillar.id);
+                    if (!pinned) setFlyoutOpen(true);
                   }}
-                  onMouseLeave={() => setHoveredTooltip(null)}
                 >
                   <Link
                     href={pillar.href}
                     onClick={() => {
                       setSelectedPillarId(pillar.id);
+                      if (!pinned) setFlyoutOpen(true);
                       if (collapsed && onToggleCollapse) onToggleCollapse();
                     }}
                     className={`relative flex flex-col w-full py-1.5 px-1 items-center justify-center rounded-xl transition-colors ${
                       isSelected || isRouteActive
                         ? "text-[#151C08] font-bold"
-                        : "text-[#D8EB8A]/80 hover:text-[#F5F9DC] hover:bg-[#4C621A]/35"
+                        : "text-[#D8EB8A]/85 hover:text-[#F5F9DC] hover:bg-[#4C621A]/35"
                     }`}
                     aria-label={pillar.label[locale]}
                   >
@@ -649,275 +663,355 @@ export function FloatingSidebar({
             })}
           </div>
 
-          {/* Collapse / Expand Rail Button */}
+          {/* Toggle Flyout / Collapse Button */}
           <button
             type="button"
-            onClick={onToggleCollapse}
-            aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
-            className="mt-2 hidden lg:flex h-9 w-9 items-center justify-center rounded-xl border border-[#A4C639]/25 text-[var(--text-secondary)] hover:text-[#D8EB8A] hover:bg-[#4C621A]/25 transition-colors cursor-pointer"
+            onClick={() => {
+              if (pinned) {
+                setPinned(false);
+                setFlyoutOpen(false);
+              } else {
+                setFlyoutOpen((prev) => !prev);
+              }
+            }}
+            aria-label={flyoutOpen ? "Collapse flyout" : "Expand flyout"}
+            className="mt-2 hidden lg:flex h-9 w-9 items-center justify-center rounded-xl border border-[#A4C639]/25 text-[#D8EB8A] hover:bg-[#4C621A]/35 transition-colors cursor-pointer"
           >
-            {collapsed ? (
+            {flyoutOpen || pinned ? (
               isRtl ? (
-                <ChevronLeft className="h-4 w-4" />
-              ) : (
                 <ChevronRight className="h-4 w-4" />
+              ) : (
+                <ChevronLeft className="h-4 w-4" />
               )
             ) : isRtl ? (
-              <ChevronRight className="h-4 w-4" />
-            ) : (
               <ChevronLeft className="h-4 w-4" />
+            ) : (
+              <ChevronRight className="h-4 w-4" />
             )}
           </button>
         </div>
 
-        {/* RAIL 2: Animated Secondary Sub-Navigation Panel (232px) */}
-        <AnimatePresence initial={false}>
-          {!collapsed && activePillar && (
-            <motion.div
-              key="secondary-rail"
-              initial={{ opacity: 0, width: 0 }}
-              animate={{ opacity: 1, width: 232 }}
-              exit={{ opacity: 0, width: 0 }}
-              transition={SPRING_TRANSITION}
-              className="flex-1 min-w-0 flex flex-col overflow-hidden"
-            >
-              {/* Header */}
-              <div className="flex items-center justify-between px-3.5 py-3 border-b border-[#A4C639]/15">
-                <div className="min-w-0">
-                  <div className="font-black text-xs tracking-wide text-[var(--text-primary)] flex items-center gap-1.5">
-                    <span>MLAHFNA</span>
-                    <span className="text-[9px] font-bold px-1.5 py-0.5 rounded-full bg-[#A4C639]/20 text-[#A4C639] border border-[#A4C639]/35">
-                      HOLDING
+        {/* Pinned Inline Secondary Rail (ONLY when user explicitly clicks Pin) */}
+        {pinned && !collapsed && activePillar && (
+          <div className="w-[220px] shrink-0 flex flex-col overflow-hidden bg-[var(--bg-surface)]">
+            <div className="flex items-center justify-between px-3 py-3 border-b border-[#A4C639]/15">
+              <span className="text-xs font-extrabold text-[#A4C639] truncate">
+                {activePillar.label[locale]}
+              </span>
+              <button
+                type="button"
+                onClick={() => {
+                  setPinned(false);
+                  setFlyoutOpen(false);
+                }}
+                className="h-7 w-7 flex items-center justify-center rounded-lg text-[var(--text-secondary)] hover:text-[#A4C639] cursor-pointer"
+                title="Unpin"
+              >
+                <PinOff className="h-3.5 w-3.5" />
+              </button>
+            </div>
+            <div className="flex-1 overflow-y-auto px-2.5 py-2.5 space-y-1">
+              {activeChildren.map((child) => {
+                const childActive =
+                  pathname === child.href || pathname.startsWith(`${child.href}/`);
+                return (
+                  <Link
+                    key={child.id}
+                    href={child.href}
+                    onClick={onCloseMobile}
+                    className={`flex items-center h-9 px-2.5 rounded-xl text-xs transition-all ${
+                      childActive
+                        ? "bg-[#A4C639]/20 text-[#4C621A] dark:text-[#A4C639] font-bold border border-[#A4C639]/40"
+                        : "text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[#4C621A]/15"
+                    }`}
+                  >
+                    {child.dotColor && (
+                      <span
+                        className="me-2 h-2 w-2 rounded-full shrink-0"
+                        style={{ backgroundColor: child.dotColor }}
+                      />
+                    )}
+                    <span className="truncate">{child.label[locale]}</span>
+                  </Link>
+                );
+              })}
+            </div>
+          </div>
+        )}
+      </motion.aside>
+
+      {/* RAIL 2: Elevated Floating Sub-Menu Flyout Overlay (220px, Elevation 4, Auto-Closes) */}
+      <AnimatePresence>
+        {!pinned && flyoutOpen && activePillar && (
+          <motion.div
+            key="floating-flyout-rail"
+            initial={{ opacity: 0, x: isRtl ? 14 : -14, scale: 0.98 }}
+            animate={{ opacity: 1, x: 0, scale: 1 }}
+            exit={{ opacity: 0, x: isRtl ? 14 : -14, scale: 0.98 }}
+            transition={SPRING_TRANSITION}
+            style={{
+              top: "12px",
+              bottom: "12px",
+              ...(isRtl ? { right: "96px" } : { left: "96px" }),
+            }}
+            className="fixed z-50 w-[220px] flex flex-col rounded-2xl bg-[var(--bg-surface)]/98 backdrop-blur-2xl border border-[#A4C639]/30 shadow-[0_20px_50px_rgba(21,28,8,0.45)] overflow-hidden text-[var(--text-primary)]"
+          >
+            {/* Header + Pin Toggle */}
+            <div className="flex items-center justify-between px-3 py-3 border-b border-[#A4C639]/15">
+              <div className="min-w-0">
+                <div className="font-black text-xs tracking-wide text-[var(--text-primary)] flex items-center gap-1.5">
+                  <span>MLAHFNA</span>
+                  <span className="text-[9px] font-bold px-1.5 py-0.5 rounded-full bg-[#A4C639]/20 text-[#4C621A] dark:text-[#A4C639] border border-[#A4C639]/35">
+                    HOLDING
+                  </span>
+                </div>
+                <div className="text-[10px] text-[var(--text-secondary)] truncate">
+                  {companyName}
+                </div>
+              </div>
+              <div className="flex items-center gap-1">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setPinned(true);
+                    setFlyoutOpen(false);
+                  }}
+                  className="h-7 w-7 flex items-center justify-center rounded-lg text-[var(--text-secondary)] hover:text-[#A4C639] hover:bg-[#4C621A]/15 cursor-pointer"
+                  title={locale === "ar" ? "تثبيت القائمة" : "Pin menu"}
+                >
+                  <Pin className="h-3.5 w-3.5" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setFlyoutOpen(false)}
+                  className="h-7 w-7 flex items-center justify-center rounded-lg text-[var(--text-secondary)] hover:text-[var(--text-primary)] cursor-pointer"
+                  aria-label="Close menu"
+                >
+                  <X className="h-3.5 w-3.5" />
+                </button>
+              </div>
+            </div>
+
+            {/* 7-Brand Quick Filter */}
+            <div className="px-2.5 pt-2.5 pb-1">
+              <div className="text-[10px] font-bold uppercase tracking-wider text-[var(--text-secondary)] mb-1 px-0.5">
+                {locale === "ar"
+                  ? "العلامات المعزولة (7)"
+                  : locale === "fr"
+                  ? "Marques Isolées (7)"
+                  : "Isolated Brands (7)"}
+              </div>
+              <div className="grid grid-cols-4 gap-1 bg-[#4C621A]/10 p-1 rounded-xl border border-[#A4C639]/20">
+                {[
+                  "MLAHFNA",
+                  "MUQAM",
+                  "DÔU",
+                  "SABR",
+                  "LE_REEM",
+                  "ARZI",
+                  "CERVID",
+                  "ALL",
+                ].map((brandKey) => {
+                  const isSelected = selectedBrand === brandKey;
+                  const label =
+                    brandKey === "LE_REEM"
+                      ? "REEM"
+                      : brandKey === "ALL"
+                      ? "ALL"
+                      : brandKey;
+                  return (
+                    <button
+                      key={brandKey}
+                      type="button"
+                      onClick={() => setSelectedBrand(brandKey)}
+                      className={`px-1 py-1 rounded-lg text-[9px] font-bold tracking-wide transition-all truncate cursor-pointer ${
+                        isSelected
+                          ? "bg-[#A4C639] text-[#151C08] shadow-sm"
+                          : "text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[#4C621A]/20"
+                      }`}
+                    >
+                      {label}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* Command Palette Trigger */}
+            {onOpenCommandPalette && (
+              <div className="px-2.5 pt-1.5 pb-1">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setFlyoutOpen(false);
+                    onOpenCommandPalette();
+                  }}
+                  className="w-full flex items-center justify-between px-2.5 py-1.5 rounded-xl bg-[#4C621A]/10 hover:bg-[#4C621A]/20 border border-[#A4C639]/20 text-xs text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-all cursor-pointer"
+                >
+                  <span className="flex items-center gap-1.5 truncate">
+                    <Command className="h-3.5 w-3.5 text-[#A4C639] shrink-0" />
+                    <span className="truncate text-[11px]">
+                      {locale === "ar"
+                        ? "بحث سريع..."
+                        : locale === "fr"
+                        ? "Recherche..."
+                        : "Quick Jump..."}
                     </span>
+                  </span>
+                  <kbd className="px-1.5 py-0.5 rounded bg-[#151C08] text-[10px] font-mono text-[#D8EB8A]">
+                    ⌘K
+                  </kbd>
+                </button>
+              </div>
+            )}
+
+            {/* Active Pillar Sub-Navigation (Auto-closes on click) */}
+            <div className="flex-1 overflow-y-auto px-2.5 py-2.5 space-y-1.5">
+              <div className="px-1 text-[11px] font-extrabold text-[#4C621A] dark:text-[#A4C639] uppercase tracking-wider truncate">
+                {activePillar.label[locale]}
+              </div>
+
+              <div className="space-y-1">
+                {activeChildren.map((child) => {
+                  const childActive =
+                    pathname === child.href ||
+                    pathname.startsWith(`${child.href}/`);
+                  return (
+                    <Link
+                      key={child.id}
+                      href={child.href}
+                      onClick={() => {
+                        setFlyoutOpen(false);
+                        if (onCloseMobile) onCloseMobile();
+                      }}
+                      className={`flex items-center h-9 px-2.5 rounded-xl text-xs transition-all ${
+                        childActive
+                          ? "bg-[#A4C639]/20 text-[#4C621A] dark:text-[#A4C639] font-bold border border-[#A4C639]/40"
+                          : "text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[#4C621A]/15"
+                      }`}
+                    >
+                      {child.brandIconKey ? (
+                        <BrandSocialIcon
+                          name={child.brandIconKey}
+                          className="me-2 h-4 w-4 shrink-0"
+                        />
+                      ) : child.logoDataUrl ? (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img
+                          src={child.logoDataUrl}
+                          alt={child.label[locale]}
+                          className="me-2 h-4 w-4 rounded object-cover shrink-0 border border-[#A4C639]/25"
+                        />
+                      ) : child.dotColor ? (
+                        <span
+                          className="me-2 h-2 w-2 rounded-full shrink-0"
+                          style={{ backgroundColor: child.dotColor }}
+                        />
+                      ) : null}
+                      <span className="truncate">{child.label[locale]}</span>
+                    </Link>
+                  );
+                })}
+
+                {activePillar.id === "brand-storefronts-studio" && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setFlyoutOpen(false);
+                      setAddBrandOpen(true);
+                    }}
+                    className="flex items-center gap-2 w-full h-8 px-2.5 rounded-xl text-xs font-bold text-[#4C621A] dark:text-[#A4C639] hover:bg-[#A4C639]/15 border border-dashed border-[#A4C639]/40 transition-all cursor-pointer mt-2"
+                  >
+                    <Plus className="h-3.5 w-3.5 shrink-0" />
+                    <span>
+                      {locale === "ar"
+                        ? "+ إضافة براند"
+                        : locale === "fr"
+                        ? "+ Ajouter Marque"
+                        : "+ Add Brand"}
+                    </span>
+                  </button>
+                )}
+
+                {activePillar.id === "delivery-carriers" && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setFlyoutOpen(false);
+                      setAddCarrierOpen(true);
+                    }}
+                    className="flex items-center gap-2 w-full h-8 px-2.5 rounded-xl text-xs font-bold text-[#4C621A] dark:text-[#D8EB8A] hover:bg-[#4C621A]/20 border border-dashed border-[#A4C639]/45 transition-all cursor-pointer mt-2"
+                  >
+                    <Plus className="h-3.5 w-3.5 shrink-0" />
+                    <span>
+                      {locale === "ar"
+                        ? "+ إضافة شركة توصيل"
+                        : locale === "fr"
+                        ? "+ Ajouter Transporteur"
+                        : "+ Add Carrier"}
+                    </span>
+                  </button>
+                )}
+              </div>
+            </div>
+
+            {/* Bottom Admin Identity Footer */}
+            <div className="p-2.5 border-t border-[#A4C639]/15 bg-[#4C621A]/10">
+              <div className="flex items-center justify-between relative">
+                <div className="flex items-center gap-2 overflow-hidden">
+                  <div className="h-8 w-8 rounded-full bg-gradient-to-tr from-[#4C621A] to-[#A4C639] flex items-center justify-center font-bold text-xs text-[#151C08] shrink-0">
+                    SA
                   </div>
-                  <div className="text-[11px] text-[var(--text-secondary)] truncate">
-                    {companyName}
+                  <div className="min-w-0">
+                    <div className="text-xs font-bold text-[var(--text-primary)] truncate flex items-center gap-1">
+                      <span>Mlahfna Admin</span>
+                      <ShieldCheck className="h-3 w-3 text-[#A4C639]" />
+                    </div>
+                    <div className="text-[10px] text-[var(--text-secondary)] truncate">
+                      {user?.role || "SUPER_ADMIN"} • Laâyoune
+                    </div>
                   </div>
                 </div>
                 <button
                   type="button"
-                  onClick={onCloseMobile}
-                  className="lg:hidden h-7 w-7 flex items-center justify-center rounded-lg text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                  onClick={() => setShowQuickActions((p) => !p)}
+                  className="h-7 w-7 rounded-lg flex items-center justify-center text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[#4C621A]/20 transition-colors cursor-pointer"
+                  title="Quick Actions"
                 >
-                  <X className="h-4 w-4" />
+                  <MoreHorizontal className="h-4 w-4" />
                 </button>
-              </div>
 
-              {/* 7-Brand Quick Filter */}
-              <div className="px-3 pt-2.5 pb-1">
-                <div className="text-[10px] font-bold uppercase tracking-wider text-[var(--text-secondary)] mb-1.5 px-0.5">
-                  {locale === "ar"
-                    ? "العلامات المعزولة (7)"
-                    : locale === "fr"
-                    ? "Marques Isolées (7)"
-                    : "Isolated Brands (7)"}
-                </div>
-                <div className="grid grid-cols-4 gap-1 bg-[#4C621A]/10 p-1 rounded-xl border border-[#A4C639]/20">
-                  {[
-                    "MLAHFNA",
-                    "MUQAM",
-                    "DÔU",
-                    "SABR",
-                    "LE_REEM",
-                    "ARZI",
-                    "CERVID",
-                    "ALL",
-                  ].map((brandKey) => {
-                    const isSelected = selectedBrand === brandKey;
-                    const label =
-                      brandKey === "LE_REEM"
-                        ? "REEM"
-                        : brandKey === "ALL"
-                        ? "ALL"
-                        : brandKey;
-                    return (
-                      <button
-                        key={brandKey}
-                        type="button"
-                        onClick={() => setSelectedBrand(brandKey)}
-                        className={`px-1 py-1 rounded-lg text-[9.5px] font-bold tracking-wide transition-all truncate cursor-pointer ${
-                          isSelected
-                            ? "bg-[#A4C639] text-[#151C08] shadow-sm"
-                            : "text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[#4C621A]/20"
-                        }`}
-                      >
-                        {label}
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-
-              {/* Command Palette Trigger */}
-              {onOpenCommandPalette && (
-                <div className="px-3 pt-2 pb-1">
-                  <button
-                    type="button"
-                    onClick={onOpenCommandPalette}
-                    className="w-full flex items-center justify-between px-2.5 py-2 rounded-xl bg-[#4C621A]/10 hover:bg-[#4C621A]/20 border border-[#A4C639]/20 text-xs text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-all cursor-pointer"
-                  >
-                    <span className="flex items-center gap-1.5 truncate">
-                      <Command className="h-3.5 w-3.5 text-[#A4C639] shrink-0" />
-                      <span className="truncate text-[11px]">
-                        {locale === "ar"
-                          ? "بحث سريع..."
-                          : locale === "fr"
-                          ? "Recherche..."
-                          : "Quick Jump..."}
-                      </span>
-                    </span>
-                    <kbd className="px-1.5 py-0.5 rounded bg-[#151C08]/40 text-[10px] font-mono text-[#D8EB8A]">
-                      ⌘K
-                    </kbd>
-                  </button>
-                </div>
-              )}
-
-              {/* Active Pillar Sub-Navigation */}
-              <div className="flex-1 overflow-y-auto px-3 py-3 space-y-2">
-                <div className="flex items-center justify-between px-1">
-                  <span className="text-[11px] font-extrabold text-[#A4C639] uppercase tracking-wider truncate">
-                    {activePillar.label[locale]}
-                  </span>
-                </div>
-
-                <div className="space-y-1">
-                  {activeChildren.map((child) => {
-                    const childActive =
-                      pathname === child.href ||
-                      pathname.startsWith(`${child.href}/`);
-                    return (
-                      <Link
-                        key={child.id}
-                        href={child.href}
-                        onClick={onCloseMobile}
-                        className={`flex items-center h-9 px-2.5 rounded-xl text-xs transition-all ${
-                          childActive
-                            ? "bg-[#A4C639]/20 text-[#A4C639] font-bold border border-[#A4C639]/40"
-                            : "text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[#4C621A]/15"
-                        }`}
-                      >
-                        {child.brandIconKey ? (
-                          <BrandSocialIcon
-                            name={child.brandIconKey}
-                            className="me-2 h-4 w-4 shrink-0"
-                          />
-                        ) : child.logoDataUrl ? (
-                          // eslint-disable-next-line @next/next/no-img-element
-                          <img
-                            src={child.logoDataUrl}
-                            alt={child.label[locale]}
-                            className="me-2 h-4 w-4 rounded object-cover shrink-0 border border-[#A4C639]/25"
-                          />
-                        ) : child.dotColor ? (
-                          <span
-                            className="me-2 h-2 w-2 rounded-full shrink-0"
-                            style={{ backgroundColor: child.dotColor }}
-                          />
-                        ) : null}
-                        <span className="truncate">{child.label[locale]}</span>
-                      </Link>
-                    );
-                  })}
-
-                  {activePillar.id === "brand-storefronts-studio" && (
-                    <button
-                      type="button"
-                      onClick={() => setAddBrandOpen(true)}
-                      className="flex items-center gap-2 w-full h-8 px-2.5 rounded-xl text-xs font-bold text-[#A4C639] hover:bg-[#A4C639]/15 border border-dashed border-[#A4C639]/40 transition-all cursor-pointer mt-2"
+                {showQuickActions && (
+                  <div className="absolute bottom-10 end-0 w-44 rounded-xl bg-[var(--bg-surface)] border border-[#A4C639]/30 shadow-2xl p-1.5 space-y-1 z-50 text-xs">
+                    <Link
+                      href="/colis"
+                      onClick={() => {
+                        setShowQuickActions(false);
+                        setFlyoutOpen(false);
+                      }}
+                      className="flex items-center gap-2 px-2.5 py-1.5 rounded-lg hover:bg-[#4C621A]/20 text-[var(--text-primary)]"
                     >
-                      <Plus className="h-3.5 w-3.5 shrink-0" />
-                      <span>
-                        {locale === "ar"
-                          ? "+ إضافة براند"
-                          : locale === "fr"
-                          ? "+ Ajouter Marque"
-                          : "+ Add Brand"}
-                      </span>
-                    </button>
-                  )}
-
-                  {activePillar.id === "delivery-carriers" && (
-                    <button
-                      type="button"
-                      onClick={() => setAddCarrierOpen(true)}
-                      className="flex items-center gap-2 w-full h-8 px-2.5 rounded-xl text-xs font-bold text-[#D8EB8A] hover:bg-[#4C621A]/25 border border-dashed border-[#A4C639]/45 transition-all cursor-pointer mt-2"
+                      <ShoppingBag className="h-3.5 w-3.5 text-[#A4C639]" />
+                      <span>COLIS & Orders</span>
+                    </Link>
+                    <Link
+                      href="/settings"
+                      onClick={() => {
+                        setShowQuickActions(false);
+                        setFlyoutOpen(false);
+                      }}
+                      className="flex items-center gap-2 px-2.5 py-1.5 rounded-lg hover:bg-[#4C621A]/20 text-[var(--text-primary)]"
                     >
-                      <Plus className="h-3.5 w-3.5 shrink-0" />
-                      <span>
-                        {locale === "ar"
-                          ? "+ إضافة شركة توصيل"
-                          : locale === "fr"
-                          ? "+ Ajouter Transporteur"
-                          : "+ Add Carrier"}
-                      </span>
-                    </button>
-                  )}
-                </div>
-              </div>
-
-              {/* Bottom Admin Identity Footer */}
-              <div className="p-2.5 border-t border-[#A4C639]/15 bg-[#151C08]/40">
-                <div className="flex items-center justify-between relative">
-                  <div className="flex items-center gap-2 overflow-hidden">
-                    <div className="h-8 w-8 rounded-full bg-gradient-to-tr from-[#4C621A] to-[#A4C639] flex items-center justify-center font-bold text-xs text-[#151C08] shrink-0">
-                      SA
-                    </div>
-                    <div className="min-w-0">
-                      <div className="text-xs font-bold text-[var(--text-primary)] truncate flex items-center gap-1">
-                        <span>Mlahfna Admin</span>
-                        <ShieldCheck className="h-3 w-3 text-[#A4C639]" />
-                      </div>
-                      <div className="text-[10px] text-[var(--text-secondary)] truncate">
-                        {user?.role || "SUPER_ADMIN"} • Laâyoune
-                      </div>
-                    </div>
+                      <Settings className="h-3.5 w-3.5 text-[#D8EB8A]" />
+                      <span>Settings</span>
+                    </Link>
                   </div>
-                  <button
-                    type="button"
-                    onClick={() => setShowQuickActions((p) => !p)}
-                    className="h-7 w-7 rounded-lg flex items-center justify-center text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[#4C621A]/20 transition-colors cursor-pointer"
-                    title="Quick Actions"
-                  >
-                    <MoreHorizontal className="h-4 w-4" />
-                  </button>
-
-                  {showQuickActions && (
-                    <div className="absolute bottom-10 end-0 w-44 rounded-xl bg-[var(--bg-surface)] border border-[#A4C639]/30 shadow-2xl p-1.5 space-y-1 z-50 text-xs">
-                      <Link
-                        href="/colis"
-                        onClick={() => setShowQuickActions(false)}
-                        className="flex items-center gap-2 px-2.5 py-1.5 rounded-lg hover:bg-[#4C621A]/20 text-[var(--text-primary)]"
-                      >
-                        <ShoppingBag className="h-3.5 w-3.5 text-[#A4C639]" />
-                        <span>COLIS & Orders</span>
-                      </Link>
-                      <Link
-                        href="/settings"
-                        onClick={() => setShowQuickActions(false)}
-                        className="flex items-center gap-2 px-2.5 py-1.5 rounded-lg hover:bg-[#4C621A]/20 text-[var(--text-primary)]"
-                      >
-                        <Settings className="h-3.5 w-3.5 text-[#D8EB8A]" />
-                        <span>Settings</span>
-                      </Link>
-                    </div>
-                  )}
-                </div>
+                )}
               </div>
-            </motion.div>
-          )}
-        </AnimatePresence>
-
-        {/* Collapsed Tooltip */}
-        {collapsed && hoveredTooltip && (
-          <div
-            className="fixed start-[92px] z-50 pointer-events-none transform -translate-y-1/2 whitespace-nowrap px-3 py-1.5 rounded-lg bg-[#151C08] border border-[#A4C639]/40 text-[#F5F9DC] text-xs font-semibold shadow-2xl"
-            style={{ top: hoveredTooltip.top }}
-          >
-            {hoveredTooltip.text}
-          </div>
+            </div>
+          </motion.div>
         )}
-      </motion.aside>
+      </AnimatePresence>
 
       <AddBrandModal open={addBrandOpen} onClose={() => setAddBrandOpen(false)} />
       <AddCarrierModal
@@ -927,6 +1021,6 @@ export function FloatingSidebar({
           appendCustomCarrierToStorage(input);
         }}
       />
-    </>
+    </div>
   );
 }

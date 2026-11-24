@@ -412,7 +412,7 @@ export function CarrierWorkspaceClient({ carrierSlug }: { carrierSlug: string })
         <div className="flex items-center gap-3.5">
           <Link
             href="/carriers"
-            className="h-10 w-10 rounded-xl bg-[#121418] border border-[#262A34] hover:border-[#B51A2B] flex items-center justify-center text-slate-300 hover:text-white transition-colors"
+            className="h-10 w-10 rounded-xl bg-[#121418] border border-[#262A34] hover:border-[#4C621A] flex items-center justify-center text-slate-300 hover:text-white transition-colors"
             title="العودة إلى شركات التوصيل"
           >
             <ArrowRight className="h-4 w-4" />
@@ -449,15 +449,15 @@ export function CarrierWorkspaceClient({ carrierSlug }: { carrierSlug: string })
             type="button"
             disabled={isSyncing}
             onClick={() => void runCarrierPollCycle(carrier.slug, undefined, "MANUAL_SYNC")}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-[#121418] border border-[#262A34] hover:border-[#FFA586]/60 px-3.5 py-2 text-xs font-bold text-slate-200 cursor-pointer disabled:opacity-60"
+            className="inline-flex items-center gap-1.5 rounded-xl bg-[#121418] border border-[#262A34] hover:border-[#D8EB8A]/60 px-3.5 py-2 text-xs font-bold text-slate-200 cursor-pointer disabled:opacity-60"
           >
-            <RefreshCw className={`h-3.5 w-3.5 text-[#FFA586] ${isSyncing ? "animate-spin" : ""}`} />
+            <RefreshCw className={`h-3.5 w-3.5 text-[#D8EB8A] ${isSyncing ? "animate-spin" : ""}`} />
             <span>مزامنة 5 دقائق الآن</span>
           </button>
           <button
             type="button"
             onClick={() => setActiveTab("BL")}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-[#B51A2B] hover:bg-[#690C25] px-3.5 py-2 text-xs font-bold text-white cursor-pointer"
+            className="inline-flex items-center gap-1.5 rounded-xl bg-[#4C621A] hover:bg-[#151C08] px-3.5 py-2 text-xs font-bold text-white cursor-pointer"
           >
             <FileText className="h-3.5 w-3.5" />
             <span>إنشاء BL</span>
@@ -496,7 +496,7 @@ export function CarrierWorkspaceClient({ carrierSlug }: { carrierSlug: string })
               onClick={() => setActiveTab(tab.id as WorkspaceTab)}
               className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-bold transition-all cursor-pointer ${
                 isActive
-                  ? "bg-[#B51A2B] text-white shadow-md shadow-[#B51A2B]/30"
+                  ? "bg-[#4C621A] text-white shadow-md shadow-[#4C621A]/30"
                   : "text-slate-300 hover:text-white hover:bg-[#121418]"
               }`}
             >
@@ -562,7 +562,7 @@ export function CarrierWorkspaceClient({ carrierSlug }: { carrierSlug: string })
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
             <div className="rounded-2xl bg-[#1A1D24] border border-[#262A34] p-5 space-y-3">
               <h3 className="text-sm font-bold text-white flex items-center gap-2">
-                <MapPin className="h-4 w-4 text-[#FFA586]" />
+                <MapPin className="h-4 w-4 text-[#D8EB8A]" />
                 <span>التوزيع حسب المدن (City Breakdown)</span>
               </h3>
               <div className="space-y-2 text-xs">
@@ -575,7 +575,7 @@ export function CarrierWorkspaceClient({ carrierSlug }: { carrierSlug: string })
                     <div className="flex items-center gap-3 font-mono tabular-nums">
                       <span className="text-slate-400">{row.count} colis</span>
                       <span className="text-[#10B981]">{row.delivered} Livré</span>
-                      <span className="font-bold text-[#FFA586]">
+                      <span className="font-bold text-[#D8EB8A]">
                         {row.cod.toLocaleString("en-US")} MAD
                       </span>
                     </div>
@@ -586,7 +586,7 @@ export function CarrierWorkspaceClient({ carrierSlug }: { carrierSlug: string })
 
             <div className="rounded-2xl bg-[#1A1D24] border border-[#262A34] p-5 space-y-3">
               <h3 className="text-sm font-bold text-white flex items-center gap-2">
-                <Layers className="h-4 w-4 text-[#FFA586]" />
+                <Layers className="h-4 w-4 text-[#D8EB8A]" />
                 <span>التوزيع حسب العلامة التجارية (Brand Breakdown)</span>
               </h3>
               <div className="space-y-2 text-xs">
@@ -595,7 +595,7 @@ export function CarrierWorkspaceClient({ carrierSlug }: { carrierSlug: string })
                     key={row.brand}
                     className="rounded-xl bg-[#121418] border border-[#262A34] px-3.5 py-2.5 flex items-center justify-between"
                   >
-                    <span className="font-mono font-bold text-[#FFA586]">{row.brand}</span>
+                    <span className="font-mono font-bold text-[#D8EB8A]">{row.brand}</span>
                     <div className="flex items-center gap-3 font-mono tabular-nums">
                       <span className="text-slate-400">{row.count} colis</span>
                       <span className="text-[#10B981]">{row.delivered} Livré</span>
@@ -656,7 +656,7 @@ export function CarrierWorkspaceClient({ carrierSlug }: { carrierSlug: string })
               <select
                 value={brandFilter}
                 onChange={(e) => setBrandFilter(e.target.value)}
-                className="rounded-xl bg-[#121418] border border-[#262A34] px-3 py-2 text-xs text-white focus:border-[#B51A2B] focus:outline-none"
+                className="rounded-xl bg-[#121418] border border-[#262A34] px-3 py-2 text-xs text-white focus:border-[#4C621A] focus:outline-none"
               >
                 <option value="ALL">جميع البراندات (7)</option>
                 {HOLDING_BRAND_NAMES.map((b) => (
@@ -669,7 +669,7 @@ export function CarrierWorkspaceClient({ carrierSlug }: { carrierSlug: string })
               <select
                 value={statusFilter}
                 onChange={(e) => setStatusFilter(e.target.value)}
-                className="rounded-xl bg-[#121418] border border-[#262A34] px-3 py-2 text-xs text-white focus:border-[#B51A2B] focus:outline-none"
+                className="rounded-xl bg-[#121418] border border-[#262A34] px-3 py-2 text-xs text-white focus:border-[#4C621A] focus:outline-none"
               >
                 <option value="ALL">جميع الحالات</option>
                 <option value="En Cours">En Cours</option>
@@ -682,7 +682,7 @@ export function CarrierWorkspaceClient({ carrierSlug }: { carrierSlug: string })
               <select
                 value={cityFilter}
                 onChange={(e) => setCityFilter(e.target.value)}
-                className="rounded-xl bg-[#121418] border border-[#262A34] px-3 py-2 text-xs text-white focus:border-[#B51A2B] focus:outline-none"
+                className="rounded-xl bg-[#121418] border border-[#262A34] px-3 py-2 text-xs text-white focus:border-[#4C621A] focus:outline-none"
               >
                 <option value="ALL">جميع المدن</option>
                 {availableCities.map((c) => (
@@ -708,13 +708,13 @@ export function CarrierWorkspaceClient({ carrierSlug }: { carrierSlug: string })
 
             {selectedOrderIds.length > 0 && (
               <div className="flex flex-wrap items-center gap-2">
-                <span className="text-xs font-mono text-[#FFA586] font-bold">
+                <span className="text-xs font-mono text-[#D8EB8A] font-bold">
                   تم تحديد {selectedOrderIds.length} طلبية
                 </span>
                 <button
                   type="button"
                   onClick={() => void handleGenerateBl(selectedOrderIds)}
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-[#B51A2B] hover:bg-[#690C25] px-3 py-1.5 text-xs font-bold text-white cursor-pointer"
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-[#4C621A] hover:bg-[#151C08] px-3 py-1.5 text-xs font-bold text-white cursor-pointer"
                 >
                   <FileText className="h-3.5 w-3.5" />
                   <span>إنشاء BL للمحدد</span>
@@ -722,7 +722,7 @@ export function CarrierWorkspaceClient({ carrierSlug }: { carrierSlug: string })
                 <button
                   type="button"
                   onClick={() => setActiveTab("TICKET")}
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-[#121418] border border-[#FFA586]/50 px-3 py-1.5 text-xs font-bold text-[#FFA586] cursor-pointer"
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-[#121418] border border-[#D8EB8A]/50 px-3 py-1.5 text-xs font-bold text-[#D8EB8A] cursor-pointer"
                 >
                   <Printer className="h-3.5 w-3.5" />
                   <span>طباعة تيكيت للمحدد</span>
@@ -743,7 +743,7 @@ export function CarrierWorkspaceClient({ carrierSlug }: { carrierSlug: string })
                         filteredOrders.every((o) => selectedOrderIds.includes(o.id))
                       }
                       onChange={() => toggleSelectAll(filteredOrders)}
-                      className="accent-[#B51A2B] cursor-pointer"
+                      className="accent-[#4C621A] cursor-pointer"
                       aria-label="تحديد الكل"
                     />
                   </th>
@@ -772,7 +772,7 @@ export function CarrierWorkspaceClient({ carrierSlug }: { carrierSlug: string })
                           type="checkbox"
                           checked={isChecked}
                           onChange={() => toggleSelectOrder(ord.id)}
-                          className="accent-[#B51A2B] cursor-pointer"
+                          className="accent-[#4C621A] cursor-pointer"
                         />
                       </td>
                       <td className="py-3 px-3">
@@ -780,7 +780,7 @@ export function CarrierWorkspaceClient({ carrierSlug }: { carrierSlug: string })
                           {ord.id}
                         </div>
                         <div className="flex items-center gap-1 mt-0.5">
-                          <span className="rounded bg-[#690C25]/40 border border-[#B51A2B]/40 px-1.5 py-0.5 text-[10px] font-mono text-[#FFA586]">
+                          <span className="rounded bg-[#151C08]/40 border border-[#4C621A]/40 px-1.5 py-0.5 text-[10px] font-mono text-[#D8EB8A]">
                             {ord.brand}
                           </span>
                           <span className="text-[10px] font-mono text-slate-400">
@@ -889,7 +889,7 @@ export function CarrierWorkspaceClient({ carrierSlug }: { carrierSlug: string })
                         <button
                           type="button"
                           onClick={() => setActiveOrderDrawerId(ord.id)}
-                          className="rounded-lg bg-[#121418] border border-[#262A34] hover:border-[#B51A2B] px-2.5 py-1 text-[11px] font-bold text-slate-200 cursor-pointer"
+                          className="rounded-lg bg-[#121418] border border-[#262A34] hover:border-[#4C621A] px-2.5 py-1 text-[11px] font-bold text-slate-200 cursor-pointer"
                         >
                           360° Timeline
                         </button>
@@ -908,7 +908,7 @@ export function CarrierWorkspaceClient({ carrierSlug }: { carrierSlug: string })
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
           <div className="rounded-2xl bg-[#1A1D24] border border-[#262A34] p-5 space-y-4 text-xs">
             <h3 className="text-sm font-bold text-white flex items-center gap-2">
-              <Webhook className="h-4 w-4 text-[#FFA586]" />
+              <Webhook className="h-4 w-4 text-[#D8EB8A]" />
               <span>إعدادات API والويب هوك — {carrier.name}</span>
             </h3>
 
@@ -922,7 +922,7 @@ export function CarrierWorkspaceClient({ carrierSlug }: { carrierSlug: string })
                     updateCarrierApiConfig(carrier.slug, { baseUrl: e.target.value })
                   }
                   dir="ltr"
-                  className="w-full rounded-xl bg-[#121418] border border-[#262A34] px-3 py-2 font-mono text-white focus:border-[#B51A2B] focus:outline-none"
+                  className="w-full rounded-xl bg-[#121418] border border-[#262A34] px-3 py-2 font-mono text-white focus:border-[#4C621A] focus:outline-none"
                 />
               </div>
 
@@ -936,7 +936,7 @@ export function CarrierWorkspaceClient({ carrierSlug }: { carrierSlug: string })
                       updateCarrierApiConfig(carrier.slug, { customerId: e.target.value })
                     }
                     dir="ltr"
-                    className="w-full rounded-xl bg-[#121418] border border-[#262A34] px-3 py-2 font-mono text-white focus:border-[#B51A2B] focus:outline-none"
+                    className="w-full rounded-xl bg-[#121418] border border-[#262A34] px-3 py-2 font-mono text-white focus:border-[#4C621A] focus:outline-none"
                   />
                 </div>
                 <div>
@@ -948,7 +948,7 @@ export function CarrierWorkspaceClient({ carrierSlug }: { carrierSlug: string })
                       updateCarrierApiConfig(carrier.slug, { apiKeyMasked: e.target.value })
                     }
                     dir="ltr"
-                    className="w-full rounded-xl bg-[#121418] border border-[#262A34] px-3 py-2 font-mono text-white focus:border-[#B51A2B] focus:outline-none"
+                    className="w-full rounded-xl bg-[#121418] border border-[#262A34] px-3 py-2 font-mono text-white focus:border-[#4C621A] focus:outline-none"
                   />
                 </div>
               </div>
@@ -961,7 +961,7 @@ export function CarrierWorkspaceClient({ carrierSlug }: { carrierSlug: string })
                     readOnly
                     value={carrier.apiConfig.webhookEndpoint}
                     dir="ltr"
-                    className="flex-1 rounded-xl bg-[#121418] border border-[#262A34] px-3 py-2 font-mono text-[#FFA586]"
+                    className="flex-1 rounded-xl bg-[#121418] border border-[#262A34] px-3 py-2 font-mono text-[#D8EB8A]"
                   />
                   <button
                     type="button"
@@ -970,7 +970,7 @@ export function CarrierWorkspaceClient({ carrierSlug }: { carrierSlug: string })
                       setCopiedWebhook(true);
                       window.setTimeout(() => setCopiedWebhook(false), 2000);
                     }}
-                    className="rounded-xl bg-[#121418] border border-[#262A34] hover:border-[#B51A2B] px-3 py-2 text-slate-200 cursor-pointer"
+                    className="rounded-xl bg-[#121418] border border-[#262A34] hover:border-[#4C621A] px-3 py-2 text-slate-200 cursor-pointer"
                   >
                     {copiedWebhook ? <Check className="h-4 w-4 text-[#10B981]" /> : <Copy className="h-4 w-4" />}
                   </button>
@@ -988,7 +988,7 @@ export function CarrierWorkspaceClient({ carrierSlug }: { carrierSlug: string })
                     })
                   }
                   dir="ltr"
-                  className="w-full rounded-xl bg-[#121418] border border-[#262A34] px-3 py-2 font-mono text-white focus:border-[#B51A2B] focus:outline-none"
+                  className="w-full rounded-xl bg-[#121418] border border-[#262A34] px-3 py-2 font-mono text-white focus:border-[#4C621A] focus:outline-none"
                 />
               </div>
 
@@ -997,7 +997,7 @@ export function CarrierWorkspaceClient({ carrierSlug }: { carrierSlug: string })
                   type="button"
                   disabled={testingConn}
                   onClick={() => void handleTestConnection()}
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-[#B51A2B] hover:bg-[#690C25] px-4 py-2 font-bold text-white cursor-pointer disabled:opacity-60"
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-[#4C621A] hover:bg-[#151C08] px-4 py-2 font-bold text-white cursor-pointer disabled:opacity-60"
                 >
                   <RefreshCw className={`h-3.5 w-3.5 ${testingConn ? "animate-spin" : ""}`} />
                   <span>{testingConn ? "جاري اختبار الاتصال..." : "اختبار الاتصال الآن"}</span>
@@ -1096,7 +1096,7 @@ export function CarrierWorkspaceClient({ carrierSlug }: { carrierSlug: string })
                       autoLivreTemplateAr: e.target.value,
                     })
                   }
-                  className="w-full rounded-xl bg-[#121418] border border-[#262A34] p-3 text-white focus:border-[#B51A2B] focus:outline-none"
+                  className="w-full rounded-xl bg-[#121418] border border-[#262A34] p-3 text-white focus:border-[#4C621A] focus:outline-none"
                 />
               </div>
 
@@ -1138,7 +1138,7 @@ export function CarrierWorkspaceClient({ carrierSlug }: { carrierSlug: string })
                 <button
                   type="button"
                   onClick={() => void handleGenerateBl(selectedOrderIds)}
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-[#B51A2B] hover:bg-[#690C25] px-4 py-2 text-xs font-bold text-white cursor-pointer"
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-[#4C621A] hover:bg-[#151C08] px-4 py-2 text-xs font-bold text-white cursor-pointer"
                 >
                   <FileText className="h-4 w-4" />
                   <span>إنشاء BL ({selectedOrderIds.length || 0} محددة)</span>
@@ -1146,7 +1146,7 @@ export function CarrierWorkspaceClient({ carrierSlug }: { carrierSlug: string })
                 <button
                   type="button"
                   onClick={() => setActiveTab("TICKET")}
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-[#121418] border border-[#262A34] hover:border-[#FFA586] px-3.5 py-2 text-xs font-bold text-[#FFA586] cursor-pointer"
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-[#121418] border border-[#262A34] hover:border-[#D8EB8A] px-3.5 py-2 text-xs font-bold text-[#D8EB8A] cursor-pointer"
                 >
                   <Printer className="h-4 w-4" />
                   <span>تيكيت نفس التحديد</span>
@@ -1187,7 +1187,7 @@ export function CarrierWorkspaceClient({ carrierSlug }: { carrierSlug: string })
                     key={ord.id}
                     className={`rounded-xl border p-3.5 flex items-start justify-between gap-3 cursor-pointer transition-colors ${
                       checked
-                        ? "bg-[#690C25]/25 border-[#B51A2B]"
+                        ? "bg-[#151C08]/25 border-[#4C621A]"
                         : "bg-[#121418] border-[#262A34] hover:border-white/20"
                     }`}
                   >
@@ -1196,7 +1196,7 @@ export function CarrierWorkspaceClient({ carrierSlug }: { carrierSlug: string })
                         type="checkbox"
                         checked={checked}
                         onChange={() => toggleSelectOrder(ord.id)}
-                        className="mt-1 accent-[#B51A2B]"
+                        className="mt-1 accent-[#4C621A]"
                       />
                       <div className="min-w-0 text-xs">
                         <p dir="ltr" className="font-mono font-bold text-white">
@@ -1211,7 +1211,7 @@ export function CarrierWorkspaceClient({ carrierSlug }: { carrierSlug: string })
                         </p>
                       </div>
                     </div>
-                    <span dir="ltr" className="font-mono text-xs font-bold text-[#FFA586] tabular-nums shrink-0">
+                    <span dir="ltr" className="font-mono text-xs font-bold text-[#D8EB8A] tabular-nums shrink-0">
                       {ord.price.toLocaleString("en-US")} MAD
                     </span>
                   </label>
@@ -1243,7 +1243,7 @@ export function CarrierWorkspaceClient({ carrierSlug }: { carrierSlug: string })
                   >
                     <div className="space-y-1">
                       <div className="flex flex-wrap items-center gap-2">
-                        <span dir="ltr" className="font-mono font-black text-[#FFA586]">
+                        <span dir="ltr" className="font-mono font-black text-[#D8EB8A]">
                           {bl.blRef}
                         </span>
                         <span className="rounded-full bg-emerald-500/15 border border-emerald-500/30 px-2 py-0.5 text-[10px] font-bold text-[#10B981]">
@@ -1291,7 +1291,7 @@ export function CarrierWorkspaceClient({ carrierSlug }: { carrierSlug: string })
                           setSelectedOrderIds(bl.orderIds);
                           setActiveTab("TICKET");
                         }}
-                        className="rounded-xl bg-[#1A1D24] border border-[#262A34] hover:border-[#FFA586] px-3 py-1.5 font-sans font-bold text-[#FFA586] cursor-pointer"
+                        className="rounded-xl bg-[#1A1D24] border border-[#262A34] hover:border-[#D8EB8A] px-3 py-1.5 font-sans font-bold text-[#D8EB8A] cursor-pointer"
                       >
                         طباعة تيكيت الـ BL
                       </button>
@@ -1310,7 +1310,7 @@ export function CarrierWorkspaceClient({ carrierSlug }: { carrierSlug: string })
           <div className="rounded-2xl bg-[#1A1D24] border border-[#262A34] p-5 flex flex-wrap items-center justify-between gap-3 print:hidden">
             <div>
               <h3 className="text-sm font-bold text-white flex items-center gap-2">
-                <Printer className="h-4 w-4 text-[#FFA586]" />
+                <Printer className="h-4 w-4 text-[#D8EB8A]" />
                 <span>تيكيت الشحن (100×150mm) — فردي أو جماعي بنفس منطق BL</span>
               </h3>
               <p className="text-xs text-slate-400 mt-0.5">
@@ -1332,7 +1332,7 @@ export function CarrierWorkspaceClient({ carrierSlug }: { carrierSlug: string })
                 onClick={() =>
                   handlePrintSelectedTickets(ticketPool.map((o) => o.id))
                 }
-                className="inline-flex items-center gap-1.5 rounded-xl bg-[#B51A2B] hover:bg-[#690C25] px-4 py-2 text-xs font-bold text-white cursor-pointer"
+                className="inline-flex items-center gap-1.5 rounded-xl bg-[#4C621A] hover:bg-[#151C08] px-4 py-2 text-xs font-bold text-white cursor-pointer"
               >
                 <Printer className="h-4 w-4" />
                 <span>طباعة {ticketPool.length} تيكيت الآن</span>
@@ -1348,14 +1348,14 @@ export function CarrierWorkspaceClient({ carrierSlug }: { carrierSlug: string })
               >
                 <div className="flex items-center justify-between border-b border-[#262A34] pb-2 print:border-black">
                   <div>
-                    <span className="inline-block rounded bg-[#690C25] px-2 py-0.5 text-[10px] font-mono font-black text-[#FFA586] print:bg-black print:text-white">
+                    <span className="inline-block rounded bg-[#151C08] px-2 py-0.5 text-[10px] font-mono font-black text-[#D8EB8A] print:bg-black print:text-white">
                       {ord.brand}
                     </span>
                     <p dir="ltr" className="text-[11px] font-mono text-slate-300 mt-1 print:text-black">
                       {carrier.name} ({carrier.code}) • {ord.trackingNumber ?? ord.qrCodeRef}
                     </p>
                   </div>
-                  <div className="h-10 w-10 rounded-xl bg-[#121418] border border-[#262A34] flex items-center justify-center text-[#FFA586] print:border-black print:text-black">
+                  <div className="h-10 w-10 rounded-xl bg-[#121418] border border-[#262A34] flex items-center justify-center text-[#D8EB8A] print:border-black print:text-black">
                     <QrCode className="h-6 w-6" />
                   </div>
                 </div>
@@ -1389,7 +1389,7 @@ export function CarrierWorkspaceClient({ carrierSlug }: { carrierSlug: string })
                   {ord.preferredDeliverySlot && (
                     <div className="flex items-center justify-between gap-2">
                       <span className="text-slate-400 print:text-black">موعد التسليم:</span>
-                      <span dir="ltr" className="font-mono text-[11px] text-[#FFA586] print:text-black">
+                      <span dir="ltr" className="font-mono text-[11px] text-[#D8EB8A] print:text-black">
                         {ord.preferredDeliverySlot}
                       </span>
                     </div>
@@ -1415,7 +1415,7 @@ export function CarrierWorkspaceClient({ carrierSlug }: { carrierSlug: string })
                   <button
                     type="button"
                     onClick={() => handlePrintSelectedTickets([ord.id])}
-                    className="rounded-lg bg-[#121418] border border-[#262A34] hover:border-[#B51A2B] px-2.5 py-1 font-sans font-bold text-slate-200 cursor-pointer"
+                    className="rounded-lg bg-[#121418] border border-[#262A34] hover:border-[#4C621A] px-2.5 py-1 font-sans font-bold text-slate-200 cursor-pointer"
                   >
                     طباعة فردية
                   </button>

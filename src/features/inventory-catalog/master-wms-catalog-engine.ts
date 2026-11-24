@@ -116,7 +116,7 @@ CREATE TABLE tags (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   code VARCHAR(24) NOT NULL UNIQUE,
   name VARCHAR(80) NOT NULL,
-  badge_color VARCHAR(16) NOT NULL DEFAULT '#FFA586'
+  badge_color VARCHAR(16) NOT NULL DEFAULT '#D8EB8A'
 );
 
 CREATE TABLE products (
@@ -1434,8 +1434,8 @@ export const INITIAL_STOCK_BALANCES: StockBalanceRecord[] = [
     salePriceMad: 480,
     wholesalePriceMad: 360,
     primaryWebpUrl: "/images/catalog/mlh-mhj-450.webp",
-    thumbnailBg: "#690C25",
-    thumbnailAccent: "#FFA586",
+    thumbnailBg: "#151C08",
+    thumbnailAccent: "#D8EB8A",
     isActive: true,
   },
   {
@@ -1460,7 +1460,7 @@ export const INITIAL_STOCK_BALANCES: StockBalanceRecord[] = [
     wholesalePriceMad: 390,
     primaryWebpUrl: "/images/catalog/muq-sig-450.webp",
     thumbnailBg: "#242F49",
-    thumbnailAccent: "#FFA586",
+    thumbnailAccent: "#D8EB8A",
     isActive: true,
   },
   {
@@ -1666,8 +1666,8 @@ export const INITIAL_SMART_CARTONS: SmartCartonRecord[] = [
         baseUnitCostMad: 185,
         unitWeightKg: 0.55,
         suggestedFifoRack: "RACK-A1-03",
-        thumbnailBg: "#690C25",
-        thumbnailAccent: "#FFA586",
+        thumbnailBg: "#151C08",
+        thumbnailAccent: "#D8EB8A",
       },
     ],
   },
@@ -1749,8 +1749,8 @@ export const INITIAL_SCAN_TO_PACK_SESSIONS: ScanToPackOrderSession[] = [
         orderedQty: 2,
         scannedQty: 1,
         isVerified: false,
-        thumbnailBg: "#690C25",
-        thumbnailAccent: "#FFA586",
+        thumbnailBg: "#151C08",
+        thumbnailAccent: "#D8EB8A",
       },
     ],
   },
@@ -1843,8 +1843,8 @@ export function expandBundleOrStandardOrderItems(params: {
         orderedQty: params.orderedQty,
         scannedQty: 0,
         isVerified: false,
-        thumbnailBg: std?.thumbnailBg ?? "#690C25",
-        thumbnailAccent: std?.thumbnailAccent ?? "#FFA586",
+        thumbnailBg: std?.thumbnailBg ?? "#151C08",
+        thumbnailAccent: std?.thumbnailAccent ?? "#D8EB8A",
       },
     ];
   }
@@ -1861,8 +1861,8 @@ export function expandBundleOrStandardOrderItems(params: {
       orderedQty: comp.componentQty * params.orderedQty,
       scannedQty: 0,
       isVerified: false,
-      thumbnailBg: cBal?.thumbnailBg ?? "#690C25",
-      thumbnailAccent: cBal?.thumbnailAccent ?? "#FFA586",
+      thumbnailBg: cBal?.thumbnailBg ?? "#151C08",
+      thumbnailAccent: cBal?.thumbnailAccent ?? "#D8EB8A",
     };
   });
 }
@@ -2466,7 +2466,7 @@ export interface StorefrontRevisionRecord {
 export const INITIAL_STOREFRONT_STUDIO_STATES: BrandStorefrontStudioState[] =
   INITIAL_BRAND_STOREFRONTS.map((sf) => {
     const defaultTheme: StorefrontThemeSpec = {
-      accentColor: "#B51A2B",
+      accentColor: "#4C621A",
       heroTitleAr: `تشكيلة ${sf.brandName} الملكية — شحن سريع لكافة المدن`,
       showStockPressureBadge: true,
       showHourlyPdfBlock: true,
@@ -2511,7 +2511,7 @@ export const INITIAL_STOREFRONT_CODE_SNIPPETS: StorefrontCodeSnippetRecord[] = [
     brandCode: "MLH",
     slot: "CUSTOM_CSS",
     name: "Royal Burgundy Gold Card Glow",
-    codeContent: ".store-card { border-color: rgba(255, 165, 134, 0.35); }",
+    codeContent: ".store-card { border-color: rgba(216, 235, 138, 0.35); }",
     isEnabled: true,
     environment: "PUBLISHED",
     version: 1,

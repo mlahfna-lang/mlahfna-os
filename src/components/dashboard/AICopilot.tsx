@@ -121,7 +121,7 @@ export const AICopilot: React.FC<AICopilotProps> = ({ isPrivacyMode = false }) =
           whileHover={{ scale: 1.08 }}
           whileTap={{ scale: 0.94 }}
           onClick={() => setIsOpen((prev) => !prev)}
-          className="relative flex items-center justify-center h-14 w-14 sm:h-16 sm:w-16 rounded-full bg-gradient-to-br from-[#DC2626] via-[#851320] to-[#242F49] border-2 border-[#EF4444] text-white shadow-[0_0_35px_rgba(181,26,43,0.65)] hover:shadow-[0_0_50px_rgba(255,165,134,0.8)] transition-shadow cursor-pointer"
+          className="relative flex items-center justify-center h-14 w-14 sm:h-16 sm:w-16 rounded-full bg-gradient-to-br from-[#DC2626] via-[#851320] to-[#242F49] border-2 border-[#EF4444] text-white shadow-[0_0_35px_rgba(164,198,57,0.65)] hover:shadow-[0_0_50px_rgba(216,235,138,0.8)] transition-shadow cursor-pointer"
         >
           {/* Animated Ambient Pulsing Rings */}
           <span className="absolute -inset-2 rounded-full border border-[#DC2626] animate-ping opacity-75 pointer-events-none" />

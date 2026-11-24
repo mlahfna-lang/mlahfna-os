@@ -68,7 +68,7 @@ function Fireflies() {
       {STATIC_FIREFLIES.map((f) => (
         <motion.span
           key={f.id}
-          className="absolute rounded-full bg-[#EF4444] shadow-[0_0_12px_3px_rgba(255,165,134,0.7)]"
+          className="absolute rounded-full bg-[#EF4444] shadow-[0_0_12px_3px_rgba(216,235,138,0.7)]"
           style={{
             left: `${f.x}%`,
             top: `${f.y}%`,
@@ -112,7 +112,7 @@ function DeskLampIllustration() {
           style={{
             animationDuration: "4s",
             background:
-              "conic-gradient(from 125deg at 10% 28%, rgba(255, 185, 140, 0.45) 0deg, rgba(255, 165, 134, 0.22) 42deg, rgba(255, 165, 134, 0.05) 75deg, transparent 95deg)",
+              "conic-gradient(from 125deg at 10% 28%, rgba(255, 185, 140, 0.45) 0deg, rgba(216, 235, 138, 0.22) 42deg, rgba(216, 235, 138, 0.05) 75deg, transparent 95deg)",
             filter: "blur(28px)",
           }}
         />
@@ -121,7 +121,7 @@ function DeskLampIllustration() {
           className="absolute bottom-4 left-[20%] w-[90%] h-48 rounded-full opacity-60"
           style={{
             background:
-              "radial-gradient(ellipse at center, rgba(255, 165, 134, 0.35) 0%, rgba(255, 165, 134, 0.08) 50%, transparent 80%)",
+              "radial-gradient(ellipse at center, rgba(216, 235, 138, 0.35) 0%, rgba(216, 235, 138, 0.08) 50%, transparent 80%)",
             filter: "blur(32px)",
           }}
         />
@@ -560,7 +560,7 @@ function SuperAdminLoginContent() {
                 whileTap={{ scale: 0.985 }}
                 type="submit"
                 disabled={isPending || isSuccess}
-                className="w-full mt-2 py-3.5 px-6 rounded-2xl bg-gradient-to-r from-[#DC2626] via-[#E24E42] to-[#EF4444] text-white font-semibold text-sm shadow-[0_0_25px_rgba(255,165,134,0.35)] hover:shadow-[0_0_35px_rgba(255,165,134,0.5)] transition-all duration-200 disabled:opacity-60 disabled:cursor-not-allowed flex items-center justify-center gap-2 group cursor-pointer"
+                className="w-full mt-2 py-3.5 px-6 rounded-2xl bg-gradient-to-r from-[#DC2626] via-[#E24E42] to-[#EF4444] text-white font-semibold text-sm shadow-[0_0_25px_rgba(216,235,138,0.35)] hover:shadow-[0_0_35px_rgba(216,235,138,0.5)] transition-all duration-200 disabled:opacity-60 disabled:cursor-not-allowed flex items-center justify-center gap-2 group cursor-pointer"
               >
                 {isPending ? (
                   <>

@@ -18,7 +18,7 @@ export function FabricSpecBlock({ config, theme }: FabricSpecBlockProps) {
           className="absolute -top-24 -left-24 w-80 h-80 rounded-full blur-3xl opacity-20 pointer-events-none"
           style={{ backgroundColor: theme.accentColor }}
         />
-        <div className="absolute -bottom-24 -right-24 w-80 h-80 rounded-full blur-3xl opacity-15 pointer-events-none bg-[#FFA586]" />
+        <div className="absolute -bottom-24 -right-24 w-80 h-80 rounded-full blur-3xl opacity-15 pointer-events-none bg-[#D8EB8A]" />
 
         {/* Header */}
         <div className="relative z-10 flex flex-wrap items-center justify-between gap-4 border-b border-white/[0.08] pb-6 mb-8">
@@ -35,7 +35,7 @@ export function FabricSpecBlock({ config, theme }: FabricSpecBlockProps) {
 
           {/* Authenticity Badge Pill */}
           <div className="rounded-2xl bg-black/40 border border-white/10 px-4 py-3 flex items-center gap-3">
-            <Award className="h-6 w-6 text-[#FFA586]" />
+            <Award className="h-6 w-6 text-[#D8EB8A]" />
             <div className="text-right">
               <span className="block text-[10px] text-white/50 font-mono">SEAL OF AUTHENTICITY</span>
               <span className="text-xs font-bold text-white">{config.authenticitySealTextAr}</span>
@@ -48,10 +48,10 @@ export function FabricSpecBlock({ config, theme }: FabricSpecBlockProps) {
           {/* 1. Dimensions Card (4.50m x 1.50m) */}
           <div className="rounded-2xl bg-[#0B0B0C]/70 border border-white/[0.08] p-5 space-y-3 hover:border-white/20 transition-colors">
             <div className="flex items-center justify-between">
-              <div className="h-10 w-10 rounded-xl bg-white/5 border border-white/10 flex items-center justify-center text-[#FFA586]">
+              <div className="h-10 w-10 rounded-xl bg-white/5 border border-white/10 flex items-center justify-center text-[#D8EB8A]">
                 <Ruler className="h-5 w-5" />
               </div>
-              <span className="rounded-full bg-[#B51A2B]/20 border border-[#B51A2B]/40 px-2.5 py-0.5 text-[11px] font-mono font-bold text-[#FFA586]">
+              <span className="rounded-full bg-[#4C621A]/20 border border-[#4C621A]/40 px-2.5 py-0.5 text-[11px] font-mono font-bold text-[#D8EB8A]">
                 STANDARD
               </span>
             </div>

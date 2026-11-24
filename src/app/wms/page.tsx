@@ -14,7 +14,7 @@ export default function WmsPage() {
       {/* Clean Executive Header */}
       <div className="rounded-2xl bg-[#121418]/80 backdrop-blur-md border border-white/[0.07] p-5 flex flex-wrap items-center justify-between gap-4">
         <div className="flex items-center gap-3.5">
-          <div className="h-11 w-11 rounded-2xl bg-gradient-to-br from-[#690C25] to-[#B51A2B] border border-[#FFA586]/30 flex items-center justify-center text-[#FFA586]">
+          <div className="h-11 w-11 rounded-2xl bg-gradient-to-br from-[#151C08] to-[#4C621A] border border-[#D8EB8A]/30 flex items-center justify-center text-[#D8EB8A]">
             <Layers className="h-5 w-5" />
           </div>
           <div>
@@ -54,14 +54,14 @@ export default function WmsPage() {
         <div className="rounded-2xl bg-[#121418]/80 backdrop-blur-md border border-white/[0.07] p-4 flex items-center justify-between">
           <div>
             <p className="text-xs font-medium text-white/70">رفوف FIFO المفعلة</p>
-            <p dir="ltr" className="text-2xl font-bold font-mono text-[#FFA586] mt-1 tabular-nums">
+            <p dir="ltr" className="text-2xl font-bold font-mono text-[#D8EB8A] mt-1 tabular-nums">
               24
             </p>
             <p dir="ltr" className="text-[11px] font-mono text-white/60 mt-0.5 tabular-nums">
               RACK-A1 ➔ RACK-D4
             </p>
           </div>
-          <span className="h-10 w-10 rounded-xl bg-[#FFA586]/15 border border-[#FFA586]/30 flex items-center justify-center text-[#FFA586]">
+          <span className="h-10 w-10 rounded-xl bg-[#D8EB8A]/15 border border-[#D8EB8A]/30 flex items-center justify-center text-[#D8EB8A]">
             <QrCode className="h-5 w-5" />
           </span>
         </div>
@@ -101,7 +101,7 @@ export default function WmsPage() {
           <h2 className="text-sm font-semibold text-white">
             ملصقات الرفوف والمنتجات الحرارية المعتمدة (`50mm × 30mm` — Barcode + QR + SKU)
           </h2>
-          <span dir="ltr" className="text-xs font-mono text-[#FFA586] tabular-nums">
+          <span dir="ltr" className="text-xs font-mono text-[#D8EB8A] tabular-nums">
             CODE 128 • QR ECC-H • FIFO
           </span>
         </div>
