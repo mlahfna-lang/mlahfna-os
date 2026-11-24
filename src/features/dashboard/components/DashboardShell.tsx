@@ -15,6 +15,7 @@ import { AppShell } from "@/components/shared/layout/AppShell";
 import type { HeaderUser } from "@/components/shared/layout/Header";
 import { KpiCard } from "@/features/dashboard/components/KpiCard";
 import { DashboardSkeleton } from "@/components/shared/DashboardSkeleton";
+import { useAppPreferences } from "@/components/providers/AppPreferencesProvider";
 
 export interface CgncClassSummary {
   classNumber: number;
@@ -95,61 +96,69 @@ export function DashboardShell({
   cgncClasses,
   recentAudits,
 }: DashboardShellProps) {
-  const [dir, setDir] = useState<"rtl" | "ltr">("rtl");
+  const { locale, isRtl, dir, cycleLocale, t } = useAppPreferences();
   const [showSkeletonPreview, setShowSkeletonPreview] = useState(false);
-  const isRtl = dir === "rtl";
 
   return (
     <AppShell user={user}>
       <div className="space-y-6">
-        {/* Top Executive Bar */}
-        <section className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 rounded-2xl bg-slate-900/80 border border-slate-800 px-6 py-4">
+        {/* Top Executive Bar (ByZagid Organic Emerald & Lime) */}
+        <section className="crystal-card flex flex-col sm:flex-row sm:items-center justify-between gap-4 px-6 py-4">
           <div className="space-y-1">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/15 border border-emerald-500/30 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-300">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-[#4C621A]/20 border border-[#A4C639]/40 px-2.5 py-0.5 text-[11px] font-semibold text-[#A4C639]">
                 <CheckCircle2 className="h-3.5 w-3.5" />
-                {isRtl ? "نظام Mlahfna العسكري نشط" : "Système Mlahfna OS Opérationnel"}
+                {t("dashboard.badge")}
               </span>
-              <span className="rounded-md bg-slate-800 px-2 py-0.5 font-mono text-[11px] text-slate-300">
+              <span className="rounded-md bg-[#4C621A]/15 border border-[#A4C639]/25 px-2 py-0.5 font-mono text-[11px] text-[var(--text-secondary)]">
                 ICE: {companyInfo.ice}
               </span>
-              <span className="rounded-md bg-slate-800 px-2 py-0.5 font-mono text-[11px] text-slate-300">
+              <span className="rounded-md bg-[#4C621A]/15 border border-[#A4C639]/25 px-2 py-0.5 font-mono text-[11px] text-[var(--text-secondary)]">
                 IF: {companyInfo.ifNumber}
               </span>
-              <span className="rounded-md bg-slate-800 px-2 py-0.5 font-mono text-[11px] text-slate-300">
+              <span className="rounded-md bg-[#4C621A]/15 border border-[#A4C639]/25 px-2 py-0.5 font-mono text-[11px] text-[var(--text-secondary)]">
                 CNSS: {companyInfo.cnss}
               </span>
             </div>
 
-            <h1 className="text-xl sm:text-2xl font-extrabold text-white tracking-tight">
-              {isRtl
+            <h1 className="text-xl sm:text-2xl font-extrabold text-[var(--text-primary)] tracking-tight">
+              {locale === "ar"
                 ? `مرحبا بكم في ${companyInfo.name}`
-                : `Bienvenue sur ${companyInfo.name}`}
+                : locale === "fr"
+                ? `Bienvenue sur ${companyInfo.name}`
+                : `Welcome to ${companyInfo.name}`}
             </h1>
+            <p className="text-xs text-[var(--text-secondary)]">
+              {t("dashboard.subtitle")}
+            </p>
           </div>
 
           <div className="flex flex-wrap items-center gap-2.5 self-start sm:self-center">
             <button
               type="button"
-              onClick={() => setDir((prev) => (prev === "rtl" ? "ltr" : "rtl"))}
-              className="inline-flex items-center gap-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 px-3 py-2 text-xs font-medium text-slate-200 transition-colors"
+              onClick={cycleLocale}
+              className="inline-flex items-center gap-2 rounded-xl bg-[#4C621A]/20 hover:bg-[#4C621A]/35 border border-[#A4C639]/35 px-3 py-2 text-xs font-semibold text-[var(--text-primary)] transition-colors cursor-pointer"
             >
-              {isRtl ? "Français (LTR)" : "العربية (RTL)"}
+              {locale === "ar" ? "عربي (RTL)" : locale === "fr" ? "Français (LTR)" : "English (LTR)"}
             </button>
 
             <button
               type="button"
               onClick={() => setShowSkeletonPreview((prev) => !prev)}
-              className="inline-flex items-center gap-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 px-3.5 py-2 text-xs font-medium text-slate-200 transition-colors"
+              className="inline-flex items-center gap-2 rounded-xl bg-[#4C621A]/20 hover:bg-[#4C621A]/35 border border-[#A4C639]/35 px-3.5 py-2 text-xs font-semibold text-[var(--text-primary)] transition-colors cursor-pointer"
             >
-              <Sparkles className="h-3.5 w-3.5 text-emerald-400" />
+              <Sparkles className="h-3.5 w-3.5 text-[#A4C639]" />
               {showSkeletonPreview
-                ? isRtl
+                ? locale === "ar"
                   ? "إظهار البيانات الحية"
-                  : "Afficher les données réelles"
-                : isRtl
-                ? "معاينة Skeleton Loader"
-                : "Tester Skeleton Loader"}
+                  : locale === "fr"
+                  ? "Afficher les données réelles"
+                  : "Show Live Data"
+                : locale === "ar"
+                ? "معاينة Skeleton"
+                : locale === "fr"
+                ? "Tester Skeleton"
+                : "Preview Skeleton"}
             </button>
           </div>
         </section>

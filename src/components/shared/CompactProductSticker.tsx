@@ -11,6 +11,7 @@ export interface CompactProductStickerProps {
   subtitle?: string; // e.g. "4.50m × 1.50m" or carton/batch code
   priceMad?: number;
   size?: "sm" | "md";
+  printProfile?: "50x30" | "58x38";
   showPrintButton?: boolean;
   onPrint?: () => void;
   className?: string;
@@ -125,6 +126,7 @@ export function CompactProductSticker({
   subtitle,
   priceMad,
   size = "md",
+  printProfile = "50x30",
   showPrintButton = false,
   onPrint,
   className = "",
@@ -158,10 +160,15 @@ export function CompactProductSticker({
       ? "w-[172px] h-[102px] p-2"
       : "w-[196px] h-[116px] p-2.5";
 
+  const printClass =
+    printProfile === "58x38"
+      ? "print-compact-sticker print-compact-sticker-58x38"
+      : "print-compact-sticker";
+
   return (
     <div
       dir="ltr"
-      className={`print-compact-sticker relative inline-flex flex-col justify-between rounded-lg bg-white text-[#0B0B0C] border border-slate-300 shadow-sm select-none shrink-0 font-mono tabular-nums ${sizeCls} ${className}`}
+      className={`${printClass} relative inline-flex flex-col justify-between rounded-lg bg-white text-[#0B0B0C] border border-slate-300 shadow-sm select-none shrink-0 font-mono tabular-nums ${sizeCls} ${className}`}
     >
       {/* Top Micro Header: Brand + Spec/Price */}
       <div className="flex items-center justify-between gap-1 border-b border-slate-200 pb-1 leading-none">

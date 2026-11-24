@@ -142,7 +142,7 @@ export default function HomePage() {
   return (
     <Suspense
       fallback={
-        <div className="min-h-screen bg-slate-950 p-6 lg:p-8">
+        <div className="min-h-screen bg-[var(--bg-canvas)] p-6 lg:p-8">
           <DashboardSkeleton />
         </div>
       }

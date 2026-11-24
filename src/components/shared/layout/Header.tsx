@@ -11,9 +11,17 @@ import {
   Plus,
   Bell,
   RefreshCw,
+  Sun,
+  Moon,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { CreateColisOrderModal } from "@/components/colis/ColisModals";
+import {
+  LOCALE_BADGES,
+  translateKey,
+  type AppLocale,
+  type AppTheme,
+} from "@/lib/i18n/dictionary";
 import {
   createColisParcelFromInput,
   INITIAL_COLIS_PARCELS,
@@ -31,8 +39,10 @@ export interface HeaderUser {
 }
 
 export interface HeaderProps {
-  locale: "ar" | "fr";
+  locale: AppLocale;
   onToggleLocale: () => void;
+  theme?: AppTheme;
+  onToggleTheme?: () => void;
   onOpenMobileMenu: () => void;
   user?: HeaderUser | null;
   onOpenCommandPalette?: () => void;
@@ -73,6 +83,8 @@ const LIVE_NOTIFICATIONS = [
 export function Header({
   locale,
   onToggleLocale,
+  theme = "dark",
+  onToggleTheme,
   onOpenMobileMenu,
   user,
   onOpenCommandPalette,
@@ -106,15 +118,15 @@ export function Header({
 
   return (
     <>
-      <header className="sticky top-0 z-30 flex h-16 w-full items-center justify-between border-b border-[#262A34] bg-[#0B0D11]/90 px-4 lg:px-6 backdrop-blur-xl">
+      <header className="sticky top-0 z-30 flex h-16 w-full items-center justify-between border-b border-[#A4C639]/20 bg-[var(--bg-surface)]/90 px-4 lg:px-6 backdrop-blur-xl transition-colors">
         {/* Start: Mobile menu button + Brand context + 5m Sync Telemetry Pill */}
         <div className="flex items-center gap-3">
           <Button
             variant="ghost"
             size="icon"
             onClick={onOpenMobileMenu}
-            className="lg:hidden text-slate-300 hover:text-white"
-            aria-label={isRtl ? "فتح القائمة" : "Ouvrir le menu"}
+            className="lg:hidden text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+            aria-label={isRtl ? "فتح القائمة" : "Menu"}
           >
             <Menu className="h-5 w-5" />
           </Button>
@@ -122,20 +134,20 @@ export function Header({
           <div className="flex items-center gap-2.5">
             <Link
               href="/dashboard"
-              className="text-sm font-black text-white tracking-tight hover:text-[#FFA586] transition-colors"
+              className="text-sm font-black text-[var(--text-primary)] tracking-tight hover:text-[#A4C639] transition-colors"
             >
-              MLAHFNA OS
+              {translateKey(locale, "app.name")}
             </Link>
             <Link
               href="/carriers"
-              className="hidden md:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/25 text-[11px] font-mono font-bold text-[#10B981] hover:border-[#10B981]/60 transition-colors"
-              title="مزامنة شركات التوصيل كل 5 دقائق (24/7)"
+              className="hidden md:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#4C621A]/20 border border-[#A4C639]/35 text-[11px] font-mono font-bold text-[#A4C639] hover:border-[#D8EB8A]/70 transition-colors"
+              title={translateKey(locale, "header.syncActive")}
             >
               <RefreshCw className="h-3 w-3" />
-              <span>5m Sync • Active</span>
+              <span>{translateKey(locale, "header.syncActive")}</span>
             </Link>
             {createdBanner && (
-              <span className="hidden xl:inline-flex rounded-full bg-emerald-500/15 border border-emerald-500/40 px-2.5 py-0.5 text-[11px] font-bold text-emerald-300">
+              <span className="hidden xl:inline-flex rounded-full bg-[#4C621A]/25 border border-[#A4C639]/45 px-2.5 py-0.5 text-[11px] font-bold text-[#D8EB8A]">
                 {createdBanner}
               </span>
             )}
@@ -147,35 +159,33 @@ export function Header({
           <button
             type="button"
             onClick={onOpenCommandPalette}
-            className="w-full flex items-center justify-between px-3.5 py-2 rounded-xl bg-[#1A1D24]/80 border border-[#262A34] text-[#94A3B8] hover:text-white hover:border-[#FFA586]/40 transition-all text-xs cursor-pointer"
+            className="w-full flex items-center justify-between px-3.5 py-2 rounded-xl bg-[var(--bg-surface-elevated)]/80 border border-[#A4C639]/25 text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:border-[#A4C639]/60 transition-all text-xs cursor-pointer"
           >
             <span className="flex items-center gap-2 truncate">
-              <Search className="h-3.5 w-3.5 text-[#FFA586] shrink-0" />
+              <Search className="h-3.5 w-3.5 text-[#A4C639] shrink-0" />
               <span className="truncate">
-                {isRtl
-                  ? "بحث سريع: MLH-XXXX، الهاتف، الحاوية، SKU..."
-                  : "Quick search: MLH-XXXX, Phone, Container, SKU..."}
+                {translateKey(locale, "header.searchPlaceholder")}
               </span>
             </span>
             <kbd
               dir="ltr"
-              className="px-1.5 py-0.5 rounded bg-[#121418] border border-[#262A34] text-[10px] font-mono text-slate-300 tabular-nums shrink-0"
+              className="px-1.5 py-0.5 rounded bg-[var(--bg-canvas)] border border-[#A4C639]/25 text-[10px] font-mono text-[var(--text-secondary)] tabular-nums shrink-0"
             >
               Ctrl+K
             </kbd>
           </button>
         </div>
 
-        {/* End: + Quick 6-Field Order | Notifications Bell | Language | Profile */}
+        {/* End: + Quick 6-Field Order | Notifications Bell | Theme | Language (AR/FR/EN) | Profile */}
         <div className="flex items-center gap-2 sm:gap-2.5">
           <button
             type="button"
             onClick={() => setQuickOrderOpen(true)}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-gradient-to-r from-[#690C25] to-[#B51A2B] hover:from-[#B51A2B] hover:to-[#690C25] text-white text-xs font-bold shadow-md shadow-[#B51A2B]/25 transition-all cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-gradient-to-r from-[#4C621A] to-[#A4C639] hover:from-[#A4C639] hover:to-[#D8EB8A] text-[#151C08] text-xs font-extrabold shadow-md shadow-[#4C621A]/25 transition-all cursor-pointer"
           >
             <Plus className="h-3.5 w-3.5" />
             <span className="hidden md:inline">
-              {isRtl ? "طلبية جديدة" : "Nouvelle Commande"}
+              {translateKey(locale, "header.newOrder")}
             </span>
           </button>
 
@@ -184,62 +194,90 @@ export function Header({
             <button
               type="button"
               onClick={() => setNotifOpen((prev) => !prev)}
-              aria-label="الإشعارات"
-              className="relative h-8 w-8 rounded-xl bg-[#1A1D24] border border-[#262A34] hover:border-[#FFA586]/50 flex items-center justify-center text-slate-300 hover:text-white cursor-pointer"
+              aria-label={translateKey(locale, "header.notificationsTitle")}
+              className="relative h-8 w-8 rounded-xl bg-[var(--bg-surface-elevated)] border border-[#A4C639]/25 hover:border-[#A4C639]/60 flex items-center justify-center text-[var(--text-secondary)] hover:text-[var(--text-primary)] cursor-pointer"
             >
               <Bell className="h-4 w-4" />
-              <span className="absolute -top-0.5 -right-0.5 h-2.5 w-2.5 rounded-full bg-[#B51A2B] ring-2 ring-[#0B0D11]" />
+              <span className="absolute -top-0.5 -right-0.5 h-2.5 w-2.5 rounded-full bg-[#A4C639] ring-2 ring-[var(--bg-surface)]" />
             </button>
 
             {notifOpen && (
-              <div className="absolute left-0 mt-2 w-80 rounded-2xl bg-[#1A1D24] border border-[#262A34] shadow-2xl p-3 z-50 space-y-2 text-xs">
-                <div className="flex items-center justify-between pb-2 border-b border-[#262A34]">
-                  <span className="font-bold text-white">نبض التنبيهات الحية</span>
+              <div className="absolute left-0 mt-2 w-80 rounded-2xl bg-[var(--bg-surface)] border border-[#A4C639]/30 shadow-2xl p-3 z-50 space-y-2 text-xs">
+                <div className="flex items-center justify-between pb-2 border-b border-[#A4C639]/20">
+                  <span className="font-bold text-[var(--text-primary)]">
+                    {translateKey(locale, "header.notificationsTitle")}
+                  </span>
                   <button
                     type="button"
                     onClick={() => setNotifOpen(false)}
-                    className="text-[11px] text-[#94A3B8] hover:text-white cursor-pointer"
+                    className="text-[11px] text-[var(--text-secondary)] hover:text-[var(--text-primary)] cursor-pointer"
                   >
-                    إغلاق
+                    {translateKey(locale, "header.close")}
                   </button>
                 </div>
                 {LIVE_NOTIFICATIONS.map((n) => (
                   <div
                     key={n.id}
-                    className="rounded-xl bg-[#121418] border border-[#262A34] p-2.5 space-y-1"
+                    className="rounded-xl bg-[var(--bg-surface-elevated)]/70 border border-[#A4C639]/20 p-2.5 space-y-1"
                   >
                     <div className="flex items-center justify-between gap-2">
-                      <span className="font-bold text-white">{n.title}</span>
-                      <span className="text-[10px] text-[#94A3B8]">{n.time}</span>
+                      <span className="font-bold text-[var(--text-primary)]">{n.title}</span>
+                      <span className="text-[10px] text-[var(--text-secondary)]">{n.time}</span>
                     </div>
-                    <p className="text-[11px] text-slate-300 leading-relaxed">{n.body}</p>
+                    <p className="text-[11px] text-[var(--text-secondary)] leading-relaxed">{n.body}</p>
                   </div>
                 ))}
               </div>
             )}
           </div>
 
-          {/* Language switcher */}
+          {/* Dark / Light Theme Toggle */}
+          {onToggleTheme && (
+            <Button
+              variant="outline"
+              size="icon"
+              onClick={onToggleTheme}
+              className="h-8 w-8 bg-[var(--bg-surface-elevated)] border-[#A4C639]/25 text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:border-[#A4C639]/60"
+              aria-label={
+                theme === "dark"
+                  ? translateKey(locale, "header.themeLight")
+                  : translateKey(locale, "header.themeDark")
+              }
+              title={
+                theme === "dark"
+                  ? translateKey(locale, "header.themeLight")
+                  : translateKey(locale, "header.themeDark")
+              }
+            >
+              {theme === "dark" ? (
+                <Sun className="h-3.5 w-3.5 text-[#D8EB8A]" />
+              ) : (
+                <Moon className="h-3.5 w-3.5 text-[#4C621A]" />
+              )}
+            </Button>
+          )}
+
+          {/* Trilingual Language Switcher (AR / FR / EN) */}
           <Button
             variant="outline"
             size="sm"
             onClick={onToggleLocale}
-            className="h-8 px-2.5 bg-[#1A1D24] border-[#262A34] text-xs text-slate-300 hover:text-white hover:bg-white/[0.06]"
-            aria-label={isRtl ? "التبديل إلى الفرنسية" : "Basculer vers l'Arabe"}
+            className="h-8 px-2.5 bg-[var(--bg-surface-elevated)] border-[#A4C639]/25 text-xs text-[var(--text-primary)] hover:border-[#A4C639]/60"
+            aria-label="Switch language (AR / FR / EN)"
           >
-            <Languages className="h-3.5 w-3.5 text-[#FFA586] me-1" />
-            <span>{isRtl ? "FR" : "عربي"}</span>
+            <Languages className="h-3.5 w-3.5 text-[#A4C639] me-1" />
+            <span className="font-mono font-bold">{LOCALE_BADGES[locale]}</span>
           </Button>
 
           {/* User profile */}
           {user?.email ? (
-            <div className="flex items-center gap-2 rounded-xl border border-[#262A34] bg-[#1A1D24] px-2.5 py-1">
-              <UserCheck className="h-4 w-4 text-[#10B981] shrink-0" />
+            <div className="flex items-center gap-2 rounded-xl border border-[#A4C639]/25 bg-[var(--bg-surface-elevated)] px-2.5 py-1">
+              <UserCheck className="h-4 w-4 text-[#A4C639] shrink-0" />
               <div className="hidden lg:flex flex-col text-start">
-                <span className="text-xs font-bold text-white leading-none">
+                <span className="text-xs font-bold text-[var(--text-primary)] leading-none">
                   {user.name ?? user.email}
                 </span>
-                <span className="text-[10px] font-mono text-[#94A3B8] mt-0.5">
+                <span className="text-[10px] font-mono text-[var(--text-secondary)] mt-0.5">
                   {user.role ?? "SUPER_ADMIN"}
                 </span>
               </div>
@@ -248,10 +286,10 @@ export function Header({
             <Link href="/login">
               <Button
                 size="sm"
-                className="h-8 bg-[#B51A2B] hover:bg-[#690C25] text-white font-bold text-xs"
+                className="h-8 bg-[#4C621A] hover:bg-[#A4C639] hover:text-[#151C08] text-[#F5F9DC] font-bold text-xs"
               >
                 <LogIn className="h-3.5 w-3.5 me-1" />
-                <span>{isRtl ? "دخول" : "Login"}</span>
+                <span>{translateKey(locale, "header.login")}</span>
               </Button>
             </Link>
           )}

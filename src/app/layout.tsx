@@ -3,6 +3,7 @@ import { Cairo, IBM_Plex_Sans_Arabic, Inter, JetBrains_Mono } from "next/font/go
 import { Suspense } from "react";
 import "@/app/globals.css";
 import { AppShell } from "@/components/shared/layout/AppShell";
+import { AppPreferencesProvider } from "@/components/providers/AppPreferencesProvider";
 import { auth } from "@/lib/auth";
 
 const ibmPlexSansArabic = IBM_Plex_Sans_Arabic({
@@ -44,13 +45,15 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="ar" dir="rtl" className="dark h-full antialiased">
+    <html lang="ar" dir="rtl" className="dark h-full antialiased" suppressHydrationWarning>
       <body
-        className={`${ibmPlexSansArabic.variable} ${cairo.variable} ${inter.variable} ${jetBrainsMono.variable} font-sans leading-relaxed min-h-full bg-[#0B0B0C] text-white selection:bg-[#EF4444]/30 selection:text-white`}
+        className={`${ibmPlexSansArabic.variable} ${cairo.variable} ${inter.variable} ${jetBrainsMono.variable} font-sans leading-relaxed min-h-full bg-[var(--bg-canvas)] text-[var(--text-primary)] selection:bg-[#A4C639]/30 selection:text-[#151C08] dark:selection:text-[#F5F9DC]`}
       >
-        <Suspense fallback={<div className="min-h-screen bg-[#121418]" />}>
-          <AuthenticatedAppShell>{children}</AuthenticatedAppShell>
-        </Suspense>
+        <AppPreferencesProvider>
+          <Suspense fallback={<div className="min-h-screen bg-[#151C08]" />}>
+            <AuthenticatedAppShell>{children}</AuthenticatedAppShell>
+          </Suspense>
+        </AppPreferencesProvider>
       </body>
     </html>
   );

@@ -6,6 +6,7 @@ import { FloatingSidebar } from "@/components/layout/FloatingSidebar";
 import { Header, type HeaderUser } from "@/components/shared/layout/Header";
 import { CommandPalette } from "@/components/shared/CommandPalette";
 import { GlobalCrystalConductor } from "@/components/shared/motion/GlobalCrystalConductor";
+import { useAppPreferences } from "@/components/providers/AppPreferencesProvider";
 
 export interface AppShellProps {
   children: React.ReactNode;
@@ -38,14 +39,13 @@ function NestedShell({ children, user }: AppShellProps) {
 
 function RootShell({ children, user: initialUser }: AppShellProps) {
   const pathname = usePathname() ?? "/";
-  const [locale, setLocale] = React.useState<"ar" | "fr">("ar");
+  const { locale, cycleLocale, isRtl, dir, theme, toggleTheme } = useAppPreferences();
   const [collapsed, setCollapsed] = React.useState(false);
   const [mobileOpen, setMobileOpen] = React.useState(false);
   const [commandPaletteOpen, setCommandPaletteOpen] = React.useState(false);
   const [user, setUser] = React.useState<HeaderUser | null | undefined>(initialUser);
 
   const ctx = React.useMemo(() => ({ setUser }), []);
-  const isRtl = locale === "ar";
   const isStandalone = STANDALONE_ROUTES.some((route) => pathname.startsWith(route));
 
   const [prevPathname, setPrevPathname] = React.useState(pathname);
@@ -55,11 +55,6 @@ function RootShell({ children, user: initialUser }: AppShellProps) {
       setMobileOpen(false);
     }
   }
-
-  React.useEffect(() => {
-    document.documentElement.dir = isRtl ? "rtl" : "ltr";
-    document.documentElement.lang = isRtl ? "ar" : "fr";
-  }, [isRtl]);
 
   // Global Ctrl+K / Cmd+K listener
   React.useEffect(() => {
@@ -76,7 +71,10 @@ function RootShell({ children, user: initialUser }: AppShellProps) {
   if (isStandalone) {
     return (
       <ShellContext.Provider value={ctx}>
-        <div dir={isRtl ? "rtl" : "ltr"} className="min-h-screen bg-[#121418] text-slate-100">
+        <div
+          dir={dir}
+          className="min-h-screen bg-[var(--bg-canvas)] text-[var(--text-primary)]"
+        >
           {children}
         </div>
       </ShellContext.Provider>
@@ -86,8 +84,8 @@ function RootShell({ children, user: initialUser }: AppShellProps) {
   return (
     <ShellContext.Provider value={ctx}>
       <div
-        dir={isRtl ? "rtl" : "ltr"}
-        className="flex min-h-screen w-full bg-[#121418] text-slate-100 print:block print:bg-white print:text-[#0B0B0C]"
+        dir={dir}
+        className="flex min-h-screen w-full bg-[var(--bg-canvas)] text-[var(--text-primary)] print:block print:bg-white print:text-[#0B0B0C]"
       >
         <div className="print:hidden">
           <FloatingSidebar
@@ -97,7 +95,7 @@ function RootShell({ children, user: initialUser }: AppShellProps) {
             onToggleCollapse={() => setCollapsed((prev) => !prev)}
             mobileOpen={mobileOpen}
             onCloseMobile={() => setMobileOpen(false)}
-            companyName={user?.companyName ?? "MLAHFNA SARL AU"}
+            companyName={user?.companyName ?? "MLAHFNA HOLDING"}
             onOpenCommandPalette={() => setCommandPaletteOpen(true)}
           />
         </div>
@@ -106,7 +104,9 @@ function RootShell({ children, user: initialUser }: AppShellProps) {
           <div className="print:hidden">
             <Header
               locale={locale}
-              onToggleLocale={() => setLocale((prev) => (prev === "ar" ? "fr" : "ar"))}
+              onToggleLocale={cycleLocale}
+              theme={theme}
+              onToggleTheme={toggleTheme}
               onOpenMobileMenu={() => setMobileOpen(true)}
               user={user}
               onOpenCommandPalette={() => setCommandPaletteOpen(true)}
