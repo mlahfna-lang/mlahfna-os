@@ -95,6 +95,7 @@ html.light [class*="bg-[#0B0B0C]"],
 html.light [class*="bg-[#0B0D11]"],
 html.light [class*="bg-[#121418]"],
 html.light [class*="bg-[#14171F]"],
+html.light [class*="bg-[#161922]"],
 html.light [class*="bg-[#1A1D24]"],
 html.light [class*="bg-[#1B1E2F]"],
 html.light [class*="bg-[#1C2029]"],
@@ -106,23 +107,29 @@ html.light [class*="bg-slate-950"] {
   box-shadow: 0 4px 16px rgba(21, 28, 8, 0.06) !important;
 }
 
-html.light [class*="bg-[#0B0B0C]"]:not(.sidebar-primary-rail) *,
-html.light [class*="bg-[#121418]"]:not(.sidebar-primary-rail) *,
-html.light [class*="bg-[#1A1D24]"]:not(.sidebar-primary-rail) * {
-  border-color: rgba(76, 98, 26, 0.16);
-}
-
-html.light .text-white:not(.keep-light-text),
+html.light [class*="text-white"],
+html.light [class*="text-[#F8FAFC]"],
+html.light [class*="text-[#F5F9DC]"],
 html.light [class*="text-slate-100"],
 html.light [class*="text-slate-200"] {
   color: #151C08 !important;
+}
+
+html.light h1,
+html.light h2,
+html.light h3,
+html.light th,
+html.light td,
+html.light strong {
+  color: #151C08;
 }
 
 html.light [class*="text-slate-300"],
 html.light [class*="text-slate-400"],
 html.light [class*="text-white/70"],
 html.light [class*="text-white/65"],
-html.light [class*="text-white/60"] {
+html.light [class*="text-white/60"],
+html.light [class*="text-white/50"] {
   color: #4C621A !important;
 }
 
@@ -130,9 +137,26 @@ html.light [class*="border-white/"] {
   border-color: rgba(76, 98, 26, 0.18) !important;
 }
 
+/* Keep crisp cream text on solid dark-olive filled buttons in Light Mode */
+html.light [class*="from-[#4C621A]"],
+html.light [class*="from-[#4C621A]"] span,
+html.light [class*="bg-[#4C621A]"] {
+  color: #F5F9DC !important;
+}
+
+/* Keep Primary Icon Rail #151C08 & active lime pill #151C08 text in both themes */
 html.light .sidebar-primary-rail {
   background-color: #151C08 !important;
   color: #F5F9DC !important;
+}
+
+html.light .sidebar-primary-rail a,
+html.light .sidebar-primary-rail button {
+  color: #D8EB8A !important;
+}
+
+html.light .sidebar-primary-rail a[data-active="true"] {
+  color: #151C08 !important;
 }
 
 @layer base {

@@ -634,6 +634,7 @@ export function FloatingSidebar({
                 >
                   <Link
                     href={pillar.href}
+                    data-active={isSelected || isRouteActive ? "true" : "false"}
                     onClick={() => {
                       setSelectedPillarId(pillar.id);
                       if (!pinned) setFlyoutOpen(true);
@@ -754,7 +755,7 @@ export function FloatingSidebar({
               bottom: "12px",
               ...(isRtl ? { right: "96px" } : { left: "96px" }),
             }}
-            className="fixed z-50 w-[220px] flex flex-col rounded-2xl bg-[var(--bg-surface)]/98 backdrop-blur-2xl border border-[#A4C639]/30 shadow-[0_20px_50px_rgba(21,28,8,0.45)] overflow-hidden text-[var(--text-primary)]"
+            className="fixed z-50 w-[248px] flex flex-col rounded-2xl bg-[var(--bg-surface)]/98 backdrop-blur-2xl border border-[#A4C639]/30 shadow-[0_20px_50px_rgba(21,28,8,0.45)] overflow-hidden text-[var(--text-primary)]"
           >
             {/* Header + Pin Toggle */}
             <div className="flex items-center justify-between px-3 py-3 border-b border-[#A4C639]/15">
@@ -801,7 +802,7 @@ export function FloatingSidebar({
                   ? "Marques Isolées (7)"
                   : "Isolated Brands (7)"}
               </div>
-              <div className="grid grid-cols-4 gap-1 bg-[#4C621A]/10 p-1 rounded-xl border border-[#A4C639]/20">
+              <div className="flex flex-wrap gap-1 bg-[#4C621A]/10 p-1.5 rounded-xl border border-[#A4C639]/20">
                 {[
                   "MLAHFNA",
                   "MUQAM",
@@ -815,7 +816,7 @@ export function FloatingSidebar({
                   const isSelected = selectedBrand === brandKey;
                   const label =
                     brandKey === "LE_REEM"
-                      ? "REEM"
+                      ? "LE REEM"
                       : brandKey === "ALL"
                       ? "ALL"
                       : brandKey;
@@ -824,7 +825,7 @@ export function FloatingSidebar({
                       key={brandKey}
                       type="button"
                       onClick={() => setSelectedBrand(brandKey)}
-                      className={`px-1 py-1 rounded-lg text-[9px] font-bold tracking-wide transition-all truncate cursor-pointer ${
+                      className={`px-2 py-1 rounded-lg text-[9.5px] font-bold tracking-wide transition-all cursor-pointer ${
                         isSelected
                           ? "bg-[#A4C639] text-[#151C08] shadow-sm"
                           : "text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[#4C621A]/20"

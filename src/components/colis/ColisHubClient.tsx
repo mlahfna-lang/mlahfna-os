@@ -763,7 +763,7 @@ export function ColisHubClient({
 
   return (
     <div
-      className="min-h-screen w-full bg-[#0B0B0C] text-white font-sans leading-relaxed space-y-5 pb-28 relative"
+      className="min-h-screen w-full bg-transparent text-[var(--text-primary)] font-sans leading-relaxed space-y-5 pb-28 relative"
       onClick={() => {
         if (openRowMenuCode) setOpenRowMenuCode(null);
       }}
@@ -786,8 +786,8 @@ export function ColisHubClient({
           }}
           className={`group relative overflow-hidden text-start rounded-2xl backdrop-blur-md border shadow-[inset_0_1px_0_0_rgba(255,255,255,0.09)] p-5 transition-all duration-200 ease-out hover:-translate-y-0.5 cursor-pointer ${
             subBranch === "ALL" && !followUpOnly && paymentFilter === "ALL"
-              ? "bg-[#161922]/90 border-[#4C621A]/50 shadow-[0_10px_30px_-10px_rgba(164,198,57,0.28)]"
-              : "bg-[#121418]/75 border-white/[0.07] hover:bg-[#1A1D24]/90 hover:border-[#4C621A]/40"
+              ? "bg-white dark:bg-[#161922]/90 border-[#4C621A]/50 shadow-[0_10px_30px_-10px_rgba(164,198,57,0.28)]"
+              : "bg-white dark:bg-[#121418]/75 border-white/[0.07] hover:bg-[#1A1D24]/90 hover:border-[#4C621A]/40"
           }`}
         >
           <div className="pointer-events-none absolute -top-10 -left-10 h-28 w-28 rounded-full bg-[#4C621A]/20 blur-2xl opacity-60 group-hover:opacity-100 transition-opacity duration-200" />
@@ -941,22 +941,22 @@ export function ColisHubClient({
           }}
           className={`group relative overflow-hidden text-start rounded-2xl backdrop-blur-md border shadow-[inset_0_1px_0_0_rgba(255,255,255,0.09)] p-5 transition-all duration-200 ease-out hover:-translate-y-0.5 cursor-pointer ${
             followUpOnly
-              ? "bg-[#1A1D24]/95 border-[#EF4444]/60 shadow-[0_10px_30px_-10px_rgba(239,68,68,0.28)]"
-              : "bg-[#121418]/75 border-white/[0.07] hover:bg-[#1A1D24]/90 hover:border-[#EF4444]/40"
+              ? "bg-[#1A1D24]/95 border-[#F59E0B]/60 shadow-[0_10px_30px_-10px_rgba(245,158,11,0.28)]"
+              : "bg-[#121418]/75 border-white/[0.07] hover:bg-[#1A1D24]/90 hover:border-[#F59E0B]/40"
           }`}
         >
-          <div className="pointer-events-none absolute -top-10 -left-10 h-28 w-28 rounded-full bg-[#EF4444]/15 blur-2xl opacity-60 group-hover:opacity-100 transition-opacity duration-200" />
-          <span className="absolute inset-y-2 right-0 w-1 rounded-l-full bg-[#EF4444] opacity-85 group-hover:opacity-100" />
+          <div className="pointer-events-none absolute -top-10 -left-10 h-28 w-28 rounded-full bg-[#F59E0B]/15 blur-2xl opacity-60 group-hover:opacity-100 transition-opacity duration-200" />
+          <span className="absolute inset-y-2 right-0 w-1 rounded-l-full bg-[#F59E0B] opacity-85 group-hover:opacity-100" />
           <div className="flex items-center justify-between">
             <span className="text-[13px] font-semibold text-white/85">متابعة وتأخيرات</span>
-            <span className="h-9 w-9 rounded-xl bg-[#EF4444]/15 border border-[#EF4444]/35 flex items-center justify-center text-[#EF4444] shadow-[0_0_15px_rgba(239,68,68,0.18)]">
+            <span className="h-9 w-9 rounded-xl bg-[#F59E0B]/15 border border-[#F59E0B]/35 flex items-center justify-center text-[#F59E0B] shadow-[0_0_15px_rgba(245,158,11,0.18)]">
               <AlertTriangle className="h-4 w-4" />
             </span>
           </div>
           <div className="mt-3 flex items-baseline justify-between gap-2">
             <span
               dir="ltr"
-              className="text-2xl font-bold font-mono text-[#EF4444] tabular-nums tracking-tight"
+              className="text-2xl font-bold font-mono text-[#F59E0B] tabular-nums tracking-tight"
             >
               {followUpDelayedParcels.length}
             </span>
@@ -969,8 +969,8 @@ export function ColisHubClient({
           </div>
           <div className="mt-3 pt-2.5 border-t border-white/[0.05] flex items-center justify-between gap-2 text-xs text-white/70">
             <span className="truncate">خلية المتابعة • Widad</span>
-            <span className="shrink-0 whitespace-nowrap inline-flex items-center gap-1.5 rounded-full bg-[#EF4444]/15 border border-[#EF4444]/30 px-2.5 py-0.5 text-[11px] font-medium text-[#EF4444]">
-              <span className="h-1.5 w-1.5 rounded-full bg-[#EF4444] animate-pulse" />
+            <span className="shrink-0 whitespace-nowrap inline-flex items-center gap-1.5 rounded-full bg-[#F59E0B]/15 border border-[#F59E0B]/30 px-2.5 py-0.5 text-[11px] font-medium text-[#F59E0B]">
+              <span className="h-1.5 w-1.5 rounded-full bg-[#F59E0B] animate-pulse" />
               <span>تنبيه SLA</span>
             </span>
           </div>
