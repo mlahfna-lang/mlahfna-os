@@ -607,10 +607,10 @@ export function FloatingSidebar({
       >
         {/* RAIL 1: Primary 10-Pillar Icon Rail (76px in #151C08) */}
         <div className="sidebar-primary-rail w-[76px] shrink-0 flex flex-col items-center py-3 border-e border-[#A4C639]/15 bg-[#151C08] text-[#F5F9DC]">
-          {/* Organic Emerald & Lime Brand Emblem */}
+          {/* Brand Logo Emblem (MLAHFNA OS): #151C08 rounded square with #A4C639 monogram & #F5F9DC border */}
           <Link
             href="/dashboard"
-            className="h-10 w-10 mb-3 rounded-xl bg-gradient-to-br from-[#A4C639] to-[#4C621A] flex items-center justify-center font-black text-[#151C08] text-base shadow-lg shadow-[#4C621A]/35"
+            className="h-10 w-10 mb-3 rounded-xl bg-[#151C08] border border-[#F5F9DC]/85 flex items-center justify-center font-semibold text-[#A4C639] text-base shadow-lg shadow-[#151C08]/50"
             title="MLAHFNA HOLDING OS"
           >
             M

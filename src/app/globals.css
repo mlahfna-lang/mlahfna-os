@@ -32,27 +32,27 @@
 
 :root,
 html.dark {
-  --bg-canvas: #0E1306;
-  --bg-surface: #151C08;
-  --bg-surface-elevated: #1D270C;
-  --bg-glass: rgba(21, 28, 8, 0.74);
+  --bg-canvas: #151C08;
+  --bg-surface: rgba(29, 39, 12, 0.88);
+  --bg-surface-elevated: rgba(76, 98, 26, 0.42);
+  --bg-glass: rgba(29, 39, 12, 0.88);
   --text-primary: #F5F9DC;
-  --text-secondary: #B8C49E;
+  --text-secondary: #D8EB8A;
   --accent-primary: #A4C639;
   --accent-secondary: #4C621A;
   --accent-highlight: #D8EB8A;
-  --accent-hover: #8FB02B;
+  --accent-hover: #D8EB8A;
   --status-success: #A4C639;
-  --status-warning: #F59E0B;
+  --status-warning: #D8EB8A;
   --status-danger: #EF4444;
 
-  --glass-fill: linear-gradient(145deg, rgba(29, 39, 12, 0.80) 0%, rgba(21, 28, 8, 0.72) 100%);
-  --glass-blur: blur(22px) saturate(155%);
-  --glass-blur-strong: blur(28px) saturate(165%);
-  --glass-border: 1px solid rgba(164, 198, 57, 0.18);
-  --glass-border-top: 1px solid rgba(216, 235, 138, 0.30);
-  --glass-shadow: inset 0 1px 0 0 rgba(216, 235, 138, 0.14), 0 12px 32px -4px rgba(0, 0, 0, 0.65);
-  --glass-shadow-hover: inset 0 1px 0 0 rgba(216, 235, 138, 0.24), 0 16px 36px -4px rgba(164, 198, 57, 0.18);
+  --glass-fill: rgba(29, 39, 12, 0.88);
+  --glass-blur: blur(16px);
+  --glass-blur-strong: blur(20px);
+  --glass-border: 1px solid rgba(164, 198, 57, 0.22);
+  --glass-border-top: 1px solid rgba(164, 198, 57, 0.32);
+  --glass-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+  --glass-shadow-hover: 0 16px 36px rgba(21, 28, 8, 0.55);
   --glass-ease: 200ms cubic-bezier(0.16, 1, 0.3, 1);
 
   /* Motion Physics & Timing Tokens */
@@ -64,33 +64,72 @@ html.dark {
 }
 
 html.light {
-  --bg-canvas: #F5F9DC;
-  --bg-surface: #FFFFFF;
-  --bg-surface-elevated: #EAF2C2;
-  --bg-glass: rgba(255, 255, 255, 0.85);
+  --bg-canvas: #4C621A;
+  --bg-surface: rgba(245, 249, 220, 0.92);
+  --bg-surface-elevated: rgba(216, 235, 138, 0.45);
+  --bg-glass: rgba(245, 249, 220, 0.92);
   --text-primary: #151C08;
   --text-secondary: #4C621A;
-  --accent-primary: #4C621A;
-  --accent-secondary: #A4C639;
+  --accent-primary: #A4C639;
+  --accent-secondary: #4C621A;
   --accent-highlight: #D8EB8A;
-  --accent-hover: #3B4E13;
+  --accent-hover: #4C621A;
   --status-success: #4C621A;
-  --status-warning: #D97706;
+  --status-warning: #4C621A;
   --status-danger: #DC2626;
 
-  --glass-fill: linear-gradient(145deg, rgba(255, 255, 255, 0.96) 0%, rgba(255, 255, 255, 0.92) 100%);
-  --glass-border: 1px solid rgba(76, 98, 26, 0.18);
-  --glass-border-top: 1px solid rgba(76, 98, 26, 0.24);
-  --glass-shadow: 0 4px 16px rgba(21, 28, 8, 0.06);
-  --glass-shadow-hover: 0 8px 24px rgba(21, 28, 8, 0.10);
+  --glass-fill: rgba(245, 249, 220, 0.92);
+  --glass-blur: blur(16px);
+  --glass-border: 1px solid rgba(76, 98, 26, 0.30);
+  --glass-border-top: 1px solid rgba(76, 98, 26, 0.35);
+  --glass-shadow: 0 10px 30px rgba(21, 28, 8, 0.18);
+  --glass-shadow-hover: 0 14px 34px rgba(21, 28, 8, 0.24);
 }
 
-/* Light Mode Global Surface & Contrast Enforcement (Zero Dark-Charcoal Cards on Light Canvas) */
+/* Exact ByZagid Full-Screen Radial Ambient Glow Canvases */
+html.dark body {
+  background-color: #151C08 !important;
+  background-image: radial-gradient(
+    circle at 15% 40%,
+    rgba(76, 98, 26, 0.55) 0%,
+    rgba(21, 28, 8, 0.96) 65%
+  ) !important;
+  background-attachment: fixed !important;
+  color: #F5F9DC !important;
+}
+
 html.light body {
-  background-color: #F5F9DC !important;
+  background-color: #4C621A !important;
+  background-image: radial-gradient(
+    circle at 12% 45%,
+    rgba(216, 235, 138, 0.85) 0%,
+    rgba(164, 198, 57, 0.55) 32%,
+    rgba(76, 98, 26, 0.92) 72%,
+    #151C08 100%
+  ) !important;
+  background-attachment: fixed !important;
   color: #151C08 !important;
 }
 
+/* Dark Mode Surface Lock: rgba(29, 39, 12, 0.88) + blur(16px) */
+html.dark [class*="bg-[#0B0B0C]"],
+html.dark [class*="bg-[#0B0D11]"],
+html.dark [class*="bg-[#121418]"],
+html.dark [class*="bg-[#14171F]"],
+html.dark [class*="bg-[#161922]"],
+html.dark [class*="bg-[#1A1D24]"],
+html.dark [class*="bg-[#1B1E2F]"],
+html.dark [class*="bg-[#1C2029]"],
+html.dark [class*="bg-slate-900"],
+html.dark [class*="bg-slate-950"] {
+  background-color: rgba(29, 39, 12, 0.88) !important;
+  background-image: none !important;
+  backdrop-filter: blur(16px);
+  border-color: rgba(164, 198, 57, 0.22) !important;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45) !important;
+}
+
+/* Pistachio & Olive Day Mode Surface Lock: rgba(245, 249, 220, 0.92) (#F5F9DC) + blur(16px) — NEVER plain #FFFFFF */
 html.light [class*="bg-[#0B0B0C]"],
 html.light [class*="bg-[#0B0D11]"],
 html.light [class*="bg-[#121418]"],
@@ -100,11 +139,13 @@ html.light [class*="bg-[#1A1D24]"],
 html.light [class*="bg-[#1B1E2F]"],
 html.light [class*="bg-[#1C2029]"],
 html.light [class*="bg-slate-900"],
-html.light [class*="bg-slate-950"] {
-  background-color: #FFFFFF !important;
+html.light [class*="bg-slate-950"],
+html.light .bg-white:not(.print-compact-sticker) {
+  background-color: rgba(245, 249, 220, 0.92) !important;
   background-image: none !important;
-  border-color: rgba(76, 98, 26, 0.18) !important;
-  box-shadow: 0 4px 16px rgba(21, 28, 8, 0.06) !important;
+  backdrop-filter: blur(16px);
+  border-color: rgba(76, 98, 26, 0.30) !important;
+  box-shadow: 0 10px 30px rgba(21, 28, 8, 0.18) !important;
 }
 
 html.light [class*="text-white"],
@@ -134,10 +175,10 @@ html.light [class*="text-white/50"] {
 }
 
 html.light [class*="border-white/"] {
-  border-color: rgba(76, 98, 26, 0.18) !important;
+  border-color: rgba(76, 98, 26, 0.30) !important;
 }
 
-/* Keep crisp cream text on solid dark-olive filled buttons in Light Mode */
+/* Keep crisp #F5F9DC cream text on solid dark-olive filled buttons in Day Mode */
 html.light [class*="from-[#4C621A]"],
 html.light [class*="from-[#4C621A]"] span,
 html.light [class*="bg-[#4C621A]"] {
@@ -145,7 +186,8 @@ html.light [class*="bg-[#4C621A]"] {
 }
 
 /* Keep Primary Icon Rail #151C08 & active lime pill #151C08 text in both themes */
-html.light .sidebar-primary-rail {
+html.light .sidebar-primary-rail,
+html.dark .sidebar-primary-rail {
   background-color: #151C08 !important;
   color: #F5F9DC !important;
 }
