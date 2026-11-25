@@ -412,7 +412,7 @@ export function FounderCommandPulseSection({
                         ? "bg-emerald-500/15 text-[#10B981]"
                         : c.paybackStatus === "RECOVERING"
                         ? "bg-amber-500/15 text-amber-300"
-                        : "bg-[#EF4444]/15 text-[#EF4444]"
+                        : "bg-[#A4C639]/15 text-[#A4C639]"
                     }`}
                   >
                     ROI {c.roiPercent > 0 ? `+${c.roiPercent}%` : `${c.roiPercent}%`}
@@ -440,7 +440,7 @@ export function FounderCommandPulseSection({
                   </div>
                   <div className="rounded-lg bg-[#1A1D24] p-2">
                     <span className="block text-slate-400 text-[10px]">مرتجعات عالقة</span>
-                    <span className="font-bold text-[#EF4444]">
+                    <span className="font-bold text-[#A4C639]">
                       {c.unitsReturnedBlocked} blocked / {c.unitsReturnedRestocked} restocked
                     </span>
                   </div>
@@ -458,7 +458,7 @@ export function FounderCommandPulseSection({
                 key={item.sku}
                 className={`rounded-xl border p-3.5 space-y-2 text-xs ${
                   item.alertLevel === "CRITICAL_REORDER"
-                    ? "bg-[#EF4444]/10 border-[#EF4444]/40"
+                    ? "bg-[#A4C639]/10 border-[#A4C639]/40"
                     : item.alertLevel === "WATCH_SOON"
                     ? "bg-amber-500/10 border-amber-500/35"
                     : "bg-[#121418] border-[#262A34]"
@@ -477,7 +477,7 @@ export function FounderCommandPulseSection({
                     dir="ltr"
                     className={`rounded-full px-2 py-0.5 text-[10px] font-mono font-black shrink-0 ${
                       item.alertLevel === "CRITICAL_REORDER"
-                        ? "bg-[#EF4444] text-white"
+                        ? "bg-[#A4C639] text-white"
                         : item.alertLevel === "WATCH_SOON"
                         ? "bg-amber-400 text-black"
                         : "bg-emerald-500/20 text-[#10B981]"

@@ -120,13 +120,13 @@ export function OrderPipelineControlBar() {
       <div className="relative rounded-2xl bg-[#121418] border border-white/10 p-4 shadow-xl">
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
           <div className="relative flex-1">
-            <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-[#EF4444]" />
+            <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-[#A4C639]" />
             <input
               type="text"
               value={unifiedQuery}
               onChange={(e) => setUnifiedQuery(e.target.value)}
               placeholder="Recherche Globale Unifiée : N° Commande (MLH-8492), SKU (MLH-MHJ-450), ou Ville (Laayoune, Casablanca, Marrakesh, Tangier, Kenitra)..."
-              className="w-full rounded-xl bg-[#121418] border border-white/15 pl-10 pr-9 py-2.5 text-xs font-mono text-white placeholder:text-slate-500 focus:border-[#EF4444] focus:outline-none"
+              className="w-full rounded-xl bg-[#121418] border border-white/15 pl-10 pr-9 py-2.5 text-xs font-mono text-white placeholder:text-slate-500 focus:border-[#A4C639] focus:outline-none"
             />
             {unifiedQuery && (
               <button
@@ -143,9 +143,9 @@ export function OrderPipelineControlBar() {
             <button
               type="button"
               onClick={() => setQuickIntakeOpen(true)}
-              className="inline-flex items-center gap-2 rounded-xl bg-[#121418] border border-white/15 hover:border-[#EF4444] px-3.5 py-2.5 text-xs font-bold text-white transition-colors cursor-pointer"
+              className="inline-flex items-center gap-2 rounded-xl bg-[#121418] border border-white/15 hover:border-[#A4C639] px-3.5 py-2.5 text-xs font-bold text-white transition-colors cursor-pointer"
             >
-              <PackagePlus className="h-4 w-4 text-[#EF4444]" />
+              <PackagePlus className="h-4 w-4 text-[#A4C639]" />
               <span>Entrée Stock (Ait Fkir Ali Ayoub)</span>
             </button>
           </div>
@@ -160,7 +160,7 @@ export function OrderPipelineControlBar() {
                 className="flex items-center justify-between gap-3 px-4 py-2.5 text-xs hover:bg-white/[0.04] transition-colors"
               >
                 <div className="flex items-center gap-3">
-                  <span className="rounded-md bg-[#EF4444]/15 border border-[#EF4444]/30 px-2 py-0.5 font-mono text-[10px] font-bold text-[#EF4444]">
+                  <span className="rounded-md bg-[#A4C639]/15 border border-[#A4C639]/30 px-2 py-0.5 font-mono text-[10px] font-bold text-[#A4C639]">
                     {res.type}
                   </span>
                   <div>
@@ -177,7 +177,7 @@ export function OrderPipelineControlBar() {
         )}
 
         {intakeToast && (
-          <div className="mt-3 flex items-center justify-between rounded-xl border border-[#EF4444]/40 bg-[#EF4444]/10 px-4 py-2 text-xs font-mono text-white">
+          <div className="mt-3 flex items-center justify-between rounded-xl border border-[#A4C639]/40 bg-[#A4C639]/10 px-4 py-2 text-xs font-mono text-white">
             <span>{intakeToast}</span>
             <button
               type="button"
@@ -201,8 +201,8 @@ export function OrderPipelineControlBar() {
               Nouveau ➔ Confirmé ➔ En Transit (Ozon Express / Digylog) ➔ Livré ➔ Retourné
             </p>
           </div>
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-[#EF4444]/15 border border-[#EF4444]/30 px-2.5 py-1 text-[10px] font-mono font-bold text-[#EF4444]">
-            <span className="h-1.5 w-1.5 rounded-full bg-[#EF4444] animate-ping" />
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-[#A4C639]/15 border border-[#A4C639]/30 px-2.5 py-1 text-[10px] font-mono font-bold text-[#A4C639]">
+            <span className="h-1.5 w-1.5 rounded-full bg-[#A4C639] animate-ping" />
             LIVE FUNNEL
           </span>
         </div>
@@ -213,7 +213,7 @@ export function OrderPipelineControlBar() {
             const isSelected = selectedStage === stage.id;
             const stageTone =
               stage.id === "RETURNED"
-                ? { hex: "#EF4444", textCls: "text-[#EF4444]", borderCls: "border-[#EF4444]/50 hover:border-[#EF4444]" }
+                ? { hex: "#A4C639", textCls: "text-[#A4C639]", borderCls: "border-[#A4C639]/50 hover:border-[#A4C639]" }
                 : stage.id === "CONFIRMED" || stage.id === "DELIVERED"
                 ? { hex: "#10B981", textCls: "text-emerald-400", borderCls: "border-white/15 hover:border-emerald-400/60" }
                 : { hex: "#F59E0B", textCls: "text-amber-300", borderCls: "border-white/15 hover:border-amber-400/60" };
@@ -225,7 +225,7 @@ export function OrderPipelineControlBar() {
                   onClick={() => setSelectedStage(stage.id)}
                   className={`group relative overflow-hidden w-full text-left rounded-2xl p-4 border bg-[#121418]/80 backdrop-blur-xl transition-all duration-300 hover:-translate-y-0.5 cursor-pointer ${
                     isSelected
-                      ? "border-[#EF4444] shadow-[0_0_22px_rgba(239,68,68,0.2)]"
+                      ? "border-[#A4C639] shadow-[0_0_22px_rgba(164,198,57,0.2)]"
                       : stageTone.borderCls
                   }`}
                 >
@@ -270,7 +270,7 @@ export function OrderPipelineControlBar() {
                   </div>
                 </button>
                 {idx < PIPELINE_STAGES.length - 1 && (
-                  <ArrowRight className="hidden lg:block h-4 w-4 text-[#EF4444] shrink-0" />
+                  <ArrowRight className="hidden lg:block h-4 w-4 text-[#A4C639] shrink-0" />
                 )}
               </div>
             );
@@ -282,7 +282,7 @@ export function OrderPipelineControlBar() {
       <div className="fixed bottom-5 left-1/2 -translate-x-1/2 z-40 flex items-center gap-2 rounded-2xl bg-[#121418]/95 backdrop-blur-xl border border-white/15 px-3 py-2 shadow-2xl">
         <a
           href="/orders"
-          className="inline-flex items-center gap-1.5 rounded-xl bg-[#EF4444] hover:bg-[#DC2626] px-3.5 py-2 text-xs font-bold text-white transition-colors"
+          className="inline-flex items-center gap-1.5 rounded-xl bg-[#A4C639] hover:bg-[#4C621A] px-3.5 py-2 text-xs font-bold text-white transition-colors"
         >
           <Plus className="h-3.5 w-3.5" />
           <span>Nouvelle Commande COD</span>
@@ -290,9 +290,9 @@ export function OrderPipelineControlBar() {
         <button
           type="button"
           onClick={() => setQuickIntakeOpen(true)}
-          className="inline-flex items-center gap-1.5 rounded-xl bg-[#121418] border border-white/15 hover:border-[#EF4444] px-3.5 py-2 text-xs font-bold text-white transition-colors cursor-pointer"
+          className="inline-flex items-center gap-1.5 rounded-xl bg-[#121418] border border-white/15 hover:border-[#A4C639] px-3.5 py-2 text-xs font-bold text-white transition-colors cursor-pointer"
         >
-          <PackagePlus className="h-3.5 w-3.5 text-[#EF4444]" />
+          <PackagePlus className="h-3.5 w-3.5 text-[#A4C639]" />
           <span>Réception Fournisseur</span>
         </button>
       </div>
@@ -324,7 +324,7 @@ export function OrderPipelineControlBar() {
                   type="text"
                   value={intakeSupplier}
                   onChange={(e) => setIntakeSupplier(e.target.value)}
-                  className="w-full rounded-xl bg-[#121418] border border-white/15 px-3 py-2 text-white focus:border-[#EF4444] focus:outline-none"
+                  className="w-full rounded-xl bg-[#121418] border border-white/15 px-3 py-2 text-white focus:border-[#A4C639] focus:outline-none"
                 />
               </div>
               <div>
@@ -332,7 +332,7 @@ export function OrderPipelineControlBar() {
                 <select
                   value={intakeSku}
                   onChange={(e) => setIntakeSku(e.target.value)}
-                  className="w-full rounded-xl bg-[#121418] border border-white/15 px-3 py-2 text-white focus:border-[#EF4444] focus:outline-none"
+                  className="w-full rounded-xl bg-[#121418] border border-white/15 px-3 py-2 text-white focus:border-[#A4C639] focus:outline-none"
                 >
                   <option>MLH-MHJ-450 (Al-Mahjar 4.50m×1.50m)</option>
                   <option>MLH-TRK-3D (Turkish 3D 4.50m×1.50m)</option>
@@ -348,7 +348,7 @@ export function OrderPipelineControlBar() {
                   min={1}
                   value={intakeQty}
                   onChange={(e) => setIntakeQty(Number(e.target.value) || 1)}
-                  className="w-full rounded-xl bg-[#121418] border border-white/15 px-3 py-2 font-mono text-white focus:border-[#EF4444] focus:outline-none"
+                  className="w-full rounded-xl bg-[#121418] border border-white/15 px-3 py-2 font-mono text-white focus:border-[#A4C639] focus:outline-none"
                 />
               </div>
             </div>
@@ -363,7 +363,7 @@ export function OrderPipelineControlBar() {
               </button>
               <button
                 type="submit"
-                className="px-4 py-2 rounded-xl bg-[#EF4444] hover:bg-[#DC2626] text-xs font-bold text-white cursor-pointer"
+                className="px-4 py-2 rounded-xl bg-[#A4C639] hover:bg-[#4C621A] text-xs font-bold text-white cursor-pointer"
               >
                 Valider Entrée FIFO
               </button>

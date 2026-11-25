@@ -121,11 +121,11 @@ export const AICopilot: React.FC<AICopilotProps> = ({ isPrivacyMode = false }) =
           whileHover={{ scale: 1.08 }}
           whileTap={{ scale: 0.94 }}
           onClick={() => setIsOpen((prev) => !prev)}
-          className="relative flex items-center justify-center h-14 w-14 sm:h-16 sm:w-16 rounded-full bg-gradient-to-br from-[#DC2626] via-[#851320] to-[#242F49] border-2 border-[#EF4444] text-white shadow-[0_0_35px_rgba(164,198,57,0.65)] hover:shadow-[0_0_50px_rgba(216,235,138,0.8)] transition-shadow cursor-pointer"
+          className="relative flex items-center justify-center h-14 w-14 sm:h-16 sm:w-16 rounded-full bg-gradient-to-br from-[#4C621A] via-[#851320] to-[#242F49] border-2 border-[#A4C639] text-white shadow-[0_0_35px_rgba(164,198,57,0.65)] hover:shadow-[0_0_50px_rgba(216,235,138,0.8)] transition-shadow cursor-pointer"
         >
           {/* Animated Ambient Pulsing Rings */}
-          <span className="absolute -inset-2 rounded-full border border-[#DC2626] animate-ping opacity-75 pointer-events-none" />
-          <span className="absolute -inset-4 rounded-full border border-[#EF4444]/40 animate-pulse pointer-events-none" />
+          <span className="absolute -inset-2 rounded-full border border-[#4C621A] animate-ping opacity-75 pointer-events-none" />
+          <span className="absolute -inset-4 rounded-full border border-[#A4C639]/40 animate-pulse pointer-events-none" />
 
           {/* Icon state */}
           <AnimatePresence mode="wait">
@@ -146,7 +146,7 @@ export const AICopilot: React.FC<AICopilotProps> = ({ isPrivacyMode = false }) =
                 exit={{ scale: 0, opacity: 0 }}
                 className="relative flex items-center justify-center"
               >
-                <Bot className="h-7 w-7 text-[#EF4444]" />
+                <Bot className="h-7 w-7 text-[#A4C639]" />
                 <Sparkles className="absolute -top-1 -right-1 h-3.5 w-3.5 text-white animate-spin [animation-duration:4s]" />
               </motion.div>
             )}
@@ -177,19 +177,19 @@ export const AICopilot: React.FC<AICopilotProps> = ({ isPrivacyMode = false }) =
             className="fixed bottom-24 right-4 sm:right-6 z-50 w-[calc(100vw-2rem)] sm:w-[420px] max-h-[620px] h-[78vh] flex flex-col overflow-hidden rounded-3xl bg-[#242F49]/90 backdrop-blur-2xl border border-[#384358] shadow-[0_20px_60px_rgba(11,14,24,0.8)]"
           >
             {/* Top Sci-Fi Red/Peach Accent Line */}
-            <div className="h-1 w-full bg-gradient-to-r from-[#DC2626] via-[#EF4444] to-[#EF4444]" />
+            <div className="h-1 w-full bg-gradient-to-r from-[#4C621A] via-[#A4C639] to-[#A4C639]" />
 
             {/* CHAT HEADER */}
             <div className="flex items-center justify-between p-4 border-b border-[#384358]/80 bg-[#1B1E2F]/60">
               <div className="flex items-center gap-3">
-                <div className="relative flex items-center justify-center h-10 w-10 rounded-2xl bg-gradient-to-br from-[#DC2626] to-[#242F49] border border-[#EF4444]/40 text-white shadow-md">
-                  <Bot className="h-5 w-5 text-[#EF4444]" />
+                <div className="relative flex items-center justify-center h-10 w-10 rounded-2xl bg-gradient-to-br from-[#4C621A] to-[#242F49] border border-[#A4C639]/40 text-white shadow-md">
+                  <Bot className="h-5 w-5 text-[#A4C639]" />
                   <span className="absolute bottom-0 right-0 h-2.5 w-2.5 rounded-full bg-emerald-400 ring-2 ring-[#1B1E2F]" />
                 </div>
                 <div>
                   <h3 className="text-sm font-bold text-white flex items-center gap-1.5">
                     <span>Mlahfna AI Copilot</span>
-                    <span className="text-[10px] font-mono font-semibold px-2 py-0.5 rounded-full bg-[#DC2626]/20 text-[#EF4444] border border-[#DC2626]/40">
+                    <span className="text-[10px] font-mono font-semibold px-2 py-0.5 rounded-full bg-[#4C621A]/20 text-[#A4C639] border border-[#4C621A]/40">
                       C-Level
                     </span>
                   </h3>
@@ -225,14 +225,14 @@ export const AICopilot: React.FC<AICopilotProps> = ({ isPrivacyMode = false }) =
                       className={`max-w-[85%] rounded-2xl p-3.5 space-y-1.5 shadow-lg ${
                         isAi
                           ? "bg-[#1B1E2F]/90 border border-[#384358] text-slate-100 rounded-tl-sm"
-                          : "bg-gradient-to-r from-[#DC2626] to-[#911624] border border-[#EF4444]/30 text-white rounded-tr-sm"
+                          : "bg-gradient-to-r from-[#4C621A] to-[#911624] border border-[#A4C639]/30 text-white rounded-tr-sm"
                       }`}
                     >
                       <p className="leading-relaxed font-medium">{msg.text}</p>
 
                       {msg.textAr && (
                         <p
-                          className="text-[11px] leading-relaxed text-[#EF4444] font-medium pt-1 border-t border-[#384358]/50"
+                          className="text-[11px] leading-relaxed text-[#A4C639] font-medium pt-1 border-t border-[#384358]/50"
                           dir="rtl"
                         >
                           {msg.textAr}
@@ -244,7 +244,7 @@ export const AICopilot: React.FC<AICopilotProps> = ({ isPrivacyMode = false }) =
                         <div className="pt-2">
                           <button
                             onClick={() => handleQuickAction(msg.actionPrompt!)}
-                            className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#EF4444]/15 hover:bg-[#EF4444]/25 border border-[#EF4444]/40 text-[#EF4444] text-[11px] font-mono font-semibold transition-colors cursor-pointer"
+                            className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#A4C639]/15 hover:bg-[#A4C639]/25 border border-[#A4C639]/40 text-[#A4C639] text-[11px] font-mono font-semibold transition-colors cursor-pointer"
                           >
                             <CheckCircle2 className="h-3 w-3" />
                             <span>{msg.actionPrompt}</span>
@@ -268,20 +268,20 @@ export const AICopilot: React.FC<AICopilotProps> = ({ isPrivacyMode = false }) =
                     initial={{ opacity: 0, y: 10 }}
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, y: 10 }}
-                    className="flex items-center gap-2.5 p-3 rounded-2xl bg-[#DC2626]/20 border border-[#DC2626] text-white"
+                    className="flex items-center gap-2.5 p-3 rounded-2xl bg-[#4C621A]/20 border border-[#4C621A] text-white"
                   >
-                    <div className="relative flex items-center justify-center h-7 w-7 rounded-full bg-[#DC2626] text-white animate-pulse">
+                    <div className="relative flex items-center justify-center h-7 w-7 rounded-full bg-[#4C621A] text-white animate-pulse">
                       <Mic className="h-3.5 w-3.5 animate-bounce" />
                     </div>
                     <div className="flex-1">
-                      <p className="text-xs font-bold text-[#EF4444]">
+                      <p className="text-xs font-bold text-[#A4C639]">
                         Écoute audio active... / جاري الاستماع
                       </p>
                       <div className="flex items-center gap-1 mt-1">
-                        <span className="h-1.5 w-1.5 rounded-full bg-[#EF4444] animate-bounce [animation-delay:0ms]" />
-                        <span className="h-2.5 w-1.5 rounded-full bg-[#EF4444] animate-bounce [animation-delay:150ms]" />
-                        <span className="h-3.5 w-1.5 rounded-full bg-[#EF4444] animate-bounce [animation-delay:300ms]" />
-                        <span className="h-2 w-1.5 rounded-full bg-[#EF4444] animate-bounce [animation-delay:450ms]" />
+                        <span className="h-1.5 w-1.5 rounded-full bg-[#A4C639] animate-bounce [animation-delay:0ms]" />
+                        <span className="h-2.5 w-1.5 rounded-full bg-[#A4C639] animate-bounce [animation-delay:150ms]" />
+                        <span className="h-3.5 w-1.5 rounded-full bg-[#A4C639] animate-bounce [animation-delay:300ms]" />
+                        <span className="h-2 w-1.5 rounded-full bg-[#A4C639] animate-bounce [animation-delay:450ms]" />
                       </div>
                     </div>
                   </motion.div>
@@ -323,8 +323,8 @@ export const AICopilot: React.FC<AICopilotProps> = ({ isPrivacyMode = false }) =
                   title={isListening ? "Arrêter l'écoute" : "Commande Vocale Darija/Français"}
                   className={`flex items-center justify-center h-10 w-10 rounded-2xl border transition-colors cursor-pointer ${
                     isListening
-                      ? "bg-[#DC2626] border-[#EF4444] text-white shadow-lg shadow-[#DC2626]/40"
-                      : "bg-[#242F49] border-[#384358] text-slate-300 hover:text-white hover:border-[#EF4444]/60"
+                      ? "bg-[#4C621A] border-[#A4C639] text-white shadow-lg shadow-[#4C621A]/40"
+                      : "bg-[#242F49] border-[#384358] text-slate-300 hover:text-white hover:border-[#A4C639]/60"
                   }`}
                 >
                   <Mic className={`h-4 w-4 ${isListening ? "animate-pulse" : ""}`} />
@@ -337,7 +337,7 @@ export const AICopilot: React.FC<AICopilotProps> = ({ isPrivacyMode = false }) =
                   onChange={(e) => setInputValue(e.target.value)}
                   onKeyDown={(e) => e.key === "Enter" && handleSendMessage()}
                   placeholder="Posez une question à Mlahfna IA..."
-                  className="flex-1 rounded-2xl bg-[#242F49] border border-[#384358] px-3.5 py-2.5 text-xs text-white placeholder-slate-400 focus:outline-none focus:border-[#EF4444]/70 transition-colors"
+                  className="flex-1 rounded-2xl bg-[#242F49] border border-[#384358] px-3.5 py-2.5 text-xs text-white placeholder-slate-400 focus:outline-none focus:border-[#A4C639]/70 transition-colors"
                 />
 
                 {/* Send Button */}
@@ -345,7 +345,7 @@ export const AICopilot: React.FC<AICopilotProps> = ({ isPrivacyMode = false }) =
                   whileTap={{ scale: 0.92 }}
                   onClick={handleSendMessage}
                   disabled={!inputValue.trim()}
-                  className="flex items-center justify-center h-10 w-10 rounded-2xl bg-gradient-to-r from-[#DC2626] to-[#EF4444] text-white disabled:opacity-40 disabled:cursor-not-allowed shadow-md cursor-pointer"
+                  className="flex items-center justify-center h-10 w-10 rounded-2xl bg-gradient-to-r from-[#4C621A] to-[#A4C639] text-white disabled:opacity-40 disabled:cursor-not-allowed shadow-md cursor-pointer"
                 >
                   <Send className="h-4 w-4" />
                 </motion.button>
@@ -354,7 +354,7 @@ export const AICopilot: React.FC<AICopilotProps> = ({ isPrivacyMode = false }) =
               {/* Security and privacy footnote */}
               <div className="mt-2 text-center text-[10px] text-slate-500 font-mono">
                 Mlahfna Zero-Trust Encryption • Mode Confidentialité:{" "}
-                <span className={isPrivacyMode ? "text-[#EF4444]" : "text-slate-400"}>
+                <span className={isPrivacyMode ? "text-[#A4C639]" : "text-slate-400"}>
                   {isPrivacyMode ? "ACTIF (Montants Masqués)" : "DÉSACTIVÉ"}
                 </span>
               </div>

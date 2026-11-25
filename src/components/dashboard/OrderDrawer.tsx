@@ -156,7 +156,7 @@ function OrderDrawerContent({
       {/* ============================================================ */}
       <div className="p-5 border-b border-[#384358]/80 bg-[#161B2C] flex items-center justify-between shrink-0">
         <div className="flex items-center gap-3">
-          <div className="h-10 w-10 rounded-2xl bg-[#EF4444]/15 border border-[#EF4444]/30 flex items-center justify-center text-[#EF4444]">
+          <div className="h-10 w-10 rounded-2xl bg-[#A4C639]/15 border border-[#A4C639]/30 flex items-center justify-center text-[#A4C639]">
             <Package className="h-5 w-5" />
           </div>
           <div>
@@ -164,7 +164,7 @@ function OrderDrawerContent({
               <h2 className="text-lg font-bold font-mono text-white tracking-wide">
                 {order.id}
               </h2>
-              <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-slate-800 text-[#EF4444] border border-slate-700">
+              <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-slate-800 text-[#A4C639] border border-slate-700">
                 {order.status}
               </span>
             </div>
@@ -177,7 +177,7 @@ function OrderDrawerContent({
         <div className="flex items-center gap-2">
           <div className="text-right mr-2 font-mono">
             <span className="text-[10px] text-slate-400 block uppercase">Montant COD</span>
-            <span className="text-xl font-black text-[#EF4444]">
+            <span className="text-xl font-black text-[#A4C639]">
               {order.price.toLocaleString("fr-FR")} MAD
             </span>
           </div>
@@ -220,7 +220,7 @@ function OrderDrawerContent({
                 <motion.div
                   layoutId="drawer-tab-pill"
                   transition={SPRING_TAB_PILL}
-                  className="absolute inset-0 rounded-xl bg-[#EF4444] shadow-md shadow-[#EF4444]/25"
+                  className="absolute inset-0 rounded-xl bg-[#A4C639] shadow-md shadow-[#A4C639]/25"
                 />
               )}
               <span className="relative z-10">{tab.label}</span>
@@ -247,7 +247,7 @@ function OrderDrawerContent({
             {/* Articles List */}
             <div className="p-4 rounded-2xl bg-[#161B2A] border border-[#384358] space-y-3">
               <span className="text-xs font-bold text-white flex items-center gap-2">
-                <Package className="w-4 h-4 text-[#EF4444]" />
+                <Package className="w-4 h-4 text-[#A4C639]" />
                 Articles commandés
               </span>
 
@@ -258,7 +258,7 @@ function OrderDrawerContent({
                       <div>
                         <div className="font-semibold text-white">{it.name}</div>
                         <div className="text-[11px] text-slate-400 font-mono">
-                          SKU: <span className="text-[#EF4444]">{it.sku}</span> • Qté: {it.quantity}
+                          SKU: <span className="text-[#A4C639]">{it.sku}</span> • Qté: {it.quantity}
                         </div>
                       </div>
                       <div className="text-right font-mono">
@@ -282,7 +282,7 @@ function OrderDrawerContent({
             {/* Financial P&L Margin Breakdown */}
             <div className="p-4 rounded-2xl bg-[#161B2A] border border-[#384358] space-y-3">
               <span className="text-xs font-bold text-white flex items-center gap-2">
-                <Coins className="w-4 h-4 text-[#EF4444]" />
+                <Coins className="w-4 h-4 text-[#A4C639]" />
                 Rentabilité &amp; Marge Nette Réelle
               </span>
 
@@ -295,7 +295,7 @@ function OrderDrawerContent({
                 </div>
                 <div className="p-2.5 rounded-xl bg-[#0F1320] border border-slate-800">
                   <span className="text-[10px] text-slate-400 block">Coût Produit (COGS)</span>
-                  <span className="text-sm font-bold text-[#EF4444]">
+                  <span className="text-sm font-bold text-[#A4C639]">
                     -{order.financials?.cogs || 220} MAD
                   </span>
                 </div>
@@ -317,7 +317,7 @@ function OrderDrawerContent({
             {/* Timeline Preview */}
             <div className="p-4 rounded-2xl bg-[#161B2A] border border-[#384358] space-y-2">
               <span className="text-xs font-bold text-white flex items-center gap-2">
-                <Clock className="w-4 h-4 text-[#EF4444]" />
+                <Clock className="w-4 h-4 text-[#A4C639]" />
                 Derniers Événements Logistiques
               </span>
               <div className="space-y-2 font-mono text-[11px] text-slate-400">
@@ -349,7 +349,7 @@ function OrderDrawerContent({
 
               <div>
                 <span className="text-[10px] font-mono text-slate-400 block">QR Token Unique</span>
-                <span className="font-mono text-sm font-bold text-[#EF4444]">
+                <span className="font-mono text-sm font-bold text-[#A4C639]">
                   {(order as unknown as { qrToken?: string }).qrToken || order.id}
                 </span>
               </div>
@@ -358,7 +358,7 @@ function OrderDrawerContent({
                 <button
                   type="button"
                   onClick={() => onOpenThermalLabel?.(order)}
-                  className="flex-1 py-2.5 px-3 rounded-xl bg-gradient-to-r from-[#DC2626] to-[#EF4444] text-white font-bold flex items-center justify-center gap-2 shadow cursor-pointer"
+                  className="flex-1 py-2.5 px-3 rounded-xl bg-gradient-to-r from-[#4C621A] to-[#A4C639] text-white font-bold flex items-center justify-center gap-2 shadow cursor-pointer"
                 >
                   <Printer className="w-4 h-4" />
                   <span>Imprimer Étiquette 100×150mm</span>
@@ -422,7 +422,7 @@ function OrderDrawerContent({
                       ? "bg-emerald-500/15 border-emerald-500/40 text-emerald-300"
                       : order.risk?.level === "HIGH_RISK"
                       ? "bg-rose-500/20 border-rose-500/40 text-rose-300"
-                      : "bg-[#EF4444]/20 border-[#EF4444]/40 text-[#EF4444]"
+                      : "bg-[#A4C639]/20 border-[#A4C639]/40 text-[#A4C639]"
                   }`}
                 >
                   Score IA: {order.customerRiskScore || order.risk?.scorePercent || 90}%
@@ -453,7 +453,7 @@ function OrderDrawerContent({
               <div className="pt-2 flex gap-2">
                 <a
                   href={`tel:${order.phone}`}
-                  className="flex-1 py-2 rounded-xl bg-[#EF4444]/20 border border-[#EF4444]/40 text-[#EF4444] font-bold text-center"
+                  className="flex-1 py-2 rounded-xl bg-[#A4C639]/20 border border-[#A4C639]/40 text-[#A4C639] font-bold text-center"
                 >
                   Appeler Client
                 </a>
@@ -520,7 +520,7 @@ function OrderDrawerContent({
             {/* Notes Section */}
             <div className="p-4 rounded-2xl bg-[#161B2A] border border-[#384358] space-y-3">
               <span className="text-xs font-bold text-white flex items-center gap-2">
-                <FileText className="w-4 h-4 text-[#EF4444]" />
+                <FileText className="w-4 h-4 text-[#A4C639]" />
                 Notes &amp; Consignes Internes
               </span>
 
@@ -530,12 +530,12 @@ function OrderDrawerContent({
                   value={newNoteText}
                   onChange={(e) => setNewNoteText(e.target.value)}
                   placeholder="Ajouter une instruction interne..."
-                  className="w-full p-2.5 rounded-xl bg-[#0B0F19] border border-slate-800 text-white text-xs focus:border-[#EF4444] focus:outline-none resize-none"
+                  className="w-full p-2.5 rounded-xl bg-[#0B0F19] border border-slate-800 text-white text-xs focus:border-[#A4C639] focus:outline-none resize-none"
                 />
                 <button
                   type="submit"
                   disabled={!newNoteText.trim()}
-                  className="px-3 py-1.5 rounded-xl bg-[#DC2626] text-white text-xs font-bold disabled:opacity-50"
+                  className="px-3 py-1.5 rounded-xl bg-[#4C621A] text-white text-xs font-bold disabled:opacity-50"
                 >
                   Enregistrer Note
                 </button>

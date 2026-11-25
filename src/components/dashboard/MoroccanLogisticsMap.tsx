@@ -88,7 +88,7 @@ export function MoroccanLogisticsMap() {
       {/* Header */}
       <div className="flex flex-wrap items-start justify-between gap-3 mb-5 pb-4 border-b border-white/10">
         <div className="flex items-center gap-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#EF4444]/15 border border-[#EF4444]/30 text-[#EF4444]">
+          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#A4C639]/15 border border-[#A4C639]/30 text-[#A4C639]">
             <BarChart3 className="h-5 w-5" />
           </div>
           <div>
@@ -101,8 +101,8 @@ export function MoroccanLogisticsMap() {
           </div>
         </div>
 
-        <span className="inline-flex items-center gap-1.5 rounded-full bg-[#EF4444]/15 border border-[#EF4444]/30 px-3 py-1 text-[11px] font-mono font-semibold text-[#EF4444]">
-          <span className="h-1.5 w-1.5 rounded-full bg-[#EF4444] animate-ping" />
+        <span className="inline-flex items-center gap-1.5 rounded-full bg-[#A4C639]/15 border border-[#A4C639]/30 px-3 py-1 text-[11px] font-mono font-semibold text-[#A4C639]">
+          <span className="h-1.5 w-1.5 rounded-full bg-[#A4C639] animate-ping" />
           <span dir="ltr" className="tabular-nums">{totalOrders} Commandes</span>
         </span>
       </div>
@@ -111,14 +111,14 @@ export function MoroccanLogisticsMap() {
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-5">
         <div className="rounded-xl bg-[#121418] border border-white/10 p-3.5">
           <p className="text-[11px] text-slate-400 font-medium flex items-center gap-1">
-            <Truck className="h-3 w-3 text-[#EF4444]" />
+            <Truck className="h-3 w-3 text-[#A4C639]" />
             <span>Transporteurs Actifs</span>
           </p>
           <p className="text-sm font-bold text-white mt-1">Ozon Express &amp; Digylog</p>
         </div>
         <div className="rounded-xl bg-[#121418] border border-white/10 p-3.5">
           <p className="text-[11px] text-slate-400 font-medium flex items-center gap-1">
-            <Clock className="h-3 w-3 text-[#EF4444]" />
+            <Clock className="h-3 w-3 text-[#A4C639]" />
             <span>Délai Moyen National</span>
           </p>
           <p dir="ltr" className="text-sm font-bold text-white tabular-nums mt-1">
@@ -127,7 +127,7 @@ export function MoroccanLogisticsMap() {
         </div>
         <div className="rounded-xl bg-[#121418] border border-white/10 p-3.5">
           <p className="text-[11px] text-slate-400 font-medium flex items-center gap-1">
-            <ShieldCheck className="h-3 w-3 text-[#EF4444]" />
+            <ShieldCheck className="h-3 w-3 text-[#A4C639]" />
             <span>Tarif Fixe National</span>
           </p>
           <p dir="ltr" className="text-sm font-bold text-white tabular-nums mt-1">
@@ -159,12 +159,12 @@ export function MoroccanLogisticsMap() {
                   key={row.hubCode}
                   className="even:bg-white/[0.025] odd:bg-transparent hover:bg-white/[0.05] transition-colors"
                 >
-                  <td className="px-4 py-3 font-mono font-bold text-[#EF4444] whitespace-nowrap">
+                  <td className="px-4 py-3 font-mono font-bold text-[#A4C639] whitespace-nowrap">
                     {row.hubCode}
                   </td>
                   <td className="px-4 py-3">
                     <div className="flex items-center gap-1.5 font-semibold text-white">
-                      <MapPin className="h-3.5 w-3.5 text-[#EF4444] shrink-0" />
+                      <MapPin className="h-3.5 w-3.5 text-[#A4C639] shrink-0" />
                       <span>{row.city}</span>
                     </div>
                     <div className="text-[10px] text-slate-400 mt-0.5">{row.region}</div>
@@ -180,7 +180,7 @@ export function MoroccanLogisticsMap() {
                     </div>
                     <div className="h-1.5 w-full rounded-full bg-white/10 overflow-hidden">
                       <div
-                        className="h-full rounded-full bg-[#EF4444]"
+                        className="h-full rounded-full bg-[#A4C639]"
                         style={{ width: `${heatPercent}%` }}
                       />
                     </div>
@@ -190,7 +190,7 @@ export function MoroccanLogisticsMap() {
                   </td>
                   <td dir="ltr" className="px-4 py-3 font-mono font-bold text-white tabular-nums">
                     <span className="inline-flex items-center gap-1">
-                      <PackageCheck className="h-3.5 w-3.5 text-[#EF4444]" />
+                      <PackageCheck className="h-3.5 w-3.5 text-[#A4C639]" />
                       {row.deliveryRate}%
                     </span>
                   </td>
@@ -201,7 +201,7 @@ export function MoroccanLogisticsMap() {
                     {row.shippingFeeMad} MAD
                   </td>
                   <td className="px-4 py-3 whitespace-nowrap">
-                    <span className="inline-flex items-center rounded-full bg-[#EF4444]/15 border border-[#EF4444]/30 px-2.5 py-0.5 text-[10px] font-mono font-bold text-[#EF4444]">
+                    <span className="inline-flex items-center rounded-full bg-[#A4C639]/15 border border-[#A4C639]/30 px-2.5 py-0.5 text-[10px] font-mono font-bold text-[#A4C639]">
                       {row.status}
                     </span>
                   </td>

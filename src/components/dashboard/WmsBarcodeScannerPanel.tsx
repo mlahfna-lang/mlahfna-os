@@ -142,7 +142,7 @@ export function WmsBarcodeScannerPanel() {
       {/* Header */}
       <div className="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-white/10">
         <div className="flex items-center gap-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#EF4444]/15 border border-[#EF4444]/30 text-[#EF4444]">
+          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#A4C639]/15 border border-[#A4C639]/30 text-[#A4C639]">
             <Boxes className="h-5 w-5" />
           </div>
           <div>
@@ -159,7 +159,7 @@ export function WmsBarcodeScannerPanel() {
           <span className="rounded-full bg-[#121418] border border-white/10 px-3 py-1 text-white font-bold tabular-nums">
             {totalUnits} Unités Total
           </span>
-          <span className="rounded-full bg-[#EF4444]/15 border border-[#EF4444]/30 px-3 py-1 text-[#EF4444] font-bold tabular-nums">
+          <span className="rounded-full bg-[#A4C639]/15 border border-[#A4C639]/30 px-3 py-1 text-[#A4C639] font-bold tabular-nums">
             {lowStockCount} Alertes Stock
           </span>
         </div>
@@ -169,18 +169,18 @@ export function WmsBarcodeScannerPanel() {
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
         <form onSubmit={handleBarcodeScan} className="flex items-center gap-2">
           <div className="relative flex-1">
-            <ScanBarcode className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[#EF4444]" />
+            <ScanBarcode className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[#A4C639]" />
             <input
               type="text"
               value={scanInput}
               onChange={(e) => setScanInput(e.target.value)}
               placeholder="Scanner Code-Barres ou SKU (ex: MLH-JQD-88)..."
-              className="w-full rounded-xl bg-[#121418] border border-white/15 pl-9 pr-3 py-2.5 text-xs font-mono text-white placeholder:text-slate-500 focus:border-[#EF4444] focus:outline-none"
+              className="w-full rounded-xl bg-[#121418] border border-white/15 pl-9 pr-3 py-2.5 text-xs font-mono text-white placeholder:text-slate-500 focus:border-[#A4C639] focus:outline-none"
             />
           </div>
           <button
             type="submit"
-            className="px-4 py-2.5 rounded-xl bg-[#EF4444] hover:bg-[#DC2626] text-white text-xs font-bold transition-colors shrink-0 cursor-pointer"
+            className="px-4 py-2.5 rounded-xl bg-[#A4C639] hover:bg-[#4C621A] text-white text-xs font-bold transition-colors shrink-0 cursor-pointer"
           >
             Scanner Sortie
           </button>
@@ -193,7 +193,7 @@ export function WmsBarcodeScannerPanel() {
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Filtrer par SKU, marque (MLAHFNA, MUQAM, DÔU) ou produit..."
-            className="w-full rounded-xl bg-[#121418] border border-white/15 pl-9 pr-3 py-2.5 text-xs text-white placeholder:text-slate-500 focus:border-[#EF4444] focus:outline-none"
+            className="w-full rounded-xl bg-[#121418] border border-white/15 pl-9 pr-3 py-2.5 text-xs text-white placeholder:text-slate-500 focus:border-[#A4C639] focus:outline-none"
           />
         </div>
       </div>
@@ -203,15 +203,15 @@ export function WmsBarcodeScannerPanel() {
         <div
           className={`flex items-center justify-between gap-3 rounded-xl px-4 py-2.5 text-xs font-mono border ${
             lastScanMessage.ok
-              ? "bg-[#121418] border-[#EF4444]/40 text-white"
-              : "bg-[#EF4444]/15 border-[#EF4444] text-[#EF4444]"
+              ? "bg-[#121418] border-[#A4C639]/40 text-white"
+              : "bg-[#A4C639]/15 border-[#A4C639] text-[#A4C639]"
           }`}
         >
           <span className="flex items-center gap-2">
             {lastScanMessage.ok ? (
-              <CheckCircle2 className="h-4 w-4 text-[#EF4444] shrink-0" />
+              <CheckCircle2 className="h-4 w-4 text-[#A4C639] shrink-0" />
             ) : (
-              <AlertTriangle className="h-4 w-4 text-[#EF4444] shrink-0" />
+              <AlertTriangle className="h-4 w-4 text-[#A4C639] shrink-0" />
             )}
             <span>{lastScanMessage.text}</span>
           </span>
@@ -248,11 +248,11 @@ export function WmsBarcodeScannerPanel() {
                   key={item.sku}
                   className="even:bg-white/[0.025] odd:bg-transparent hover:bg-white/[0.05] transition-colors"
                 >
-                  <td className="px-4 py-3 font-mono font-bold text-[#EF4444] whitespace-nowrap">
+                  <td className="px-4 py-3 font-mono font-bold text-[#A4C639] whitespace-nowrap">
                     {item.sku}
                   </td>
                   <td className="px-4 py-3 whitespace-nowrap">
-                    <span className="rounded-full bg-[#EF4444]/15 border border-[#EF4444]/30 px-2.5 py-0.5 text-[10px] font-mono font-bold text-[#EF4444]">
+                    <span className="rounded-full bg-[#A4C639]/15 border border-[#A4C639]/30 px-2.5 py-0.5 text-[10px] font-mono font-bold text-[#A4C639]">
                       {item.brand}
                     </span>
                   </td>
@@ -273,7 +273,7 @@ export function WmsBarcodeScannerPanel() {
                     <span
                       className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-[10px] font-mono font-bold border ${
                         isLow
-                          ? "bg-[#EF4444] border-[#EF4444] text-white"
+                          ? "bg-[#A4C639] border-[#A4C639] text-white"
                           : "bg-white/5 border-white/15 text-white"
                       }`}
                     >
@@ -285,7 +285,7 @@ export function WmsBarcodeScannerPanel() {
                       <button
                         type="button"
                         onClick={() => handleAdjustStock(item.sku, -1)}
-                        className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#121418] border border-white/15 text-white hover:border-[#EF4444] hover:text-[#EF4444] transition-colors cursor-pointer"
+                        className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#121418] border border-white/15 text-white hover:border-[#A4C639] hover:text-[#A4C639] transition-colors cursor-pointer"
                         title="Retirer 1"
                       >
                         <Minus className="h-3.5 w-3.5" />
@@ -293,7 +293,7 @@ export function WmsBarcodeScannerPanel() {
                       <button
                         type="button"
                         onClick={() => handleAdjustStock(item.sku, 1)}
-                        className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#EF4444] text-white hover:bg-[#DC2626] transition-colors cursor-pointer"
+                        className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#A4C639] text-white hover:bg-[#4C621A] transition-colors cursor-pointer"
                         title="Ajouter 1"
                       >
                         <Plus className="h-3.5 w-3.5" />

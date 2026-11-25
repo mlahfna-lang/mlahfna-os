@@ -487,7 +487,7 @@ export const MlahfnaFinancialDashboard: React.FC = () => {
             e.stopPropagation();
             void handlePrintPDF();
           }}
-          className="bg-[#EF4444] hover:bg-[#DC2626] disabled:opacity-60 text-white px-4 py-2 rounded-xl text-xs font-bold transition-all shadow-lg shadow-[#EF4444]/20 cursor-pointer"
+          className="bg-[#A4C639] hover:bg-[#4C621A] disabled:opacity-60 text-white px-4 py-2 rounded-xl text-xs font-bold transition-all shadow-lg shadow-[#A4C639]/20 cursor-pointer"
         >
           {isExportingPdf
             ? "جاري إنشاء التقرير PDF..."

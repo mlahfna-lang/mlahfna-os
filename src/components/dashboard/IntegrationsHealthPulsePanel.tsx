@@ -122,7 +122,7 @@ export function IntegrationsHealthPulsePanel() {
       <div className="rounded-2xl bg-[#121418] border border-white/10 p-6 shadow-xl space-y-5">
         <div className="flex items-center justify-between border-b border-white/10 pb-4">
           <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#EF4444]/15 border border-[#EF4444]/30 text-[#EF4444]">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#A4C639]/15 border border-[#A4C639]/30 text-[#A4C639]">
               <Activity className="h-5 w-5" />
             </div>
             <div>
@@ -135,8 +135,8 @@ export function IntegrationsHealthPulsePanel() {
             </div>
           </div>
 
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-[#EF4444]/15 border border-[#EF4444]/30 px-3 py-1 text-[10px] font-mono font-bold text-[#EF4444]">
-            <span className="h-1.5 w-1.5 rounded-full bg-[#EF4444] animate-ping" />
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-[#A4C639]/15 border border-[#A4C639]/30 px-3 py-1 text-[10px] font-mono font-bold text-[#A4C639]">
+            <span className="h-1.5 w-1.5 rounded-full bg-[#A4C639] animate-ping" />
             ALL SYSTEMS LIVE
           </span>
         </div>
@@ -152,11 +152,11 @@ export function IntegrationsHealthPulsePanel() {
             return (
               <div
                 key={node.id}
-                className="rounded-xl bg-[#121418] border border-white/10 hover:border-[#EF4444]/40 p-4 transition-colors space-y-3"
+                className="rounded-xl bg-[#121418] border border-white/10 hover:border-[#A4C639]/40 p-4 transition-colors space-y-3"
               >
                 <div className="flex items-start justify-between gap-2">
                   <div className="flex items-center gap-2.5">
-                    <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#EF4444]/15 text-[#EF4444]">
+                    <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#A4C639]/15 text-[#A4C639]">
                       <Icon className="h-4 w-4" />
                     </div>
                     <div>
@@ -164,7 +164,7 @@ export function IntegrationsHealthPulsePanel() {
                       <p className="text-[10px] font-mono text-slate-400">{node.endpoint}</p>
                     </div>
                   </div>
-                  <span className="h-2 w-2 rounded-full bg-[#EF4444] animate-pulse shrink-0 mt-1" />
+                  <span className="h-2 w-2 rounded-full bg-[#A4C639] animate-pulse shrink-0 mt-1" />
                 </div>
 
                 <div className="flex items-center justify-between pt-2 border-t border-white/10 text-xs">
@@ -175,7 +175,7 @@ export function IntegrationsHealthPulsePanel() {
                     </p>
                   </div>
                   <div className="text-right font-mono">
-                    <p dir="ltr" className="text-[11px] font-bold text-[#EF4444] tabular-nums">
+                    <p dir="ltr" className="text-[11px] font-bold text-[#A4C639] tabular-nums">
                       {node.latencyMs}ms
                     </p>
                     <p dir="ltr" className="text-[10px] text-slate-400 tabular-nums">
@@ -193,7 +193,7 @@ export function IntegrationsHealthPulsePanel() {
       <div className="rounded-2xl bg-[#121418] border border-white/10 p-6 shadow-xl space-y-5">
         <div className="flex items-center justify-between border-b border-white/10 pb-4">
           <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#EF4444]/15 border border-[#EF4444]/30 text-[#EF4444]">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#A4C639]/15 border border-[#A4C639]/30 text-[#A4C639]">
               <ShieldCheck className="h-5 w-5" />
             </div>
             <div>
@@ -206,7 +206,7 @@ export function IntegrationsHealthPulsePanel() {
             </div>
           </div>
 
-          <span className="rounded-full bg-[#EF4444]/15 border border-[#EF4444]/30 px-2.5 py-1 text-[10px] font-mono font-bold text-[#EF4444]">
+          <span className="rounded-full bg-[#A4C639]/15 border border-[#A4C639]/30 px-2.5 py-1 text-[10px] font-mono font-bold text-[#A4C639]">
             {auditItems.filter((a) => a.status === "EN_ATTENTE").length} En Attente
           </span>
         </div>
@@ -215,14 +215,14 @@ export function IntegrationsHealthPulsePanel() {
           {auditItems.map((item) => (
             <div
               key={item.auditId}
-              className="rounded-xl bg-[#121418] border border-white/10 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:border-[#EF4444]/40 transition-colors"
+              className="rounded-xl bg-[#121418] border border-white/10 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:border-[#A4C639]/40 transition-colors"
             >
               <div className="space-y-1">
                 <div className="flex items-center gap-2 flex-wrap">
-                  <span className="font-mono text-[11px] font-bold text-[#EF4444]">
+                  <span className="font-mono text-[11px] font-bold text-[#A4C639]">
                     {item.auditId}
                   </span>
-                  <span className="rounded-full bg-[#EF4444]/15 border border-[#EF4444]/30 px-2 py-0.5 text-[10px] font-mono font-bold text-[#EF4444]">
+                  <span className="rounded-full bg-[#A4C639]/15 border border-[#A4C639]/30 px-2 py-0.5 text-[10px] font-mono font-bold text-[#A4C639]">
                     {item.brand}
                   </span>
                   <span className="text-[10px] text-slate-400 font-mono">
@@ -244,7 +244,7 @@ export function IntegrationsHealthPulsePanel() {
                   <button
                     type="button"
                     onClick={() => handleAuditDecision(item.auditId, "APPROUVÉ")}
-                    className="inline-flex items-center gap-1 rounded-xl bg-[#EF4444] hover:bg-[#DC2626] px-3 py-1.5 text-xs font-bold text-white transition-colors cursor-pointer"
+                    className="inline-flex items-center gap-1 rounded-xl bg-[#A4C639] hover:bg-[#4C621A] px-3 py-1.5 text-xs font-bold text-white transition-colors cursor-pointer"
                   >
                     <Check className="h-3.5 w-3.5" />
                     <span>Approuver</span>
@@ -252,7 +252,7 @@ export function IntegrationsHealthPulsePanel() {
                   <button
                     type="button"
                     onClick={() => handleAuditDecision(item.auditId, "REJETÉ")}
-                    className="inline-flex items-center gap-1 rounded-xl bg-[#121418] border border-white/15 hover:border-[#EF4444] px-2.5 py-1.5 text-xs font-bold text-slate-300 hover:text-white transition-colors cursor-pointer"
+                    className="inline-flex items-center gap-1 rounded-xl bg-[#121418] border border-white/15 hover:border-[#A4C639] px-2.5 py-1.5 text-xs font-bold text-slate-300 hover:text-white transition-colors cursor-pointer"
                   >
                     <X className="h-3.5 w-3.5" />
                     <span>Rejeter</span>

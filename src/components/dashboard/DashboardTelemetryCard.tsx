@@ -39,10 +39,10 @@ export const TELEMETRY_TONE_STYLES: Record<
   { hex: string; badgeCls: string; hoverCls: string }
 > = {
   red: {
-    hex: "#EF4444",
-    badgeCls: "bg-[#EF4444]/15 text-[#EF4444] border-[#EF4444]/35",
+    hex: "#A4C639",
+    badgeCls: "bg-[#A4C639]/15 text-[#A4C639] border-[#A4C639]/35",
     hoverCls:
-      "hover:border-[#EF4444]/70 hover:shadow-[0_12px_32px_rgba(239,68,68,0.16)]",
+      "hover:border-[#A4C639]/70 hover:shadow-[0_12px_32px_rgba(164,198,57,0.16)]",
   },
   amber: {
     hex: "#FACC15",

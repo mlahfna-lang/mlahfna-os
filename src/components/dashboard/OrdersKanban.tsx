@@ -42,24 +42,24 @@ export const KANBAN_COLUMNS: KanbanColumnConfig[] = [
     id: "TO_CONFIRM",
     title: "À Confirmer",
     titleAr: "في انتظار التأكيد",
-    badgeColor: "bg-[#EF4444]/10 text-[#EF4444] border-[#EF4444]/30",
-    accentBorder: "border-[#EF4444]/30",
+    badgeColor: "bg-[#A4C639]/10 text-[#A4C639] border-[#A4C639]/30",
+    accentBorder: "border-[#A4C639]/30",
     targetStatus: "En Cours",
   },
   {
     id: "CONFIRMED",
     title: "Confirmé & En Préparation",
     titleAr: "مؤكد وجاري التجهيز",
-    badgeColor: "bg-[#EF4444]/10 text-[#EF4444] border-[#EF4444]/30",
-    accentBorder: "border-[#EF4444]/30",
+    badgeColor: "bg-[#A4C639]/10 text-[#A4C639] border-[#A4C639]/30",
+    accentBorder: "border-[#A4C639]/30",
     targetStatus: "Payé",
   },
   {
     id: "SHIPPED",
     title: "Expédié (En Transit)",
     titleAr: "قيد الشحن والتوصيل",
-    badgeColor: "bg-[#EF4444]/10 text-[#EF4444] border-[#EF4444]/30",
-    accentBorder: "border-[#EF4444]/30",
+    badgeColor: "bg-[#A4C639]/10 text-[#A4C639] border-[#A4C639]/30",
+    accentBorder: "border-[#A4C639]/30",
     targetStatus: "Ramassé",
   },
   {
@@ -133,14 +133,14 @@ function DraggableOrderCard({
       style={style}
       {...attributes}
       {...listeners}
-      className={`group relative rounded-2xl border border-[#384358] bg-[#1E2538]/90 p-3.5 shadow-lg backdrop-blur-md transition-all duration-200 hover:border-[#EF4444]/60 hover:shadow-2xl ${
-        isDragging ? "ring-2 ring-[#EF4444] z-50 shadow-2xl" : ""
+      className={`group relative rounded-2xl border border-[#384358] bg-[#1E2538]/90 p-3.5 shadow-lg backdrop-blur-md transition-all duration-200 hover:border-[#A4C639]/60 hover:shadow-2xl ${
+        isDragging ? "ring-2 ring-[#A4C639] z-50 shadow-2xl" : ""
       }`}
     >
       {/* Top Header: ID & Price */}
       <div className="flex items-center justify-between text-xs font-mono">
         <span className="font-bold text-white tracking-wide">{order.id}</span>
-        <span className="font-black text-[#EF4444] tabular-nums">
+        <span className="font-black text-[#A4C639] tabular-nums">
           {order.price.toLocaleString("fr-FR")} MAD
         </span>
       </div>
@@ -152,7 +152,7 @@ function DraggableOrderCard({
           riskScore={order.customerRiskScore ?? order.risk.scorePercent}
           returnsCount={order.risk.returnsCount}
         />
-        <h4 className="truncate text-xs font-semibold text-white group-hover:text-[#EF4444] transition-colors">
+        <h4 className="truncate text-xs font-semibold text-white group-hover:text-[#A4C639] transition-colors">
           {order.customerName}
         </h4>
       </div>
@@ -160,7 +160,7 @@ function DraggableOrderCard({
       {/* City & Carrier */}
       <div className="mt-2 flex items-center justify-between text-[11px] text-slate-400">
         <span className="flex items-center gap-1 truncate">
-          <MapPin className="h-3 w-3 text-[#EF4444] shrink-0" />
+          <MapPin className="h-3 w-3 text-[#A4C639] shrink-0" />
           <span className="truncate">{order.city}</span>
         </span>
         <span className="flex items-center gap-1 font-mono text-[10px] text-slate-500">
@@ -172,7 +172,7 @@ function DraggableOrderCard({
       {/* Footer: Phone + Duplicate Merge Alert + Drawer Button */}
       <div className="mt-3 flex items-center justify-between border-t border-[#384358]/60 pt-2 text-[11px] font-mono text-slate-400">
         <span className="flex items-center gap-1 text-[10px]">
-          <Phone className="h-3 w-3 text-[#EF4444] shrink-0" />
+          <Phone className="h-3 w-3 text-[#A4C639] shrink-0" />
           <span>{order.phone}</span>
         </span>
 
@@ -240,7 +240,7 @@ function DroppableKanbanColumn({
       ref={setNodeRef}
       className={`flex flex-col rounded-3xl border bg-[#242F49]/70 p-4 shadow-xl backdrop-blur-xl transition-all duration-200 ${
         isOver
-          ? "border-[#EF4444] bg-[#242F49]/90 ring-2 ring-[#EF4444]/30"
+          ? "border-[#A4C639] bg-[#242F49]/90 ring-2 ring-[#A4C639]/30"
           : `${config.accentBorder}`
       }`}
     >

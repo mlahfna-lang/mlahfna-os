@@ -111,24 +111,24 @@ export const DashboardHeader: React.FC<DashboardHeaderProps> = ({
   return (
     <header className="relative w-full rounded-3xl bg-[#121418]/80 backdrop-blur-xl border border-white/15 p-4 lg:p-5 shadow-2xl transition-all duration-300">
       {/* Sci-Fi Top Accent Line */}
-      <div className="absolute top-0 inset-x-8 h-[2px] bg-gradient-to-r from-transparent via-[#EF4444] to-transparent opacity-80" />
+      <div className="absolute top-0 inset-x-8 h-[2px] bg-gradient-to-r from-transparent via-[#A4C639] to-transparent opacity-80" />
 
       <div className="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-4">
         {/* BRAND TITLE & LIVE BADGE */}
         <div className="flex items-center gap-3.5">
-          <div className="relative flex items-center justify-center h-12 w-12 rounded-2xl bg-gradient-to-br from-[#DC2626] to-[#121418] border border-[#EF4444]/30 shadow-lg shadow-[#DC2626]/20">
-            <span className="font-mono text-xl font-black text-[#EF4444] tracking-wider">
+          <div className="relative flex items-center justify-center h-12 w-12 rounded-2xl bg-gradient-to-br from-[#4C621A] to-[#121418] border border-[#A4C639]/30 shadow-lg shadow-[#4C621A]/20">
+            <span className="font-mono text-xl font-black text-[#A4C639] tracking-wider">
               M
             </span>
             {/* Live radar rotating ring */}
-            <span className="absolute -inset-1 rounded-2xl border border-[#EF4444]/20 animate-pulse pointer-events-none" />
+            <span className="absolute -inset-1 rounded-2xl border border-[#A4C639]/20 animate-pulse pointer-events-none" />
           </div>
 
           <div>
             <div className="flex items-center gap-2">
               <h1 className="text-lg lg:text-xl font-bold tracking-tight text-white flex items-center gap-2">
                 <span>MLAHFNA OS</span>
-                <span className="text-xs px-2 py-0.5 rounded-full bg-[#DC2626]/20 text-[#EF4444] border border-[#DC2626]/40 font-mono font-medium uppercase tracking-wider">
+                <span className="text-xs px-2 py-0.5 rounded-full bg-[#4C621A]/20 text-[#A4C639] border border-[#4C621A]/40 font-mono font-medium uppercase tracking-wider">
                   Command Center
                 </span>
               </h1>
@@ -152,8 +152,8 @@ export const DashboardHeader: React.FC<DashboardHeaderProps> = ({
         {/* GLOBAL FILTERS: DATE, BRAND, BRANCH */}
         <div className="flex flex-wrap items-center gap-2 sm:gap-3">
           {/* Date Selector */}
-          <div className="relative flex items-center rounded-2xl bg-[#121418]/90 border border-white/15 hover:border-[#EF4444]/50 transition-colors px-3 py-2 text-xs text-slate-200">
-            <Calendar className="h-3.5 w-3.5 text-[#EF4444] mr-2 shrink-0" />
+          <div className="relative flex items-center rounded-2xl bg-[#121418]/90 border border-white/15 hover:border-[#A4C639]/50 transition-colors px-3 py-2 text-xs text-slate-200">
+            <Calendar className="h-3.5 w-3.5 text-[#A4C639] mr-2 shrink-0" />
             <select
               value={activeDate}
               onChange={(e) => handleDateSelect(e.target.value)}
@@ -169,8 +169,8 @@ export const DashboardHeader: React.FC<DashboardHeaderProps> = ({
           </div>
 
           {/* Brand Filter */}
-          <div className="relative flex items-center rounded-2xl bg-[#121418]/90 border border-white/15 hover:border-[#EF4444]/50 transition-colors px-3 py-2 text-xs text-slate-200">
-            <Building2 className="h-3.5 w-3.5 text-[#EF4444] mr-2 shrink-0" />
+          <div className="relative flex items-center rounded-2xl bg-[#121418]/90 border border-white/15 hover:border-[#A4C639]/50 transition-colors px-3 py-2 text-xs text-slate-200">
+            <Building2 className="h-3.5 w-3.5 text-[#A4C639] mr-2 shrink-0" />
             <select
               value={activeBrand}
               onChange={(e) => handleBrandSelect(e.target.value)}
@@ -186,8 +186,8 @@ export const DashboardHeader: React.FC<DashboardHeaderProps> = ({
           </div>
 
           {/* Branch / Hub Filter */}
-          <div className="relative flex items-center rounded-2xl bg-[#121418]/90 border border-white/15 hover:border-[#EF4444]/50 transition-colors px-3 py-2 text-xs text-slate-200">
-            <MapPin className="h-3.5 w-3.5 text-[#EF4444] mr-2 shrink-0" />
+          <div className="relative flex items-center rounded-2xl bg-[#121418]/90 border border-white/15 hover:border-[#A4C639]/50 transition-colors px-3 py-2 text-xs text-slate-200">
+            <MapPin className="h-3.5 w-3.5 text-[#A4C639] mr-2 shrink-0" />
             <select
               value={activeBranch}
               onChange={(e) => handleBranchSelect(e.target.value)}
@@ -212,13 +212,13 @@ export const DashboardHeader: React.FC<DashboardHeaderProps> = ({
             title={isPrivate ? "Désactiver le Mode Confidentialité" : "Activer le Mode Confidentialité (Flou des montants)"}
             className={`relative flex items-center gap-2 px-3 py-2 rounded-2xl border text-xs font-semibold transition-all duration-200 cursor-pointer ${
               isPrivate
-                ? "bg-[#DC2626]/25 border-[#DC2626] text-[#EF4444] shadow-lg shadow-[#DC2626]/20"
+                ? "bg-[#4C621A]/25 border-[#4C621A] text-[#A4C639] shadow-lg shadow-[#4C621A]/20"
                 : "bg-[#121418]/90 border-white/15 text-slate-300 hover:text-white hover:border-slate-500"
             }`}
           >
             {isPrivate ? (
               <>
-                <EyeOff className="h-4 w-4 text-[#EF4444] animate-pulse" />
+                <EyeOff className="h-4 w-4 text-[#A4C639] animate-pulse" />
                 <span className="hidden sm:inline font-mono">CONFIDENTIEL</span>
               </>
             ) : (
@@ -229,7 +229,7 @@ export const DashboardHeader: React.FC<DashboardHeaderProps> = ({
             )}
             <span
               className={`h-2 w-2 rounded-full ${
-                isPrivate ? "bg-[#EF4444] animate-ping" : "bg-slate-500"
+                isPrivate ? "bg-[#A4C639] animate-ping" : "bg-slate-500"
               }`}
             />
           </motion.button>
@@ -241,14 +241,14 @@ export const DashboardHeader: React.FC<DashboardHeaderProps> = ({
             title="Assistant Vocal IA Mlahfna Copilot"
             className={`relative flex items-center justify-center h-10 w-10 rounded-2xl border transition-all duration-200 cursor-pointer ${
               listening
-                ? "bg-gradient-to-br from-[#DC2626] to-[#EF4444] border-[#EF4444] text-white shadow-lg shadow-[#EF4444]/30"
-                : "bg-[#121418]/90 border-white/15 text-slate-300 hover:text-white hover:border-[#EF4444]/60"
+                ? "bg-gradient-to-br from-[#4C621A] to-[#A4C639] border-[#A4C639] text-white shadow-lg shadow-[#A4C639]/30"
+                : "bg-[#121418]/90 border-white/15 text-slate-300 hover:text-white hover:border-[#A4C639]/60"
             }`}
           >
             {listening ? (
               <>
                 <Mic className="h-4 w-4 animate-bounce text-white" />
-                <span className="absolute -inset-1 rounded-2xl border-2 border-[#EF4444] animate-ping pointer-events-none" />
+                <span className="absolute -inset-1 rounded-2xl border-2 border-[#A4C639] animate-ping pointer-events-none" />
               </>
             ) : (
               <Mic className="h-4 w-4 text-slate-300 group-hover:text-white" />
@@ -258,7 +258,7 @@ export const DashboardHeader: React.FC<DashboardHeaderProps> = ({
           {/* User Profile Glassmorphism Badge */}
           <div className="flex items-center gap-3 pl-2 sm:pl-3 border-l border-white/15/80">
             <div className="relative">
-              <div className="flex items-center justify-center h-10 w-10 rounded-2xl bg-gradient-to-br from-[#121418] to-[#121418] border border-[#EF4444]/40 text-[#EF4444] font-bold text-xs shadow-md">
+              <div className="flex items-center justify-center h-10 w-10 rounded-2xl bg-gradient-to-br from-[#121418] to-[#121418] border border-[#A4C639]/40 text-[#A4C639] font-bold text-xs shadow-md">
                 MH
               </div>
               <span className="absolute bottom-0 right-0 h-2.5 w-2.5 rounded-full bg-emerald-500 ring-2 ring-[#121418]" />
@@ -269,7 +269,7 @@ export const DashboardHeader: React.FC<DashboardHeaderProps> = ({
                 <span className="text-xs font-bold text-white tracking-tight">
                   Moulay Hicham Alaoui
                 </span>
-                <ShieldCheck className="h-3 w-3 text-[#EF4444]" />
+                <ShieldCheck className="h-3 w-3 text-[#A4C639]" />
               </div>
               <p className="text-[10px] font-mono text-slate-400">
                 CEO & Managing Partner

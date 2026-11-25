@@ -207,7 +207,7 @@ export const DashboardMetricReportModal: React.FC<{
                         actionableStep,
                       });
                     }}
-                    className="inline-flex items-center gap-1.5 rounded-xl bg-[#EF4444] hover:bg-[#DC2626] px-3.5 py-1.5 text-xs font-bold text-white cursor-pointer"
+                    className="inline-flex items-center gap-1.5 rounded-xl bg-[#A4C639] hover:bg-[#4C621A] px-3.5 py-1.5 text-xs font-bold text-white cursor-pointer"
                   >
                     <Printer className="h-3.5 w-3.5" />
                     <span>طباعة PDF</span>
@@ -215,7 +215,7 @@ export const DashboardMetricReportModal: React.FC<{
                   <button
                     type="button"
                     onClick={onClose}
-                    className="flex h-8 w-8 items-center justify-center rounded-xl bg-white/[0.04] border border-white/10 text-[#94A3B8] hover:text-white hover:border-[#EF4444]/60 cursor-pointer"
+                    className="flex h-8 w-8 items-center justify-center rounded-xl bg-white/[0.04] border border-white/10 text-[#94A3B8] hover:text-white hover:border-[#A4C639]/60 cursor-pointer"
                   >
                     <X className="h-4 w-4" />
                   </button>
@@ -289,7 +289,7 @@ export const DashboardMetricReportModal: React.FC<{
               {/* Dynamic Data-Derived Justifications */}
               <div className="rounded-2xl bg-white/[0.02] border border-white/10 p-4 space-y-2.5">
                 <h4 className="text-xs font-bold text-white flex items-center gap-1.5">
-                  <Sparkles className="h-3.5 w-3.5 text-[#EF4444]" />
+                  <Sparkles className="h-3.5 w-3.5 text-[#A4C639]" />
                   <span>مبررات الأرقام المستخلصة من البيانات</span>
                 </h4>
                 <ul className="space-y-1.5 text-xs text-slate-300 leading-relaxed">
@@ -322,7 +322,7 @@ export const DashboardMetricReportModal: React.FC<{
               {/* Executive Decision Analysis */}
               <div className="rounded-2xl bg-white/[0.02] border border-white/10 p-4 space-y-1.5">
                 <h4 className="text-xs font-bold text-[#94A3B8] flex items-center gap-1.5">
-                  <ShieldAlert className="h-3.5 w-3.5 text-[#EF4444]" />
+                  <ShieldAlert className="h-3.5 w-3.5 text-[#A4C639]" />
                   <span>التحليل التنفيذي والأثر التشغيلي</span>
                 </h4>
                 <p className="text-xs text-slate-200 leading-relaxed">
@@ -376,7 +376,7 @@ export const DashboardMetricReportModal: React.FC<{
                       className="flex items-center justify-between px-4 py-2.5 text-xs"
                     >
                       <span className="text-slate-300 flex items-center gap-1.5">
-                        <ChevronRight className="h-3 w-3 text-[#EF4444]" />
+                        <ChevronRight className="h-3 w-3 text-[#A4C639]" />
                         {geo.label}
                       </span>
                       <span

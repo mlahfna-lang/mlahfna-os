@@ -500,13 +500,13 @@ function InlineStatusBadge({ status, motif, onSelectStatus }: InlineStatusBadgeP
         return "bg-emerald-500/15 text-emerald-300 border-emerald-500/40 hover:bg-emerald-500/25";
       case "Ramassé":
       case "En Cours":
-        return "bg-[#EF4444]/15 text-[#EF4444] border-[#EF4444]/40 hover:bg-[#EF4444]/25";
+        return "bg-[#A4C639]/15 text-[#A4C639] border-[#A4C639]/40 hover:bg-[#A4C639]/25";
       case "Reporté":
       case "Reporté aujourd'hui":
-        return "bg-[#EF4444]/15 text-[#EF4444] border-[#EF4444]/40 hover:bg-[#EF4444]/25";
+        return "bg-[#A4C639]/15 text-[#A4C639] border-[#A4C639]/40 hover:bg-[#A4C639]/25";
       case "Injoignable":
       case "Boite Vocal":
-        return "bg-[#EF4444]/15 text-[#EF4444] border-[#EF4444]/40 hover:bg-[#EF4444]/25";
+        return "bg-[#A4C639]/15 text-[#A4C639] border-[#A4C639]/40 hover:bg-[#A4C639]/25";
       case "Retourné":
       case "Refusé":
       case "Annulé":
@@ -564,12 +564,12 @@ function InlineStatusBadge({ status, motif, onSelectStatus }: InlineStatusBadgeP
                       }}
                       className={`flex w-full items-center justify-between rounded-xl px-2.5 py-1.5 text-left text-xs font-mono transition-all ${
                         st === status
-                          ? "bg-[#EF4444]/20 text-[#EF4444] font-bold"
+                          ? "bg-[#A4C639]/20 text-[#A4C639] font-bold"
                           : "text-slate-300 hover:bg-white/5 hover:text-white"
                       }`}
                     >
                       <span>{st}</span>
-                      {st === status && <CheckCircle2 className="h-3 w-3 text-[#EF4444]" />}
+                      {st === status && <CheckCircle2 className="h-3 w-3 text-[#A4C639]" />}
                     </button>
                   ))}
                 </div>
@@ -581,8 +581,8 @@ function InlineStatusBadge({ status, motif, onSelectStatus }: InlineStatusBadgeP
 
       {/* Motif Display for Delayed/Returned Orders */}
       {hasMotif && (
-        <div className="flex items-center gap-1 text-[10px] text-[#EF4444]/90 font-mono max-w-[190px] truncate" title={motif}>
-          <AlertCircle className="h-2.5 w-2.5 shrink-0 text-[#EF4444]" />
+        <div className="flex items-center gap-1 text-[10px] text-[#A4C639]/90 font-mono max-w-[190px] truncate" title={motif}>
+          <AlertCircle className="h-2.5 w-2.5 shrink-0 text-[#A4C639]" />
           <span className="truncate">Motif: {motif}</span>
         </div>
       )}
@@ -607,8 +607,8 @@ function PaymentStatusBadge({ status }: { status?: MoroccanPaymentStatus }) {
       );
     case "En cours de versement":
       return (
-        <span className="inline-flex items-center gap-1 rounded-md border border-[#EF4444]/40 bg-[#EF4444]/15 px-1.5 py-0.5 text-[10px] font-mono font-bold text-[#EF4444]">
-          <span className="h-1.5 w-1.5 rounded-full bg-[#EF4444]/15" />
+        <span className="inline-flex items-center gap-1 rounded-md border border-[#A4C639]/40 bg-[#A4C639]/15 px-1.5 py-0.5 text-[10px] font-mono font-bold text-[#A4C639]">
+          <span className="h-1.5 w-1.5 rounded-full bg-[#A4C639]/15" />
           <span>En cours de versement</span>
         </span>
       );
@@ -643,7 +643,7 @@ export function AiRiskShield({ returnRate = 0, riskScore = 95, returnsCount = 0 
   const dotColor = isHighRisk
     ? "bg-rose-500 shadow-rose-500/50"
     : isAverage
-    ? "bg-[#EF4444]/15 shadow-[#EF4444]/50"
+    ? "bg-[#A4C639]/15 shadow-[#A4C639]/50"
     : "bg-emerald-400 shadow-emerald-400/50";
 
   const label = isHighRisk
@@ -822,7 +822,7 @@ export function OrdersTable({
             title="Tout sélectionner"
           >
             {selectedCount === filteredOrders.length && filteredOrders.length > 0 ? (
-              <CheckSquare className="h-4 w-4 text-[#EF4444]" />
+              <CheckSquare className="h-4 w-4 text-[#A4C639]" />
             ) : (
               <Square className="h-4 w-4" />
             )}
@@ -835,7 +835,7 @@ export function OrdersTable({
             className="p-1 text-slate-400 hover:text-white"
           >
             {selectedIds[row.original.id] ? (
-              <CheckSquare className="h-4 w-4 text-[#EF4444]" />
+              <CheckSquare className="h-4 w-4 text-[#A4C639]" />
             ) : (
               <Square className="h-4 w-4" />
             )}
@@ -862,7 +862,7 @@ export function OrdersTable({
                 type="button"
                 onClick={(e) => handleCallPhone(order.phone, e)}
                 title="Appeler Client"
-                className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#EF4444]/15 border border-[#EF4444]/30 text-[#EF4444] hover:bg-[#EF4444]/30 hover:scale-105 transition-all"
+                className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#A4C639]/15 border border-[#A4C639]/30 text-[#A4C639] hover:bg-[#A4C639]/30 hover:scale-105 transition-all"
               >
                 <Phone className="h-3.5 w-3.5" />
               </button>
@@ -870,7 +870,7 @@ export function OrdersTable({
                 type="button"
                 onClick={(e) => handleFastConfirm(order, e)}
                 title="Validation Rapide / Statut"
-                className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#EF4444]/15 border border-[#EF4444]/30 text-[#EF4444] hover:bg-[#EF4444]/30 hover:scale-105 transition-all"
+                className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#A4C639]/15 border border-[#A4C639]/30 text-[#A4C639] hover:bg-[#A4C639]/30 hover:scale-105 transition-all"
               >
                 <Zap className="h-3.5 w-3.5" />
               </button>
@@ -902,7 +902,7 @@ export function OrdersTable({
                     e.stopPropagation();
                     onOpenCustomer360?.(order.id, order.customerName);
                   }}
-                  className="font-semibold text-xs text-white hover:text-[#EF4444] transition-colors text-left"
+                  className="font-semibold text-xs text-white hover:text-[#A4C639] transition-colors text-left"
                   title="Voir fiche 360° client"
                 >
                   {order.customerName}
@@ -911,10 +911,10 @@ export function OrdersTable({
 
               {/* Order ID + Brand Badge + SKU Reservation status */}
               <div className="flex items-center gap-1.5 flex-wrap">
-                <span className="font-mono text-[11px] font-bold text-[#EF4444]">
+                <span className="font-mono text-[11px] font-bold text-[#A4C639]">
                   {order.id}
                 </span>
-                <span className="px-1.5 py-0.5 rounded text-[9px] font-mono font-bold bg-[#EF4444]/15 border border-[#EF4444]/30 text-[#EF4444]">
+                <span className="px-1.5 py-0.5 rounded text-[9px] font-mono font-bold bg-[#A4C639]/15 border border-[#A4C639]/30 text-[#A4C639]">
                   {order.brand || "MLAHFNA"}
                 </span>
                 <span className="text-[10px] text-slate-400 font-mono">
@@ -927,7 +927,7 @@ export function OrdersTable({
               {/* Phone + Smart Merge Badge */}
               <div className="flex items-center gap-2 text-[11px] font-mono text-slate-400">
                 <span className="flex items-center gap-1">
-                  <Phone className="h-3 w-3 text-[#EF4444]" />
+                  <Phone className="h-3 w-3 text-[#A4C639]" />
                   {order.phone}
                 </span>
 
@@ -960,7 +960,7 @@ export function OrdersTable({
             <div className="space-y-1 min-w-[170px]">
               {/* Carrier Name on top */}
               <div className="flex items-center gap-1.5 text-xs font-semibold text-slate-200">
-                <Truck className="h-3.5 w-3.5 text-[#EF4444] shrink-0" />
+                <Truck className="h-3.5 w-3.5 text-[#A4C639] shrink-0" />
                 <span>{order.carrier}</span>
               </div>
 
@@ -973,7 +973,7 @@ export function OrdersTable({
                       e.stopPropagation();
                       setAssigningOrder(order);
                     }}
-                    className="hover:text-[#EF4444] hover:underline transition-colors flex items-center gap-1 text-slate-300 text-left"
+                    className="hover:text-[#A4C639] hover:underline transition-colors flex items-center gap-1 text-slate-300 text-left"
                     title="Cliquer pour réassigner le livreur"
                   >
                     <User className="h-2.5 w-2.5 text-slate-400" />
@@ -995,7 +995,7 @@ export function OrdersTable({
                         type="button"
                         onClick={(e) => handleCallPhone(order.livreurPhone!, e)}
                         title="Appeler Livreur"
-                        className="text-[#EF4444] hover:text-[#EF4444] transition-colors"
+                        className="text-[#A4C639] hover:text-[#A4C639] transition-colors"
                       >
                         <Phone className="h-2.5 w-2.5" />
                       </button>
@@ -1009,7 +1009,7 @@ export function OrdersTable({
                     e.stopPropagation();
                     setAssigningOrder(order);
                   }}
-                  className="text-[10px] text-[#EF4444]/90 hover:underline flex items-center gap-1"
+                  className="text-[10px] text-[#A4C639]/90 hover:underline flex items-center gap-1"
                 >
                   <UserCheck className="h-3 w-3" />
                   <span>Assigner un livreur</span>
@@ -1025,7 +1025,7 @@ export function OrdersTable({
         header: "Destination",
         cell: ({ row }) => (
           <div className="flex items-center gap-1.5 text-xs text-slate-300">
-            <MapPin className="h-3.5 w-3.5 text-[#EF4444] shrink-0" />
+            <MapPin className="h-3.5 w-3.5 text-[#A4C639] shrink-0" />
             <span className="font-medium">{row.original.city}</span>
           </div>
         ),
@@ -1068,8 +1068,8 @@ export function OrdersTable({
             <div className="space-y-0.5 text-[11px] font-mono text-slate-400 min-w-[120px]">
               <div>{order.date}</div>
               {order.eta && (
-                <div className="flex items-center gap-1 text-[10px] text-[#EF4444] font-semibold">
-                  <Clock className="h-2.5 w-2.5 text-[#EF4444]" />
+                <div className="flex items-center gap-1 text-[10px] text-[#A4C639] font-semibold">
+                  <Clock className="h-2.5 w-2.5 text-[#A4C639]" />
                   <span>ETA: {order.eta}</span>
                 </div>
               )}
@@ -1087,14 +1087,14 @@ export function OrdersTable({
               type="button"
               onClick={() => onPrintThermalLabel?.(row.original)}
               title="Imprimer Étiquette Thermique QR 100x150mm"
-              className="p-1.5 rounded-xl border border-slate-700 bg-slate-800/80 text-slate-300 hover:border-[#EF4444] hover:text-[#EF4444] transition-all"
+              className="p-1.5 rounded-xl border border-slate-700 bg-slate-800/80 text-slate-300 hover:border-[#A4C639] hover:text-[#A4C639] transition-all"
             >
               <Printer className="h-3.5 w-3.5" />
             </button>
             <button
               type="button"
               onClick={() => onSelectOrder?.(row.original)}
-              className="flex items-center gap-1 rounded-xl border border-slate-700 bg-slate-800/80 px-2.5 py-1 text-xs font-semibold text-slate-300 hover:border-[#EF4444]/60 hover:text-white transition-all"
+              className="flex items-center gap-1 rounded-xl border border-slate-700 bg-slate-800/80 px-2.5 py-1 text-xs font-semibold text-slate-300 hover:border-[#A4C639]/60 hover:text-white transition-all"
             >
               <Eye className="h-3.5 w-3.5" />
               <span className="hidden sm:inline">360°</span>
@@ -1189,7 +1189,7 @@ export function OrdersTable({
       {/* ==================================================================== */}
       <div className="flex flex-wrap items-center gap-1.5 p-1.5 rounded-2xl bg-[#121418]/90 border border-white/15 backdrop-blur-xl text-xs font-mono">
         <span className="text-[10px] text-slate-400 uppercase tracking-wider px-2 font-bold flex items-center gap-1">
-          <Building2 className="w-3 h-3 text-[#EF4444]" />
+          <Building2 className="w-3 h-3 text-[#A4C639]" />
           Marque :
         </span>
         {["Tous", "MLAHFNA", "MUQAM", "LE REEM", "SABR", "ARZI", "DÔU", "CERVID"].map((b) => {
@@ -1213,7 +1213,7 @@ export function OrdersTable({
                 <motion.div
                   layoutId="brand-filter-pill"
                   transition={SPRING_TAB_PILL}
-                  className="absolute inset-0 rounded-xl bg-[#EF4444] shadow-md shadow-[#EF4444]/25"
+                  className="absolute inset-0 rounded-xl bg-[#A4C639] shadow-md shadow-[#A4C639]/25"
                 />
               )}
               <span className="relative z-10">{b}</span>
@@ -1247,13 +1247,13 @@ export function OrdersTable({
                 />
               )}
               <span className="relative z-10 flex items-center gap-1.5">
-                {isActive && <span className="h-1.5 w-1.5 rounded-full bg-[#EF4444]" />}
+                {isActive && <span className="h-1.5 w-1.5 rounded-full bg-[#A4C639]" />}
                 <span>{pill.label}</span>
               </span>
               <span
                 className={`relative z-10 rounded-full px-1.5 py-0.2 text-[10px] ${
                   isActive
-                    ? "bg-[#EF4444]/20 text-[#EF4444] font-bold border border-[#EF4444]/30"
+                    ? "bg-[#A4C639]/20 text-[#A4C639] font-bold border border-[#A4C639]/30"
                     : "bg-white/[0.05] text-slate-400"
                 }`}
               >
@@ -1280,7 +1280,7 @@ export function OrdersTable({
               onClick={() => setCityFilter(city)}
               className={`relative px-3 py-1 rounded-xl transition-all cursor-pointer ${
                 isSelected
-                  ? "bg-[#EF4444] text-white font-bold shadow-sm shadow-[#EF4444]/30"
+                  ? "bg-[#A4C639] text-white font-bold shadow-sm shadow-[#A4C639]/30"
                   : "text-slate-400 hover:text-white hover:bg-white/[0.04]"
               }`}
             >
@@ -1303,7 +1303,7 @@ export function OrdersTable({
             className="fixed bottom-6 left-1/2 z-50 flex flex-wrap items-center justify-between gap-3 p-3.5 px-5 rounded-2xl bg-[#121418]/95 border border-white/[0.15] shadow-2xl backdrop-blur-2xl w-[92%] max-w-4xl"
           >
             <div className="flex items-center gap-2.5 text-xs font-mono font-bold text-white">
-              <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-[#EF4444] text-white text-[11px]">
+              <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-[#A4C639] text-white text-[11px]">
                 {selectedCount}
               </span>
               <span>commande(s) sélectionnée(s)</span>
@@ -1318,7 +1318,7 @@ export function OrdersTable({
                 }}
                 className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] border border-white/[0.1] text-xs font-semibold text-white transition-all cursor-pointer"
               >
-                <Printer className="h-3.5 w-3.5 text-[#EF4444]" />
+                <Printer className="h-3.5 w-3.5 text-[#A4C639]" />
                 <span>Imprimer QR (PDF)</span>
               </button>
 
@@ -1330,7 +1330,7 @@ export function OrdersTable({
                 }}
                 className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] border border-white/[0.1] text-xs font-semibold text-white transition-all cursor-pointer"
               >
-                <Truck className="h-3.5 w-3.5 text-[#EF4444]" />
+                <Truck className="h-3.5 w-3.5 text-[#A4C639]" />
                 <span>Assigner Livreur</span>
               </button>
 
@@ -1356,7 +1356,7 @@ export function OrdersTable({
                 }}
                 className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] border border-white/[0.1] text-xs font-semibold text-white transition-all cursor-pointer"
               >
-                <FileSpreadsheet className="h-3.5 w-3.5 text-[#EF4444]" />
+                <FileSpreadsheet className="h-3.5 w-3.5 text-[#A4C639]" />
                 <span>Exporter CSV</span>
               </button>
             </div>
@@ -1373,7 +1373,7 @@ export function OrdersTable({
             placeholder="Rechercher par client, livreur, ville..."
             value={globalFilter ?? ""}
             onChange={(e) => setGlobalFilter(e.target.value)}
-            className="w-full rounded-2xl border border-white/15 bg-[#121418] py-2 pl-9 pr-3 text-xs text-white placeholder-slate-500 focus:border-[#EF4444] focus:outline-none focus:ring-1 focus:ring-[#EF4444]"
+            className="w-full rounded-2xl border border-white/15 bg-[#121418] py-2 pl-9 pr-3 text-xs text-white placeholder-slate-500 focus:border-[#A4C639] focus:outline-none focus:ring-1 focus:ring-[#A4C639]"
           />
         </div>
 
@@ -1412,9 +1412,9 @@ export function OrdersTable({
                           {canSort && (
                             <span className="text-slate-500">
                               {isSorted === "asc" ? (
-                                <ArrowUp className="h-3 w-3 text-[#EF4444]" />
+                                <ArrowUp className="h-3 w-3 text-[#A4C639]" />
                               ) : isSorted === "desc" ? (
-                                <ArrowDown className="h-3 w-3 text-[#EF4444]" />
+                                <ArrowDown className="h-3 w-3 text-[#A4C639]" />
                               ) : (
                                 <ArrowUpDown className="h-3 w-3 opacity-40" />
                               )}
@@ -1448,7 +1448,7 @@ export function OrdersTable({
                       transition={{ duration: 0.2 }}
                       onClick={() => onSelectOrder?.(row.original)}
                       className={`cursor-pointer transition-colors duration-150 even:bg-white/[0.025] odd:bg-transparent hover:bg-white/[0.05] ${
-                        selectedOrderId === row.original.id ? "bg-[#EF4444]/10 border-l-2 border-[#EF4444]" : ""
+                        selectedOrderId === row.original.id ? "bg-[#A4C639]/10 border-l-2 border-[#A4C639]" : ""
                       }`}
                     >
                       {row.getVisibleCells().map((cell) => (
@@ -1508,7 +1508,7 @@ export function OrdersTable({
             >
               <div className="flex items-center justify-between pb-4 border-b border-white/15">
                 <div className="flex items-center gap-2">
-                  <UserCheck className="h-5 w-5 text-[#EF4444]" />
+                  <UserCheck className="h-5 w-5 text-[#A4C639]" />
                   <h3 className="font-bold text-white text-base">Assigner un Livreur</h3>
                 </div>
                 <button
@@ -1521,7 +1521,7 @@ export function OrdersTable({
               </div>
 
               <div className="py-3 text-xs text-slate-300">
-                Commande <span className="font-mono font-bold text-[#EF4444]">{assigningOrder.id}</span> • {assigningOrder.city} ({assigningOrder.customerName})
+                Commande <span className="font-mono font-bold text-[#A4C639]">{assigningOrder.id}</span> • {assigningOrder.city} ({assigningOrder.customerName})
               </div>
 
               <div className="space-y-2 max-h-72 overflow-y-auto pr-1">
@@ -1530,10 +1530,10 @@ export function OrdersTable({
                     key={livreur.phone}
                     type="button"
                     onClick={() => handleAssignLivreur(livreur)}
-                    className="flex w-full items-center justify-between p-3 rounded-2xl border border-white/15 bg-[#121418] hover:border-[#EF4444] hover:bg-[#EF4444]/10 transition-all text-left group"
+                    className="flex w-full items-center justify-between p-3 rounded-2xl border border-white/15 bg-[#121418] hover:border-[#A4C639] hover:bg-[#A4C639]/10 transition-all text-left group"
                   >
                     <div>
-                      <div className="font-semibold text-white text-xs group-hover:text-[#EF4444] transition-colors">
+                      <div className="font-semibold text-white text-xs group-hover:text-[#A4C639] transition-colors">
                         {livreur.name}
                       </div>
                       <div className="text-[11px] font-mono text-slate-400">
