@@ -64,7 +64,7 @@ html.dark {
 }
 
 html.light {
-  --bg-canvas: #4C621A;
+  --bg-canvas: #151C08;
   --bg-surface: rgba(245, 249, 220, 0.92);
   --bg-surface-elevated: rgba(216, 235, 138, 0.45);
   --bg-glass: rgba(245, 249, 220, 0.92);
@@ -86,28 +86,26 @@ html.light {
   --glass-shadow-hover: 0 14px 34px rgba(21, 28, 8, 0.24);
 }
 
-/* Exact ByZagid Full-Screen Radial Ambient Glow Canvases */
-html.dark body {
+/* Exact Deep Olive & Pistachio Ambient Glow Full-Screen Canvas (Default & Primary) */
+html,
+body,
+html.dark body,
+html.light body {
   background-color: #151C08 !important;
   background-image: radial-gradient(
-    circle at 15% 40%,
-    rgba(76, 98, 26, 0.55) 0%,
-    rgba(21, 28, 8, 0.96) 65%
+    circle at 18% 35%,
+    rgba(164, 198, 57, 0.28) 0%,
+    rgba(76, 98, 26, 0.45) 35%,
+    rgba(21, 28, 8, 0.96) 75%
   ) !important;
   background-attachment: fixed !important;
+}
+
+html.dark body {
   color: #F5F9DC !important;
 }
 
 html.light body {
-  background-color: #4C621A !important;
-  background-image: radial-gradient(
-    circle at 12% 45%,
-    rgba(216, 235, 138, 0.85) 0%,
-    rgba(164, 198, 57, 0.55) 32%,
-    rgba(76, 98, 26, 0.92) 72%,
-    #151C08 100%
-  ) !important;
-  background-attachment: fixed !important;
   color: #151C08 !important;
 }
 
