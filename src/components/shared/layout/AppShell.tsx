@@ -13,7 +13,16 @@ export interface AppShellProps {
   user?: HeaderUser | null;
 }
 
-const STANDALONE_ROUTES = ["/login", "/register", "/b/", "/links/", "/print", "/qr"];
+const STANDALONE_ROUTES = [
+  "/login",
+  "/register",
+  "/b/",
+  "/links/",
+  "/print",
+  "/qr",
+  "/stores/preview",
+  "/s/",
+];
 
 const ShellContext = React.createContext<{
   setUser: (user: HeaderUser | null | undefined) => void;
@@ -23,7 +32,7 @@ export function AppShell({ children, user }: AppShellProps) {
   const parent = React.useContext(ShellContext);
   if (parent) return <NestedShell user={user}>{children}</NestedShell>;
   return (
-    <React.Suspense fallback={<div className="min-h-screen bg-[#08080a]" />}>
+    <React.Suspense fallback={<div className="min-h-screen bg-[#021024]" />}>
       <RootShell user={user}>{children}</RootShell>
     </React.Suspense>
   );
@@ -73,7 +82,7 @@ function RootShell({ children, user: initialUser }: AppShellProps) {
       <ShellContext.Provider value={ctx}>
         <div
           dir={dir}
-          className="min-h-screen bg-[var(--bg-canvas)] text-[var(--text-primary)]"
+          className="mlahfna-root-canvas min-h-screen bg-transparent text-[var(--text-primary)]"
         >
           {children}
         </div>
@@ -85,7 +94,7 @@ function RootShell({ children, user: initialUser }: AppShellProps) {
     <ShellContext.Provider value={ctx}>
       <div
         dir={dir}
-        className="flex min-h-screen w-full bg-[var(--bg-canvas)] text-[var(--text-primary)] print:block print:bg-white print:text-[#0B0B0C]"
+        className="mlahfna-root-canvas flex min-h-screen w-full bg-transparent text-[var(--text-primary)] print:block print:bg-white print:text-[#021024]"
       >
         <div className="print:hidden">
           <FloatingSidebar
@@ -114,7 +123,7 @@ function RootShell({ children, user: initialUser }: AppShellProps) {
           </div>
           <main
             key={pathname}
-            className="route-crystal-enter flex-1 p-4 lg:p-6 bg-transparent print:p-0 print:w-full"
+            className="route-crystal-enter flex-1 p-5 lg:p-7 bg-transparent print:p-0 print:w-full"
           >
             {children}
           </main>
