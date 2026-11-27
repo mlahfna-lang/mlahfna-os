@@ -184,8 +184,8 @@ export const NAVIGATION_PILLARS: readonly NavGroup[] = [
   },
   {
     id: "supply-chain",
-    href: "/containers",
-    aliases: ["/supply-chain", "/manufacturing", "/factory-roi"],
+    href: "/sourcing/containers",
+    aliases: ["/containers", "/supply-chain"],
     icon: Ship,
     shortLabel: { ar: "التوريد", fr: "Import", en: "Sourcing" },
     label: {
@@ -194,32 +194,74 @@ export const NAVIGATION_PILLARS: readonly NavGroup[] = [
       en: "Sourcing & Containers",
     },
     subtitle: {
-      ar: "تتبع الحاويات وخطوط الإنتاج",
-      fr: "Suivi Conteneurs & Lignes d'Usine",
-      en: "Container Tracking & Factory Lines",
+      ar: "تتبع الحاويات والاستيراد والجمارك",
+      fr: "Suivi Conteneurs & Douanes",
+      en: "Container Sourcing & Customs",
     },
     allowedRoles: ["SUPER_ADMIN", "WAREHOUSE_MANAGER", "WAREHOUSE_WMS"],
     children: [
       {
         id: "sc-containers",
-        href: "/containers",
+        href: "/sourcing/containers",
         label: { ar: "خزانة الحاويات (5 أدراج)", fr: "Conteneurs (5 Tiroirs)", en: "5-Drawer Containers" },
         description: { ar: "تتبع الحاويات والجمارك 5 أدراج", fr: "Suivi 5 Tiroirs & Douanes", en: "5-Drawer Container Sourcing" },
         icon: Container,
         dotColor: "#5483B3",
       },
       {
-        id: "sc-manufacturing",
-        href: "/manufacturing",
-        label: { ar: "ورشة النسيج والمصنع", fr: "Atelier & Usine", en: "Factory Workshop" },
-        description: { ar: "أوامر التشغيل وتصنيع النسيج", fr: "Ordres de Fabrication Textile", en: "Textile Production Orders" },
+        id: "sc-supply-chain",
+        href: "/supply-chain",
+        label: { ar: "سلاسل الإمداد والشحن", fr: "Chaîne d'Approvisionnement", en: "Supply Chain Logistics" },
+        description: { ar: "الموردون والشحن البحري والجوي", fr: "Fournisseurs & Fret Maritime/Aérien", en: "Suppliers & Freight Tracking" },
+        icon: Ship,
+      },
+    ],
+  },
+  {
+    id: "usine-factory",
+    href: "/usine",
+    aliases: ["/usine/tablet", "/usine/roi", "/manufacturing", "/factory-roi"],
+    icon: Scissors,
+    shortLabel: { ar: "المصنع", fr: "Usine", en: "Usine" },
+    label: {
+      ar: "المصنع (Usine)",
+      fr: "Usine & Production",
+      en: "Factory (Usine)",
+    },
+    subtitle: {
+      ar: "أوامر التصنيع و BOM ومسح Lot QR",
+      fr: "Ordres de Fab, BOM & Scan QR",
+      en: "Ordres de Fab, BOM & Lot QR Scan",
+    },
+    allowedRoles: ["SUPER_ADMIN", "WAREHOUSE_MANAGER", "WAREHOUSE_WMS"],
+    children: [
+      {
+        id: "usine-hub",
+        href: "/usine",
+        label: { ar: "المصنع (Usine)", fr: "Usine & Production", en: "Usine Dashboard" },
+        description: { ar: "النماذج و BOM ومسح Lot QR", fr: "Modèles, BOM & Scan Lot QR", en: "Models, BOM & Lot QR Scan" },
         icon: Scissors,
+        dotColor: "#C1E8FF",
       },
       {
-        id: "sc-roi",
-        href: "/factory-roi",
+        id: "usine-tablet",
+        href: "/usine/tablet",
+        label: { ar: "وضع التابلت للمشغلين", fr: "Mode Tablette Atelier", en: "Operator Tablet Mode" },
+        description: { ar: "شاشة لمس سريعة للمسح الضوئي", fr: "Interface tactile de scan", en: "Shop-Floor Touch Scanner" },
+        icon: QrCode,
+      },
+      {
+        id: "usine-workshop",
+        href: "/manufacturing",
+        label: { ar: "ورشة النسيج والمصنع", fr: "Atelier & Fabrication", en: "Factory Workshop" },
+        description: { ar: "أوامر التشغيل وتصنيع النسيج", fr: "Ordres de Fabrication Textile", en: "Textile Production Orders" },
+        icon: Layers,
+      },
+      {
+        id: "usine-roi",
+        href: "/usine/roi",
         label: { ar: "عائد المصانع ROI", fr: "ROI Usine", en: "Factory ROI" },
-        description: { ar: "حساب تكلفة ومردودية المصانع", fr: "Rentabilité & Coût Usine", en: "Factory Cost & ROI Yield" },
+        description: { ar: "دراسة الجدوى ومردودية المصانع", fr: "Rentabilité & Coût Usine", en: "Factory Cost & ROI Yield" },
         icon: TrendingUp,
       },
     ],
@@ -814,12 +856,12 @@ export function FloatingSidebar({
         }`}
         style={{ height: "calc(100vh - 24px)" }}
       >
-        {/* RAIL 1: Primary 10-Pillar Icon Rail (76px in #021024) */}
-        <div className="sidebar-primary-rail w-[76px] shrink-0 flex flex-col items-center py-3 border-e border-[#5483B3]/15 bg-[#021024] text-[#C1E8FF]">
-          {/* Brand Logo Emblem (MLAHFNA OS): #021024 rounded square with #5483B3 monogram & #C1E8FF border */}
+        {/* RAIL 1: Primary 10-Pillar Icon Rail (76px in bg-brand-surface) */}
+        <div className="sidebar-primary-rail w-[76px] shrink-0 flex flex-col items-center py-3 border-e border-brand-muted/20 bg-brand-surface text-brand-ice">
+          {/* Brand Logo Emblem (MLAHFNA OS) */}
           <Link
             href="/dashboard"
-            className="h-10 w-10 mb-3 rounded-xl bg-[#021024] border border-[#C1E8FF]/85 flex items-center justify-center font-semibold text-[#5483B3] text-base shadow-lg shadow-[#021024]/50"
+            className="h-10 w-10 mb-3 rounded-xl bg-brand-canvas border border-brand-muted/40 flex items-center justify-center font-semibold text-brand-primary text-base shadow-lg shadow-brand-canvas/50"
             title="MLAHFNA HOLDING OS"
           >
             M
@@ -851,26 +893,26 @@ export function FloatingSidebar({
                     }}
                     className={`relative flex flex-col w-full py-2 px-1 items-center justify-center rounded-xl transition-all ${
                       isSelected || isRouteActive
-                        ? "text-[#021024] font-black"
-                        : "text-[#7DA0CA]/85 hover:text-[#C1E8FF] hover:bg-[#052659]/35"
+                        ? "text-brand-ice bg-brand-primary/20 border-l-2 border-brand-primary font-black shadow-sm"
+                        : "text-brand-muted/85 hover:text-brand-ice hover:bg-brand-primary/10"
                     }`}
                     aria-label={pillar.label[locale]}
                   >
                     {(isSelected || isRouteActive) && (
                       <motion.div
                         layoutId="activePillarPill"
-                        className="absolute inset-0 rounded-xl bg-[#C1E8FF] shadow-md shadow-[#C1E8FF]/30"
+                        className="absolute inset-0 rounded-xl bg-brand-primary/20 border-l-2 border-brand-primary pointer-events-none"
                         transition={SPRING_TAB_PILL}
                       />
                     )}
                     <Icon
                       className={`h-5 w-5 relative z-10 transition-transform ${
-                        isSelected || isRouteActive ? "text-[#021024] scale-105" : "text-current"
+                        isSelected || isRouteActive ? "text-brand-ice scale-105" : "text-current"
                       }`}
                     />
                     <span
                       className={`text-[9.5px] font-bold mt-1 tracking-tight relative z-10 truncate max-w-[64px] text-center ${
-                        isSelected || isRouteActive ? "text-[#021024] font-black" : "text-current"
+                        isSelected || isRouteActive ? "text-brand-ice font-black" : "text-current"
                       }`}
                     >
                       {pillar.shortLabel[locale]}
@@ -898,18 +940,18 @@ export function FloatingSidebar({
 
         {/* Pinned Inline Secondary Rail (290px Luxury Panel ONLY when pinned) */}
         {pinned && !collapsed && activePillar && (
-          <div className="w-[290px] shrink-0 flex flex-col overflow-hidden bg-gradient-to-b from-[rgba(5,38,89,0.96)] to-[rgba(2,16,36,0.98)] border-e border-[#5483B3]/25 text-[#C1E8FF]">
+          <div className="w-[290px] shrink-0 flex flex-col overflow-hidden bg-brand-surface/95 border-e border-brand-muted/30 text-brand-ice backdrop-blur-2xl">
             {/* Active Pillar Header */}
-            <div className="flex items-center justify-between px-3.5 py-3.5 border-b border-[#5483B3]/25 bg-[#021024]/40">
+            <div className="flex items-center justify-between px-3.5 py-3.5 border-b border-brand-muted/20 bg-brand-canvas/40">
               <div className="flex items-center gap-2.5 min-w-0">
-                <div className="h-10 w-10 rounded-xl bg-gradient-to-br from-[#5483B3] to-[#052659] border border-[#C1E8FF]/30 text-[#C1E8FF] flex items-center justify-center shrink-0 shadow-md">
+                <div className="h-10 w-10 rounded-xl bg-brand-primary/20 border border-brand-primary text-brand-ice flex items-center justify-center shrink-0 shadow-md">
                   {React.createElement(activePillar.icon, { className: "h-5 w-5" })}
                 </div>
                 <div className="min-w-0">
-                  <div className="text-[18px] font-black text-[#C1E8FF] tracking-tight truncate leading-tight font-sans">
+                  <div className="text-[18px] font-black text-brand-ice tracking-tight truncate leading-tight font-sans">
                     {activePillar.label[locale]}
                   </div>
-                  <div className="text-[12.5px] font-semibold text-[#7DA0CA] truncate leading-normal mt-0.5">
+                  <div className="text-[12.5px] font-semibold text-brand-muted truncate leading-normal mt-0.5">
                     {activePillar.subtitle?.[locale] ?? activePillar.shortLabel[locale]}
                   </div>
                 </div>
@@ -969,10 +1011,10 @@ export function FloatingSidebar({
                     <Link
                       href={child.href}
                       onClick={onCloseMobile}
-                      className={`group flex items-center p-[12px_14px] gap-[10px] rounded-xl border transition-all duration-200 cursor-pointer ${
+                      className={`group flex items-center p-[12px_14px] gap-[10px] rounded-xl transition-all duration-200 cursor-pointer ${
                         childActive
-                          ? "bg-[#C1E8FF] border-[#C1E8FF] text-[#021024] shadow-lg shadow-[#021024]/40"
-                          : `bg-[#021024]/40 border-[#5483B3]/15 text-[#C1E8FF] hover:bg-[#5483B3]/28 hover:border-[#C1E8FF]/50 hover:shadow-md ${
+                          ? "bg-brand-primary/20 border-l-2 border-brand-primary text-brand-ice shadow-lg shadow-brand-canvas/40"
+                          : `bg-brand-canvas/40 border border-brand-muted/20 text-brand-ice hover:bg-brand-primary/10 hover:border-brand-primary/40 hover:shadow-md ${
                               isRtl ? "hover:-translate-x-[3px]" : "hover:translate-x-[3px]"
                             }`
                       }`}
@@ -980,8 +1022,8 @@ export function FloatingSidebar({
                       <div
                         className={`h-9 w-9 min-w-[36px] min-h-[36px] rounded-lg flex items-center justify-center shrink-0 transition-colors ${
                           childActive
-                            ? "bg-[#052659] text-[#C1E8FF]"
-                            : "bg-[#5483B3]/22 text-[#C1E8FF] group-hover:bg-[#5483B3]/40"
+                            ? "bg-brand-primary text-brand-canvas"
+                            : "bg-brand-primary/20 text-brand-ice group-hover:bg-brand-primary/30"
                         }`}
                       >
                         {child.brandIconKey ? (
@@ -1049,24 +1091,21 @@ export function FloatingSidebar({
               top: "12px",
               bottom: "12px",
               ...(isRtl ? { right: "96px" } : { left: "96px" }),
-              background:
-                "linear-gradient(180deg, rgba(5, 38, 89, 0.96) 0%, rgba(2, 16, 36, 0.98) 100%)",
               backdropFilter: "blur(24px)",
-              border: "1.5px solid rgba(193, 232, 255, 0.22)",
             }}
-            className="fixed z-50 w-[290px] flex flex-col rounded-2xl shadow-[0_20px_50px_rgba(2,16,36,0.85)] overflow-hidden text-[#C1E8FF]"
+            className="fixed z-50 w-[290px] flex flex-col rounded-2xl bg-brand-surface border border-brand-muted/30 shadow-[0_20px_50px_rgba(2,16,36,0.85)] overflow-hidden text-brand-ice"
           >
             {/* Active Pillar Header (Top of Flyout) */}
-            <div className="flex items-center justify-between px-3.5 py-3.5 border-b border-[#5483B3]/25 bg-[#021024]/40">
+            <div className="flex items-center justify-between px-3.5 py-3.5 border-b border-brand-muted/20 bg-brand-canvas/40">
               <div className="flex items-center gap-2.5 min-w-0">
-                <div className="h-10 w-10 rounded-xl bg-gradient-to-br from-[#5483B3] to-[#052659] border border-[#C1E8FF]/30 text-[#C1E8FF] flex items-center justify-center shrink-0 shadow-md">
+                <div className="h-10 w-10 rounded-xl bg-brand-primary/20 border border-brand-primary text-brand-ice flex items-center justify-center shrink-0 shadow-md">
                   {React.createElement(activePillar.icon, { className: "h-5 w-5" })}
                 </div>
                 <div className="min-w-0">
-                  <div className="text-[18px] font-black text-[#C1E8FF] tracking-tight truncate leading-tight font-sans">
+                  <div className="text-[18px] font-black text-brand-ice tracking-tight truncate leading-tight font-sans">
                     {activePillar.label[locale]}
                   </div>
-                  <div className="text-[12.5px] font-semibold text-[#7DA0CA] truncate leading-normal mt-0.5">
+                  <div className="text-[12.5px] font-semibold text-brand-muted truncate leading-normal mt-0.5">
                     {activePillar.subtitle?.[locale] ?? activePillar.shortLabel[locale]}
                   </div>
                 </div>
@@ -1143,10 +1182,10 @@ export function FloatingSidebar({
                         setFlyoutOpen(false);
                         if (onCloseMobile) onCloseMobile();
                       }}
-                      className={`group flex items-center p-[12px_14px] gap-[10px] rounded-xl border transition-all duration-200 cursor-pointer ${
+                      className={`group flex items-center p-[12px_14px] gap-[10px] rounded-xl transition-all duration-200 cursor-pointer ${
                         childActive
-                          ? "bg-[#C1E8FF] border-[#C1E8FF] text-[#021024] shadow-lg shadow-[#021024]/40"
-                          : `bg-[#021024]/40 border-[#5483B3]/15 text-[#C1E8FF] hover:bg-[#5483B3]/28 hover:border-[#C1E8FF]/50 hover:shadow-md ${
+                          ? "bg-brand-primary/20 border-l-2 border-brand-primary text-brand-ice shadow-lg shadow-brand-canvas/40"
+                          : `bg-brand-canvas/40 border border-brand-muted/20 text-brand-ice hover:bg-brand-primary/10 hover:border-brand-primary/40 hover:shadow-md ${
                               isRtl ? "hover:-translate-x-[3px]" : "hover:translate-x-[3px]"
                             }`
                       }`}
@@ -1155,8 +1194,8 @@ export function FloatingSidebar({
                       <div
                         className={`h-9 w-9 min-w-[36px] min-h-[36px] rounded-lg flex items-center justify-center shrink-0 transition-colors ${
                           childActive
-                            ? "bg-[#052659] text-[#C1E8FF]"
-                            : "bg-[#5483B3]/22 text-[#C1E8FF] group-hover:bg-[#5483B3]/40"
+                            ? "bg-brand-primary text-brand-canvas"
+                            : "bg-brand-primary/20 text-brand-ice group-hover:bg-brand-primary/30"
                         }`}
                       >
                         {child.brandIconKey ? (

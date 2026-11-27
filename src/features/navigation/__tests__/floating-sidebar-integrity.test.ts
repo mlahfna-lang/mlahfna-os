@@ -75,11 +75,12 @@ describe("Full-Squad 94-Route Integrity, Real-World Logic & Security Gate", () =
     expect(missing).toEqual([]);
   });
 
-  it("enforces the 10 real-world Supreme Constitution pillars and core Arabic labels in FloatingSidebar.tsx", () => {
+  it("enforces strict separation between Sourcing (التوريد) and Usine (المصنع) with zero cross-contamination", () => {
     const sidebarSource = fs.readFileSync(SIDEBAR_PATH, "utf8");
     const requiredLabels = [
       "لوحة القيادة",
       "الاستيراد والحاويات",
+      "المصنع (Usine)",
       "المخزون والباركود",
       "خزانة الحاويات (5 أدراج)",
       "ورشة النسيج والمصنع",
@@ -89,6 +90,16 @@ describe("Full-Squad 94-Route Integrity, Real-World Logic & Security Gate", () =
     for (const label of requiredLabels) {
       expect(sidebarSource).toContain(`ar: "${label}"`);
     }
+
+    // Ensure Sourcing (supply-chain) block does NOT contain Factory/Usine routes
+    const sourcingStart = sidebarSource.indexOf('id: "supply-chain"');
+    const usineStart = sidebarSource.indexOf('id: "usine-factory"');
+    expect(sourcingStart).toBeGreaterThan(-1);
+    expect(usineStart).toBeGreaterThan(sourcingStart);
+    const sourcingBlock = sidebarSource.slice(sourcingStart, usineStart);
+    expect(sourcingBlock).not.toContain("/manufacturing");
+    expect(sourcingBlock).not.toContain("/usine");
+    expect(sourcingBlock).not.toContain("/factory-roi");
   });
 
   it("serves valid RFC 6350 .vcf vCard for all 7 brands and 404 for unknown slug", async () => {
