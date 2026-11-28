@@ -56,20 +56,20 @@ const BRAND_OPTIONS = [
 const INITIAL_USINE_ORDERS: UsineWorkOrder[] = [
   {
     ordreDeFabId: "OF-2026-001",
-    brandCode: "MLAHFNA",
-    outputSku: "MLH-MLF-SOI-0001",
+    brandCode: "MUQAM",
+    outputSku: "MUQ-TNC-SOI-0001",
     targetQty: 120,
     completedQty: 40,
     currentStage: "CUT",
     pieceRateMad: 18.5,
     bomLines: [
       {
-        componentSku: "RAW-SOIE-450x150",
-        nameAr: "رولو حرير ملحفة (4.50m × 1.50m)",
-        nameFr: "Rouleau Soie Melhfa (4.50m × 1.50m)",
+        componentSku: "RAW-CREPE-185GSM",
+        nameAr: "قماش كريب حريري (Length: Meters • 185 GSM • Sizes: S, M, L, XL)",
+        nameFr: "Crêpe de Soie (Length: Meters • 185 GSM • Sizes: S, M, L, XL)",
         unit: "METER",
-        qtyPerOutputUnit: 4.5,
-        dimensionsSpec: "4.50m × 1.50m",
+        qtyPerOutputUnit: 2.5,
+        dimensionsSpec: "Sizes: S, M, L, XL • 185 GSM • Crepe Soie",
         availableMaterialQty: 540,
         reorderThresholdQty: 120,
       },
@@ -78,19 +78,20 @@ const INITIAL_USINE_ORDERS: UsineWorkOrder[] = [
   },
   {
     ordreDeFabId: "OF-2026-002",
-    brandCode: "DOU",
-    outputSku: "DOU-LED-PRO-0012",
+    brandCode: "SABR",
+    outputSku: "SAB-ABY-LIN-0012",
     targetQty: 80,
     completedQty: 20,
     currentStage: "ASSEMBLY",
     pieceRateMad: 22.0,
     bomLines: [
       {
-        componentSku: "RAW-DOU-DRIVER-24V",
-        nameAr: "محول كهربائي LED 24V (DÔU)",
-        nameFr: "Driver LED 24V (DÔU)",
-        unit: "PIECE",
-        qtyPerOutputUnit: 1,
+        componentSku: "RAW-SABR-LINEN-210GSM",
+        nameAr: "قماش كتان صبر فاخر (Length: Meters • 210 GSM)",
+        nameFr: "Lin Premium SABR (Length: Meters • 210 GSM)",
+        unit: "METER",
+        qtyPerOutputUnit: 3.0,
+        dimensionsSpec: "Length: Meters • 210 GSM • Linen",
         availableMaterialQty: 95,
         reorderThresholdQty: 30,
       },
@@ -108,7 +109,8 @@ export function UsineWorkspaceClient({
   const [sourcingAlerts, setSourcingAlerts] = useState<UsineSourcingAlert[]>([]);
 
   // QR Scan form state
-  const [operatorName, setOperatorName] = useState("MAROUAN");
+  const [lotQrInput, setLotQrInput] = useState<string>("OF-2026-001");
+  const [operatorName, setOperatorName] = useState("Brahim T.");
   const [targetStage, setTargetStage] = useState<UsineStage>("ASSEMBLY");
   const [qtyProcessed, setQtyProcessed] = useState<number>(10);
   const [defectCode, setDefectCode] = useState<UsineDefectCode>("NONE");
@@ -120,11 +122,11 @@ export function UsineWorkspaceClient({
 
   // Create Ordre de Fab / BOM state
   const [newBrand, setNewBrand] =
-    useState<(typeof BRAND_OPTIONS)[number]>("MLAHFNA");
-  const [newSku, setNewSku] = useState("MLH-NEW-450-001");
+    useState<(typeof BRAND_OPTIONS)[number]>("MUQAM");
+  const [newSku, setNewSku] = useState("MUQ-GRM-STD-001");
   const [newTargetQty, setNewTargetQty] = useState(60);
   const [newUnit, setNewUnit] = useState<UsineUnit>("METER");
-  const [newSpec, setNewSpec] = useState("4.50m × 1.50m");
+  const [newSpec, setNewSpec] = useState("Sizes: S, M, L, XL • 185 GSM");
   const [newPieceRate, setNewPieceRate] = useState(19);
 
   const selectedOrder = useMemo(
@@ -488,12 +490,39 @@ export function UsineWorkspaceClient({
               </span>
             </div>
 
+            <div className="space-y-1 text-xs">
+              <label
+                htmlFor="main-lot-qr-input"
+                className="text-[#C1E8FF] font-bold block"
+              >
+                أدخل كود QR للدفعة (Enter Lot QR Code)
+              </label>
+              <input
+                id="main-lot-qr-input"
+                type="text"
+                value={lotQrInput}
+                onChange={(e) => {
+                  const val = e.target.value;
+                  setLotQrInput(val);
+                  const matched = orders.find(
+                    (o) => o.ordreDeFabId.toUpperCase() === val.trim().toUpperCase()
+                  );
+                  if (matched) setSelectedOrderId(matched.ordreDeFabId);
+                }}
+                placeholder="أدخل أو امسح كود QR (مثال: OF-2026-001)..."
+                className="w-full rounded-xl bg-[#021024] border-2 border-[#5483B3]/60 px-3.5 py-2.5 font-mono text-sm font-bold text-[#C1E8FF] focus:border-[#C1E8FF] focus:outline-none"
+              />
+            </div>
+
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
               <div className="space-y-1">
                 <label className="text-[#7DA0CA] font-semibold">أمر التصنيع</label>
                 <select
                   value={selectedOrderId}
-                  onChange={(e) => setSelectedOrderId(e.target.value)}
+                  onChange={(e) => {
+                    setSelectedOrderId(e.target.value);
+                    setLotQrInput(e.target.value);
+                  }}
                   className="w-full rounded-xl bg-[#021024] border border-[#5483B3]/40 px-3 py-2 font-mono text-[#C1E8FF]"
                 >
                   {orders.map((o) => (

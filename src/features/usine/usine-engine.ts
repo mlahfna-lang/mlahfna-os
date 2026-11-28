@@ -30,7 +30,7 @@ export interface UsineBomLine {
   nameFr: string;
   unit: UsineUnit;
   qtyPerOutputUnit: number;
-  dimensionsSpec?: string; // e.g. "4.50m × 1.50m"
+  dimensionsSpec?: string; // e.g. "Sizes: S, M, L, XL • 185 GSM"
   availableMaterialQty: number;
   reorderThresholdQty: number;
 }
@@ -55,15 +55,65 @@ export interface UsineWorkOrder {
   }>;
 }
 
-export const UsineScanInputSchema = z.object({
-  ordreDeFabId: z.string().min(4).max(64),
+export const UsineScanInputSchema = z.preprocess((val: any) => {
+  if (val && typeof val === "object") {
+    const lotQr = val.lot_qr_code || val.ordreDeFabId || "OF-2026-001";
+    const worker = val.worker_id || val.operatorName || "OPERATOR-USINE";
+    let rawStation = (val.station || val.targetStage || "ASSEMBLY").toString().toUpperCase();
+    if (rawStation === "SEWING") rawStation = "ASSEMBLY";
+    if (rawStation === "CUTTING") rawStation = "CUT";
+    if (rawStation === "INSPECTION") rawStation = "QUALITY";
+    if (!USINE_STAGES.includes(rawStation as UsineStage)) rawStation = "ASSEMBLY";
+
+    const isDefect = val.action === "REPORT_DEFECT" || (val.defect_reason && val.defect_reason !== "NONE");
+    let defect = val.defectCode || "NONE";
+    if (isDefect) {
+      const reasonStr = (val.defect_reason || val.defectNotes || "FABRIC_TEAR").toString().toUpperCase();
+      if (reasonStr.includes("FABRIC") || reasonStr.includes("FLAW") || reasonStr.includes("TEAR")) {
+        defect = "FABRIC_TEAR";
+      } else if (reasonStr.includes("MACHINE") || reasonStr.includes("STITCH") || reasonStr.includes("ERROR")) {
+        defect = "STITCH_DEFECT";
+      } else if (reasonStr.includes("DIMENSION") || reasonStr.includes("SIZE")) {
+        defect = "DIMENSION_MISMATCH";
+      } else if (reasonStr.includes("PACKAGE") || reasonStr.includes("PACKAGING")) {
+        defect = "PACKAGING_DAMAGE";
+      } else if (reasonStr.includes("DRIVER") || reasonStr.includes("LED")) {
+        defect = "LED_DRIVER_FAULT";
+      } else {
+        defect = "FABRIC_TEAR";
+      }
+    }
+
+    return {
+      ordreDeFabId: lotQr,
+      operatorName: worker,
+      targetStage: rawStation,
+      qtyProcessed: val.qtyProcessed ?? val.qty ?? 1,
+      defectCode: defect,
+      defectNotes: val.defectNotes || val.defect_reason,
+      tabletMode: val.tabletMode ?? true,
+      lot_qr_code: lotQr,
+      station: rawStation,
+      worker_id: worker,
+      action: isDefect ? "REPORT_DEFECT" : "COMPLETE",
+      defect_reason: val.defect_reason,
+    };
+  }
+  return val;
+}, z.object({
+  ordreDeFabId: z.string().min(2).max(64),
   operatorName: z.string().min(2).max(80),
   targetStage: z.enum(USINE_STAGES),
-  qtyProcessed: z.number().int().min(1).max(10_000),
+  qtyProcessed: z.number().int().min(1).max(10_000).default(1),
   defectCode: z.enum(USINE_DEFECT_CODES).default("NONE"),
   defectNotes: z.string().max(300).optional(),
   tabletMode: z.boolean().default(true),
-});
+  lot_qr_code: z.string().optional(),
+  station: z.string().optional(),
+  worker_id: z.string().optional(),
+  action: z.enum(["COMPLETE", "REPORT_DEFECT"]).optional(),
+  defect_reason: z.string().optional(),
+}));
 
 export type UsineScanInput = z.infer<typeof UsineScanInputSchema>;
 

@@ -131,9 +131,9 @@ export const MANUFACTURING_DATA: CorePillarConfig = {
   icon: "Scissors",
   metrics: [
     { label: "Active Fabric Loom Output", labelAr: "الإنتاج اليومي للأقمشة", value: "3,450 Mètres", change: "+8.2%", trend: "up", isPositive: true, accent: "emerald" },
-    { label: "Ghaz Ghlid (Wholesale 50 MAD)", labelAr: "قماش قاز غليظ (جملة 50 درهم)", value: "1,200 Pièces", change: "4.50m x 1.50m", trend: "up", isPositive: true, accent: "amber" },
-    { label: "Turkish 3D (Wholesale 60 MAD)", labelAr: "قماش تركي 3D (جملة 60 درهم)", value: "850 Pièces", change: "4.50m x 1.50m", trend: "up", isPositive: true, accent: "emerald" },
-    { label: "Al-Mehjer (Wholesale 70 MAD)", labelAr: "قماش المهجر (جملة 70 درهم)", value: "620 Pièces", change: "4.50m x 1.50m", trend: "up", isPositive: true, accent: "purple" },
+    { label: "Muqam Tailored Garments", labelAr: "ملابس مُقام المفصلة", value: "1,200 Pièces", change: "Sizes: S, M, L, XL", trend: "up", isPositive: true, accent: "amber" },
+    { label: "Turkish 3D Crepe Weave", labelAr: "قماش كريب 3D منسوج", value: "850 Mètres", change: "Length: Meters • 210 GSM", trend: "up", isPositive: true, accent: "emerald" },
+    { label: "Sabr Silk & Linen Rolls", labelAr: "لفافات حرير وكتان صبر", value: "620 Mètres", change: "Length: Meters • 185 GSM", trend: "up", isPositive: true, accent: "purple" },
   ],
   tabs: [
     { id: "production", label: "Active Production Lines", labelAr: "خطوط الإنتاج الجارية" },
@@ -146,19 +146,19 @@ export const MANUFACTURING_DATA: CorePillarConfig = {
     { id: "log-qa-defect", label: "Record Quality Audit", labelAr: "تسجيل فحص الجودة", variant: "secondary" },
   ],
   tableHeaders: [
-    { key: "sku", label: "Fabric Type", labelAr: "نوع القماش" },
+    { key: "sku", label: "Fabric / Garment Line", labelAr: "خط القماش / الملابس" },
     { key: "wholesalePrice", label: "Wholesale Price", labelAr: "سعر الجملة" },
     { key: "retailPrice", label: "Retail Standard", labelAr: "سعر التجزئة" },
-    { key: "dimensions", label: "Dimensions", labelAr: "المقاسات" },
-    { key: "stockRolls", label: "Finished Rolls", labelAr: "اللفافات الجاهزة" },
+    { key: "dimensions", label: "Specifications", labelAr: "المواصفات والمقاسات" },
+    { key: "stockRolls", label: "Finished Output", labelAr: "الكمية الجاهزة" },
     { key: "leadTailor", label: "Head Tailor", labelAr: "المشرف الحرفي" },
   ],
   tableRows: [
-    { id: "1", sku: "Ghaz Ghlid (Classic Thick)", wholesalePrice: "50 MAD", retailPrice: "75 MAD", dimensions: "4.50m x 1.50m", stockRolls: "420 Rouleaux", leadTailor: "Maître Brahim T." },
-    { id: "2", sku: "Turkish 3D Embossed", wholesalePrice: "60 MAD", retailPrice: "85 MAD", dimensions: "4.50m x 1.50m", stockRolls: "310 Rouleaux", leadTailor: "Maître Amina Z." },
-    { id: "3", sku: "Al-Mehjer Premium Silk", wholesalePrice: "70 MAD", retailPrice: "95 MAD", dimensions: "4.50m x 1.50m", stockRolls: "240 Rouleaux", leadTailor: "Maître Khadija B." },
-    { id: "4", sku: "Sahara Royal Satin Voile", wholesalePrice: "85 MAD", retailPrice: "120 MAD", dimensions: "4.50m x 1.50m", stockRolls: "180 Rouleaux", leadTailor: "Maître Brahim T." },
-    { id: "5", sku: "Muqam Jacquard Weave", wholesalePrice: "38 MAD", retailPrice: "55 MAD", dimensions: "Pack 5x Pulls", stockRolls: "650 Packs", leadTailor: "Unité Casablanca" },
+    { id: "1", sku: "Muqam Tailored Tunic (MUQAM)", wholesalePrice: "150 MAD", retailPrice: "240 MAD", dimensions: "Sizes: S, M, L, XL • Colors", stockRolls: "420 Pièces", leadTailor: "Brahim T." },
+    { id: "2", sku: "Turkish 3D Embossed Crepe", wholesalePrice: "60 MAD", retailPrice: "85 MAD", dimensions: "Length: 50m • 210 GSM", stockRolls: "310 Rouleaux", leadTailor: "Fatima Z." },
+    { id: "3", sku: "Sabr Premium Silk Weave (SABR)", wholesalePrice: "70 MAD", retailPrice: "95 MAD", dimensions: "Length: 45m • 185 GSM", stockRolls: "240 Rouleaux", leadTailor: "Khadija B." },
+    { id: "4", sku: "Sahara Royal Satin Voile", wholesalePrice: "85 MAD", retailPrice: "120 MAD", dimensions: "Length: 60m • 165 GSM", stockRolls: "180 Rouleaux", leadTailor: "Brahim T." },
+    { id: "5", sku: "Muqam Jacquard Knit (MUQAM)", wholesalePrice: "138 MAD", retailPrice: "195 MAD", dimensions: "Sizes: S, M, L, XL • Knit", stockRolls: "650 Pièces", leadTailor: "Youssef A." },
   ],
 };
 

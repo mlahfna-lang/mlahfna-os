@@ -20,7 +20,7 @@ describe("Usine Manufacturing Engine (BOM, Atomic Scan, Defect Codes & NEEDS_APP
         nameFr: "Rouleau Soie",
         unit: "METER",
         qtyPerOutputUnit: 4.5,
-        dimensionsSpec: "4.50m × 1.50m",
+        dimensionsSpec: "Sizes: S, M, L, XL • 185 GSM",
         availableMaterialQty: 100,
         reorderThresholdQty: 50,
       },
