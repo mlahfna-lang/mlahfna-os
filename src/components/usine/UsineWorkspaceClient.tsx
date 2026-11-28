@@ -119,6 +119,48 @@ export function UsineWorkspaceClient({
     text: string;
   } | null>(null);
   const [submitting, setSubmitting] = useState(false);
+  const [apiTraceLogs, setApiTraceLogs] = useState<UsineDbAuditRecord[]>(
+    initialAuditLogs
+  );
+
+  React.useEffect(() => {
+    let active = true;
+    fetch(`/api/usine/traceability/${encodeURIComponent(selectedOrderId)}`)
+      .then((res) => res.json())
+      .then(
+        (json: {
+          success?: boolean;
+          logs?: Array<{
+            id: string;
+            action: string;
+            lotQrCode: string;
+            timestampIso: string;
+            operatorName: string;
+            qtyProcessed: number;
+            defectCode: string;
+          }>;
+        }) => {
+          if (!active || !Array.isArray(json.logs)) return;
+          setApiTraceLogs(
+            json.logs.map((row) => ({
+              id: row.id,
+              action: row.action,
+              entityId: row.lotQrCode,
+              createdAtIso: row.timestampIso.replace("T", " ").slice(0, 19),
+              operatorEmail: row.operatorName,
+              qtyProcessed: row.qtyProcessed,
+              defectCode: row.defectCode,
+            }))
+          );
+        }
+      )
+      .catch(() => {
+        if (active) setApiTraceLogs([]);
+      });
+    return () => {
+      active = false;
+    };
+  }, [selectedOrderId]);
 
   // Create Ordre de Fab / BOM state
   const [newBrand, setNewBrand] =
@@ -604,7 +646,7 @@ export function UsineWorkspaceClient({
               disabled={submitting}
               className="w-full rounded-xl bg-brand-primary text-brand-canvas hover:bg-brand-muted disabled:opacity-60 py-3 text-xs font-extrabold transition-colors cursor-pointer"
             >
-              {submitting ? "جاري تسجيل المسح..." : "تأكيد مسح Lot QR والانتقال"}
+              {submitting ? "جاري تسجيل المسح..." : "تنفيذ — تأكيد مسح Lot QR والانتقال"}
             </button>
           </form>
 
@@ -676,12 +718,12 @@ export function UsineWorkspaceClient({
 
           <section className="xl:col-span-2 rounded-2xl bg-[#052659]/80 border border-[#5483B3]/30 p-5 space-y-3">
             <h2 className="text-base font-bold text-[#FFFFFF]">
-              سجل التتبع العكسي 360 (من الأحدث للأقدم)
+              سجل التتبع الزمني 360 (من الأحدث للأقدم)
             </h2>
             {selectedOrder.traceability360.length === 0 &&
-            initialAuditLogs.length === 0 ? (
+            apiTraceLogs.length === 0 ? (
               <div className="rounded-xl bg-[#021024]/70 border border-[#5483B3]/25 p-6 text-center text-xs text-[#7DA0CA]">
-                لا توجد أحداث مسح مسجلة في قاعدة البيانات بعد (Zero Fake Data).
+                لا توجد أحداث مسح مسجلة لهذه الدفعة بعد ({selectedOrder.ordreDeFabId}).
               </div>
             ) : (
               <div className="space-y-2">
@@ -704,7 +746,7 @@ export function UsineWorkspaceClient({
                     </div>
                   </div>
                 ))}
-                {initialAuditLogs.map((log) => (
+                {apiTraceLogs.map((log) => (
                   <div
                     key={log.id}
                     className="rounded-xl bg-[#021024]/60 border border-[#5483B3]/25 p-3 flex flex-wrap items-center justify-between gap-2 text-xs"

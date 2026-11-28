@@ -130,10 +130,10 @@ export const MANUFACTURING_DATA: CorePillarConfig = {
   descriptionAr: "تتبع إنتاج الأقمشة والخياطة الرفيعة، سجل المواد الخام وإدارة فرق الحرفيين والخياطين.",
   icon: "Scissors",
   metrics: [
-    { label: "Active Fabric Loom Output", labelAr: "الإنتاج اليومي للأقمشة", value: "3,450 Mètres", change: "+8.2%", trend: "up", isPositive: true, accent: "emerald" },
-    { label: "Muqam Tailored Garments", labelAr: "ملابس مُقام المفصلة", value: "1,200 Pièces", change: "Sizes: S, M, L, XL", trend: "up", isPositive: true, accent: "amber" },
-    { label: "Turkish 3D Crepe Weave", labelAr: "قماش كريب 3D منسوج", value: "850 Mètres", change: "Length: Meters • 210 GSM", trend: "up", isPositive: true, accent: "emerald" },
-    { label: "Sabr Silk & Linen Rolls", labelAr: "لفافات حرير وكتان صبر", value: "620 Mètres", change: "Length: Meters • 185 GSM", trend: "up", isPositive: true, accent: "purple" },
+    { label: "إنتاج خطوط التنسيج (Mètres)", labelAr: "الإنتاج اليومي للأقمشة", value: "3,450 Mètres", change: "+8.2%", trend: "up", isPositive: true, accent: "emerald" },
+    { label: "ملابس مُقام المفصلة (MUQAM)", labelAr: "الأحجام القياسية S/M/L/XL", value: "1,200 Pièces", change: "Standard Sizes (S/M/L/XL)", trend: "up", isPositive: true, accent: "amber" },
+    { label: "قماش كريب 3D منسوج", labelAr: "مواصفات الأقمشة المعتمدة", value: "850 Mètres", change: "Standard Fabric • 210 GSM", trend: "up", isPositive: true, accent: "emerald" },
+    { label: "لفافات حرير وكتان صبر (SABR)", labelAr: "الأقمشة الفاخرة", value: "620 Mètres", change: "Standard Fabric • 185 GSM", trend: "up", isPositive: true, accent: "purple" },
   ],
   tabs: [
     { id: "production", label: "Active Production Lines", labelAr: "خطوط الإنتاج الجارية" },
@@ -476,7 +476,7 @@ export const HR_PAYROLL_DATA: CorePillarConfig = {
     { id: "1", name: "Widad Belaaissoui", role: "Superviseur Suivi & Confirmations", baseSalary: "8,500 MAD", commission: "+6,450 MAD (820 Livrés)", netPay: "13,820 MAD" },
     { id: "2", name: "Youssef Fassi", role: "Directeur Boutique Maarif", baseSalary: "12,000 MAD", commission: "+4,200 MAD (Bonus CA)", netPay: "14,890 MAD" },
     { id: "3", name: "Salma Bennani", role: "Directrice Boutique Gueliz", baseSalary: "11,500 MAD", commission: "+3,800 MAD (Bonus CA)", netPay: "13,950 MAD" },
-    { id: "4", name: "Maître Brahim T.", role: "Chef d'Atelier Tissage Sapino", baseSalary: "14,000 MAD", commission: "+2,500 MAD (Zero Déchets)", netPay: "15,120 MAD" },
+    { id: "4", name: "Brahim T.", role: "Chef d'Atelier Tissage Sapino", baseSalary: "14,000 MAD", commission: "+2,500 MAD (Zero Déchets)", netPay: "15,120 MAD" },
   ],
 };
 
