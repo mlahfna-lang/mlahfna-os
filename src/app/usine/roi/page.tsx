@@ -1,17 +1,28 @@
-import { PillarModuleView } from "@/components/pillars/PillarModuleView";
-import { getPillarBySlug } from "@/lib/pillars-data";
+import React, { Suspense } from "react";
+import { computeUsineRoiSnapshot } from "@/app/api/usine/roi/route";
+import { UsineRoiClient } from "@/components/usine/UsineRoiClient";
 
 export const metadata = {
-  title: "عائد المصانع والجدوى ROI | MLAHFNA OS",
+  title: "عائد المصنع ROI | MLAHFNA OS",
   description:
-    "Factory Expansion & Industrial Loom ROI modeling inside the Usine module.",
+    "Factory ROI analytics: Total Production Cost (MAD), Total Revenue (MAD), Net Profit (MAD), and Cost vs. Revenue per Brand Bar Chart.",
 };
 
+async function UsineRoiLoader() {
+  const initialData = await computeUsineRoiSnapshot();
+  return <UsineRoiClient initialData={initialData} />;
+}
+
 export default function UsineRoiPage() {
-  const pillar = getPillarBySlug("factory-roi")!;
   return (
-    <div className="min-h-screen bg-[#021024]">
-      <PillarModuleView pillar={pillar} />
-    </div>
+    <Suspense
+      fallback={
+        <div className="min-h-screen bg-[#021024] p-6 text-[#C1E8FF] text-sm font-bold">
+          جاري تحميل مؤشرات عائد المصنع (Factory ROI)...
+        </div>
+      }
+    >
+      <UsineRoiLoader />
+    </Suspense>
   );
 }

@@ -12,6 +12,8 @@ import {
   CheckCircle2,
   ArrowUpRight,
   Printer,
+  Tablet,
+  Check,
 } from "lucide-react";
 import {
   USINE_DEFECT_CODES,
@@ -23,8 +25,9 @@ import {
   type UsineUnit,
   type UsineWorkOrder,
 } from "@/features/usine/usine-engine";
+import { UsineTabletOperatorClient } from "@/components/usine/UsineTabletOperatorClient";
 
-type UsineTab = "MODELS_BOM" | "ORDERS_SCAN" | "TRACEABILITY_COST";
+type UsineTab = "MODELS_BOM" | "ORDERS_SCAN" | "TRACEABILITY_COST" | "TABLET_MODE";
 
 export interface UsineDbAuditRecord {
   id: string;
@@ -268,7 +271,14 @@ export function UsineWorkspaceClient({
 
         <div className="flex flex-wrap items-center gap-2.5 print:hidden">
           <Link
-            href="/factory-roi"
+            href="/usine/tablet"
+            className="inline-flex items-center gap-1.5 rounded-xl bg-semantic-success hover:brightness-110 px-3.5 py-2 text-xs font-black text-brand-canvas transition-all cursor-pointer shadow-lg"
+          >
+            <Tablet className="h-4 w-4" />
+            <span>شاشة التابلت للمشغل (Kiosk)</span>
+          </Link>
+          <Link
+            href="/usine/roi"
             className="inline-flex items-center gap-1.5 rounded-xl bg-[#021024]/70 hover:bg-[#5483B3]/25 border border-[#7DA0CA]/35 px-3.5 py-2 text-xs font-bold text-[#C1E8FF] transition-colors"
           >
             <span>دراسة الجدوى وعائد المصانع ROI</span>
@@ -285,13 +295,14 @@ export function UsineWorkspaceClient({
         </div>
       </header>
 
-      {/* 3 Core Workspace Tabs */}
-      <nav className="flex flex-wrap items-center gap-2 rounded-2xl bg-[#052659]/70 border border-[#5483B3]/30 p-2 print:hidden">
+      {/* 4 Core Workspace Tabs */}
+      <nav className="flex flex-wrap items-center gap-2 rounded-2xl bg-brand-surface border border-brand-muted/30 p-2 print:hidden">
         {(
           [
             { id: "MODELS_BOM", label: "النماذج ومكونات BOM", icon: Layers },
             { id: "ORDERS_SCAN", label: "أوامر التصنيع ومسح QR", icon: QrCode },
             { id: "TRACEABILITY_COST", label: "التتبع 360 وتكلفة MAD", icon: Activity },
+            { id: "TABLET_MODE", label: "وضع التابلت الميداني (Tablet Mode)", icon: Tablet },
           ] as const
         ).map((tab) => {
           const Icon = tab.icon;
@@ -303,8 +314,8 @@ export function UsineWorkspaceClient({
               onClick={() => setActiveTab(tab.id)}
               className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-bold transition-all cursor-pointer ${
                 active
-                  ? "bg-[#5483B3] text-[#FFFFFF] shadow-md"
-                  : "text-[#7DA0CA] hover:text-[#C1E8FF] hover:bg-[#021024]/50"
+                  ? "bg-brand-primary text-white shadow-md"
+                  : "text-brand-muted hover:text-brand-ice hover:bg-brand-canvas/50"
               }`}
             >
               <Icon className="h-4 w-4" />
@@ -453,7 +464,7 @@ export function UsineWorkspaceClient({
 
             <button
               type="submit"
-              className="w-full rounded-xl bg-[#5483B3] hover:bg-[#7DA0CA] py-2.5 text-xs font-extrabold text-[#021024] transition-colors cursor-pointer"
+              className="w-full rounded-xl bg-brand-primary text-brand-canvas hover:bg-brand-muted py-2.5 text-xs font-extrabold transition-colors cursor-pointer"
             >
               اعتماد وإطلاق أمر التصنيع
             </button>
@@ -562,7 +573,7 @@ export function UsineWorkspaceClient({
             <button
               type="submit"
               disabled={submitting}
-              className="w-full rounded-xl bg-[#5483B3] hover:bg-[#7DA0CA] disabled:opacity-60 py-3 text-xs font-extrabold text-[#021024] transition-colors cursor-pointer"
+              className="w-full rounded-xl bg-brand-primary text-brand-canvas hover:bg-brand-muted disabled:opacity-60 py-3 text-xs font-extrabold transition-colors cursor-pointer"
             >
               {submitting ? "جاري تسجيل المسح..." : "تأكيد مسح Lot QR والانتقال"}
             </button>
@@ -685,6 +696,25 @@ export function UsineWorkspaceClient({
               </div>
             )}
           </section>
+        </div>
+      )}
+
+      {/* TAB 4: Tablet Mode (Shop-Floor Touch Interface with Huge COMPLETE button) */}
+      {activeTab === "TABLET_MODE" && (
+        <div className="space-y-4">
+          <div className="rounded-2xl bg-brand-surface border border-brand-muted/30 p-4 flex items-center justify-between">
+            <span className="text-xs font-bold text-brand-muted">
+              يمكنك تشغيل واجهة التابلت في نافذة ملء الشاشة المستقلة أو متابعتها هنا:
+            </span>
+            <Link
+              href="/usine/tablet"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-semantic-success hover:brightness-110 px-4 py-2 text-xs font-black text-brand-canvas transition-all shadow-md"
+            >
+              <Tablet className="h-4 w-4" />
+              <span>فتح وضع التابلت بملء الشاشة المخصص (Kiosk View)</span>
+            </Link>
+          </div>
+          <UsineTabletOperatorClient />
         </div>
       )}
     </div>
