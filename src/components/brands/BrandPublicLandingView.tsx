@@ -111,13 +111,13 @@ export function BrandPublicLandingView({ slug }: { slug: string }) {
     return (
       <div className="min-h-screen bg-[#121418] text-white flex items-center justify-center p-6">
         <div className="max-w-md w-full rounded-2xl bg-white/[0.03] border border-white/10 p-6 text-center space-y-4">
-          <h1 className="text-lg font-bold text-[#EF4444]">الصفحة غير متوفرة</h1>
+          <h1 className="text-lg font-bold text-[#5483B3]">الصفحة غير متوفرة</h1>
           <p className="text-xs text-[#94A3B8]">
             لم يتم العثور على بيانات هذه العلامة التجارية ({slug}).
           </p>
           <Link
             href="/"
-            className="inline-flex items-center gap-2 rounded-xl bg-[#EF4444] px-4 py-2 text-xs font-bold text-white"
+            className="inline-flex items-center gap-2 rounded-xl bg-[#5483B3] px-4 py-2 text-xs font-bold text-white"
           >
             <ArrowLeft className="h-4 w-4" />
             <span>العودة</span>
@@ -207,7 +207,7 @@ export function BrandPublicLandingView({ slug }: { slug: string }) {
                 className="h-20 w-20 rounded-2xl object-cover border border-white/15 shadow-lg"
               />
             ) : (
-              <div className="h-20 w-20 rounded-2xl bg-[#EF4444]/15 border border-[#EF4444]/40 flex items-center justify-center text-2xl font-black font-mono text-white">
+              <div className="h-20 w-20 rounded-2xl bg-[#5483B3]/15 border border-[#5483B3]/40 flex items-center justify-center text-2xl font-black font-mono text-white">
                 {bundle.logoInitials}
               </div>
             )}
@@ -215,7 +215,7 @@ export function BrandPublicLandingView({ slug }: { slug: string }) {
 
           <div className="space-y-1">
             <h1 className="text-xl font-black text-white">
-              {bundle.brandName} <span className="text-[#EF4444]">({bundle.brandNameAr})</span>
+              {bundle.brandName} <span className="text-[#5483B3]">({bundle.brandNameAr})</span>
             </h1>
             <p className="text-xs text-[#94A3B8] leading-relaxed">{bundle.landingConfig.bio}</p>
           </div>
@@ -236,7 +236,7 @@ export function BrandPublicLandingView({ slug }: { slug: string }) {
                 href={href}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="w-full min-h-[52px] rounded-2xl bg-white/[0.03] hover:bg-white/[0.06] border border-white/10 hover:border-[#EF4444]/60 px-4 py-3 flex items-center justify-between gap-3 transition-all"
+                className="w-full min-h-[52px] rounded-2xl bg-white/[0.03] hover:bg-white/[0.06] border border-white/10 hover:border-[#5483B3]/60 px-4 py-3 flex items-center justify-between gap-3 transition-all"
               >
                 <div className="flex items-center gap-3 min-w-0">
                   {iconKey ? (
@@ -271,7 +271,7 @@ export function BrandPublicLandingView({ slug }: { slug: string }) {
           <button
             type="button"
             onClick={handleShare}
-            className="min-h-[48px] inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#EF4444] hover:bg-[#DC2626] px-3 text-xs font-bold text-white cursor-pointer transition-colors"
+            className="min-h-[48px] inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#5483B3] hover:bg-[#7DA0CA] px-3 text-xs font-bold text-white cursor-pointer transition-colors"
           >
             <Share2 className="h-4 w-4" />
             <span>مشاركة البطاقة</span>

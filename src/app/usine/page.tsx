@@ -12,42 +12,37 @@ export const metadata = {
 };
 
 async function UsineDataLoader() {
-  let mapped: UsineDbAuditRecord[] = [];
-  try {
-    const logs = await prisma.auditLog.findMany({
-      where: { entity: "OrdreDeFab" },
-      orderBy: { createdAt: "desc" },
-      take: 30,
-      select: {
-        id: true,
-        action: true,
-        entityId: true,
-        createdAt: true,
-        details: true,
-        user: {
-          select: { email: true },
-        },
+  const logs = await prisma.auditLog.findMany({
+    where: { entity: "OrdreDeFab" },
+    orderBy: { createdAt: "desc" },
+    take: 30,
+    select: {
+      id: true,
+      action: true,
+      entityId: true,
+      createdAt: true,
+      details: true,
+      user: {
+        select: { email: true },
       },
-    });
+    },
+  });
 
-    mapped = logs.map((log) => {
-      const details = (log.details ?? {}) as {
-        qtyProcessed?: number;
-        defectCode?: string;
-      };
-      return {
-        id: log.id,
-        action: log.action,
-        entityId: log.entityId ?? "OF-2026-001",
-        createdAtIso: log.createdAt.toISOString().replace("T", " ").slice(0, 19),
-        operatorEmail: log.user?.email ?? "operator@mlahfna.ma",
-        qtyProcessed: Number(details.qtyProcessed ?? 0),
-        defectCode: String(details.defectCode ?? "NONE"),
-      };
-    });
-  } catch {
-    mapped = [];
-  }
+  const mapped: UsineDbAuditRecord[] = logs.map((log) => {
+    const details = (log.details ?? {}) as {
+      qtyProcessed?: number;
+      defectCode?: string;
+    };
+    return {
+      id: log.id,
+      action: log.action,
+      entityId: log.entityId ?? "OF-2026-001",
+      createdAtIso: log.createdAt.toISOString().replace("T", " ").slice(0, 19),
+      operatorEmail: log.user?.email ?? "operator@mlahfna.ma",
+      qtyProcessed: Number(details.qtyProcessed ?? 0),
+      defectCode: String(details.defectCode ?? "NONE"),
+    };
+  });
 
   return <UsineWorkspaceClient initialAuditLogs={mapped} />;
 }

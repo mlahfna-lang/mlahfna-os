@@ -42,7 +42,7 @@ export function PhotoReviewsBlock({ config, theme }: PhotoReviewsBlockProps) {
                   loading="lazy"
                   decoding="async"
                   className="h-12 w-12 rounded-full object-cover border"
-                  style={{ borderColor: `${theme.accentColor || "#4C621A"}55` }}
+                  style={{ borderColor: `${theme.accentColor || "#052659"}55` }}
                 />
                 <div>
                   <div className="flex items-center gap-1.5">
@@ -52,7 +52,7 @@ export function PhotoReviewsBlock({ config, theme }: PhotoReviewsBlockProps) {
                     )}
                   </div>
                   <div className="flex items-center gap-1 text-[11px] text-white/50 mt-0.5">
-                    <MapPin className="h-3 w-3 text-[#D8EB8A]" />
+                    <MapPin className="h-3 w-3 text-[#7DA0CA]" />
                     <span>{rev.city}</span>
                     <span>•</span>
                     <span className="font-mono">{rev.dateText}</span>
@@ -86,7 +86,7 @@ export function PhotoReviewsBlock({ config, theme }: PhotoReviewsBlockProps) {
             {/* Attached Product Pill */}
             <div className="pt-2 border-t border-white/5 flex items-center justify-between text-[11px]">
               <span className="text-white/50">المنتج المشترى:</span>
-              <span className="font-semibold text-[#D8EB8A]">{rev.productNameAr}</span>
+              <span className="font-semibold text-[#7DA0CA]">{rev.productNameAr}</span>
             </div>
           </div>
         ))}

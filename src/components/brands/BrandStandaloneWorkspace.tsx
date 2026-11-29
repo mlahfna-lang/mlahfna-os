@@ -99,7 +99,7 @@ const STATUS_BADGE_MAP: Record<
   },
   RETOUR_URGENT: {
     labelAr: "مرتجع / تدخل عاجل",
-    cls: "bg-[#EF4444]/15 text-[#EF4444] border-[#EF4444]/40",
+    cls: "bg-[#5483B3]/15 text-[#5483B3] border-[#EF4444]/40",
   },
 };
 
@@ -264,13 +264,13 @@ export function BrandStandaloneWorkspace({ brandSlug }: { brandSlug: string }) {
     return (
       <div className="min-h-screen bg-[#121418] p-8 flex flex-col items-center justify-center text-center space-y-4 text-white">
         <div className="rounded-2xl bg-[#121418] border border-white/10 p-8 max-w-md space-y-4">
-          <h1 className="text-lg font-bold text-[#EF4444]">العلامة التجارية غير موجودة</h1>
+          <h1 className="text-lg font-bold text-[#5483B3]">العلامة التجارية غير موجودة</h1>
           <p className="text-xs text-slate-400">
             لم يتم العثور على العلامة التجارية المطلوبة ({brandSlug}).
           </p>
           <Link
             href="/holding"
-            className="inline-flex items-center gap-2 rounded-xl bg-[#EF4444] px-4 py-2 text-xs font-bold text-white"
+            className="inline-flex items-center gap-2 rounded-xl bg-[#5483B3] px-4 py-2 text-xs font-bold text-white"
           >
             <ArrowLeft className="h-4 w-4" />
             <span>العودة إلى بوابة الهولدينغ</span>
@@ -406,7 +406,7 @@ export function BrandStandaloneWorkspace({ brandSlug }: { brandSlug: string }) {
                   type="button"
                   onClick={handleResetLogo}
                   title="استرجاع الشعار الافتراضي"
-                  className="absolute -top-1.5 -end-1.5 h-5 w-5 rounded-full bg-[#121418] border border-white/20 text-slate-300 hover:text-[#EF4444] flex items-center justify-center cursor-pointer shadow"
+                  className="absolute -top-1.5 -end-1.5 h-5 w-5 rounded-full bg-[#121418] border border-white/20 text-slate-300 hover:text-[#5483B3] flex items-center justify-center cursor-pointer shadow"
                 >
                   <X className="h-3 w-3" />
                 </button>
@@ -424,9 +424,9 @@ export function BrandStandaloneWorkspace({ brandSlug }: { brandSlug: string }) {
                 <button
                   type="button"
                   onClick={() => logoInputRef.current?.click()}
-                  className="inline-flex items-center gap-1 rounded-full bg-white/[0.04] hover:bg-white/[0.08] border border-white/10 hover:border-[#EF4444]/60 px-2.5 py-0.5 text-[11px] font-semibold text-slate-200 cursor-pointer transition-colors"
+                  className="inline-flex items-center gap-1 rounded-full bg-white/[0.04] hover:bg-white/[0.08] border border-white/10 hover:border-[#5483B3]/60 px-2.5 py-0.5 text-[11px] font-semibold text-slate-200 cursor-pointer transition-colors"
                 >
-                  <Upload className="h-3 w-3 text-[#EF4444]" />
+                  <Upload className="h-3 w-3 text-[#5483B3]" />
                   <span>{brand.logoDataUrl ? "تغيير الشعار" : "رفع شعار"}</span>
                 </button>
               </div>
@@ -461,7 +461,7 @@ export function BrandStandaloneWorkspace({ brandSlug }: { brandSlug: string }) {
                 onClick={() => setActiveTab(tab.id)}
                 className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition-all cursor-pointer ${
                   isActive
-                    ? "bg-[#EF4444] text-white shadow-sm"
+                    ? "bg-[#5483B3] text-white shadow-sm"
                     : "bg-white/[0.03] border border-white/10 text-slate-400 hover:text-white hover:border-white/20"
                 }`}
               >
@@ -470,7 +470,7 @@ export function BrandStandaloneWorkspace({ brandSlug }: { brandSlug: string }) {
                 {tab.id === "ORDERS_READONLY" && urgentReturnsCount > 0 && (
                   <span
                     className={`px-1.5 py-0.5 rounded-full text-[10px] font-mono tabular-nums ${
-                      isActive ? "bg-white text-[#EF4444]" : "bg-[#EF4444]/20 text-[#EF4444]"
+                      isActive ? "bg-white text-[#5483B3]" : "bg-[#5483B3]/20 text-[#5483B3]"
                     }`}
                   >
                     {urgentReturnsCount}
@@ -516,7 +516,7 @@ export function BrandStandaloneWorkspace({ brandSlug }: { brandSlug: string }) {
                 </button>
                 <button
                   type="submit"
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-[#EF4444] hover:bg-[#DC2626] px-4 py-1.5 text-xs font-bold text-white cursor-pointer"
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-[#5483B3] hover:bg-[#7DA0CA] px-4 py-1.5 text-xs font-bold text-white cursor-pointer"
                 >
                   <Save className="h-3.5 w-3.5" />
                   <span>حفظ الوصف</span>
@@ -534,7 +534,7 @@ export function BrandStandaloneWorkspace({ brandSlug }: { brandSlug: string }) {
                   value={descriptionDraft}
                   onChange={(e) => handleDescriptionChange(e.target.value)}
                   placeholder="أدخل نبذة عن هوية العلامة التجارية، رسالتها، ومجال تميزها..."
-                  className="w-full rounded-xl bg-white/[0.02] border border-white/10 px-3.5 py-2.5 text-xs text-white placeholder:text-slate-500 focus:border-[#EF4444] focus:outline-none transition-colors leading-relaxed"
+                  className="w-full rounded-xl bg-white/[0.02] border border-white/10 px-3.5 py-2.5 text-xs text-white placeholder:text-slate-500 focus:border-[#5483B3] focus:outline-none transition-colors leading-relaxed"
                 />
               </div>
 
@@ -554,7 +554,7 @@ export function BrandStandaloneWorkspace({ brandSlug }: { brandSlug: string }) {
                       setManualOverrides((prev) => ({ ...prev, tagline: true }));
                       setTaglineDraft(e.target.value);
                     }}
-                    className="w-full rounded-xl bg-white/[0.02] border border-white/10 px-3 py-2 text-xs text-white focus:border-[#EF4444] focus:outline-none"
+                    className="w-full rounded-xl bg-white/[0.02] border border-white/10 px-3 py-2 text-xs text-white focus:border-[#5483B3] focus:outline-none"
                   />
                 </div>
 
@@ -574,7 +574,7 @@ export function BrandStandaloneWorkspace({ brandSlug }: { brandSlug: string }) {
                       setNotesDraft(e.target.value);
                     }}
                     placeholder="تغليف فاخر • هوية متكاملة"
-                    className="w-full rounded-xl bg-white/[0.02] border border-white/10 px-3 py-2 text-xs text-white focus:border-[#EF4444] focus:outline-none"
+                    className="w-full rounded-xl bg-white/[0.02] border border-white/10 px-3 py-2 text-xs text-white focus:border-[#5483B3] focus:outline-none"
                   />
                 </div>
               </div>
@@ -607,7 +607,7 @@ export function BrandStandaloneWorkspace({ brandSlug }: { brandSlug: string }) {
                   href={`/b/${brand.slug}`}
                   target="_blank"
                   dir="ltr"
-                  className="inline-block text-sm font-mono font-bold text-[#EF4444] hover:underline"
+                  className="inline-block text-sm font-mono font-bold text-[#5483B3] hover:underline"
                 >
                   /b/{brand.slug}
                 </Link>
@@ -663,7 +663,7 @@ export function BrandStandaloneWorkspace({ brandSlug }: { brandSlug: string }) {
                     className={`px-3 py-1.5 rounded-xl text-xs font-medium transition-colors cursor-pointer ${
                       active
                         ? isUrgent
-                          ? "bg-[#EF4444] text-white"
+                          ? "bg-[#5483B3] text-white"
                           : "bg-white text-[#121418] font-bold"
                         : "bg-white/[0.03] border border-white/10 text-slate-400 hover:text-white"
                     }`}
@@ -829,7 +829,7 @@ export function BrandStandaloneWorkspace({ brandSlug }: { brandSlug: string }) {
                 <button
                   type="button"
                   onClick={() => setPlanModalOpen(true)}
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-[#EF4444] hover:bg-[#DC2626] px-4 py-2 text-xs font-bold text-white cursor-pointer shadow-lg shadow-[#EF4444]/20 transition-colors"
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-[#5483B3] hover:bg-[#7DA0CA] px-4 py-2 text-xs font-bold text-white cursor-pointer shadow-lg shadow-[#5483B3]/20 transition-colors"
                 >
                   <Plus className="h-3.5 w-3.5" />
                   <span>+ إضافة خطة جديدة</span>
@@ -847,7 +847,7 @@ export function BrandStandaloneWorkspace({ brandSlug }: { brandSlug: string }) {
                   onClick={() => setPlanModalOpen(true)}
                   className="inline-flex items-center gap-1.5 rounded-xl bg-white/[0.05] hover:bg-white/[0.1] border border-white/10 px-4 py-2 text-xs font-semibold text-white cursor-pointer"
                 >
-                  <Plus className="h-3.5 w-3.5 text-[#EF4444]" />
+                  <Plus className="h-3.5 w-3.5 text-[#5483B3]" />
                   <span>إضافة أول خطة استراتيجية</span>
                 </button>
               </div>
@@ -873,7 +873,7 @@ export function BrandStandaloneWorkspace({ brandSlug }: { brandSlug: string }) {
                           <button
                             type="button"
                             onClick={() => handleDeletePlan(plan.id)}
-                            className="p-1 rounded-lg text-slate-400 hover:text-[#EF4444] hover:bg-white/[0.04] cursor-pointer transition-colors"
+                            className="p-1 rounded-lg text-slate-400 hover:text-[#5483B3] hover:bg-white/[0.04] cursor-pointer transition-colors"
                             title="حذف الخطة"
                           >
                             <Trash2 className="h-3.5 w-3.5" />
@@ -949,7 +949,7 @@ export function BrandStandaloneWorkspace({ brandSlug }: { brandSlug: string }) {
                   value={planTitle}
                   onChange={(e) => setPlanTitle(e.target.value)}
                   placeholder="مثال: إطلاق حملة التغليف الموسمي"
-                  className="w-full rounded-xl bg-white/[0.02] border border-white/10 px-3 py-2 text-xs text-white placeholder:text-slate-500 focus:border-[#EF4444] focus:outline-none"
+                  className="w-full rounded-xl bg-white/[0.02] border border-white/10 px-3 py-2 text-xs text-white placeholder:text-slate-500 focus:border-[#5483B3] focus:outline-none"
                 />
               </div>
 
@@ -962,7 +962,7 @@ export function BrandStandaloneWorkspace({ brandSlug }: { brandSlug: string }) {
                   value={planDesc}
                   onChange={(e) => setPlanDesc(e.target.value)}
                   placeholder="اشرح الخطوات التنفيذية والنتائج المنتظرة لهذه الخطة..."
-                  className="w-full rounded-xl bg-white/[0.02] border border-white/10 px-3 py-2 text-xs text-white placeholder:text-slate-500 focus:border-[#EF4444] focus:outline-none leading-relaxed"
+                  className="w-full rounded-xl bg-white/[0.02] border border-white/10 px-3 py-2 text-xs text-white placeholder:text-slate-500 focus:border-[#5483B3] focus:outline-none leading-relaxed"
                 />
               </div>
 
@@ -976,7 +976,7 @@ export function BrandStandaloneWorkspace({ brandSlug }: { brandSlug: string }) {
                     onChange={(e) =>
                       setPlanStatus(e.target.value as BrandStrategicPlanStatus)
                     }
-                    className="w-full rounded-xl bg-[#121418] border border-white/10 px-3 py-2 text-xs text-white focus:border-[#EF4444] focus:outline-none"
+                    className="w-full rounded-xl bg-[#121418] border border-white/10 px-3 py-2 text-xs text-white focus:border-[#5483B3] focus:outline-none"
                   >
                     <option value="in_progress" className="bg-[#121418]">
                       قيد التنفيذ
@@ -999,7 +999,7 @@ export function BrandStandaloneWorkspace({ brandSlug }: { brandSlug: string }) {
                     value={planTarget}
                     onChange={(e) => setPlanTarget(e.target.value)}
                     placeholder="Q4 2026 • ≥ 90%"
-                    className="w-full rounded-xl bg-white/[0.02] border border-white/10 px-3 py-2 text-xs font-mono tabular-nums text-white placeholder:text-slate-500 focus:border-[#EF4444] focus:outline-none"
+                    className="w-full rounded-xl bg-white/[0.02] border border-white/10 px-3 py-2 text-xs font-mono tabular-nums text-white placeholder:text-slate-500 focus:border-[#5483B3] focus:outline-none"
                   />
                 </div>
               </div>
@@ -1015,7 +1015,7 @@ export function BrandStandaloneWorkspace({ brandSlug }: { brandSlug: string }) {
               </button>
               <button
                 type="submit"
-                className="inline-flex items-center gap-1.5 rounded-xl bg-[#EF4444] hover:bg-[#DC2626] px-5 py-2 text-xs font-bold text-white cursor-pointer"
+                className="inline-flex items-center gap-1.5 rounded-xl bg-[#5483B3] hover:bg-[#7DA0CA] px-5 py-2 text-xs font-bold text-white cursor-pointer"
               >
                 <Save className="h-3.5 w-3.5" />
                 <span>حفظ الخطة</span>
@@ -1068,7 +1068,7 @@ export function BrandStandaloneWorkspace({ brandSlug }: { brandSlug: string }) {
               </div>
 
               {inspectedOrder.status === "RETOUR_URGENT" && (
-                <div className="flex items-start gap-2.5 rounded-xl border border-[#EF4444]/40 bg-[#EF4444]/10 p-3 text-[#EF4444]">
+                <div className="flex items-start gap-2.5 rounded-xl border border-[#EF4444]/40 bg-[#5483B3]/10 p-3 text-[#5483B3]">
                   <AlertTriangle className="h-4 w-4 shrink-0 mt-0.5" />
                   <span>تنبيه عاجل: تتطلب هذه الشحنة تواصلاً فورياً لتفادي الإرجاع للمستودع.</span>
                 </div>

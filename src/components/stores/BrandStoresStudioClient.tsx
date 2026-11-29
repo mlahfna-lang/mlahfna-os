@@ -413,7 +413,7 @@ export function BrandStoresStudioClient() {
       {/* Executive Header */}
       <div className="rounded-2xl bg-[#121418]/80 backdrop-blur-md border border-white/[0.07] p-5 flex flex-wrap items-center justify-between gap-4">
         <div className="flex items-center gap-3.5">
-          <div className="h-11 w-11 rounded-2xl bg-gradient-to-br from-[#151C08] to-[#4C621A] border border-[#D8EB8A]/30 flex items-center justify-center text-[#D8EB8A] shadow-lg">
+          <div className="h-11 w-11 rounded-2xl bg-gradient-to-br from-[#021024] to-[#052659] border border-[#7DA0CA]/30 flex items-center justify-center text-[#7DA0CA] shadow-lg">
             <Globe className="h-5 w-5" />
           </div>
           <div>
@@ -448,7 +448,7 @@ export function BrandStoresStudioClient() {
                 onClick={() => setActiveTab(t.id as StudioTab)}
                 className={`inline-flex items-center gap-1.5 rounded-xl border px-3.5 py-2 text-xs font-medium transition-all cursor-pointer ${
                   activeTab === t.id
-                    ? "bg-gradient-to-l from-[#4C621A] to-[#151C08] border-[#4C621A] text-white shadow-md"
+                    ? "bg-gradient-to-l from-[#052659] to-[#021024] border-[#052659] text-white shadow-md"
                     : "bg-[#0B0B0C] border-white/[0.08] text-white/75 hover:text-white"
                 }`}
               >
@@ -492,12 +492,12 @@ export function BrandStoresStudioClient() {
               onClick={() => setSelectedBrandCode(sf.brandCode)}
               className={`rounded-xl border p-3 text-start space-y-1.5 transition-all cursor-pointer ${
                 active
-                  ? "bg-[#1A1D24]/95 border-[#4C621A] shadow-[0_0_18px_rgba(164,198,57,0.28)]"
+                  ? "bg-[#1A1D24]/95 border-[#052659] shadow-[0_0_18px_rgba(84,131,179,0.28)]"
                   : "bg-[#121418]/80 border-white/[0.07] hover:border-white/25"
               }`}
             >
               <div className="flex items-center justify-between">
-                <span className="font-mono font-bold text-[#D8EB8A]">
+                <span className="font-mono font-bold text-[#7DA0CA]">
                   {sf.brandName}
                 </span>
                 <span
@@ -528,7 +528,7 @@ export function BrandStoresStudioClient() {
           <div className="rounded-2xl bg-[#121418]/80 border border-white/[0.07] p-4 flex flex-wrap items-center justify-between gap-4 text-xs">
             <div className="flex flex-wrap items-center gap-3">
               <span className="font-bold text-white flex items-center gap-2">
-                <Sliders className="h-4 w-4 text-[#D8EB8A]" />
+                <Sliders className="h-4 w-4 text-[#7DA0CA]" />
                 <span>متجر {activePageData.brandNameAr}</span>
               </span>
               <span
@@ -611,7 +611,7 @@ export function BrandStoresStudioClient() {
               <div className="rounded-2xl bg-[#121418]/80 border border-white/[0.07] p-4 space-y-3">
                 <div className="flex items-center justify-between text-xs">
                   <span className="font-semibold text-white flex items-center gap-1.5">
-                    <Plus className="h-4 w-4 text-[#D8EB8A]" />
+                    <Plus className="h-4 w-4 text-[#7DA0CA]" />
                     <span>إضافة قسم جديد (Block)</span>
                   </span>
                   <span className="text-white/50 text-[11px]">7 أنواع متوفرة</span>
@@ -661,9 +661,9 @@ export function BrandStoresStudioClient() {
                         onDragEnd={() => setDraggedBlockIndex(null)}
                         className={`rounded-xl border p-3 flex items-center justify-between gap-2 transition-all ${
                           isDragging
-                            ? "opacity-50 border-dashed border-[#D8EB8A] bg-[#1A1D24]"
+                            ? "opacity-50 border-dashed border-[#7DA0CA] bg-[#1A1D24]"
                             : isSelected
-                            ? "bg-[#1A1D24] border-[#4C621A] shadow-md"
+                            ? "bg-[#1A1D24] border-[#052659] shadow-md"
                             : "bg-[#0B0B0C]/80 border-white/[0.08] hover:border-white/15"
                         }`}
                       >
@@ -736,7 +736,7 @@ export function BrandStoresStudioClient() {
                 <div className="rounded-2xl bg-[#121418]/80 border border-white/[0.07] p-4 space-y-3 text-xs">
                   <div className="flex items-center justify-between border-b border-white/5 pb-2">
                     <span className="font-bold text-white flex items-center gap-1.5">
-                      <Sliders className="h-3.5 w-3.5 text-[#D8EB8A]" />
+                      <Sliders className="h-3.5 w-3.5 text-[#7DA0CA]" />
                       <span>خصائص القسم: {selectedBlock.type}</span>
                     </span>
                     <span dir="ltr" className="font-mono text-[10px] text-white/40">
@@ -914,7 +914,7 @@ export function BrandStoresStudioClient() {
                                 ),
                               }));
                             }}
-                            className="rounded bg-black border-white/20 text-[#4C621A]"
+                            className="rounded bg-black border-white/20 text-[#052659]"
                           />
                           <span>عرض شارة 4.50م × 1.50م</span>
                         </label>
@@ -974,7 +974,7 @@ export function BrandStoresStudioClient() {
               </div>
               <p className="text-white/60">
                 المستودع الرئيسي:{" "}
-                <span className="font-mono text-[#D8EB8A]">
+                <span className="font-mono text-[#7DA0CA]">
                   {activeFeed.storefront.defaultWarehouseCode}
                 </span>{" "}
                 • حد الأمان:{" "}
@@ -1029,7 +1029,7 @@ export function BrandStoresStudioClient() {
                     <button
                       type="button"
                       onClick={() => handleSimulateStorefrontOrder(prod.sku)}
-                      className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-xl bg-gradient-to-l from-[#4C621A] to-[#151C08] px-3.5 py-2 font-semibold text-white cursor-pointer"
+                      className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-xl bg-gradient-to-l from-[#052659] to-[#021024] px-3.5 py-2 font-semibold text-white cursor-pointer"
                     >
                       <Plus className="h-3.5 w-3.5" />
                       <span>محاكاة طلبية 6 حقول COD</span>
@@ -1113,7 +1113,7 @@ export function BrandStoresStudioClient() {
             {/* Existing Pixels (7 cols) */}
             <div className="lg:col-span-7 space-y-3">
               <h3 className="text-sm font-semibold text-white flex items-center gap-2">
-                <Code2 className="h-4 w-4 text-[#D8EB8A]" />
+                <Code2 className="h-4 w-4 text-[#7DA0CA]" />
                 <span>البيكسلات والأكواد المفعلة لمتجر {activePageData.brandNameAr}</span>
               </h3>
 
@@ -1128,7 +1128,7 @@ export function BrandStoresStudioClient() {
                         <span className="font-bold text-white text-sm">{pix.name}</span>
                         <span
                           dir="ltr"
-                          className="rounded bg-white/10 px-2 py-0.5 font-mono text-[10px] text-[#D8EB8A]"
+                          className="rounded bg-white/10 px-2 py-0.5 font-mono text-[10px] text-[#7DA0CA]"
                         >
                           {pix.platform} • {pix.slot}
                         </span>
@@ -1273,7 +1273,7 @@ export function BrandStoresStudioClient() {
 
               <button
                 type="submit"
-                className="w-full rounded-xl bg-gradient-to-l from-[#4C621A] to-[#151C08] py-2.5 font-semibold text-white cursor-pointer shadow-lg hover:brightness-110"
+                className="w-full rounded-xl bg-gradient-to-l from-[#052659] to-[#021024] py-2.5 font-semibold text-white cursor-pointer shadow-lg hover:brightness-110"
               >
                 فحص وإضافة الكود للمعزول
               </button>
@@ -1310,7 +1310,7 @@ export function BrandStoresStudioClient() {
                   className="rounded-xl bg-[#0B0B0C] border border-white/[0.08] p-3.5 flex items-center justify-between"
                 >
                   <div className="space-y-0.5">
-                    <span dir="ltr" className="text-[#D8EB8A] font-bold block">
+                    <span dir="ltr" className="text-[#7DA0CA] font-bold block">
                       {r.brandCode} • {r.revisionType} v{r.version}
                     </span>
                     <span dir="ltr" className="text-[11px] text-white/50">
@@ -1331,7 +1331,7 @@ export function BrandStoresStudioClient() {
                     }}
                     className="inline-flex items-center gap-1.5 rounded-xl bg-white/10 hover:bg-white/15 px-3 py-1.5 text-xs font-semibold text-white cursor-pointer"
                   >
-                    <RotateCcw className="h-3.5 w-3.5 text-[#D8EB8A]" />
+                    <RotateCcw className="h-3.5 w-3.5 text-[#7DA0CA]" />
                     <span>استرجاع هذه النسخة</span>
                   </button>
                 </div>

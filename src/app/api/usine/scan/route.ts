@@ -10,20 +10,20 @@ import {
 const SEED_WORK_ORDERS: Record<string, UsineWorkOrder> = {
   "OF-2026-001": {
     ordreDeFabId: "OF-2026-001",
-    brandCode: "MUQAM",
-    outputSku: "MUQ-TNC-SOI-0001",
+    brandCode: "MLAHFNA",
+    outputSku: "MLH-MLF-SOI-0001",
     targetQty: 120,
     completedQty: 40,
     currentStage: "CUT",
     pieceRateMad: 18.5,
     bomLines: [
       {
-        componentSku: "RAW-CREPE-185GSM",
-        nameAr: "قماش كريب حريري (Length: Meters • 185 GSM • Sizes: S, M, L, XL)",
-        nameFr: "Crêpe de Soie (Length: Meters • 185 GSM • Sizes: S, M, L, XL)",
+        componentSku: "RAW-SOIE-STD",
+        nameAr: "رولو حرير (Standard Fabric)",
+        nameFr: "Rouleau Soie (Standard Fabric)",
         unit: "METER",
-        qtyPerOutputUnit: 2.5,
-        dimensionsSpec: "Sizes: S, M, L, XL • 185 GSM",
+        qtyPerOutputUnit: 4.5,
+        dimensionsSpec: "Standard Fabric",
         availableMaterialQty: 540,
         reorderThresholdQty: 120,
       },

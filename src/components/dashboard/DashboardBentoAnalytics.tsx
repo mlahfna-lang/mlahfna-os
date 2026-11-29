@@ -26,9 +26,9 @@ const REVENUE_VS_BANK_PROFIT_DATA = [
 ];
 
 const CARRIER_SHARE_DATA = [
-  { name: "Ozon Express", value: 48, color: "#4C621A" },
-  { name: "Cathedis", value: 31, color: "#D8EB8A" },
-  { name: "Aramex", value: 21, color: "#10B981" },
+  { name: "Ozon Express", value: 48, color: "#C1E8FF" },
+  { name: "Cathedis", value: 31, color: "#7DA0CA" },
+  { name: "Aramex", value: 21, color: "#5483B3" },
 ];
 
 export function DashboardBentoAnalytics({
@@ -41,20 +41,20 @@ export function DashboardBentoAnalytics({
   return (
     <section className="grid grid-cols-1 lg:grid-cols-12 gap-4">
       {/* Left 8 Cols: Area Chart (COD Revenue vs Verified Bank Net Profit) */}
-      <div className="lg:col-span-8 rounded-2xl bg-[#1A1D24]/80 backdrop-blur-xl border border-[#262A34] p-5 space-y-4">
+      <div className="lg:col-span-8 rounded-2xl bg-[#052659]/80 backdrop-blur-xl border border-[#5483B3]/25 p-5 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h3 className="text-sm font-bold text-[#F8FAFC] flex items-center gap-2">
+            <h3 className="text-sm font-bold text-[#C1E8FF] flex items-center gap-2">
               <TrendingUp className="h-4 w-4 text-[#10B981]" />
               <span>إيرادات COD مقابل الربح البنكي الصافي المؤكد (MAD)</span>
             </h3>
-            <p className="text-xs text-[#94A3B8] mt-0.5">
+            <p className="text-xs text-[#7DA0CA] mt-0.5">
               مقارنة أسبوعية بين المبيعات المحصلة والسيولة الصافية المؤكدة بـ Virement PDF
             </p>
           </div>
           <div className="flex items-center gap-4 text-[11px] font-mono">
-            <span className="inline-flex items-center gap-1.5 text-[#D8EB8A]">
-              <span className="h-2 w-2 rounded-full bg-[#D8EB8A]" />
+            <span className="inline-flex items-center gap-1.5 text-[#7DA0CA]">
+              <span className="h-2 w-2 rounded-full bg-[#7DA0CA]" />
               COD Revenue
             </span>
             <span className="inline-flex items-center gap-1.5 text-[#10B981]">
@@ -73,8 +73,8 @@ export function DashboardBentoAnalytics({
               >
                 <defs>
                   <linearGradient id="bentoCodGrad" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#D8EB8A" stopOpacity={0.35} />
-                    <stop offset="95%" stopColor="#D8EB8A" stopOpacity={0} />
+                    <stop offset="5%" stopColor="#7DA0CA" stopOpacity={0.35} />
+                    <stop offset="95%" stopColor="#7DA0CA" stopOpacity={0} />
                   </linearGradient>
                   <linearGradient id="bentoBankGrad" x1="0" y1="0" x2="0" y2="1">
                     <stop offset="5%" stopColor="#10B981" stopOpacity={0.45} />
@@ -83,13 +83,14 @@ export function DashboardBentoAnalytics({
                 </defs>
                 <XAxis
                   dataKey="period"
-                  stroke="#64748B"
+                  stroke="#7DA0CA"
                   fontSize={11}
                   tickLine={false}
                   axisLine={false}
                 />
                 <YAxis
-                  stroke="#64748B"
+                  dataKey="codRevenueMad"
+                  stroke="#7DA0CA"
                   fontSize={11}
                   tickLine={false}
                   axisLine={false}
@@ -97,18 +98,19 @@ export function DashboardBentoAnalytics({
                 />
                 <Tooltip
                   contentStyle={{
-                    backgroundColor: "#121418",
-                    borderColor: "#262A34",
+                    backgroundColor: "#021024",
+                    borderColor: "rgba(84, 131, 179, 0.4)",
                     borderRadius: "12px",
                     fontSize: "12px",
                     fontFamily: "monospace",
+                    color: "#C1E8FF",
                   }}
                 />
                 <Area
                   type="monotone"
                   dataKey="codRevenueMad"
                   name="COD Revenue (MAD)"
-                  stroke="#D8EB8A"
+                  stroke="#7DA0CA"
                   strokeWidth={2}
                   fill="url(#bentoCodGrad)"
                 />
@@ -123,19 +125,19 @@ export function DashboardBentoAnalytics({
               </AreaChart>
             </ResponsiveContainer>
           ) : (
-            <div className="h-full w-full rounded-xl bg-[#121418] animate-pulse" />
+            <div className="h-full w-full rounded-xl bg-[#021024]/60 animate-pulse" />
           )}
         </div>
       </div>
 
       {/* Right 4 Cols: Carrier Share Donut Chart */}
-      <div className="lg:col-span-4 rounded-2xl bg-[#1A1D24]/80 backdrop-blur-xl border border-[#262A34] p-5 flex flex-col justify-between gap-4">
+      <div className="lg:col-span-4 rounded-2xl bg-[#052659]/80 backdrop-blur-xl border border-[#5483B3]/25 p-5 flex flex-col justify-between gap-4">
         <div>
-          <h3 className="text-sm font-bold text-[#F8FAFC] flex items-center gap-2">
-            <Truck className="h-4 w-4 text-[#D8EB8A]" />
+          <h3 className="text-sm font-bold text-[#C1E8FF] flex items-center gap-2">
+            <Truck className="h-4 w-4 text-[#7DA0CA]" />
             <span>حصة شركات التوصيل (Carrier Share)</span>
           </h3>
-          <p className="text-xs text-[#94A3B8] mt-0.5">
+          <p className="text-xs text-[#7DA0CA] mt-0.5">
             توزيع الطرود المرسلة عبر الشركاء النشطين
           </p>
         </div>
@@ -158,17 +160,18 @@ export function DashboardBentoAnalytics({
                 </Pie>
                 <Tooltip
                   contentStyle={{
-                    backgroundColor: "#121418",
-                    borderColor: "#262A34",
+                    backgroundColor: "#021024",
+                    borderColor: "rgba(84, 131, 179, 0.4)",
                     borderRadius: "12px",
                     fontSize: "12px",
                     fontFamily: "monospace",
+                    color: "#C1E8FF",
                   }}
                 />
               </PieChart>
             </ResponsiveContainer>
           ) : (
-            <div className="h-full w-full rounded-xl bg-[#121418] animate-pulse" />
+            <div className="h-full w-full rounded-xl bg-[#021024]/60 animate-pulse" />
           )}
         </div>
 
@@ -176,7 +179,7 @@ export function DashboardBentoAnalytics({
           {CARRIER_SHARE_DATA.map((item) => (
             <div
               key={item.name}
-              className="flex items-center justify-between rounded-xl bg-[#121418] border border-[#262A34] px-3 py-2"
+              className="flex items-center justify-between rounded-xl bg-[#021024]/70 border border-[#5483B3]/20 px-3 py-2"
             >
               <span className="inline-flex items-center gap-2 text-slate-200 font-sans font-semibold">
                 <span
@@ -185,7 +188,7 @@ export function DashboardBentoAnalytics({
                 />
                 {item.name}
               </span>
-              <span className="font-black text-white">{item.value}%</span>
+              <span className="font-mono font-black text-[#C1E8FF]">{item.value}%</span>
             </div>
           ))}
         </div>

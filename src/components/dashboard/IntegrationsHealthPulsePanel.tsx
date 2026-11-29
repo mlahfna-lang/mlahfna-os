@@ -119,24 +119,24 @@ export function IntegrationsHealthPulsePanel() {
   return (
     <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
       {/* Left: Live API & Webhooks Health Pulse */}
-      <div className="rounded-2xl bg-[#121418] border border-white/10 p-6 shadow-xl space-y-5">
-        <div className="flex items-center justify-between border-b border-white/10 pb-4">
+      <div className="rounded-2xl bg-[#052659]/80 border border-[#5483B3]/25 backdrop-blur-xl p-6 shadow-xl space-y-5">
+        <div className="flex items-center justify-between border-b border-[#5483B3]/20 pb-4">
           <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#A4C639]/15 border border-[#A4C639]/30 text-[#A4C639]">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#021024]/70 border border-[#5483B3]/30 text-[#C1E8FF]">
               <Activity className="h-5 w-5" />
             </div>
             <div>
-              <h3 className="text-base font-bold text-white tracking-tight">
+              <h3 className="text-base font-black text-white tracking-tight">
                 Live API &amp; Webhooks Health Pulse
               </h3>
-              <p className="text-xs text-slate-400 mt-0.5">
+              <p className="text-xs text-[#7DA0CA] font-medium mt-0.5">
                 Télémétrie Meta Cloud, WhatsApp Bot, Meta Ads ROAS &amp; Transporteurs
               </p>
             </div>
           </div>
 
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-[#A4C639]/15 border border-[#A4C639]/30 px-3 py-1 text-[10px] font-mono font-bold text-[#A4C639]">
-            <span className="h-1.5 w-1.5 rounded-full bg-[#A4C639] animate-ping" />
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-[#021024]/80 border border-[#5483B3]/30 px-3 py-1 text-[10px] font-mono font-bold text-[#C1E8FF]">
+            <span className="h-1.5 w-1.5 rounded-full bg-[#5483B3] animate-ping" />
             ALL SYSTEMS LIVE
           </span>
         </div>
@@ -152,33 +152,33 @@ export function IntegrationsHealthPulsePanel() {
             return (
               <div
                 key={node.id}
-                className="rounded-xl bg-[#121418] border border-white/10 hover:border-[#A4C639]/40 p-4 transition-colors space-y-3"
+                className="rounded-xl bg-[#021024]/70 border border-[#5483B3]/20 hover:border-[#5483B3]/50 p-4 transition-colors space-y-3"
               >
                 <div className="flex items-start justify-between gap-2">
                   <div className="flex items-center gap-2.5">
-                    <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#A4C639]/15 text-[#A4C639]">
+                    <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#052659]/80 border border-[#5483B3]/30 text-[#C1E8FF]">
                       <Icon className="h-4 w-4" />
                     </div>
                     <div>
-                      <p className="text-xs font-bold text-white">{node.name}</p>
-                      <p className="text-[10px] font-mono text-slate-400">{node.endpoint}</p>
+                      <p className="text-xs font-bold text-[#C1E8FF]">{node.name}</p>
+                      <p className="text-[10px] font-mono text-[#7DA0CA]">{node.endpoint}</p>
                     </div>
                   </div>
-                  <span className="h-2 w-2 rounded-full bg-[#A4C639] animate-pulse shrink-0 mt-1" />
+                  <span className="h-2 w-2 rounded-full bg-[#5483B3] animate-pulse shrink-0 mt-1" />
                 </div>
 
-                <div className="flex items-center justify-between pt-2 border-t border-white/10 text-xs">
+                <div className="flex items-center justify-between pt-2 border-t border-[#5483B3]/20 text-xs">
                   <div>
-                    <p className="text-[10px] text-slate-400">{node.metricLabel}</p>
+                    <p className="text-[10px] text-[#7DA0CA]">{node.metricLabel}</p>
                     <p dir="ltr" className="font-mono font-bold text-white tabular-nums mt-0.5">
                       {node.metricValue}
                     </p>
                   </div>
                   <div className="text-right font-mono">
-                    <p dir="ltr" className="text-[11px] font-bold text-[#A4C639] tabular-nums">
+                    <p dir="ltr" className="text-[11px] font-bold text-[#C1E8FF] tabular-nums">
                       {node.latencyMs}ms
                     </p>
-                    <p dir="ltr" className="text-[10px] text-slate-400 tabular-nums">
+                    <p dir="ltr" className="text-[10px] text-[#7DA0CA] tabular-nums">
                       {node.uptime}
                     </p>
                   </div>
@@ -190,23 +190,23 @@ export function IntegrationsHealthPulsePanel() {
       </div>
 
       {/* Right: Maker-Checker Dual-Approval Audit Widget */}
-      <div className="rounded-2xl bg-[#121418] border border-white/10 p-6 shadow-xl space-y-5">
-        <div className="flex items-center justify-between border-b border-white/10 pb-4">
+      <div className="rounded-2xl bg-[#052659]/80 border border-[#5483B3]/25 backdrop-blur-xl p-6 shadow-xl space-y-5">
+        <div className="flex items-center justify-between border-b border-[#5483B3]/20 pb-4">
           <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#A4C639]/15 border border-[#A4C639]/30 text-[#A4C639]">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#021024]/70 border border-[#5483B3]/30 text-[#C1E8FF]">
               <ShieldCheck className="h-5 w-5" />
             </div>
             <div>
-              <h3 className="text-base font-bold text-white tracking-tight">
+              <h3 className="text-base font-black text-white tracking-tight">
                 Audit Maker-Checker (Double Validation)
               </h3>
-              <p className="text-xs text-slate-400 mt-0.5">
+              <p className="text-xs text-[#7DA0CA] font-medium mt-0.5">
                 Contrôle dual des transactions financières et mouvements WMS critiques
               </p>
             </div>
           </div>
 
-          <span className="rounded-full bg-[#A4C639]/15 border border-[#A4C639]/30 px-2.5 py-1 text-[10px] font-mono font-bold text-[#A4C639]">
+          <span className="rounded-full bg-[#021024]/80 border border-[#5483B3]/30 px-2.5 py-1 text-[10px] font-mono font-bold text-[#C1E8FF]">
             {auditItems.filter((a) => a.status === "EN_ATTENTE").length} En Attente
           </span>
         </div>
@@ -215,22 +215,22 @@ export function IntegrationsHealthPulsePanel() {
           {auditItems.map((item) => (
             <div
               key={item.auditId}
-              className="rounded-xl bg-[#121418] border border-white/10 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:border-[#A4C639]/40 transition-colors"
+              className="rounded-xl bg-[#021024]/70 border border-[#5483B3]/20 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:border-[#5483B3]/50 transition-colors"
             >
               <div className="space-y-1">
                 <div className="flex items-center gap-2 flex-wrap">
-                  <span className="font-mono text-[11px] font-bold text-[#A4C639]">
+                  <span className="font-mono text-[11px] font-bold text-[#C1E8FF]">
                     {item.auditId}
                   </span>
-                  <span className="rounded-full bg-[#A4C639]/15 border border-[#A4C639]/30 px-2 py-0.5 text-[10px] font-mono font-bold text-[#A4C639]">
+                  <span className="rounded-full bg-[#052659]/80 border border-[#5483B3]/30 px-2 py-0.5 text-[10px] font-mono font-bold text-[#C1E8FF]">
                     {item.brand}
                   </span>
-                  <span className="text-[10px] text-slate-400 font-mono">
+                  <span className="text-[10px] text-[#7DA0CA] font-mono">
                     {item.timestamp}
                   </span>
                 </div>
                 <p className="text-xs font-bold text-white">{item.actionTitle}</p>
-                <div className="flex items-center gap-3 text-[11px] text-slate-400">
+                <div className="flex items-center gap-3 text-[11px] text-[#7DA0CA]">
                   <span>Maker: {item.makerName}</span>
                   <span>•</span>
                   <span dir="ltr" className="font-mono font-bold text-white tabular-nums">
@@ -244,7 +244,7 @@ export function IntegrationsHealthPulsePanel() {
                   <button
                     type="button"
                     onClick={() => handleAuditDecision(item.auditId, "APPROUVÉ")}
-                    className="inline-flex items-center gap-1 rounded-xl bg-[#A4C639] hover:bg-[#4C621A] px-3 py-1.5 text-xs font-bold text-white transition-colors cursor-pointer"
+                    className="inline-flex items-center gap-1 rounded-xl bg-[#5483B3] hover:bg-[#7DA0CA] px-3 py-1.5 text-xs font-bold text-white hover:text-[#021024] transition-colors cursor-pointer"
                   >
                     <Check className="h-3.5 w-3.5" />
                     <span>Approuver</span>
@@ -252,14 +252,18 @@ export function IntegrationsHealthPulsePanel() {
                   <button
                     type="button"
                     onClick={() => handleAuditDecision(item.auditId, "REJETÉ")}
-                    className="inline-flex items-center gap-1 rounded-xl bg-[#121418] border border-white/15 hover:border-[#A4C639] px-2.5 py-1.5 text-xs font-bold text-slate-300 hover:text-white transition-colors cursor-pointer"
+                    className="inline-flex items-center gap-1 rounded-xl bg-[#021024]/80 border border-[#5483B3]/40 hover:border-[#EF4444] px-2.5 py-1.5 text-xs font-bold text-[#C1E8FF] hover:text-[#EF4444] transition-colors cursor-pointer"
                   >
                     <X className="h-3.5 w-3.5" />
                     <span>Rejeter</span>
                   </button>
                 </div>
+              ) : item.status === "APPROUVÉ" ? (
+                <span className="inline-flex items-center rounded-full bg-[#10B981]/15 border border-[#10B981]/30 px-3 py-1 text-[10px] font-mono font-bold text-[#10B981] shrink-0">
+                  {item.status}
+                </span>
               ) : (
-                <span className="inline-flex items-center rounded-full bg-white/5 border border-white/15 px-3 py-1 text-[10px] font-mono font-bold text-white shrink-0">
+                <span className="inline-flex items-center rounded-full bg-[#EF4444]/15 border border-[#EF4444]/30 px-3 py-1 text-[10px] font-mono font-bold text-[#EF4444] shrink-0">
                   {item.status}
                 </span>
               )}

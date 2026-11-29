@@ -56,20 +56,20 @@ const BRAND_OPTIONS = [
 const INITIAL_USINE_ORDERS: UsineWorkOrder[] = [
   {
     ordreDeFabId: "OF-2026-001",
-    brandCode: "MUQAM",
-    outputSku: "MUQ-TNC-SOI-0001",
+    brandCode: "MLAHFNA",
+    outputSku: "MLH-MLF-SOI-0001",
     targetQty: 120,
     completedQty: 40,
     currentStage: "CUT",
     pieceRateMad: 18.5,
     bomLines: [
       {
-        componentSku: "RAW-CREPE-185GSM",
-        nameAr: "قماش كريب حريري (Length: Meters • 185 GSM • Sizes: S, M, L, XL)",
-        nameFr: "Crêpe de Soie (Length: Meters • 185 GSM • Sizes: S, M, L, XL)",
+        componentSku: "RAW-SOIE-STD",
+        nameAr: "رولو حرير (Standard Fabric)",
+        nameFr: "Rouleau Soie (Standard Fabric)",
         unit: "METER",
-        qtyPerOutputUnit: 2.5,
-        dimensionsSpec: "Sizes: S, M, L, XL • 185 GSM • Crepe Soie",
+        qtyPerOutputUnit: 4.5,
+        dimensionsSpec: "Standard Fabric",
         availableMaterialQty: 540,
         reorderThresholdQty: 120,
       },
@@ -78,20 +78,19 @@ const INITIAL_USINE_ORDERS: UsineWorkOrder[] = [
   },
   {
     ordreDeFabId: "OF-2026-002",
-    brandCode: "SABR",
-    outputSku: "SAB-ABY-LIN-0012",
+    brandCode: "DOU",
+    outputSku: "DOU-LED-PRO-0012",
     targetQty: 80,
     completedQty: 20,
     currentStage: "ASSEMBLY",
     pieceRateMad: 22.0,
     bomLines: [
       {
-        componentSku: "RAW-SABR-LINEN-210GSM",
-        nameAr: "قماش كتان صبر فاخر (Length: Meters • 210 GSM)",
-        nameFr: "Lin Premium SABR (Length: Meters • 210 GSM)",
-        unit: "METER",
-        qtyPerOutputUnit: 3.0,
-        dimensionsSpec: "Length: Meters • 210 GSM • Linen",
+        componentSku: "RAW-DOU-DRIVER-24V",
+        nameAr: "محول كهربائي LED 24V (DÔU)",
+        nameFr: "Driver LED 24V (DÔU)",
+        unit: "PIECE",
+        qtyPerOutputUnit: 1,
         availableMaterialQty: 95,
         reorderThresholdQty: 30,
       },
@@ -109,8 +108,8 @@ export function UsineWorkspaceClient({
   const [sourcingAlerts, setSourcingAlerts] = useState<UsineSourcingAlert[]>([]);
 
   // QR Scan form state
-  const [lotQrInput, setLotQrInput] = useState<string>("OF-2026-001");
-  const [operatorName, setOperatorName] = useState("Brahim T.");
+  const [scanLotQrCode, setScanLotQrCode] = useState<string>("OF-2026-001");
+  const [operatorName, setOperatorName] = useState("MAROUAN");
   const [targetStage, setTargetStage] = useState<UsineStage>("ASSEMBLY");
   const [qtyProcessed, setQtyProcessed] = useState<number>(10);
   const [defectCode, setDefectCode] = useState<UsineDefectCode>("NONE");
@@ -119,56 +118,51 @@ export function UsineWorkspaceClient({
     text: string;
   } | null>(null);
   const [submitting, setSubmitting] = useState(false);
-  const [apiTraceLogs, setApiTraceLogs] = useState<UsineDbAuditRecord[]>(
-    initialAuditLogs
-  );
 
+  // Timeline / Traceability 360 State from API
+  const [timelineEvents, setTimelineEvents] = useState<
+    Array<{
+      id: string;
+      stage: string;
+      operatorName: string;
+      timestampIso: string;
+      qtyProcessed: number;
+      defectCode: string;
+      notes?: string;
+    }>
+  >([]);
+  const [timelineLoading, setTimelineLoading] = useState(false);
+
+  // Fetch timeline from GET /api/usine/traceability/{lot_qr_code} whenever batch changes
   React.useEffect(() => {
-    let active = true;
+    let isMounted = true;
+    setTimelineLoading(true);
     fetch(`/api/usine/traceability/${encodeURIComponent(selectedOrderId)}`)
       .then((res) => res.json())
-      .then(
-        (json: {
-          success?: boolean;
-          logs?: Array<{
-            id: string;
-            action: string;
-            lotQrCode: string;
-            timestampIso: string;
-            operatorName: string;
-            qtyProcessed: number;
-            defectCode: string;
-          }>;
-        }) => {
-          if (!active || !Array.isArray(json.logs)) return;
-          setApiTraceLogs(
-            json.logs.map((row) => ({
-              id: row.id,
-              action: row.action,
-              entityId: row.lotQrCode,
-              createdAtIso: row.timestampIso.replace("T", " ").slice(0, 19),
-              operatorEmail: row.operatorName,
-              qtyProcessed: row.qtyProcessed,
-              defectCode: row.defectCode,
-            }))
-          );
+      .then((data) => {
+        if (isMounted) {
+          const list = Array.isArray(data) ? data : data.data || [];
+          setTimelineEvents(list);
         }
-      )
+      })
       .catch(() => {
-        if (active) setApiTraceLogs([]);
+        if (isMounted) setTimelineEvents([]);
+      })
+      .finally(() => {
+        if (isMounted) setTimelineLoading(false);
       });
     return () => {
-      active = false;
+      isMounted = false;
     };
   }, [selectedOrderId]);
 
   // Create Ordre de Fab / BOM state
   const [newBrand, setNewBrand] =
-    useState<(typeof BRAND_OPTIONS)[number]>("MUQAM");
-  const [newSku, setNewSku] = useState("MUQ-GRM-STD-001");
+    useState<(typeof BRAND_OPTIONS)[number]>("MLAHFNA");
+  const [newSku, setNewSku] = useState("MLH-NEW-450-001");
   const [newTargetQty, setNewTargetQty] = useState(60);
   const [newUnit, setNewUnit] = useState<UsineUnit>("METER");
-  const [newSpec, setNewSpec] = useState("Sizes: S, M, L, XL • 185 GSM");
+  const [newSpec, setNewSpec] = useState("Standard Fabric");
   const [newPieceRate, setNewPieceRate] = useState(19);
 
   const selectedOrder = useMemo(
@@ -212,6 +206,7 @@ export function UsineWorkspaceClient({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           ordreDeFabId: selectedOrder.ordreDeFabId,
+          lot_qr_code: scanLotQrCode || selectedOrder.ordreDeFabId,
           operatorName,
           targetStage,
           qtyProcessed,
@@ -322,7 +317,7 @@ export function UsineWorkspaceClient({
             <span>شاشة التابلت للمشغل (Kiosk)</span>
           </Link>
           <Link
-            href="/usine/roi"
+            href="/factory-roi"
             className="inline-flex items-center gap-1.5 rounded-xl bg-[#021024]/70 hover:bg-[#5483B3]/25 border border-[#7DA0CA]/35 px-3.5 py-2 text-xs font-bold text-[#C1E8FF] transition-colors"
           >
             <span>دراسة الجدوى وعائد المصانع ROI</span>
@@ -532,39 +527,12 @@ export function UsineWorkspaceClient({
               </span>
             </div>
 
-            <div className="space-y-1 text-xs">
-              <label
-                htmlFor="main-lot-qr-input"
-                className="text-[#C1E8FF] font-bold block"
-              >
-                أدخل كود QR للدفعة (Enter Lot QR Code)
-              </label>
-              <input
-                id="main-lot-qr-input"
-                type="text"
-                value={lotQrInput}
-                onChange={(e) => {
-                  const val = e.target.value;
-                  setLotQrInput(val);
-                  const matched = orders.find(
-                    (o) => o.ordreDeFabId.toUpperCase() === val.trim().toUpperCase()
-                  );
-                  if (matched) setSelectedOrderId(matched.ordreDeFabId);
-                }}
-                placeholder="أدخل أو امسح كود QR (مثال: OF-2026-001)..."
-                className="w-full rounded-xl bg-[#021024] border-2 border-[#5483B3]/60 px-3.5 py-2.5 font-mono text-sm font-bold text-[#C1E8FF] focus:border-[#C1E8FF] focus:outline-none"
-              />
-            </div>
-
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
               <div className="space-y-1">
                 <label className="text-[#7DA0CA] font-semibold">أمر التصنيع</label>
                 <select
                   value={selectedOrderId}
-                  onChange={(e) => {
-                    setSelectedOrderId(e.target.value);
-                    setLotQrInput(e.target.value);
-                  }}
+                  onChange={(e) => setSelectedOrderId(e.target.value)}
                   className="w-full rounded-xl bg-[#021024] border border-[#5483B3]/40 px-3 py-2 font-mono text-[#C1E8FF]"
                 >
                   {orders.map((o) => (
@@ -628,6 +596,28 @@ export function UsineWorkspaceClient({
               </select>
             </div>
 
+            {/* Clear Input field for hardware barcode scanner or manual QR code */}
+            <div className="space-y-1.5 text-xs">
+              <label className="text-[#C1E8FF] font-bold flex items-center justify-between">
+                <span>أدخل كود QR / الباركود (Lot QR Input)</span>
+                <span className="text-[10px] text-[#7DA0CA] font-mono">USB / BT SCANNER READY</span>
+              </label>
+              <input
+                type="text"
+                value={scanLotQrCode}
+                onChange={(e) => {
+                  const val = e.target.value;
+                  setScanLotQrCode(val);
+                  const matched = orders.find(
+                    (o) => o.ordreDeFabId === val.trim().toUpperCase()
+                  );
+                  if (matched) setSelectedOrderId(matched.ordreDeFabId);
+                }}
+                placeholder="أدخل كود QR أو امسح بمسدس الباركود..."
+                className="w-full rounded-xl bg-[#021024] border-2 border-[#5483B3]/50 focus:border-[#10B981] px-4 py-3 font-mono text-base font-black text-[#C1E8FF] placeholder:text-[#7DA0CA]/50 outline-none transition-colors"
+              />
+            </div>
+
             {scanStatusMsg && (
               <div
                 className={`rounded-xl border px-3.5 py-2.5 text-xs font-bold flex items-center gap-2 ${
@@ -646,7 +636,7 @@ export function UsineWorkspaceClient({
               disabled={submitting}
               className="w-full rounded-xl bg-brand-primary text-brand-canvas hover:bg-brand-muted disabled:opacity-60 py-3 text-xs font-extrabold transition-colors cursor-pointer"
             >
-              {submitting ? "جاري تسجيل المسح..." : "تنفيذ — تأكيد مسح Lot QR والانتقال"}
+              {submitting ? "جاري تسجيل المسح..." : "تأكيد مسح Lot QR والانتقال"}
             </button>
           </form>
 
@@ -717,51 +707,49 @@ export function UsineWorkspaceClient({
           </section>
 
           <section className="xl:col-span-2 rounded-2xl bg-[#052659]/80 border border-[#5483B3]/30 p-5 space-y-3">
-            <h2 className="text-base font-bold text-[#FFFFFF]">
-              سجل التتبع الزمني 360 (من الأحدث للأقدم)
-            </h2>
-            {selectedOrder.traceability360.length === 0 &&
-            apiTraceLogs.length === 0 ? (
+            <div className="flex items-center justify-between">
+              <h2 className="text-base font-bold text-[#FFFFFF]">
+                سجل التتبع الزمني 360 (Timeline Traceability)
+              </h2>
+              <span className="font-mono text-xs font-bold text-[#7DA0CA] px-2.5 py-1 rounded-lg bg-[#021024] border border-[#5483B3]/30">
+                LOT: {selectedOrder.ordreDeFabId}
+              </span>
+            </div>
+            {timelineLoading ? (
+              <div className="rounded-xl bg-[#021024]/70 border border-[#5483B3]/25 p-6 text-center text-xs text-[#7DA0CA] animate-pulse">
+                جاري مزامنة وتحميل سجل التتبع الزمني...
+              </div>
+            ) : timelineEvents.length === 0 &&
+              selectedOrder.traceability360.length === 0 &&
+              initialAuditLogs.length === 0 ? (
               <div className="rounded-xl bg-[#021024]/70 border border-[#5483B3]/25 p-6 text-center text-xs text-[#7DA0CA]">
-                لا توجد أحداث مسح مسجلة لهذه الدفعة بعد ({selectedOrder.ordreDeFabId}).
+                لا توجد أحداث مسح مسجلة لهذه الدفعة بعد (سجل نظيف).
               </div>
             ) : (
               <div className="space-y-2">
-                {selectedOrder.traceability360.map((ev) => (
+                {(timelineEvents.length > 0
+                  ? timelineEvents
+                  : selectedOrder.traceability360
+                ).map((ev: any, idx: number) => (
                   <div
-                    key={ev.eventId}
+                    key={ev.id || ev.eventId || `ev-${idx}`}
                     className="rounded-xl bg-[#021024]/75 border border-[#5483B3]/30 p-3 flex flex-wrap items-center justify-between gap-2 text-xs"
                   >
                     <div className="flex items-center gap-2">
-                      <span className="font-mono font-bold text-[#C1E8FF]">
+                      <span className="font-mono font-bold text-[#C1E8FF] px-2 py-0.5 rounded bg-[#5483B3]/20 border border-[#5483B3]/40">
                         {ev.stage}
                       </span>
-                      <span className="text-[#7DA0CA]">• {ev.operatorName}</span>
+                      <span className="text-[#C1E8FF] font-medium">• {ev.operatorName}</span>
+                      {ev.notes && (
+                        <span className="text-[11px] text-[#7DA0CA]">({ev.notes})</span>
+                      )}
                     </div>
                     <div className="flex items-center gap-3 font-mono tabular-nums">
                       <span className="text-[#10B981] font-bold">
-                        +{ev.qtyProcessed} pcs ({ev.piecePayMad.toFixed(2)} MAD)
+                        +{ev.qtyProcessed} pcs
                       </span>
                       <span className="text-[#7DA0CA]">{ev.timestampIso}</span>
                     </div>
-                  </div>
-                ))}
-                {apiTraceLogs.map((log) => (
-                  <div
-                    key={log.id}
-                    className="rounded-xl bg-[#021024]/60 border border-[#5483B3]/25 p-3 flex flex-wrap items-center justify-between gap-2 text-xs"
-                  >
-                    <div className="flex items-center gap-2">
-                      <span className="font-mono font-bold text-[#C1E8FF]">
-                        {log.action}
-                      </span>
-                      <span className="text-[#7DA0CA]">
-                        • {log.entityId} • {log.operatorEmail}
-                      </span>
-                    </div>
-                    <span className="font-mono tabular-nums text-[#7DA0CA]">
-                      {log.createdAtIso}
-                    </span>
                   </div>
                 ))}
               </div>

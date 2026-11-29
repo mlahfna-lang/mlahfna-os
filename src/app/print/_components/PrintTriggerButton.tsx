@@ -22,7 +22,7 @@ export function PrintTriggerButton({
       onClick={handlePrint}
       className={
         className ??
-        "print:hidden inline-flex items-center gap-2 rounded-xl bg-[#A4C639] px-4 py-2 text-xs font-bold text-white shadow-lg shadow-rose-950/40 transition-colors hover:bg-[#4C621A]"
+        "print:hidden inline-flex items-center gap-2 rounded-xl bg-[#5483B3] px-4 py-2 text-xs font-bold text-white shadow-lg shadow-rose-950/40 transition-colors hover:bg-[#052659]"
       }
     >
       <Printer className="h-4 w-4" />

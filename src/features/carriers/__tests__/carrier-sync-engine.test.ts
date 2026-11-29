@@ -30,7 +30,7 @@ describe("Mlahfna Carriers, 5-Min Sync, Dual 🚨🚨 Alerts, Discrepancy Radar 
       webhookSecret: "whsec_digylog_998877",
       defaultFeeMad: 42,
       slaHours: 24,
-      accentColor: "#4C621A",
+      accentColor: "#052659",
     });
 
     expect(parsed.success).toBe(true);

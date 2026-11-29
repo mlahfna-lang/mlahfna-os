@@ -24,7 +24,7 @@ export function VideoReelBlock({ config, theme, onSelectSku }: VideoReelBlockPro
           </h2>
           <p className="text-sm text-white/65 mt-1">{config.sectionSubtitleAr}</p>
         </div>
-        <div className="flex items-center gap-2 text-xs font-mono text-[#D8EB8A]">
+        <div className="flex items-center gap-2 text-xs font-mono text-[#7DA0CA]">
           <span>REELS &amp; LIVE DEMOS</span>
         </div>
       </div>
@@ -74,7 +74,7 @@ export function VideoReelBlock({ config, theme, onSelectSku }: VideoReelBlockPro
               {/* Top Bar: View Count & Mute Toggle */}
               <div className="absolute top-4 right-4 left-4 flex items-center justify-between z-20">
                 <span className="inline-flex items-center gap-1.5 rounded-full bg-black/50 backdrop-blur-md border border-white/10 px-3 py-1 text-[11px] font-mono text-white/90">
-                  <Eye className="h-3.5 w-3.5 text-[#D8EB8A]" />
+                  <Eye className="h-3.5 w-3.5 text-[#7DA0CA]" />
                   <span>{reel.viewsCountText}</span>
                 </span>
 
@@ -103,10 +103,10 @@ export function VideoReelBlock({ config, theme, onSelectSku }: VideoReelBlockPro
                     type="button"
                     onClick={() => onSelectSku?.(reel.linkedSku!)}
                     className="w-full inline-flex items-center justify-between gap-2 rounded-xl bg-white/15 backdrop-blur-md hover:bg-white/25 border px-3 py-2 text-xs font-semibold text-white transition-colors cursor-pointer"
-                    style={{ borderColor: `${theme.accentColor || "#4C621A"}66` }}
+                    style={{ borderColor: `${theme.accentColor || "#052659"}66` }}
                   >
                     <span className="flex items-center gap-1.5">
-                      <ShoppingBag className="h-3.5 w-3.5 text-[#D8EB8A]" />
+                      <ShoppingBag className="h-3.5 w-3.5 text-[#7DA0CA]" />
                       <span>اطلبي المنتج من الفيديو</span>
                     </span>
                     <span dir="ltr" className="font-mono text-[10px] text-white/70">

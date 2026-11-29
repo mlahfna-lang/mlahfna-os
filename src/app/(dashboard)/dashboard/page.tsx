@@ -33,10 +33,10 @@ const AdvancedCharts = dynamic(
   {
     ssr: false,
     loading: () => (
-      <div className="w-full h-[380px] rounded-2xl bg-[#121418]/80 backdrop-blur-xl border border-white/15 flex items-center justify-center animate-pulse">
-        <div className="flex flex-col items-center gap-2 text-slate-400">
-          <div className="w-8 h-8 rounded-full border-2 border-[#EF4444] border-t-transparent animate-spin" />
-          <span className="text-xs font-mono text-slate-400">Chargement graphiques prédictifs...</span>
+      <div className="w-full h-[380px] rounded-2xl bg-[#052659]/80 backdrop-blur-xl border border-[#5483B3]/25 flex items-center justify-center animate-pulse">
+        <div className="flex flex-col items-center gap-2 text-[#7DA0CA]">
+          <div className="w-8 h-8 rounded-full border-2 border-[#5483B3] border-t-transparent animate-spin" />
+          <span className="text-xs font-mono text-[#7DA0CA]">Chargement graphiques prédictifs...</span>
         </div>
       </div>
     ),
@@ -58,7 +58,7 @@ const DashboardBentoAnalytics = dynamic(
   {
     ssr: false,
     loading: () => (
-      <div className="w-full h-[360px] rounded-2xl bg-[#1A1D24]/80 border border-[#262A34] animate-pulse" />
+      <div className="w-full h-[360px] rounded-2xl bg-[#052659]/80 border border-[#5483B3]/25 animate-pulse" />
     ),
   }
 );
@@ -142,34 +142,49 @@ const MOCK_LIVE_ORDERS: LiveOrder[] = [
 const LiveActivityFeed: React.FC<{ isPrivacyMode?: boolean }> = ({
   isPrivacyMode = false,
 }) => {
+  const getStatusBadgeStyle = (status: LiveOrder["status"]) => {
+    switch (status) {
+      case "LIVRÉ":
+        return "bg-[#10B981]/20 text-[#10B981] border-[#10B981]/40";
+      case "EN_LIVRAISON":
+        return "bg-[#5483B3]/25 text-[#C1E8FF] border-[#5483B3]/40";
+      case "EN_PRÉPARATION":
+        return "bg-[#F59E0B]/20 text-[#F59E0B] border-[#F59E0B]/40";
+      case "EXPÉDIÉ":
+        return "bg-[#7DA0CA]/20 text-[#7DA0CA] border-[#7DA0CA]/40";
+      default:
+        return "bg-[#5483B3]/20 text-[#C1E8FF] border-[#5483B3]/30";
+    }
+  };
+
   return (
-    <div className="relative h-full flex flex-col justify-between overflow-hidden rounded-2xl bg-[#121418]/80 backdrop-blur-xl border border-white/15 p-5 sm:p-6 shadow-2xl transition-all duration-300 hover:border-[#EF4444]/40 hover:shadow-[0_0_25px_rgba(239,68,68,0.12)]">
-      <div className="absolute top-0 right-0 w-48 h-48 bg-[#EF4444]/10 rounded-full blur-3xl pointer-events-none" />
+    <div className="relative h-full flex flex-col justify-between overflow-hidden rounded-2xl bg-[#052659]/80 backdrop-blur-xl border border-[#5483B3]/25 p-5 sm:p-6 shadow-2xl transition-all duration-300 hover:border-[#5483B3]/60 hover:shadow-[0_0_25px_rgba(84,131,179,0.18)]">
+      <div className="absolute top-0 right-0 w-48 h-48 bg-[#5483B3]/10 rounded-full blur-3xl pointer-events-none" />
 
       <div>
-        <div className="flex items-start justify-between gap-3 mb-4 pb-3 border-b border-white/10">
+        <div className="flex items-start justify-between gap-3 mb-4 pb-3 border-b border-[#5483B3]/20">
           <div className="flex items-center gap-3">
-            <div className="flex items-center justify-center h-10 w-10 rounded-xl bg-[#EF4444]/15 border border-[#EF4444]/30 text-[#EF4444]">
+            <div className="flex items-center justify-center h-10 w-10 rounded-xl bg-[#5483B3]/20 border border-[#5483B3]/40 text-[#C1E8FF]">
               <ShoppingBag className="h-5 w-5" />
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <h3 className="text-base font-bold text-white tracking-tight">
+                <h3 className="text-base font-bold text-[#C1E8FF] tracking-tight">
                   Commandes en Direct
                 </h3>
-                <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-[#EF4444] text-white font-semibold uppercase">
+                <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-[#5483B3] text-white font-bold uppercase">
                   LIVE
                 </span>
               </div>
-              <p className="text-xs text-slate-400 mt-0.5" dir="rtl">
+              <p className="text-xs text-[#7DA0CA] mt-0.5" dir="rtl">
                 شريط الطلبيات الحية • التجارة الإلكترونية والجملة
               </p>
             </div>
           </div>
 
-          <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#EF4444]/15 border border-[#EF4444]/30">
-            <Radio className="h-3 w-3 text-[#EF4444] animate-pulse" />
-            <span className="text-[10px] font-mono font-bold text-[#EF4444] uppercase tracking-wider">
+          <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#5483B3]/20 border border-[#5483B3]/40">
+            <Radio className="h-3 w-3 text-[#C1E8FF] animate-pulse" />
+            <span className="text-[10px] font-mono font-bold text-[#C1E8FF] uppercase tracking-wider">
               STREAM
             </span>
           </div>
@@ -180,29 +195,29 @@ const LiveActivityFeed: React.FC<{ isPrivacyMode?: boolean }> = ({
             <motion.div
               key={ord.id}
               whileHover={{ x: 3 }}
-              className={`group p-3 sm:p-3.5 rounded-xl border border-white/10 hover:border-[#EF4444]/50 transition-all duration-200 space-y-1.5 ${
-                idx % 2 === 0 ? "bg-[#121418]/80" : "bg-white/[0.02]"
+              className={`group p-3 sm:p-3.5 rounded-xl border border-[#5483B3]/20 hover:border-[#5483B3]/60 transition-all duration-200 space-y-1.5 ${
+                idx % 2 === 0 ? "bg-[#021024]/60" : "bg-[#052659]/40"
               }`}
             >
               <div className="flex items-center justify-between gap-2 text-xs">
                 <div className="flex items-center gap-2">
-                  <span className="font-mono font-bold text-[#EF4444]">
+                  <span className="font-mono font-bold text-[#C1E8FF]">
                     {ord.orderNumber}
                   </span>
-                  <span className="text-slate-600">•</span>
+                  <span className="text-[#5483B3]">•</span>
                   <span className="text-white font-medium truncate max-w-[140px] sm:max-w-[180px]">
                     {ord.customerName}
                   </span>
                 </div>
 
-                <span className="text-[10px] font-mono text-slate-400 shrink-0 flex items-center gap-1">
-                  <Clock className="h-3 w-3 text-slate-400" />
+                <span className="text-[10px] font-mono text-[#7DA0CA] shrink-0 flex items-center gap-1">
+                  <Clock className="h-3 w-3 text-[#7DA0CA]" />
                   {ord.timeAgo}
                 </span>
               </div>
 
               <div className="flex items-center justify-between text-xs">
-                <span className="text-[11px] text-slate-400 line-clamp-1">
+                <span className="text-[11px] text-[#7DA0CA] line-clamp-1">
                   {ord.itemsSummary}
                 </span>
                 <span className="text-[11px] font-semibold text-slate-300 shrink-0">
@@ -210,20 +225,20 @@ const LiveActivityFeed: React.FC<{ isPrivacyMode?: boolean }> = ({
                 </span>
               </div>
 
-              <div className="flex items-center justify-between text-[11px] font-mono pt-1.5 border-t border-white/10">
-                <span className="text-slate-400 text-[10px] flex items-center gap-1">
-                  <Truck className="h-3 w-3 text-slate-400" />
+              <div className="flex items-center justify-between text-[11px] font-mono pt-1.5 border-t border-[#5483B3]/20">
+                <span className="text-[#7DA0CA] text-[10px] flex items-center gap-1">
+                  <Truck className="h-3 w-3 text-[#7DA0CA]" />
                   {ord.carrier}
                 </span>
 
                 <div className="flex items-center gap-2.5">
-                  <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-white/10 text-slate-200 border border-white/15">
+                  <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full border ${getStatusBadgeStyle(ord.status)}`}>
                     {ord.status}
                   </span>
 
                   <span
                     dir="ltr"
-                    className={`font-bold text-white tabular-nums ${
+                    className={`font-mono font-bold text-white tabular-nums ${
                       isPrivacyMode ? "blur-sm select-none" : ""
                     }`}
                   >
@@ -236,14 +251,14 @@ const LiveActivityFeed: React.FC<{ isPrivacyMode?: boolean }> = ({
         </div>
       </div>
 
-      <div className="pt-4 mt-3 border-t border-white/10 flex items-center justify-between text-xs text-slate-400 font-mono">
-        <span className="flex items-center gap-1.5 text-slate-300">
-          <ShieldCheck className="h-3.5 w-3.5 text-[#EF4444]" />
+      <div className="pt-4 mt-3 border-t border-[#5483B3]/20 flex items-center justify-between text-xs font-mono">
+        <span className="flex items-center gap-1.5 text-[#10B981] font-bold">
+          <ShieldCheck className="h-3.5 w-3.5 text-[#10B981]" />
           COD 100% Rapproché
         </span>
         <Link
           href="/orders"
-          className="flex items-center gap-1 text-[#EF4444] text-[11px] font-bold hover:underline"
+          className="flex items-center gap-1 text-[#5483B3] hover:text-[#C1E8FF] text-[11px] font-bold transition-colors"
         >
           <span>Toutes les Commandes (OMS)</span>
           <ArrowUpRight className="h-3.5 w-3.5" />
@@ -262,9 +277,9 @@ export default function CommandCenterDashboardPage() {
   const [selectedOrder, setSelectedOrder] = useState<Order | null>(null);
 
   return (
-    <div className="min-h-screen w-full bg-[#121418] text-white p-4 sm:p-6 lg:p-8 space-y-6 sm:space-y-7 relative overflow-x-hidden selection:bg-[#EF4444] selection:text-white print:p-0 print:bg-white print:text-[#121418] print:overflow-visible print:space-y-4">
-      <div className="fixed top-0 left-1/4 w-[520px] h-[520px] bg-[#EF4444]/10 rounded-full blur-[160px] pointer-events-none -z-10" />
-      <div className="fixed bottom-1/4 right-1/4 w-[520px] h-[520px] bg-[#EF4444]/5 rounded-full blur-[180px] pointer-events-none -z-10" />
+    <div className="min-h-screen w-full bg-[#021024] text-white p-4 sm:p-6 lg:p-8 space-y-6 sm:space-y-7 relative overflow-x-hidden selection:bg-[#5483B3]/40 selection:text-white print:p-0 print:bg-white print:text-[#021024] print:overflow-visible print:space-y-4">
+      <div className="fixed top-0 left-1/4 w-[520px] h-[520px] bg-[#052659]/40 rounded-full blur-[160px] pointer-events-none -z-10" />
+      <div className="fixed bottom-1/4 right-1/4 w-[520px] h-[520px] bg-[#5483B3]/10 rounded-full blur-[180px] pointer-events-none -z-10" />
 
       <Header
         privacyMode={isPrivacyMode}

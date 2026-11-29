@@ -102,21 +102,21 @@ export function DashboardShell({
   return (
     <AppShell user={user}>
       <div className="space-y-6">
-        {/* Top Executive Bar (ByZagid Organic Emerald & Lime) */}
+        {/* Top Executive Bar (ByZagid Locked 5-Tone Blue) */}
         <section className="crystal-card flex flex-col sm:flex-row sm:items-center justify-between gap-4 px-6 py-4">
           <div className="space-y-1">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-[#4C621A]/20 border border-[#A4C639]/40 px-2.5 py-0.5 text-[11px] font-semibold text-[#A4C639]">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-[#052659]/20 border border-[#5483B3]/40 px-2.5 py-0.5 text-[11px] font-semibold text-[#5483B3]">
                 <CheckCircle2 className="h-3.5 w-3.5" />
                 {t("dashboard.badge")}
               </span>
-              <span className="rounded-md bg-[#4C621A]/15 border border-[#A4C639]/25 px-2 py-0.5 font-mono text-[11px] text-[var(--text-secondary)]">
+              <span className="rounded-md bg-[#052659]/15 border border-[#5483B3]/25 px-2 py-0.5 font-mono text-[11px] text-[var(--text-secondary)]">
                 ICE: {companyInfo.ice}
               </span>
-              <span className="rounded-md bg-[#4C621A]/15 border border-[#A4C639]/25 px-2 py-0.5 font-mono text-[11px] text-[var(--text-secondary)]">
+              <span className="rounded-md bg-[#052659]/15 border border-[#5483B3]/25 px-2 py-0.5 font-mono text-[11px] text-[var(--text-secondary)]">
                 IF: {companyInfo.ifNumber}
               </span>
-              <span className="rounded-md bg-[#4C621A]/15 border border-[#A4C639]/25 px-2 py-0.5 font-mono text-[11px] text-[var(--text-secondary)]">
+              <span className="rounded-md bg-[#052659]/15 border border-[#5483B3]/25 px-2 py-0.5 font-mono text-[11px] text-[var(--text-secondary)]">
                 CNSS: {companyInfo.cnss}
               </span>
             </div>
@@ -137,7 +137,7 @@ export function DashboardShell({
             <button
               type="button"
               onClick={cycleLocale}
-              className="inline-flex items-center gap-2 rounded-xl bg-[#4C621A]/20 hover:bg-[#4C621A]/35 border border-[#A4C639]/35 px-3 py-2 text-xs font-semibold text-[var(--text-primary)] transition-colors cursor-pointer"
+              className="inline-flex items-center gap-2 rounded-xl bg-[#052659]/20 hover:bg-[#052659]/35 border border-[#5483B3]/35 px-3 py-2 text-xs font-semibold text-[var(--text-primary)] transition-colors cursor-pointer"
             >
               {locale === "ar" ? "عربي (RTL)" : locale === "fr" ? "Français (LTR)" : "English (LTR)"}
             </button>
@@ -145,9 +145,9 @@ export function DashboardShell({
             <button
               type="button"
               onClick={() => setShowSkeletonPreview((prev) => !prev)}
-              className="inline-flex items-center gap-2 rounded-xl bg-[#4C621A]/20 hover:bg-[#4C621A]/35 border border-[#A4C639]/35 px-3.5 py-2 text-xs font-semibold text-[var(--text-primary)] transition-colors cursor-pointer"
+              className="inline-flex items-center gap-2 rounded-xl bg-[#052659]/20 hover:bg-[#052659]/35 border border-[#5483B3]/35 px-3.5 py-2 text-xs font-semibold text-[var(--text-primary)] transition-colors cursor-pointer"
             >
-              <Sparkles className="h-3.5 w-3.5 text-[#A4C639]" />
+              <Sparkles className="h-3.5 w-3.5 text-[#5483B3]" />
               {showSkeletonPreview
                 ? locale === "ar"
                   ? "إظهار البيانات الحية"
@@ -232,21 +232,21 @@ export function DashboardShell({
             {/* CGNC Classes 1-8 & Moroccan TVA Legal Matrix */}
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
               {/* Moroccan CGNC 8 Classes Breakdown */}
-              <section className="lg:col-span-2 rounded-2xl bg-slate-900/90 border border-slate-800 p-6 space-y-4">
+              <section className="lg:col-span-2 rounded-2xl bg-[#052659]/80 backdrop-blur-xl border border-[#5483B3]/25 p-6 space-y-4">
                 <div className="flex items-center justify-between">
                   <div>
-                    <h2 className="text-base font-bold text-white">
+                    <h2 className="text-base font-bold text-[#C1E8FF]">
                       {isRtl
                         ? "هيكل المخطط المحاسبي العام المغربي (CGNC - الأقسام 1 إلى 8)"
                         : "Architecture du Plan Comptable Marocain (CGNC - Classes 1 à 8)"}
                     </h2>
-                    <p className="text-xs text-slate-400 mt-0.5">
+                    <p className="text-xs text-[#7DA0CA] mt-0.5">
                       {isRtl
                         ? "توزيع الحسابات الرسمية المزروعة في قاعدة بيانات PostgreSQL"
                         : "Répartition des comptes officiels enregistrés dans PostgreSQL"}
                     </p>
                   </div>
-                  <span className="rounded-lg bg-emerald-500/15 border border-emerald-500/30 px-2.5 py-1 font-mono text-xs font-semibold text-emerald-300">
+                  <span className="rounded-lg bg-[#5483B3]/20 border border-[#5483B3]/40 px-2.5 py-1 font-mono text-xs font-semibold text-[#C1E8FF] tabular-nums">
                     {stats.cgncAccountsCount} {isRtl ? "حساب" : "comptes"}
                   </span>
                 </div>
@@ -255,10 +255,10 @@ export function DashboardShell({
                   {cgncClasses.map((cls) => (
                     <div
                       key={cls.classNumber}
-                      className="rounded-xl bg-slate-950/90 border border-slate-800/90 p-3.5 hover:border-emerald-500/40 transition-colors"
+                      className="rounded-xl bg-[#021024]/70 border border-[#5483B3]/20 p-3.5 hover:border-[#5483B3]/50 transition-colors"
                     >
                       <div className="flex items-center justify-between">
-                        <span className="rounded-md bg-emerald-500/15 border border-emerald-500/30 px-2 py-0.5 font-mono text-xs font-bold text-emerald-300">
+                        <span className="rounded-md bg-[#5483B3]/20 border border-[#5483B3]/40 px-2 py-0.5 font-mono text-xs font-bold text-[#C1E8FF]">
                           {isRtl ? `القسم ${cls.classNumber}` : `Classe ${cls.classNumber}`}
                         </span>
                         <span className="font-mono text-sm font-extrabold text-white tabular-nums">
@@ -274,32 +274,32 @@ export function DashboardShell({
               </section>
 
               {/* Moroccan DGI TVA Compliance Card */}
-              <section className="rounded-2xl bg-slate-900/90 border border-slate-800 p-6 space-y-4">
+              <section className="rounded-2xl bg-[#052659]/80 backdrop-blur-xl border border-[#5483B3]/25 p-6 space-y-4">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
-                    <Scale className="h-4 w-4 text-emerald-400" />
-                    <h2 className="text-base font-bold text-white">
+                    <Scale className="h-4 w-4 text-[#7DA0CA]" />
+                    <h2 className="text-base font-bold text-[#C1E8FF]">
                       {isRtl ? "نسب الضريبة على القيمة المضافة (DGI)" : "Barème TVA Maroc (DGI)"}
                     </h2>
                   </div>
-                  <span className="text-[11px] font-mono text-emerald-400">CGI Maroc</span>
+                  <span className="text-[11px] font-mono text-[#7DA0CA]">CGI Maroc</span>
                 </div>
 
                 <div className="space-y-2.5">
                   {MOROCCAN_TVA_RATES.map((item) => (
                     <div
                       key={item.rate}
-                      className="rounded-xl bg-slate-950/80 border border-slate-800/80 p-3 flex items-center justify-between gap-3"
+                      className="rounded-xl bg-[#021024]/70 border border-[#5483B3]/20 p-3 flex items-center justify-between gap-3"
                     >
                       <div className="min-w-0">
                         <p className="text-xs font-semibold text-white truncate">
                           {isRtl ? item.labelAr : item.labelFr}
                         </p>
-                        <p className="text-[10px] font-mono text-slate-400 mt-0.5">
+                        <p className="text-[10px] font-mono text-[#7DA0CA] mt-0.5">
                           CGNC: {item.cgnc}
                         </p>
                       </div>
-                      <span className="shrink-0 rounded-lg bg-emerald-500/15 border border-emerald-500/30 px-2.5 py-1 font-mono text-xs font-bold text-emerald-300 tabular-nums">
+                      <span className="shrink-0 rounded-lg bg-[#5483B3]/20 border border-[#5483B3]/40 px-2.5 py-1 font-mono text-xs font-bold text-[#C1E8FF] tabular-nums">
                         {item.rate}
                       </span>
                     </div>
@@ -309,17 +309,17 @@ export function DashboardShell({
             </div>
 
             {/* Recent Security Audit Logs */}
-            <section className="rounded-2xl bg-slate-900/90 border border-slate-800 p-6 space-y-4">
+            <section className="rounded-2xl bg-[#052659]/80 backdrop-blur-xl border border-[#5483B3]/25 p-6 space-y-4">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
-                  <Activity className="h-4 w-4 text-emerald-400" />
-                  <h2 className="text-base font-bold text-white">
+                  <Activity className="h-4 w-4 text-[#7DA0CA]" />
+                  <h2 className="text-base font-bold text-[#C1E8FF]">
                     {isRtl
                       ? "سجل التدقيق الأمني الفوري (AuditLog)"
                       : "Journal d'Audit Sécurisé en Temps Réel (AuditLog)"}
                   </h2>
                 </div>
-                <span className="text-xs font-mono text-slate-400">
+                <span className="text-xs font-mono text-[#7DA0CA]">
                   PostgreSQL Live
                 </span>
               </div>
@@ -327,7 +327,7 @@ export function DashboardShell({
               <div className="overflow-x-auto">
                 <table className="w-full text-start text-xs">
                   <thead>
-                    <tr className="border-b border-slate-800 text-slate-400">
+                    <tr className="border-b border-[#5483B3]/20 text-[#7DA0CA]">
                       <th className="py-2.5 px-3 text-start font-medium">
                         {isRtl ? "العملية" : "Action"}
                       </th>
@@ -342,17 +342,17 @@ export function DashboardShell({
                       </th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-800/60">
+                  <tbody className="divide-y divide-[#5483B3]/20">
                     {recentAudits.map((log) => (
-                      <tr key={log.id} className="hover:bg-slate-800/40">
-                        <td className="py-2.5 px-3 font-mono font-semibold text-emerald-300">
+                      <tr key={log.id} className="hover:bg-[#5483B3]/10 transition-colors">
+                        <td className="py-2.5 px-3 font-mono font-semibold text-[#C1E8FF]">
                           {log.action}
                         </td>
                         <td className="py-2.5 px-3 text-slate-300">{log.entity}</td>
-                        <td className="py-2.5 px-3 font-mono text-slate-300">
+                        <td className="py-2.5 px-3 font-mono text-[#7DA0CA]">
                           {log.actorEmail}
                         </td>
-                        <td className="py-2.5 px-3 text-end font-mono text-slate-400 tabular-nums">
+                        <td className="py-2.5 px-3 text-end font-mono text-[#7DA0CA] tabular-nums">
                           {log.createdAtIso}
                         </td>
                       </tr>

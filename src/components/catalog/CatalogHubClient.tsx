@@ -167,8 +167,8 @@ export function CatalogHubClient() {
       estimatedCarrierFraisMad: 45,
       estimatedAdSpendMad: 55,
       weeklyDeliveryVelocity: 25,
-      thumbnailBg: "#151C08",
-      thumbnailAccent: "#D8EB8A",
+      thumbnailBg: "#021024",
+      thumbnailAccent: "#7DA0CA",
       buckets: {
         stockDisponible: 50,
         stockReserve: 0,
@@ -207,7 +207,7 @@ export function CatalogHubClient() {
       {/* Clean 2-Tier Executive Header */}
       <div className="rounded-2xl bg-[#121418]/80 backdrop-blur-md border border-white/[0.07] p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div className="flex items-center gap-3.5">
-          <div className="h-12 w-12 rounded-2xl bg-gradient-to-br from-[#151C08] to-[#4C621A] border border-[#D8EB8A]/30 flex items-center justify-center text-[#D8EB8A]">
+          <div className="h-12 w-12 rounded-2xl bg-gradient-to-br from-[#021024] to-[#052659] border border-[#7DA0CA]/30 flex items-center justify-center text-[#7DA0CA]">
             <Package className="h-6 w-6" />
           </div>
           <div>
@@ -217,7 +217,7 @@ export function CatalogHubClient() {
               </h1>
               <span
                 dir="ltr"
-                className="rounded-full bg-[#151C08]/50 border border-[#4C621A]/50 px-3 py-0.5 text-[11px] font-mono font-semibold text-[#D8EB8A] tabular-nums"
+                className="rounded-full bg-[#021024]/50 border border-[#052659]/50 px-3 py-0.5 text-[11px] font-mono font-semibold text-[#7DA0CA] tabular-nums"
               >
                 SKU • Barcode • QR • PDF
               </span>
@@ -232,7 +232,7 @@ export function CatalogHubClient() {
           <button
             type="button"
             onClick={() => setLabelStudioOpen((prev) => !prev)}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-l from-[#4C621A] to-[#151C08] px-3.5 py-2 text-xs font-semibold text-white shadow-[0_0_18px_rgba(164,198,57,0.35)] cursor-pointer"
+            className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-l from-[#052659] to-[#021024] px-3.5 py-2 text-xs font-semibold text-white shadow-[0_0_18px_rgba(84,131,179,0.35)] cursor-pointer"
           >
             <Plus className="h-3.5 w-3.5" />
             <span>+ منتج جديد (Auto-SKU &amp; Label)</span>
@@ -241,7 +241,7 @@ export function CatalogHubClient() {
           <button
             type="button"
             onClick={() => setStorefrontsHubOpen((prev) => !prev)}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-[#0B0B0C] border border-[#D8EB8A]/40 px-3.5 py-2 text-xs font-medium text-[#D8EB8A] cursor-pointer"
+            className="inline-flex items-center gap-1.5 rounded-xl bg-[#0B0B0C] border border-[#7DA0CA]/40 px-3.5 py-2 text-xs font-medium text-[#7DA0CA] cursor-pointer"
           >
             <Package className="h-3.5 w-3.5" />
             <span>متاجر البراندات (7 Storefronts)</span>
@@ -258,7 +258,7 @@ export function CatalogHubClient() {
 
           <Link
             href="/inventory"
-            className="inline-flex items-center gap-1.5 rounded-xl bg-[#0B0B0C] border border-white/[0.1] hover:border-[#D8EB8A] px-3.5 py-2 text-xs font-medium text-[#D8EB8A]"
+            className="inline-flex items-center gap-1.5 rounded-xl bg-[#0B0B0C] border border-white/[0.1] hover:border-[#7DA0CA] px-3.5 py-2 text-xs font-medium text-[#7DA0CA]"
           >
             <span>جرد المستودعات &amp; Scan-to-Pack</span>
             <ArrowUpLeft className="h-3.5 w-3.5" />
@@ -269,7 +269,7 @@ export function CatalogHubClient() {
               type="button"
               onClick={() => setViewMode("GRID")}
               className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1 font-medium cursor-pointer ${
-                viewMode === "GRID" ? "bg-[#4C621A] text-white" : "text-white/70"
+                viewMode === "GRID" ? "bg-[#052659] text-white" : "text-white/70"
               }`}
             >
               <LayoutGrid className="h-3.5 w-3.5" />
@@ -279,7 +279,7 @@ export function CatalogHubClient() {
               type="button"
               onClick={() => setViewMode("TABLE")}
               className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1 font-medium cursor-pointer ${
-                viewMode === "TABLE" ? "bg-[#4C621A] text-white" : "text-white/70"
+                viewMode === "TABLE" ? "bg-[#052659] text-white" : "text-white/70"
               }`}
             >
               <List className="h-3.5 w-3.5" />
@@ -306,14 +306,14 @@ export function CatalogHubClient() {
       {/* MODULE A: AUTO-SKU + CODE 128 BARCODE + QR + LABEL STUDIO            */}
       {/* ==================================================================== */}
       {labelStudioOpen && (
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 rounded-2xl bg-[#121418]/85 backdrop-blur-md border border-[#4C621A]/40 p-5">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 rounded-2xl bg-[#121418]/85 backdrop-blur-md border border-[#052659]/40 p-5">
           <form
             onSubmit={handleCreateAutoSkuProduct}
             className="lg:col-span-7 space-y-3 text-xs"
           >
             <div className="flex items-center justify-between">
               <h2 className="text-sm font-semibold text-white flex items-center gap-2">
-                <Barcode className="h-4 w-4 text-[#D8EB8A]" />
+                <Barcode className="h-4 w-4 text-[#7DA0CA]" />
                 <span>استوديو توليد الكود التلقائي `[BRAND]-[SUBCAT]-[TAG]-[SEQ]` والملصقات</span>
               </h2>
               <span
@@ -420,7 +420,7 @@ export function CatalogHubClient() {
 
             <button
               type="submit"
-              className="w-full rounded-xl bg-[#10B981] hover:bg-emerald-500 px-4 py-2.5 font-semibold text-[#0B0B0C] cursor-pointer"
+              className="w-full rounded-xl bg-brand-primary text-brand-canvas hover:bg-brand-muted py-2.5 font-bold transition-colors cursor-pointer"
             >
               توليد وحفظ المنتج + اعتماد ملصق Code 128 &amp; QR
             </button>
@@ -429,7 +429,7 @@ export function CatalogHubClient() {
           {/* Printable Thermal & Office Label Preview */}
           <div className="lg:col-span-5 rounded-2xl bg-[#0B0B0C] border border-white/[0.1] p-4 flex flex-col justify-between gap-3 text-xs">
             <div className="flex items-center justify-between">
-              <span className="font-semibold text-[#D8EB8A]">
+              <span className="font-semibold text-[#7DA0CA]">
                 معاينة ملصق الطباعة (Thermal 50×30mm &amp; A4)
               </span>
               <span dir="ltr" className="font-mono text-[11px] text-white/65">
@@ -452,7 +452,7 @@ export function CatalogHubClient() {
             <button
               type="button"
               onClick={() => typeof window !== "undefined" && window.print()}
-              className="w-full inline-flex items-center justify-center gap-1.5 rounded-xl bg-gradient-to-l from-[#4C621A] to-[#151C08] px-4 py-2 font-semibold text-white cursor-pointer"
+              className="w-full inline-flex items-center justify-center gap-1.5 rounded-xl bg-gradient-to-l from-[#052659] to-[#021024] px-4 py-2 font-semibold text-white cursor-pointer"
             >
               <Printer className="h-4 w-4" />
               <span>طباعة ملصق الحراري / A4 ({activeLabelSku ?? autoSkuPreview.sku})</span>
@@ -469,7 +469,7 @@ export function CatalogHubClient() {
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
               <h2 className="text-sm font-semibold text-white flex items-center gap-2">
-                <CheckCircle2 className="h-4 w-4 text-[#D8EB8A]" />
+                <CheckCircle2 className="h-4 w-4 text-[#7DA0CA]" />
                 <span>
                   متاجر البراندات والمستودعات المربوطة (In-App Multi-Brand Storefronts &amp; Publish Readiness Gate)
                 </span>
@@ -515,7 +515,7 @@ export function CatalogHubClient() {
                   window.setTimeout(() => setCatalogToast(null), 5500);
                 }
               }}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-l from-[#4C621A] to-[#151C08] px-3.5 py-2 text-xs font-semibold text-white cursor-pointer"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-l from-[#052659] to-[#021024] px-3.5 py-2 text-xs font-semibold text-white cursor-pointer"
             >
               <Plus className="h-3.5 w-3.5" />
               <span>محاكاة طلبية متجر براند (6 حقول + COD Guard)</span>
@@ -539,13 +539,13 @@ export function CatalogHubClient() {
                   onClick={() => setSelectedStoreBrand(sf.brandCode)}
                   className={`rounded-xl border p-3 space-y-2 flex flex-col justify-between cursor-pointer transition-all duration-200 ${
                     active
-                      ? "bg-[#1A1D24]/95 border-[#4C621A] shadow-[0_0_18px_rgba(164,198,57,0.28)]"
+                      ? "bg-[#1A1D24]/95 border-[#052659] shadow-[0_0_18px_rgba(84,131,179,0.28)]"
                       : "bg-[#0B0B0C]/90 border-white/[0.07] hover:border-white/25"
                   }`}
                 >
                   <div className="space-y-1">
                     <div className="flex items-center justify-between">
-                      <span className="font-mono font-bold text-[#D8EB8A]">
+                      <span className="font-mono font-bold text-[#7DA0CA]">
                         {sf.brandName}
                       </span>
                       <span
@@ -589,7 +589,7 @@ export function CatalogHubClient() {
                           )
                         );
                       }}
-                      className="text-[#D8EB8A] hover:underline font-sans cursor-pointer"
+                      className="text-[#7DA0CA] hover:underline font-sans cursor-pointer"
                     >
                       تعديل Buffer
                     </button>
@@ -622,7 +622,7 @@ export function CatalogHubClient() {
             <button
               type="button"
               onClick={() => handleRunHourlyPdfCycle()}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-[#10B981] hover:bg-emerald-500 px-3.5 py-2 text-xs font-semibold text-[#0B0B0C] cursor-pointer"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-brand-primary text-brand-canvas hover:bg-brand-muted px-3.5 py-2 text-xs font-bold transition-colors cursor-pointer"
             >
               <RefreshCw className="h-3.5 w-3.5" />
               <span>توليد كتالوجات الساعة الآن + حذف القديمة</span>
@@ -644,7 +644,7 @@ export function CatalogHubClient() {
                 >
                   <div className="space-y-1">
                     <div className="flex items-center justify-between">
-                      <span className="font-mono font-bold text-[#D8EB8A]">{b.name}</span>
+                      <span className="font-mono font-bold text-[#7DA0CA]">{b.name}</span>
                       <span
                         dir="ltr"
                         className="rounded-full bg-[#10B981]/15 border border-[#10B981]/35 px-2 py-0.5 text-[10px] font-mono text-[#10B981] tabular-nums"
@@ -708,7 +708,7 @@ export function CatalogHubClient() {
                 </span>
                 <span
                   dir="ltr"
-                  className="font-mono font-semibold text-[#D8EB8A] text-[11px] truncate max-w-[260px]"
+                  className="font-mono font-semibold text-[#7DA0CA] text-[11px] truncate max-w-[260px]"
                 >
                   {lastDeletedPdfKeys[0]} (+{Math.max(0, lastDeletedPdfKeys.length - 1)})
                 </span>
@@ -765,7 +765,7 @@ export function CatalogHubClient() {
             onClick={() => setPricingView("WHOLESALE")}
             className={`rounded-lg px-3 py-1.5 font-semibold cursor-pointer ${
               pricingView === "WHOLESALE"
-                ? "bg-[#D8EB8A] text-[#0B0B0C]"
+                ? "bg-[#7DA0CA] text-[#0B0B0C]"
                 : "text-slate-300"
             }`}
           >
@@ -802,7 +802,7 @@ export function CatalogHubClient() {
             return (
               <div
                 key={s.sku}
-                className="group rounded-2xl bg-[#121418]/80 backdrop-blur-md border border-white/[0.07] hover:border-[#4C621A]/40 p-5 flex flex-col justify-between gap-4 transition-all duration-200"
+                className="group rounded-2xl bg-[#121418]/80 backdrop-blur-md border border-white/[0.07] hover:border-[#052659]/40 p-5 flex flex-col justify-between gap-4 transition-all duration-200"
               >
                 {/* Reference Photo + Header */}
                 <div className="flex items-start gap-4">
@@ -820,7 +820,7 @@ export function CatalogHubClient() {
                   <div className="min-w-0 flex-1 space-y-1.5">
                     <div className="flex flex-wrap items-center justify-between gap-1.5">
                       <div className="flex items-center gap-1.5">
-                        <span className="rounded-full bg-[#151C08]/80 border border-[#4C621A]/50 px-2.5 py-0.5 text-[10px] font-mono font-semibold text-[#D8EB8A]">
+                        <span className="rounded-full bg-[#021024]/80 border border-[#052659]/50 px-2.5 py-0.5 text-[10px] font-mono font-semibold text-[#7DA0CA]">
                           {s.brand}
                         </span>
                         {sellable > 0 && (
@@ -848,7 +848,7 @@ export function CatalogHubClient() {
                       </span>
                       <span
                         dir="ltr"
-                        className="font-mono text-[#D8EB8A] tabular-nums"
+                        className="font-mono text-[#7DA0CA] tabular-nums"
                       >
                         {s.variantSpec}
                       </span>
@@ -934,7 +934,7 @@ export function CatalogHubClient() {
                 )}
 
                 {isEditing && (
-                  <div className="rounded-xl bg-[#0B0B0C] border border-[#4C621A]/50 p-3 space-y-2 text-[11px]">
+                  <div className="rounded-xl bg-[#0B0B0C] border border-[#052659]/50 p-3 space-y-2 text-[11px]">
                     <div className="grid grid-cols-3 gap-2">
                       <div>
                         <label className="block text-white/70 mb-0.5">تقسيط MAD</label>
@@ -999,7 +999,7 @@ export function CatalogHubClient() {
                   <button
                     type="button"
                     onClick={() => setEditingSkuCode(isEditing ? null : s.sku)}
-                    className="inline-flex items-center gap-1 rounded-lg bg-[#0B0B0C] border border-white/[0.1] hover:border-[#D8EB8A] px-2.5 py-1 font-medium text-[#D8EB8A] shrink-0 cursor-pointer"
+                    className="inline-flex items-center gap-1 rounded-lg bg-[#0B0B0C] border border-white/[0.1] hover:border-[#7DA0CA] px-2.5 py-1 font-medium text-[#7DA0CA] shrink-0 cursor-pointer"
                   >
                     <SlidersHorizontal className="h-3 w-3" />
                     <span>{isEditing ? "إغلاق المحاكي" : "محاكاة الهامش"}</span>
@@ -1039,7 +1039,7 @@ export function CatalogHubClient() {
                       </p>
                     </td>
                     <td className="py-3 px-3">
-                      <span className="text-[#D8EB8A] font-semibold">{s.brand}</span>
+                      <span className="text-[#7DA0CA] font-semibold">{s.brand}</span>
                       <span className="block text-[10px] text-white/65">
                         {s.originContainerId}
                       </span>

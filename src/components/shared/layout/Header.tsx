@@ -118,14 +118,14 @@ export function Header({
 
   return (
     <>
-      <header className="sticky top-0 z-30 flex h-16 w-full items-center justify-between border-b border-[#A4C639]/20 bg-[var(--bg-surface)]/90 px-4 lg:px-6 backdrop-blur-xl transition-colors">
+      <header className="sticky top-0 z-30 flex h-16 w-full items-center justify-between border-b border-brand-muted/30 bg-brand-surface/95 px-4 lg:px-6 backdrop-blur-xl transition-colors">
         {/* Start: Mobile menu button + Brand context + 5m Sync Telemetry Pill */}
         <div className="flex items-center gap-3">
           <Button
             variant="ghost"
             size="icon"
             onClick={onOpenMobileMenu}
-            className="lg:hidden text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+            className="lg:hidden text-brand-muted hover:text-brand-ice"
             aria-label={isRtl ? "فتح القائمة" : "Menu"}
           >
             <Menu className="h-5 w-5" />
@@ -134,20 +134,20 @@ export function Header({
           <div className="flex items-center gap-2.5">
             <Link
               href="/dashboard"
-              className="text-sm font-black text-[var(--text-primary)] tracking-tight hover:text-[#A4C639] transition-colors"
+              className="text-sm font-black text-brand-ice tracking-tight hover:text-brand-primary transition-colors"
             >
               {translateKey(locale, "app.name")}
             </Link>
             <Link
               href="/carriers"
-              className="hidden md:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#4C621A]/20 border border-[#A4C639]/35 text-[11px] font-mono font-bold text-[#A4C639] hover:border-[#D8EB8A]/70 transition-colors"
+              className="hidden md:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-brand-surface border border-brand-muted/40 text-[11px] font-mono font-bold text-brand-primary hover:border-brand-muted transition-colors"
               title={translateKey(locale, "header.syncActive")}
             >
               <RefreshCw className="h-3 w-3" />
               <span>{translateKey(locale, "header.syncActive")}</span>
             </Link>
             {createdBanner && (
-              <span className="hidden xl:inline-flex rounded-full bg-[#4C621A]/25 border border-[#A4C639]/45 px-2.5 py-0.5 text-[11px] font-bold text-[#D8EB8A]">
+              <span className="hidden xl:inline-flex rounded-full bg-brand-surface border border-brand-muted/40 px-2.5 py-0.5 text-[11px] font-bold text-brand-muted">
                 {createdBanner}
               </span>
             )}
@@ -159,17 +159,17 @@ export function Header({
           <button
             type="button"
             onClick={onOpenCommandPalette}
-            className="w-full flex items-center justify-between px-3.5 py-2 rounded-xl bg-[var(--bg-surface-elevated)]/80 border border-[#A4C639]/25 text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:border-[#A4C639]/60 transition-all text-xs cursor-pointer"
+            className="w-full flex items-center justify-between px-3.5 py-2 rounded-xl bg-brand-canvas/60 border border-brand-muted/30 text-brand-muted hover:text-brand-ice hover:border-brand-primary transition-all text-xs cursor-pointer"
           >
             <span className="flex items-center gap-2 truncate">
-              <Search className="h-3.5 w-3.5 text-[#A4C639] shrink-0" />
+              <Search className="h-3.5 w-3.5 text-brand-primary shrink-0" />
               <span className="truncate">
                 {translateKey(locale, "header.searchPlaceholder")}
               </span>
             </span>
             <kbd
               dir="ltr"
-              className="px-1.5 py-0.5 rounded bg-[var(--bg-canvas)] border border-[#A4C639]/25 text-[10px] font-mono text-[var(--text-secondary)] tabular-nums shrink-0"
+              className="px-1.5 py-0.5 rounded bg-brand-canvas border border-brand-muted/30 text-[10px] font-mono text-brand-muted tabular-nums shrink-0"
             >
               Ctrl+K
             </kbd>
@@ -181,7 +181,7 @@ export function Header({
           <button
             type="button"
             onClick={() => setQuickOrderOpen(true)}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-gradient-to-r from-[#4C621A] to-[#A4C639] hover:from-[#A4C639] hover:to-[#D8EB8A] text-[#151C08] text-xs font-extrabold shadow-md shadow-[#4C621A]/25 transition-all cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-brand-primary text-brand-canvas hover:bg-brand-muted text-xs font-extrabold shadow-md transition-colors cursor-pointer"
           >
             <Plus className="h-3.5 w-3.5" />
             <span className="hidden md:inline">
@@ -195,15 +195,15 @@ export function Header({
               type="button"
               onClick={() => setNotifOpen((prev) => !prev)}
               aria-label={translateKey(locale, "header.notificationsTitle")}
-              className="relative h-8 w-8 rounded-xl bg-[var(--bg-surface-elevated)] border border-[#A4C639]/25 hover:border-[#A4C639]/60 flex items-center justify-center text-[var(--text-secondary)] hover:text-[var(--text-primary)] cursor-pointer"
+              className="relative h-8 w-8 rounded-xl bg-[var(--bg-surface-elevated)] border border-[#5483B3]/25 hover:border-[#5483B3]/60 flex items-center justify-center text-[var(--text-secondary)] hover:text-[var(--text-primary)] cursor-pointer"
             >
               <Bell className="h-4 w-4" />
-              <span className="absolute -top-0.5 -right-0.5 h-2.5 w-2.5 rounded-full bg-[#A4C639] ring-2 ring-[var(--bg-surface)]" />
+              <span className="absolute -top-0.5 -right-0.5 h-2.5 w-2.5 rounded-full bg-[#5483B3] ring-2 ring-[var(--bg-surface)]" />
             </button>
 
             {notifOpen && (
-              <div className="absolute left-0 mt-2 w-80 rounded-2xl bg-[var(--bg-surface)] border border-[#A4C639]/30 shadow-2xl p-3 z-50 space-y-2 text-xs">
-                <div className="flex items-center justify-between pb-2 border-b border-[#A4C639]/20">
+              <div className="absolute left-0 mt-2 w-80 rounded-2xl bg-[var(--bg-surface)] border border-[#5483B3]/30 shadow-2xl p-3 z-50 space-y-2 text-xs">
+                <div className="flex items-center justify-between pb-2 border-b border-[#5483B3]/20">
                   <span className="font-bold text-[var(--text-primary)]">
                     {translateKey(locale, "header.notificationsTitle")}
                   </span>
@@ -218,7 +218,7 @@ export function Header({
                 {LIVE_NOTIFICATIONS.map((n) => (
                   <div
                     key={n.id}
-                    className="rounded-xl bg-[var(--bg-surface-elevated)]/70 border border-[#A4C639]/20 p-2.5 space-y-1"
+                    className="rounded-xl bg-[var(--bg-surface-elevated)]/70 border border-[#5483B3]/20 p-2.5 space-y-1"
                   >
                     <div className="flex items-center justify-between gap-2">
                       <span className="font-bold text-[var(--text-primary)]">{n.title}</span>
@@ -237,7 +237,7 @@ export function Header({
               variant="outline"
               size="icon"
               onClick={onToggleTheme}
-              className="h-8 w-8 bg-[var(--bg-surface-elevated)] border-[#A4C639]/25 text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:border-[#A4C639]/60"
+              className="h-8 w-8 bg-[var(--bg-surface-elevated)] border-[#5483B3]/25 text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:border-[#5483B3]/60"
               aria-label={
                 theme === "dark"
                   ? translateKey(locale, "header.themeLight")
@@ -250,9 +250,9 @@ export function Header({
               }
             >
               {theme === "dark" ? (
-                <Sun className="h-3.5 w-3.5 text-[#D8EB8A]" />
+                <Sun className="h-3.5 w-3.5 text-[#7DA0CA]" />
               ) : (
-                <Moon className="h-3.5 w-3.5 text-[#4C621A]" />
+                <Moon className="h-3.5 w-3.5 text-[#052659]" />
               )}
             </Button>
           )}
@@ -262,17 +262,17 @@ export function Header({
             variant="outline"
             size="sm"
             onClick={onToggleLocale}
-            className="h-8 px-2.5 bg-[var(--bg-surface-elevated)] border-[#A4C639]/25 text-xs text-[var(--text-primary)] hover:border-[#A4C639]/60"
+            className="h-8 px-2.5 bg-[var(--bg-surface-elevated)] border-[#5483B3]/25 text-xs text-[var(--text-primary)] hover:border-[#5483B3]/60"
             aria-label="Switch language (AR / FR / EN)"
           >
-            <Languages className="h-3.5 w-3.5 text-[#A4C639] me-1" />
+            <Languages className="h-3.5 w-3.5 text-[#5483B3] me-1" />
             <span className="font-mono font-bold">{LOCALE_BADGES[locale]}</span>
           </Button>
 
           {/* User profile */}
           {user?.email ? (
-            <div className="flex items-center gap-2 rounded-xl border border-[#A4C639]/25 bg-[var(--bg-surface-elevated)] px-2.5 py-1">
-              <UserCheck className="h-4 w-4 text-[#A4C639] shrink-0" />
+            <div className="flex items-center gap-2 rounded-xl border border-[#5483B3]/25 bg-[var(--bg-surface-elevated)] px-2.5 py-1">
+              <UserCheck className="h-4 w-4 text-[#5483B3] shrink-0" />
               <div className="hidden lg:flex flex-col text-start">
                 <span className="text-xs font-bold text-[var(--text-primary)] leading-none">
                   {user.name ?? user.email}
@@ -286,7 +286,7 @@ export function Header({
             <Link href="/login">
               <Button
                 size="sm"
-                className="h-8 bg-[#4C621A] hover:bg-[#A4C639] hover:text-[#151C08] text-[#F5F9DC] font-bold text-xs"
+                className="h-8 bg-[#052659] hover:bg-[#5483B3] hover:text-[#021024] text-[#C1E8FF] font-bold text-xs"
               >
                 <LogIn className="h-3.5 w-3.5 me-1" />
                 <span>{translateKey(locale, "header.login")}</span>

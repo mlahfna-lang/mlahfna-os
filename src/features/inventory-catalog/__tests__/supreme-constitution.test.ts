@@ -13,8 +13,8 @@ import {
 import { NAVIGATION_PILLARS } from "@/components/layout/FloatingSidebar";
 
 describe("Supreme Constitution v5.0 — Wave 1, 2 & 3 Verification", () => {
-  it("Wave 1: exposes all core pillars (including separated Sourcing & Usine) in the Dual-Rail Sidebar", () => {
-    expect(NAVIGATION_PILLARS.length).toBeGreaterThanOrEqual(10);
+  it("Wave 1: exposes exactly 10 real-world pillars in the Dual-Rail Sidebar", () => {
+    expect(NAVIGATION_PILLARS).toHaveLength(10);
     expect(NAVIGATION_PILLARS[0]?.href).toBe("/dashboard");
     expect(NAVIGATION_PILLARS.every((p) => p.label.ar && p.label.fr && p.label.en)).toBe(
       true

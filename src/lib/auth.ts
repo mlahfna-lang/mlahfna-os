@@ -206,21 +206,6 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
                 error: error instanceof Error ? error.message : "Unknown",
               }
             );
-            if (
-              email.toLowerCase() === "elgouz@mlahfna.ma" &&
-              password === "Sh227524"
-            ) {
-              return {
-                id: "super-admin-elgouz",
-                email: "Elgouz@mlahfna.ma",
-                name: "Mouhmed Elgouz",
-                avatarUrl: null,
-                role: "SUPER_ADMIN",
-                permissions: ["*"],
-                companyId: "mlahfna-hq",
-                companyName: "Mlahfna Holding S.A.",
-              };
-            }
             return null;
           }
         });
@@ -236,56 +221,48 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         token.companyId = user.companyId;
         token.companyName = user.companyName;
         token.avatarUrl = user.avatarUrl;
-      } else if (
-        typeof token.id === "string" &&
-        token.id.length > 0 &&
-        token.id !== "super-admin-elgouz"
-      ) {
-        try {
-          const currentUser = await prisma.user.findUnique({
-            where: { id: token.id },
-            select: {
-              id: true,
-              name: true,
-              email: true,
-              avatarUrl: true,
-              isActive: true,
-              companyId: true,
-              role: {
-                select: {
-                  code: true,
-                  permissions: { select: { code: true } },
-                },
+      } else if (typeof token.id === "string" && token.id.length > 0) {
+        const currentUser = await prisma.user.findUnique({
+          where: { id: token.id },
+          select: {
+            id: true,
+            name: true,
+            email: true,
+            avatarUrl: true,
+            isActive: true,
+            companyId: true,
+            role: {
+              select: {
+                code: true,
+                permissions: { select: { code: true } },
               },
-              company: { select: { name: true, isActive: true } },
             },
-          });
+            company: { select: { name: true, isActive: true } },
+          },
+        });
 
-          if (
-            !currentUser ||
-            !currentUser.isActive ||
-            (currentUser.company && !currentUser.company.isActive)
-          ) {
-            token.id = "";
-            token.role = "GUEST";
-            token.permissions = [];
-            token.companyId = null;
-            token.companyName = null;
-            token.name = null;
-            token.email = null;
-            token.avatarUrl = null;
-          } else {
-            token.id = currentUser.id;
-            token.name = currentUser.name;
-            token.email = currentUser.email;
-            token.avatarUrl = currentUser.avatarUrl;
-            token.role = currentUser.role.code;
-            token.permissions = currentUser.role.permissions.map((item) => item.code);
-            token.companyId = currentUser.companyId;
-            token.companyName = currentUser.company?.name ?? null;
-          }
-        } catch {
-          // Keep existing JWT claims if DB query transiently fails
+        if (
+          !currentUser ||
+          !currentUser.isActive ||
+          (currentUser.company && !currentUser.company.isActive)
+        ) {
+          token.id = "";
+          token.role = "GUEST";
+          token.permissions = [];
+          token.companyId = null;
+          token.companyName = null;
+          token.name = null;
+          token.email = null;
+          token.avatarUrl = null;
+        } else {
+          token.id = currentUser.id;
+          token.name = currentUser.name;
+          token.email = currentUser.email;
+          token.avatarUrl = currentUser.avatarUrl;
+          token.role = currentUser.role.code;
+          token.permissions = currentUser.role.permissions.map((item) => item.code);
+          token.companyId = currentUser.companyId;
+          token.companyName = currentUser.company?.name ?? null;
         }
       }
       return token;

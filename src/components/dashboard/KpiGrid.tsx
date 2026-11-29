@@ -76,6 +76,21 @@ const KPI_SEMANTIC_META: Record<
   "customer-ltv": { tone: "green", shortAr: "قيمة العميل", shortFr: "LTV Client", shortSub: "ولاء وتكرار" },
 };
 
+const KPI_TARGET_ROUTES: Record<string, string> = {
+  "daily-revenue": "/colis",
+  "confirmation-rate": "/colis",
+  "delivery-success": "/carriers",
+  "shipping-costs": "/carriers",
+  "gross-revenue": "/dashboard",
+  "net-profit": "/dashboard",
+  "active-containers": "/containers",
+  "cod-collected": "/colis",
+  "avg-order-value": "/catalog",
+  "inventory-turnover": "/inventory",
+  "customs-velocity": "/containers",
+  "customer-ltv": "/customers",
+};
+
 const emptySubscribe = () => () => {};
 
 export const KpiGrid: React.FC<KpiGridProps> = ({ isPrivacyMode = false }) => {
@@ -120,13 +135,13 @@ export const KpiGrid: React.FC<KpiGridProps> = ({ isPrivacyMode = false }) => {
       {/* KPI Section Sub-header */}
       <div className="flex items-center justify-between px-1">
         <div className="flex items-center gap-2">
-          <div className="h-2 w-2 rounded-full bg-[#A4C639] animate-pulse" />
-          <h2 className="text-sm font-bold tracking-wider text-slate-200 uppercase font-mono">
+          <div className="h-2 w-2 rounded-full bg-[#5483B3] animate-pulse" />
+          <h2 className="text-sm font-bold tracking-wider text-[#C1E8FF] uppercase font-mono">
             Indicateurs Stratégiques • المؤشرات الاستراتيجية
           </h2>
         </div>
-        <div className="text-[11px] font-mono text-slate-400">
-          Mise à jour en temps réel: <span className="text-[#A4C639]">3s</span>
+        <div className="text-[11px] font-mono text-[#7DA0CA]">
+          Mise à jour en temps réel: <span className="text-[#C1E8FF] font-bold">3s</span>
         </div>
       </div>
 
@@ -163,6 +178,7 @@ export const KpiGrid: React.FC<KpiGridProps> = ({ isPrivacyMode = false }) => {
               sparkline={kpi.sparkline}
               isMounted={isMounted}
               onClick={() => setSelectedKpi(kpi)}
+              href={KPI_TARGET_ROUTES[kpi.id] ?? "/dashboard"}
             />
           );
         })}

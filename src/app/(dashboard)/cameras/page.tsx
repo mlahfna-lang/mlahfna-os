@@ -94,7 +94,7 @@ function CameraCard({
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, scale: 0.96 }}
       transition={{ duration: 0.2 }}
-      className="group relative flex flex-col justify-between overflow-hidden rounded-2xl border border-white/[0.07] bg-[#121418]/80 p-5 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.08)] backdrop-blur-md transition-all duration-200 hover:border-[#4C621A]/40 hover:bg-[#1A1D24]/90"
+      className="group relative flex flex-col justify-between overflow-hidden rounded-2xl border border-white/[0.07] bg-[#121418]/80 p-5 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.08)] backdrop-blur-md transition-all duration-200 hover:border-[#052659]/40 hover:bg-[#1A1D24]/90"
     >
       {/* Top Header */}
       <div>
@@ -109,7 +109,7 @@ function CameraCard({
                 <span>{getTypeLabel()}</span>
               </span>
 
-              <span className="rounded-full bg-[#151C08]/50 border border-[#4C621A]/40 px-2.5 py-0.5 text-[11px] font-medium text-[#D8EB8A]">
+              <span className="rounded-full bg-[#021024]/50 border border-[#052659]/40 px-2.5 py-0.5 text-[11px] font-medium text-[#7DA0CA]">
                 {getWarehouseZoneBadge()}
               </span>
 
@@ -135,7 +135,7 @@ function CameraCard({
             </h4>
 
             <div className="mt-1 flex items-center gap-1.5 text-xs text-white/70">
-              <MapPin className="h-3.5 w-3.5 shrink-0 text-[#D8EB8A]" />
+              <MapPin className="h-3.5 w-3.5 shrink-0 text-[#7DA0CA]" />
               <span dir="auto" className="truncate">{camera.location}</span>
             </div>
           </div>
@@ -169,7 +169,7 @@ function CameraCard({
               <div className="absolute right-3 top-3">
                 <span
                   dir="ltr"
-                  className="rounded-md bg-black/70 border border-white/10 px-2 py-0.5 text-[10px] font-mono text-[#D8EB8A]"
+                  className="rounded-md bg-black/70 border border-white/10 px-2 py-0.5 text-[10px] font-mono text-[#7DA0CA]"
                 >
                   RTSP
                 </span>
@@ -177,7 +177,7 @@ function CameraCard({
 
               {/* Center Play Button Overlay */}
               <div className="absolute inset-0 flex items-center justify-center">
-                <div className="flex h-11 w-11 items-center justify-center rounded-full border border-white/20 bg-white/10 text-white shadow-xl backdrop-blur-md transition-colors group-hover:bg-[#4C621A]">
+                <div className="flex h-11 w-11 items-center justify-center rounded-full border border-white/20 bg-white/10 text-white shadow-xl backdrop-blur-md transition-colors group-hover:bg-[#052659]">
                   <Play className="ml-0.5 h-4 w-4 fill-current" />
                 </div>
               </div>
@@ -257,7 +257,7 @@ function CameraCard({
           <button
             onClick={() => onEdit(camera)}
             title="تعديل إعدادات الكاميرا"
-            className="rounded-xl p-2 text-white/70 transition-colors hover:bg-white/10 hover:text-[#D8EB8A] cursor-pointer"
+            className="rounded-xl p-2 text-white/70 transition-colors hover:bg-white/10 hover:text-[#7DA0CA] cursor-pointer"
           >
             <Edit3 className="h-4 w-4" />
           </button>
@@ -607,7 +607,7 @@ export default function CamerasPage() {
         {/* ==================================================================== */}
         <div className="rounded-2xl bg-[#121418]/80 backdrop-blur-md border border-white/[0.07] p-5 flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
           <div className="flex items-center gap-3.5">
-            <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-br from-[#151C08] to-[#4C621A] border border-[#D8EB8A]/30 text-[#D8EB8A]">
+            <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-br from-[#021024] to-[#052659] border border-[#7DA0CA]/30 text-[#7DA0CA]">
               <CameraIcon className="h-5 w-5" />
             </div>
             <div>
@@ -634,7 +634,7 @@ export default function CamerasPage() {
               title="تحديث حالة الكاميرات"
               className="flex items-center gap-2 rounded-xl border border-white/[0.1] bg-[#0B0B0C] px-3.5 py-2 text-xs font-medium text-white/80 transition-all hover:border-white/25 hover:text-white cursor-pointer"
             >
-              <RefreshCw className={`h-3.5 w-3.5 ${loading ? "animate-spin text-[#D8EB8A]" : ""}`} />
+              <RefreshCw className={`h-3.5 w-3.5 ${loading ? "animate-spin text-[#7DA0CA]" : ""}`} />
               <span>تحديث</span>
             </button>
 
@@ -643,7 +643,7 @@ export default function CamerasPage() {
                 setCameraToEdit(null);
                 setIsModalOpen(true);
               }}
-              className="flex items-center gap-1.5 rounded-xl bg-gradient-to-l from-[#4C621A] to-[#151C08] px-4 py-2 text-xs font-semibold text-white shadow-[0_0_18px_rgba(164,198,57,0.35)] cursor-pointer"
+              className="flex items-center gap-1.5 rounded-xl bg-gradient-to-l from-[#052659] to-[#021024] px-4 py-2 text-xs font-semibold text-white shadow-[0_0_18px_rgba(84,131,179,0.35)] cursor-pointer"
             >
               <Plus className="h-4 w-4" />
               <span>+ إضافة كاميرا</span>
@@ -658,7 +658,7 @@ export default function CamerasPage() {
           <div className="rounded-2xl border border-white/[0.07] bg-[#121418]/80 p-4 backdrop-blur-md">
             <div className="flex items-center justify-between text-xs text-white/70">
               <span>إجمالي الكاميرات</span>
-              <CameraIcon className="h-4 w-4 text-[#D8EB8A]" />
+              <CameraIcon className="h-4 w-4 text-[#7DA0CA]" />
             </div>
             <div dir="ltr" className="mt-2 text-2xl font-bold font-mono text-white tabular-nums">
               {stats.total}
@@ -691,9 +691,9 @@ export default function CamerasPage() {
           <div className="rounded-2xl border border-white/[0.07] bg-[#121418]/80 p-4 backdrop-blur-md">
             <div className="flex items-center justify-between text-xs text-white/70">
               <span>بث الشبكة (IP / RTSP)</span>
-              <Radio className="h-4 w-4 text-[#D8EB8A]" />
+              <Radio className="h-4 w-4 text-[#7DA0CA]" />
             </div>
-            <div dir="ltr" className="mt-2 text-2xl font-bold font-mono text-[#D8EB8A] tabular-nums">
+            <div dir="ltr" className="mt-2 text-2xl font-bold font-mono text-[#7DA0CA] tabular-nums">
               {stats.rtsp}
             </div>
             <div className="mt-0.5 text-[11px] text-white/55">مناطق FIFO و Scan-to-Pack</div>
@@ -718,7 +718,7 @@ export default function CamerasPage() {
                 onClick={() => setLocationFilter(tab.id)}
                 className={`rounded-full px-3.5 py-1.5 text-xs font-medium transition-all cursor-pointer ${
                   locationFilter === tab.id
-                    ? "bg-gradient-to-l from-[#4C621A] to-[#151C08] text-white font-semibold"
+                    ? "bg-gradient-to-l from-[#052659] to-[#021024] text-white font-semibold"
                     : "bg-[#0B0B0C] border border-white/[0.07] text-white/70 hover:text-white"
                 }`}
               >
@@ -735,7 +735,7 @@ export default function CamerasPage() {
               placeholder="بحث باسم الكاميرا، المنطقة، IP..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full rounded-xl border border-white/[0.08] bg-[#0B0B0C] py-2 pr-9 pl-3 text-xs text-white placeholder-white/50 focus:border-[#4C621A] focus:outline-none"
+              className="w-full rounded-xl border border-white/[0.08] bg-[#0B0B0C] py-2 pr-9 pl-3 text-xs text-white placeholder-white/50 focus:border-[#052659] focus:outline-none"
             />
           </div>
         </div>
@@ -745,7 +745,7 @@ export default function CamerasPage() {
         {/* ==================================================================== */}
         {loading ? (
           <div className="flex h-64 flex-col items-center justify-center rounded-2xl border border-white/[0.07] bg-[#121418]/60 backdrop-blur-md">
-            <Loader2 className="h-8 w-8 animate-spin text-[#4C621A]" />
+            <Loader2 className="h-8 w-8 animate-spin text-[#052659]" />
             <p className="mt-3 text-xs text-white/70">جاري تحميل كاميرات المستودعات ومناطق FIFO...</p>
           </div>
         ) : filteredCameras.length === 0 ? (
@@ -764,7 +764,7 @@ export default function CamerasPage() {
                 setCameraToEdit(null);
                 setIsModalOpen(true);
               }}
-              className="mt-4 flex items-center gap-2 rounded-xl bg-gradient-to-l from-[#4C621A] to-[#151C08] px-4 py-2 text-xs font-semibold text-white cursor-pointer"
+              className="mt-4 flex items-center gap-2 rounded-xl bg-gradient-to-l from-[#052659] to-[#021024] px-4 py-2 text-xs font-semibold text-white cursor-pointer"
             >
               <Plus className="h-4 w-4" />
               <span>+ إضافة كاميرا</span>

@@ -212,7 +212,7 @@ export function ContainerCabinetDrawer({
             <span dir="ltr" className="text-lg font-black font-mono text-white">
               {container.containerId}
             </span>
-            <span className="rounded-lg bg-[#151C08]/70 border border-[#4C621A]/50 px-2.5 py-0.5 text-[11px] font-mono font-bold text-[#D8EB8A]">
+            <span className="rounded-lg bg-[#021024]/70 border border-[#052659]/50 px-2.5 py-0.5 text-[11px] font-mono font-bold text-[#7DA0CA]">
               خزانة الحاوية
             </span>
             <span className="rounded-full bg-emerald-500/15 border border-emerald-500/35 px-3 py-0.5 text-[11px] font-bold text-[#10B981]">
@@ -223,7 +223,7 @@ export function ContainerCabinetDrawer({
           <div className="flex items-center gap-2">
             <Link
               href="/inventory"
-              className="inline-flex items-center gap-1.5 rounded-xl bg-[#4C621A] hover:bg-[#151C08] px-3.5 py-2 text-xs font-bold text-white"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-[#052659] hover:bg-[#021024] px-3.5 py-2 text-xs font-bold text-white"
             >
               <span>فتح Dépotage QR</span>
               <ArrowUpLeft className="h-3.5 w-3.5" />
@@ -256,7 +256,7 @@ export function ContainerCabinetDrawer({
                 onClick={() => setActiveTab(t.id as CabinetTab)}
                 className={`shrink-0 inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 font-bold cursor-pointer ${
                   activeTab === t.id
-                    ? "bg-[#4C621A] border-[#4C621A] text-white"
+                    ? "bg-[#052659] border-[#052659] text-white"
                     : "bg-[#1A1D24] border-[#262A34] text-[#94A3B8] hover:text-white"
                 }`}
               >
@@ -280,7 +280,7 @@ export function ContainerCabinetDrawer({
                   </div>
                   <div className="flex justify-between">
                     <span className="text-[#94A3B8]">ICE المستورد (15 رقم):</span>
-                    <span dir="ltr" className="font-mono font-bold text-[#D8EB8A]">
+                    <span dir="ltr" className="font-mono font-bold text-[#7DA0CA]">
                       {container.importerIce}
                     </span>
                   </div>
@@ -304,7 +304,7 @@ export function ContainerCabinetDrawer({
                   </div>
                   <div className="rounded-xl bg-[#121418] border border-[#262A34] p-3">
                     <span className="block text-[10px] text-[#94A3B8]">الوزن الإجمالي</span>
-                    <span className="text-lg font-black text-[#D8EB8A]">{container.totalWeightKg} kg</span>
+                    <span className="text-lg font-black text-[#7DA0CA]">{container.totalWeightKg} kg</span>
                   </div>
                   <div className="rounded-xl bg-[#121418] border border-[#262A34] p-3">
                     <span className="block text-[10px] text-[#94A3B8]">التكلفة الإجمالية</span>
@@ -356,7 +356,7 @@ export function ContainerCabinetDrawer({
                         <span>{doc.status}</span>
                       </span>
                     </div>
-                    <p dir="ltr" className="font-mono text-[11px] text-[#D8EB8A]">
+                    <p dir="ltr" className="font-mono text-[11px] text-[#7DA0CA]">
                       {doc.fileName}
                     </p>
                     <p className="text-slate-300 leading-relaxed">{doc.auditNote}</p>
@@ -399,7 +399,7 @@ export function ContainerCabinetDrawer({
                           showPrintButton
                         />
                       </td>
-                      <td className="py-3 px-4 text-[#D8EB8A] font-bold">{s.brand}</td>
+                      <td className="py-3 px-4 text-[#7DA0CA] font-bold">{s.brand}</td>
                       <td dir="ltr" className="py-3 px-4 text-end text-[#10B981] font-bold">
                         {s.buckets.stockDisponible}
                       </td>
@@ -437,7 +437,7 @@ export function ContainerCabinetDrawer({
                       className={`h-7 w-7 rounded-full flex items-center justify-center font-mono font-bold ${
                         st.done
                           ? "bg-emerald-500/15 text-[#10B981] border border-[#10B981]"
-                          : "bg-amber-500/15 text-[#D8EB8A] border border-[#D8EB8A]"
+                          : "bg-amber-500/15 text-[#7DA0CA] border border-[#7DA0CA]"
                       }`}
                     >
                       {st.done ? "✓" : st.step}
@@ -479,7 +479,7 @@ export function ContainerCabinetDrawer({
                   </div>
                   <div className="pt-3 border-t border-[#262A34] flex items-center justify-between font-mono">
                     <span className="font-sans font-bold text-white">Coût de Revient Unitaire</span>
-                    <span dir="ltr" className="text-lg font-black text-[#D8EB8A]">
+                    <span dir="ltr" className="text-lg font-black text-[#7DA0CA]">
                       {simulatedUnitCost} MAD / قطعة
                     </span>
                   </div>

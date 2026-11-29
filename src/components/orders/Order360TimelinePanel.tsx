@@ -39,7 +39,7 @@ const DOMAIN_META: Record<
     labelAr: "التوصيل والمزامنة 5m",
     labelEn: "Carrier & 5m Sync",
     icon: Truck,
-    badgeCls: "bg-[#4C621A]/20 text-[#D8EB8A] border-[#4C621A]/40",
+    badgeCls: "bg-[#052659]/20 text-[#7DA0CA] border-[#052659]/40",
   },
   MESSAGES_ALERTS: {
     labelAr: "الرسائل والتنبيهات 🚨🚨",
@@ -113,7 +113,7 @@ export function Order360TimelinePanel({
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h4 className="text-xs font-bold text-white flex items-center gap-2">
-              <span className="h-2 w-2 rounded-full bg-[#4C621A]" />
+              <span className="h-2 w-2 rounded-full bg-[#052659]" />
               <span>الخط الزمني الشامل 360° للطلبية</span>
             </h4>
             <p className="text-[11px] text-slate-400 mt-0.5">
@@ -130,9 +130,9 @@ export function Order360TimelinePanel({
                 prev === "NEWEST_FIRST" ? "OLDEST_FIRST" : "NEWEST_FIRST"
               )
             }
-            className="inline-flex items-center gap-1.5 rounded-xl bg-[#121418] border border-[#262A34] hover:border-[#4C621A] px-3 py-1.5 text-[11px] font-bold text-slate-200 transition-colors cursor-pointer"
+            className="inline-flex items-center gap-1.5 rounded-xl bg-[#121418] border border-[#262A34] hover:border-[#052659] px-3 py-1.5 text-[11px] font-bold text-slate-200 transition-colors cursor-pointer"
           >
-            <ArrowDownUp className="h-3.5 w-3.5 text-[#D8EB8A]" />
+            <ArrowDownUp className="h-3.5 w-3.5 text-[#7DA0CA]" />
             <span>
               {sortOrder === "NEWEST_FIRST"
                 ? "من الأخير إلى الأول"
@@ -148,7 +148,7 @@ export function Order360TimelinePanel({
             onClick={() => setActiveDomain("ALL")}
             className={`px-2.5 py-1 rounded-full text-[11px] font-bold border transition-colors cursor-pointer ${
               activeDomain === "ALL"
-                ? "bg-[#4C621A] text-white border-[#4C621A]"
+                ? "bg-[#052659] text-white border-[#052659]"
                 : "bg-[#121418] text-slate-400 border-[#262A34] hover:text-white"
             }`}
           >
@@ -164,7 +164,7 @@ export function Order360TimelinePanel({
                 onClick={() => setActiveDomain(key)}
                 className={`px-2.5 py-1 rounded-full text-[11px] font-semibold border transition-colors cursor-pointer ${
                   isSelected
-                    ? "bg-[#151C08] text-[#D8EB8A] border-[#4C621A]"
+                    ? "bg-[#021024] text-[#7DA0CA] border-[#052659]"
                     : "bg-[#121418] text-slate-400 border-[#262A34] hover:text-white"
                 }`}
               >
@@ -224,7 +224,7 @@ export function Order360TimelinePanel({
           return (
             <div
               key={ev.id}
-              className="relative rounded-2xl bg-[#1A1D24] border border-[#262A34] p-3.5 space-y-2 hover:border-[#4C621A]/50 transition-colors"
+              className="relative rounded-2xl bg-[#1A1D24] border border-[#262A34] p-3.5 space-y-2 hover:border-[#052659]/50 transition-colors"
             >
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex flex-wrap items-center gap-1.5 min-w-0">
@@ -242,7 +242,7 @@ export function Order360TimelinePanel({
                     {SOURCE_BADGE[ev.source]}
                   </span>
                   {index === 0 && sortOrder === "NEWEST_FIRST" && (
-                    <span className="rounded-full bg-[#4C621A]/20 border border-[#4C621A]/40 px-2 py-0.5 text-[10px] font-mono font-bold text-[#D8EB8A]">
+                    <span className="rounded-full bg-[#052659]/20 border border-[#052659]/40 px-2 py-0.5 text-[10px] font-mono font-bold text-[#7DA0CA]">
                       الأحدث
                     </span>
                   )}

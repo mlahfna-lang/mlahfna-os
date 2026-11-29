@@ -30,7 +30,7 @@ export interface UsineBomLine {
   nameFr: string;
   unit: UsineUnit;
   qtyPerOutputUnit: number;
-  dimensionsSpec?: string; // e.g. "Sizes: S, M, L, XL • 185 GSM"
+  dimensionsSpec?: string; // e.g. "4.50m × 1.50m"
   availableMaterialQty: number;
   reorderThresholdQty: number;
 }

@@ -74,7 +74,7 @@ const TiltCard: React.FC<{
       animate={{ rotateX, rotateY }}
       transition={{ type: "spring", stiffness: 350, damping: 25 }}
       style={{ perspective: 1200, transformStyle: "preserve-3d" }}
-      className={`rounded-3xl bg-[#242F49]/80 backdrop-blur-xl border border-[#384358] p-5 sm:p-6 shadow-2xl transition-colors hover:border-[#A4C639]/40 ${className}`}
+      className={`rounded-3xl bg-[#052659]/80 backdrop-blur-xl border border-[#5483B3]/25 p-5 sm:p-6 shadow-2xl transition-colors hover:border-[#5483B3]/40 ${className}`}
     >
       <div style={{ transform: "translateZ(15px)" }}>{children}</div>
     </motion.div>
@@ -142,10 +142,10 @@ export const AdvancedCharts: React.FC<AdvancedChartsProps> = ({
       displayAmount: Math.abs(item.amountMad),
       fillColor:
         item.type === "INCOME"
-          ? "#A4C639"
+          ? "#5483B3"
           : item.type === "FINAL"
-          ? "#10B981"
-          : "#4C621A",
+          ? "#5483B3"
+          : "#052659",
     }));
   }, []);
 
@@ -159,7 +159,7 @@ export const AdvancedCharts: React.FC<AdvancedChartsProps> = ({
       {/* SECTION HEADER */}
       <div className="flex items-center justify-between px-1">
         <div className="flex items-center gap-2">
-          <div className="h-2 w-2 rounded-full bg-[#4C621A] animate-pulse" />
+          <div className="h-2 w-2 rounded-full bg-[#052659] animate-pulse" />
           <h2 className="text-sm font-bold tracking-wider text-slate-200 uppercase font-mono">
             Analytique Financière & Modélisation Prédictive
           </h2>
@@ -178,25 +178,25 @@ export const AdvancedCharts: React.FC<AdvancedChartsProps> = ({
           <div>
             <div className="flex items-start justify-between gap-3 mb-2">
               <div className="flex items-center gap-2.5">
-                <div className="flex items-center justify-center h-9 w-9 rounded-2xl bg-[#A4C639]/15 border border-[#A4C639]/30 text-[#A4C639]">
+                <div className="flex items-center justify-center h-9 w-9 rounded-2xl bg-[#021024]/70 border border-[#5483B3]/30 text-[#C1E8FF]">
                   <BarChart3 className="h-4 w-4" />
                 </div>
                 <div>
                   <h3 className="text-base font-bold text-white flex items-center gap-2">
                     <span>Cascade des Flux de Trésorerie (Waterfall)</span>
                   </h3>
-                  <p className="text-xs text-slate-400" dir="rtl">
+                  <p className="text-xs text-[#7DA0CA]" dir="rtl">
                     تحليل تدفق السيولة من المبيعات إلى صافي الأرباح
                   </p>
                 </div>
               </div>
 
-              <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 font-semibold">
+              <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-[#10B981]/15 text-[#10B981] border border-[#10B981]/30 font-bold">
                 Résultat: +4.82M MAD
               </span>
             </div>
 
-            <p className="text-xs text-slate-300 mb-4">
+            <p className="text-xs text-[#7DA0CA] mb-4">
               Décomposition détaillée: Ventes Brutes ➔ Achats COGS ➔ Droits Douane ➔ Fret & Dernier Km ➔ Marketing ➔ Masse Salariale.
             </p>
 
@@ -210,13 +210,13 @@ export const AdvancedCharts: React.FC<AdvancedChartsProps> = ({
                   >
                     <CartesianGrid
                       strokeDasharray="3 3"
-                      stroke="#384358"
-                      opacity={0.4}
+                      stroke="#5483B3"
+                      opacity={0.2}
                       vertical={false}
                     />
                     <XAxis
                       dataKey="stage"
-                      stroke="#94A3B8"
+                      stroke="#7DA0CA"
                       fontSize={10}
                       tickLine={false}
                       angle={-18}
@@ -224,7 +224,7 @@ export const AdvancedCharts: React.FC<AdvancedChartsProps> = ({
                       height={45}
                     />
                     <YAxis
-                      stroke="#94A3B8"
+                      stroke="#7DA0CA"
                       fontSize={10}
                       tickLine={false}
                       tickFormatter={(val) =>
@@ -242,21 +242,21 @@ export const AdvancedCharts: React.FC<AdvancedChartsProps> = ({
                           };
                           const isExp = data.amountMad < 0;
                           return (
-                            <div className="rounded-2xl bg-[#1B1E2F]/95 backdrop-blur-xl border border-[#384358] p-3 text-xs shadow-2xl space-y-1">
+                            <div className="rounded-2xl bg-[#021024]/95 backdrop-blur-xl border border-[#5483B3]/30 p-3 text-xs shadow-2xl space-y-1">
                               <p className="font-bold text-white">{data.stage}</p>
-                              <p className="text-[11px] text-[#A4C639] font-bold" dir="rtl">
+                              <p className="text-[11px] text-[#C1E8FF] font-bold" dir="rtl">
                                 {data.stageAr}
                               </p>
                               <p
-                                className={`text-sm font-mono font-bold ${
-                                  isExp ? "text-rose-400" : "text-emerald-400"
+                                className={`text-sm font-mono font-black tabular-nums ${
+                                  isExp ? "text-[#EF4444]" : "text-[#10B981]"
                                 }`}
                               >
                                 {isPrivacyMode
                                   ? "•••••• MAD"
                                   : `${data.amountMad > 0 ? "+" : ""}${data.amountMad.toLocaleString()} MAD`}
                               </p>
-                              <p className="text-[10px] text-slate-400 border-t border-[#384358]/50 pt-1">
+                              <p className="text-[10px] text-[#7DA0CA] border-t border-[#5483B3]/20 pt-1">
                                 {data.description}
                               </p>
                             </div>
@@ -273,17 +273,17 @@ export const AdvancedCharts: React.FC<AdvancedChartsProps> = ({
                   </BarChart>
                 </ResponsiveContainer>
               ) : (
-                <div className="h-full w-full bg-[#1B1E2F]/50 animate-pulse rounded-2xl" />
+                <div className="h-full w-full bg-[#021024]/50 animate-pulse rounded-2xl" />
               )}
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center justify-between text-[11px] text-slate-400 pt-3 border-t border-[#384358]/50 font-mono">
+          <div className="flex flex-wrap items-center justify-between text-[11px] text-[#7DA0CA] pt-3 border-t border-[#5483B3]/20 font-mono">
             <span className="flex items-center gap-1.5">
-              <span className="h-2 w-2 rounded-full bg-[#A4C639]" /> Ventes Brutes
+              <span className="h-2 w-2 rounded-full bg-[#5483B3]" /> Ventes Brutes
             </span>
             <span className="flex items-center gap-1.5">
-              <span className="h-2 w-2 rounded-full bg-[#4C621A]" /> Charges d&apos;Exploitation
+              <span className="h-2 w-2 rounded-full bg-[#052659]" /> Charges d&apos;Exploitation
             </span>
             <span className="flex items-center gap-1.5">
               <span className="h-2 w-2 rounded-full bg-[#10B981]" /> Résultat Net d&apos;Exploitation
@@ -298,7 +298,7 @@ export const AdvancedCharts: React.FC<AdvancedChartsProps> = ({
           <div>
             <div className="flex items-start justify-between gap-3 mb-2">
               <div className="flex items-center gap-2.5">
-                <div className="flex items-center justify-center h-9 w-9 rounded-2xl bg-[#A4C639]/15 border border-[#A4C639]/30 text-[#A4C639]">
+                <div className="flex items-center justify-center h-9 w-9 rounded-2xl bg-[#5483B3]/15 border border-[#5483B3]/30 text-[#5483B3]">
                   <PieIcon className="h-4 w-4" />
                 </div>
                 <div>
@@ -311,7 +311,7 @@ export const AdvancedCharts: React.FC<AdvancedChartsProps> = ({
                 </div>
               </div>
 
-              <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-[#A4C639]/15 text-[#A4C639] border border-[#A4C639]/30 font-semibold">
+              <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-[#5483B3]/15 text-[#5483B3] border border-[#5483B3]/30 font-semibold">
                 Encours 8.66M
               </span>
             </div>
@@ -334,7 +334,7 @@ export const AdvancedCharts: React.FC<AdvancedChartsProps> = ({
                 >
                   {(totalReceivables / 1000000).toFixed(2)}M
                 </span>
-                <span className="text-[10px] font-mono font-semibold text-[#A4C639]">
+                <span className="text-[10px] font-mono font-semibold text-[#5483B3]">
                   MAD
                 </span>
               </div>
@@ -353,17 +353,17 @@ export const AdvancedCharts: React.FC<AdvancedChartsProps> = ({
                             count: number;
                           };
                           return (
-                            <div className="rounded-2xl bg-[#1B1E2F]/95 backdrop-blur-xl border border-[#384358] p-3 text-xs shadow-2xl space-y-1">
+                            <div className="rounded-2xl bg-[#021024]/95 backdrop-blur-xl border border-[#5483B3]/30 p-3 text-xs shadow-2xl space-y-1">
                               <p className="font-bold text-white">{data.bucket}</p>
-                              <p className="text-[11px] text-[#A4C639]" dir="rtl">
+                              <p className="text-[11px] text-[#C1E8FF]" dir="rtl">
                                 {data.bucketAr}
                               </p>
-                              <p className="text-sm font-mono font-bold text-[#A4C639]">
+                              <p className="text-sm font-mono font-black text-[#C1E8FF] tabular-nums">
                                 {isPrivacyMode
                                   ? "•••••• MAD"
                                   : `${data.amountMad.toLocaleString()} MAD`}
                               </p>
-                              <p className="text-[10px] text-slate-400 font-mono">
+                              <p className="text-[10px] text-[#7DA0CA] font-mono tabular-nums">
                                 {data.percentage}% • {data.count} Factures
                               </p>
                             </div>
@@ -381,7 +381,7 @@ export const AdvancedCharts: React.FC<AdvancedChartsProps> = ({
                       innerRadius={65}
                       outerRadius={92}
                       paddingAngle={3}
-                      stroke="#242F49"
+                      stroke="#021024"
                       strokeWidth={2}
                     >
                       {AGING_RECEIVABLES.map((entry, index) => (
@@ -391,21 +391,21 @@ export const AdvancedCharts: React.FC<AdvancedChartsProps> = ({
                   </PieChart>
                 </ResponsiveContainer>
               ) : (
-                <div className="h-full w-full bg-[#1B1E2F]/50 animate-pulse rounded-2xl" />
+                <div className="h-full w-full bg-[#021024]/50 animate-pulse rounded-2xl" />
               )}
             </div>
           </div>
 
           {/* Slices Legend Breakdown */}
-          <div className="grid grid-cols-2 gap-2 text-[11px] font-mono pt-2 border-t border-[#384358]/50">
+          <div className="grid grid-cols-2 gap-2 text-[11px] font-mono pt-2 border-t border-[#5483B3]/20">
             {AGING_RECEIVABLES.map((slice, i) => (
               <div key={i} className="flex items-center gap-2">
                 <span
                   className="h-2.5 w-2.5 rounded-full shrink-0"
                   style={{ backgroundColor: slice.color }}
                 />
-                <span className="text-slate-300 truncate">{slice.bucket.split(" ")[0]} {slice.bucket.split(" ")[1]}</span>
-                <span className="text-slate-400 ml-auto font-bold">{slice.percentage}%</span>
+                <span className="text-[#C1E8FF] truncate">{slice.bucket.split(" ")[0]} {slice.bucket.split(" ")[1]}</span>
+                <span className="text-[#7DA0CA] ml-auto font-bold tabular-nums">{slice.percentage}%</span>
               </div>
             ))}
           </div>
@@ -418,26 +418,26 @@ export const AdvancedCharts: React.FC<AdvancedChartsProps> = ({
           <div>
             <div className="flex items-start justify-between gap-3 mb-2">
               <div className="flex items-center gap-2.5">
-                <div className="flex items-center justify-center h-9 w-9 rounded-2xl bg-[#4C621A]/15 border border-[#4C621A]/30 text-[#A4C639]">
+                <div className="flex items-center justify-center h-9 w-9 rounded-2xl bg-[#021024]/70 border border-[#5483B3]/30 text-[#C1E8FF]">
                   <RadarIcon className="h-4 w-4" />
                 </div>
                 <div>
                   <h3 className="text-base font-bold text-white flex items-center gap-2">
                     <span>Radar de Détection des Anomalies</span>
                   </h3>
-                  <p className="text-xs text-slate-400" dir="rtl">
+                  <p className="text-xs text-[#7DA0CA]" dir="rtl">
                     رادار مراقبة المخاطر الأمنية والشبهات المالية واللوجستية
                   </p>
                 </div>
               </div>
 
-              <span className="flex items-center gap-1 text-[10px] font-mono px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 font-semibold">
-                <ShieldCheck className="h-3 w-3" />
+              <span className="flex items-center gap-1 text-[10px] font-mono px-2 py-0.5 rounded-full bg-[#021024]/80 text-[#C1E8FF] border border-[#5483B3]/30 font-bold">
+                <ShieldCheck className="h-3 w-3 text-[#10B981]" />
                 SÉCURISÉ
               </span>
             </div>
 
-            <p className="text-xs text-slate-300 mb-2">
+            <p className="text-xs text-[#7DA0CA] mb-2">
               Comparaison en temps réel: Score Actuel vs Seuil d&apos;Alerte Critique (Red Team).
             </p>
 
@@ -451,29 +451,29 @@ export const AdvancedCharts: React.FC<AdvancedChartsProps> = ({
                     outerRadius={80}
                     data={ANOMALY_RADAR_DATA}
                   >
-                    <PolarGrid stroke="#384358" opacity={0.5} />
+                    <PolarGrid stroke="#5483B3" opacity={0.25} />
                     <PolarAngleAxis
                       dataKey="dimension"
-                      tick={{ fill: "#94A3B8", fontSize: 10 }}
+                      tick={{ fill: "#7DA0CA", fontSize: 10 }}
                     />
                     <PolarRadiusAxis
                       angle={30}
                       domain={[0, 100]}
-                      stroke="#384358"
-                      tick={{ fill: "#64748B", fontSize: 9 }}
+                      stroke="#5483B3"
+                      tick={{ fill: "#7DA0CA", fontSize: 9 }}
                     />
                     <Radar
                       name="Score Actuel"
                       dataKey="currentScore"
-                      stroke="#A4C639"
-                      fill="#A4C639"
+                      stroke="#5483B3"
+                      fill="#5483B3"
                       fillOpacity={0.4}
                     />
                     <Radar
                       name="Seuil Alerte"
                       dataKey="threshold"
-                      stroke="#4C621A"
-                      fill="#4C621A"
+                      stroke="#EF4444"
+                      fill="#EF4444"
                       fillOpacity={0.15}
                     />
                     <Tooltip
@@ -486,16 +486,16 @@ export const AdvancedCharts: React.FC<AdvancedChartsProps> = ({
                             threshold: number;
                           };
                           return (
-                            <div className="rounded-2xl bg-[#1B1E2F]/95 backdrop-blur-xl border border-[#384358] p-3 text-xs shadow-2xl space-y-1">
+                            <div className="rounded-2xl bg-[#021024]/95 backdrop-blur-xl border border-[#5483B3]/30 p-3 text-xs shadow-2xl space-y-1">
                               <p className="font-bold text-white">{data.dimension}</p>
-                              <p className="text-[11px] text-[#A4C639]" dir="rtl">
+                              <p className="text-[11px] text-[#C1E8FF]" dir="rtl">
                                 {data.dimensionAr}
                               </p>
-                              <p className="text-slate-300 font-mono">
-                                Score: <strong className="text-[#A4C639]">{data.currentScore}/100</strong>
+                              <p className="text-[#7DA0CA] font-mono">
+                                Score: <strong className="text-[#C1E8FF] tabular-nums">{data.currentScore}/100</strong>
                               </p>
-                              <p className="text-slate-400 font-mono">
-                                Seuil Max: <strong className="text-rose-400">{data.threshold}/100</strong>
+                              <p className="text-[#7DA0CA] font-mono">
+                                Seuil Max: <strong className="text-[#EF4444] tabular-nums">{data.threshold}/100</strong>
                               </p>
                             </div>
                           );
@@ -506,19 +506,19 @@ export const AdvancedCharts: React.FC<AdvancedChartsProps> = ({
                   </RadarChart>
                 </ResponsiveContainer>
               ) : (
-                <div className="h-full w-full bg-[#1B1E2F]/50 animate-pulse rounded-2xl" />
+                <div className="h-full w-full bg-[#021024]/50 animate-pulse rounded-2xl" />
               )}
             </div>
           </div>
 
-          <div className="flex items-center justify-between text-[11px] text-slate-400 pt-3 border-t border-[#384358]/50 font-mono">
-            <span className="flex items-center gap-1.5 text-[#A4C639]">
-              <span className="h-2 w-2 rounded-full bg-[#A4C639]" /> Score en cours
+          <div className="flex items-center justify-between text-[11px] text-[#7DA0CA] pt-3 border-t border-[#5483B3]/20 font-mono">
+            <span className="flex items-center gap-1.5 text-[#5483B3]">
+              <span className="h-2 w-2 rounded-full bg-[#5483B3]" /> Score en cours
             </span>
-            <span className="flex items-center gap-1.5 text-[#4C621A]">
-              <span className="h-2 w-2 rounded-full bg-[#4C621A]" /> Seuil Critique
+            <span className="flex items-center gap-1.5 text-[#EF4444]">
+              <span className="h-2 w-2 rounded-full bg-[#EF4444]" /> Seuil Critique
             </span>
-            <span className="text-slate-400">Status: 0 Brèches</span>
+            <span className="text-[#7DA0CA]">Status: 0 Brèches</span>
           </div>
         </TiltCard>
 
@@ -529,7 +529,7 @@ export const AdvancedCharts: React.FC<AdvancedChartsProps> = ({
           <div>
             <div className="flex items-start justify-between gap-3 mb-2">
               <div className="flex items-center gap-2.5">
-                <div className="flex items-center justify-center h-9 w-9 rounded-2xl bg-[#A4C639]/15 border border-[#A4C639]/30 text-[#A4C639]">
+                <div className="flex items-center justify-center h-9 w-9 rounded-2xl bg-[#5483B3]/15 border border-[#5483B3]/30 text-[#5483B3]">
                   <Sliders className="h-4 w-4" />
                 </div>
                 <div>
@@ -542,19 +542,19 @@ export const AdvancedCharts: React.FC<AdvancedChartsProps> = ({
                 </div>
               </div>
 
-              <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-[#A4C639]/15 text-[#A4C639] border border-[#A4C639]/30 font-semibold">
+              <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-[#5483B3]/15 text-[#5483B3] border border-[#5483B3]/30 font-semibold">
                 Algorithme Prédictif
               </span>
             </div>
 
             {/* Slider Control Bar */}
-            <div className="my-4 p-4 rounded-2xl bg-[#1B1E2F]/90 border border-[#384358] space-y-3">
+            <div className="my-4 p-4 rounded-2xl bg-[#021024]/80 border border-[#5483B3]/25 space-y-3">
               <div className="flex items-center justify-between">
-                <label className="text-xs font-mono font-bold text-slate-300 flex items-center gap-2">
-                  <Calculator className="h-3.5 w-3.5 text-[#A4C639]" />
+                <label className="text-xs font-mono font-bold text-[#C1E8FF] flex items-center gap-2">
+                  <Calculator className="h-3.5 w-3.5 text-[#5483B3]" />
                   <span>Variation Budget Ads (Meta, TikTok, Google):</span>
                 </label>
-                <span className="text-sm font-mono font-bold text-[#A4C639] px-2.5 py-0.5 rounded-lg bg-[#A4C639]/15 border border-[#A4C639]/30">
+                <span className="text-sm font-mono font-bold text-[#C1E8FF] px-2.5 py-0.5 rounded-lg bg-[#5483B3]/20 border border-[#5483B3]/40 tabular-nums">
                   {adSpendDeltaPct > 0 ? `+${adSpendDeltaPct}` : adSpendDeltaPct}%
                 </span>
               </div>
@@ -567,15 +567,15 @@ export const AdvancedCharts: React.FC<AdvancedChartsProps> = ({
                 step={5}
                 value={adSpendDeltaPct}
                 onChange={(e) => setAdSpendDeltaPct(Number(e.target.value))}
-                className="w-full h-2 rounded-lg bg-[#242F49] accent-[#A4C639] cursor-pointer"
+                className="w-full h-2 rounded-lg bg-[#052659] accent-[#5483B3] cursor-pointer"
               />
 
               {/* Calculated Outputs Summary */}
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-1 text-xs">
-                <div className="p-2.5 rounded-xl bg-[#242F49]/70 border border-[#384358]/60">
-                  <span className="text-[10px] text-slate-400 font-mono block">Nouveau Budget Ads:</span>
+                <div className="p-2.5 rounded-xl bg-[#052659]/60 border border-[#5483B3]/20">
+                  <span className="text-[10px] text-[#7DA0CA] font-mono block">Nouveau Budget Ads:</span>
                   <strong
-                    className={`font-mono text-white text-sm ${
+                    className={`font-mono text-white text-sm tabular-nums font-bold ${
                       isPrivacyMode ? "blur-sm select-none" : ""
                     }`}
                   >
@@ -583,10 +583,10 @@ export const AdvancedCharts: React.FC<AdvancedChartsProps> = ({
                   </strong>
                 </div>
 
-                <div className="p-2.5 rounded-xl bg-[#242F49]/70 border border-[#384358]/60">
-                  <span className="text-[10px] text-slate-400 font-mono block">CA Projeté Estimé:</span>
+                <div className="p-2.5 rounded-xl bg-[#052659]/60 border border-[#5483B3]/20">
+                  <span className="text-[10px] text-[#7DA0CA] font-mono block">CA Projeté Estimé:</span>
                   <strong
-                    className={`font-mono text-[#A4C639] text-sm ${
+                    className={`font-mono text-[#C1E8FF] text-sm tabular-nums font-bold ${
                       isPrivacyMode ? "blur-sm select-none" : ""
                     }`}
                   >
@@ -594,10 +594,10 @@ export const AdvancedCharts: React.FC<AdvancedChartsProps> = ({
                   </strong>
                 </div>
 
-                <div className="p-2.5 rounded-xl bg-[#242F49]/70 border border-[#384358]/60">
-                  <span className="text-[10px] text-slate-400 font-mono block">Bénéfice Net Projeté:</span>
+                <div className="p-2.5 rounded-xl bg-[#052659]/60 border border-[#5483B3]/20">
+                  <span className="text-[10px] text-[#7DA0CA] font-mono block">Bénéfice Net Projeté:</span>
                   <strong
-                    className={`font-mono text-emerald-400 text-sm ${
+                    className={`font-mono text-[#10B981] text-sm tabular-nums font-bold ${
                       isPrivacyMode ? "blur-sm select-none" : ""
                     }`}
                   >
@@ -617,18 +617,18 @@ export const AdvancedCharts: React.FC<AdvancedChartsProps> = ({
                   >
                     <defs>
                       <linearGradient id="projectedGrad" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="0%" stopColor="#10B981" stopOpacity={0.4} />
-                        <stop offset="100%" stopColor="#10B981" stopOpacity={0.0} />
+                        <stop offset="0%" stopColor="#5483B3" stopOpacity={0.4} />
+                        <stop offset="100%" stopColor="#5483B3" stopOpacity={0.0} />
                       </linearGradient>
                       <linearGradient id="baselineGrad" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="0%" stopColor="#384358" stopOpacity={0.3} />
-                        <stop offset="100%" stopColor="#384358" stopOpacity={0.0} />
+                        <stop offset="0%" stopColor="#021024" stopOpacity={0.3} />
+                        <stop offset="100%" stopColor="#021024" stopOpacity={0.0} />
                       </linearGradient>
                     </defs>
-                    <CartesianGrid strokeDasharray="3 3" stroke="#384358" opacity={0.4} vertical={false} />
-                    <XAxis dataKey="month" stroke="#94A3B8" fontSize={10} tickLine={false} />
+                    <CartesianGrid strokeDasharray="3 3" stroke="#5483B3" opacity={0.2} vertical={false} />
+                    <XAxis dataKey="month" stroke="#7DA0CA" fontSize={10} tickLine={false} />
                     <YAxis
-                      stroke="#94A3B8"
+                      stroke="#7DA0CA"
                       fontSize={10}
                       tickLine={false}
                       tickFormatter={(val) =>
@@ -645,17 +645,17 @@ export const AdvancedCharts: React.FC<AdvancedChartsProps> = ({
                             projectedRevenue: number;
                           };
                           return (
-                            <div className="rounded-2xl bg-[#1B1E2F]/95 backdrop-blur-xl border border-[#384358] p-3 text-xs shadow-2xl space-y-1">
+                            <div className="rounded-2xl bg-[#021024]/95 backdrop-blur-xl border border-[#5483B3]/30 p-3 text-xs shadow-2xl space-y-1">
                               <p className="font-bold text-white">{data.month}</p>
-                              <p className="text-slate-400 font-mono">
+                              <p className="text-[#7DA0CA] font-mono">
                                 Profit Actuel:{" "}
-                                <strong className="text-slate-300">
+                                <strong className="text-white tabular-nums">
                                   {isPrivacyMode ? "•••" : `${data.baselineProfit.toLocaleString()} MAD`}
                                 </strong>
                               </p>
-                              <p className="text-emerald-400 font-mono">
+                              <p className="text-[#10B981] font-mono font-bold">
                                 Profit Projeté:{" "}
-                                <strong>
+                                <strong className="tabular-nums">
                                   {isPrivacyMode ? "•••" : `${data.projectedProfit.toLocaleString()} MAD`}
                                 </strong>
                               </p>
@@ -669,7 +669,7 @@ export const AdvancedCharts: React.FC<AdvancedChartsProps> = ({
                       type="monotone"
                       dataKey="baselineProfit"
                       name="Bénéfice Actuel"
-                      stroke="#64748B"
+                      stroke="#7DA0CA"
                       strokeWidth={1.5}
                       fillOpacity={1}
                       fill="url(#baselineGrad)"
@@ -678,7 +678,7 @@ export const AdvancedCharts: React.FC<AdvancedChartsProps> = ({
                       type="monotone"
                       dataKey="projectedProfit"
                       name="Bénéfice Projeté"
-                      stroke="#10B981"
+                      stroke="#5483B3"
                       strokeWidth={2.5}
                       fillOpacity={1}
                       fill="url(#projectedGrad)"
@@ -686,17 +686,17 @@ export const AdvancedCharts: React.FC<AdvancedChartsProps> = ({
                   </AreaChart>
                 </ResponsiveContainer>
               ) : (
-                <div className="h-full w-full bg-[#1B1E2F]/50 animate-pulse rounded-2xl" />
+                <div className="h-full w-full bg-[#021024]/50 animate-pulse rounded-2xl" />
               )}
             </div>
           </div>
 
-          <div className="flex items-center justify-between text-[11px] text-slate-400 pt-3 border-t border-[#384358]/50 font-mono">
-            <span className="flex items-center gap-1.5 text-emerald-400">
+          <div className="flex items-center justify-between text-[11px] text-[#7DA0CA] pt-3 border-t border-[#5483B3]/20 font-mono">
+            <span className="flex items-center gap-1.5 text-[#10B981] font-bold">
               <TrendingUp className="h-3 w-3" />
               Gain projeté: +{simulatorSimulation.profitChangePct.toFixed(1)}% de marge
             </span>
-            <span className="text-slate-400">ROAS Marginal: 4.4x</span>
+            <span className="text-[#7DA0CA] font-mono">ROAS Marginal: 4.4x</span>
           </div>
         </TiltCard>
       </div>

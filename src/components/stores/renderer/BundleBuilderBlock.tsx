@@ -48,7 +48,7 @@ export function BundleBuilderBlock({
 
         {/* Header */}
         <div className="relative z-10 text-center max-w-2xl mx-auto space-y-2 mb-8">
-          <div className="inline-flex items-center gap-2 rounded-full bg-[#4C621A]/20 border border-[#4C621A]/40 px-3.5 py-1 text-xs font-semibold text-[#D8EB8A]">
+          <div className="inline-flex items-center gap-2 rounded-full bg-[#052659]/20 border border-[#052659]/40 px-3.5 py-1 text-xs font-semibold text-[#7DA0CA]">
             <Gift className="h-4 w-4" />
             <span>عرض التوفير العائلي الحصري</span>
           </div>
@@ -72,7 +72,7 @@ export function BundleBuilderBlock({
                 onClick={() => setSelectedTierIndex(idx)}
                 className={`relative rounded-2xl border p-5 cursor-pointer transition-all duration-300 flex flex-col justify-between ${
                   isSelected
-                    ? "bg-[#1A1D24] border-[#4C621A] shadow-[0_0_25px_rgba(164,198,57,0.3)] scale-[1.02]"
+                    ? "bg-[#1A1D24] border-[#052659] shadow-[0_0_25px_rgba(84,131,179,0.3)] scale-[1.02]"
                     : "bg-[#0B0B0C]/70 border-white/[0.08] hover:border-white/25 hover:bg-[#0B0B0C]"
                 }`}
               >
@@ -81,7 +81,7 @@ export function BundleBuilderBlock({
                   <span
                     className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold ${
                       isSelected
-                        ? "bg-[#4C621A] text-white"
+                        ? "bg-[#052659] text-white"
                         : "bg-white/10 text-white/70"
                     }`}
                   >
@@ -133,7 +133,7 @@ export function BundleBuilderBlock({
                   )}
 
                   <div className="flex items-center gap-1.5 text-[11px] text-white/70 pt-1">
-                    <Truck className="h-3.5 w-3.5 text-[#D8EB8A]" />
+                    <Truck className="h-3.5 w-3.5 text-[#7DA0CA]" />
                     <span>{tier.freeShipping ? "شحن مجاني لكافة المدن" : "شحن اقتصادي 35 درهم"}</span>
                   </div>
                 </div>
@@ -147,7 +147,7 @@ export function BundleBuilderBlock({
           <div className="space-y-0.5">
             <span className="text-xs text-white/60 block">المجموع النهائي للدفع عند الاستلام:</span>
             <div className="flex items-baseline gap-2">
-              <span className="text-3xl font-black text-[#D8EB8A] font-mono tabular-nums">
+              <span className="text-3xl font-black text-[#7DA0CA] font-mono tabular-nums">
                 {finalTotalMad}
               </span>
               <span className="text-sm font-bold text-white">درهم مغربي</span>
@@ -164,7 +164,7 @@ export function BundleBuilderBlock({
             onClick={handleOrder}
             className="inline-flex items-center gap-2 rounded-xl px-6 py-3 font-bold text-white shadow-xl transition-all duration-200 hover:scale-[1.02] active:scale-[0.98] cursor-pointer"
             style={{
-              background: `linear-gradient(135deg, ${theme.darkAccent || "#151C08"}, ${theme.accentColor || "#4C621A"})`,
+              background: `linear-gradient(135deg, ${theme.darkAccent || "#021024"}, ${theme.accentColor || "#052659"})`,
             }}
           >
             <Zap className="h-4 w-4 fill-current" />

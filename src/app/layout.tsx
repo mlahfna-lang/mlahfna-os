@@ -1,3 +1,5 @@
+import { connection } from "next/server";
+
 import type { Metadata } from "next";
 import { Cairo, IBM_Plex_Sans_Arabic, Inter, JetBrains_Mono } from "next/font/google";
 import { Suspense } from "react";
@@ -47,10 +49,10 @@ export default function RootLayout({
   return (
     <html lang="ar" dir="rtl" className="dark h-full antialiased" suppressHydrationWarning>
       <body
-        className={`${ibmPlexSansArabic.variable} ${cairo.variable} ${inter.variable} ${jetBrainsMono.variable} font-sans leading-relaxed min-h-full bg-[var(--bg-canvas)] text-[var(--text-primary)] selection:bg-[#A4C639]/30 selection:text-[#151C08] dark:selection:text-[#F5F9DC]`}
+        className={`${ibmPlexSansArabic.variable} ${cairo.variable} ${inter.variable} ${jetBrainsMono.variable} font-sans leading-relaxed min-h-full bg-brand-canvas text-brand-ice selection:bg-brand-primary/30 selection:text-brand-canvas dark:selection:text-brand-ice`}
       >
         <AppPreferencesProvider>
-          <Suspense fallback={<div className="min-h-screen bg-[#151C08]" />}>
+          <Suspense fallback={<div className="min-h-screen bg-[#021024]" />}>
             <AuthenticatedAppShell>{children}</AuthenticatedAppShell>
           </Suspense>
         </AppPreferencesProvider>
@@ -62,6 +64,7 @@ export default function RootLayout({
 async function AuthenticatedAppShell({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
+  await connection();
   const session = await auth();
   return (
     <AppShell

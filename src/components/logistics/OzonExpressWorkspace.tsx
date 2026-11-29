@@ -138,31 +138,31 @@ export function OzonExpressWorkspace() {
   };
 
   return (
-    <div className="rounded-2xl bg-[#121418] border border-white/10 p-6 shadow-xl space-y-6">
+    <div className="rounded-2xl bg-[#052659]/80 border border-[#5483B3]/25 p-6 shadow-xl space-y-6 backdrop-blur-xl">
       {/* Header */}
-      <div className="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-white/10">
+      <div className="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-[#5483B3]/20">
         <div className="flex items-center gap-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#EF4444]/15 border border-[#EF4444]/30 text-[#EF4444]">
+          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#021024]/70 border border-[#5483B3]/30 text-[#C1E8FF]">
             <Truck className="h-5 w-5" />
           </div>
           <div>
             <h2 className="text-base font-bold text-white tracking-tight">
               Ozon Express API &amp; Bon de Livraison (BL) Pipeline
             </h2>
-            <p className="text-xs text-slate-400 mt-0.5">
+            <p className="text-xs text-[#7DA0CA] mt-0.5">
               Expédition form-data (parcel-stock=1) • Tracking Bulk • BL 4 Étapes • Webhook Listener
             </p>
           </div>
         </div>
 
-        <span className="inline-flex items-center gap-1.5 rounded-full bg-[#EF4444]/15 border border-[#EF4444]/30 px-3 py-1 text-[10px] font-mono font-bold text-[#EF4444]">
-          <span className="h-1.5 w-1.5 rounded-full bg-[#EF4444] animate-ping" />
+        <span className="inline-flex items-center gap-1.5 rounded-full bg-[#021024]/80 border border-[#5483B3]/30 px-3 py-1 text-[10px] font-mono font-bold text-[#C1E8FF]">
+          <span className="h-1.5 w-1.5 rounded-full bg-[#5483B3] animate-ping" />
           POST /api/webhooks/ozon-express
         </span>
       </div>
 
       {/* Navigation Tabs */}
-      <div className="flex flex-wrap items-center gap-2 rounded-xl bg-[#121418] border border-white/10 p-1.5">
+      <div className="flex flex-wrap items-center gap-2 rounded-xl bg-[#021024]/80 border border-[#5483B3]/25 p-1.5">
         {[
           { id: "DISPATCH" as const, label: "1. Expédition (add-parcel)", icon: Send },
           { id: "TRACKING" as const, label: "2. Tracking & Sync Bulk", icon: RefreshCw },
@@ -178,8 +178,8 @@ export function OzonExpressWorkspace() {
               onClick={() => setActiveTab(tab.id)}
               className={`inline-flex items-center gap-2 rounded-lg px-3.5 py-2 text-xs font-bold transition-colors cursor-pointer ${
                 active
-                  ? "bg-[#EF4444] text-white"
-                  : "text-slate-400 hover:text-white hover:bg-white/5"
+                  ? "bg-[#5483B3] text-white shadow-md shadow-[#5483B3]/30"
+                  : "text-[#7DA0CA] hover:text-white hover:bg-[#5483B3]/10"
               }`}
             >
               <Icon className="h-3.5 w-3.5" />
@@ -202,33 +202,33 @@ export function OzonExpressWorkspace() {
           <div className="space-y-3 text-xs">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label className="block text-slate-400 mb-1">Destinataire (parcel-receiver)</label>
+                <label className="block text-[#7DA0CA] mb-1">Destinataire (parcel-receiver)</label>
                 <input
                   type="text"
                   value={receiver}
                   onChange={(e) => setReceiver(e.target.value)}
-                  className="w-full rounded-xl bg-[#121418] border border-white/15 px-3 py-2 text-white focus:border-[#EF4444] focus:outline-none"
+                  className="w-full rounded-xl bg-[#021024]/80 border border-[#5483B3]/30 px-3 py-2 text-white focus:border-[#5483B3] focus:outline-none"
                 />
               </div>
               <div>
-                <label className="block text-slate-400 mb-1">Téléphone (parcel-phone)</label>
+                <label className="block text-[#7DA0CA] mb-1">Téléphone (parcel-phone)</label>
                 <input
                   type="text"
                   dir="ltr"
                   value={phone}
                   onChange={(e) => setPhone(e.target.value)}
-                  className="w-full rounded-xl bg-[#121418] border border-white/15 px-3 py-2 font-mono text-white focus:border-[#EF4444] focus:outline-none"
+                  className="w-full rounded-xl bg-[#021024]/80 border border-[#5483B3]/30 px-3 py-2 font-mono text-white focus:border-[#5483B3] focus:outline-none tabular-nums"
                 />
               </div>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label className="block text-slate-400 mb-1">Ville (parcel-city)</label>
+                <label className="block text-[#7DA0CA] mb-1">Ville (parcel-city)</label>
                 <select
                   value={city}
                   onChange={(e) => setCity(e.target.value)}
-                  className="w-full rounded-xl bg-[#121418] border border-white/15 px-3 py-2 text-white focus:border-[#EF4444] focus:outline-none"
+                  className="w-full rounded-xl bg-[#021024]/80 border border-[#5483B3]/30 px-3 py-2 text-white focus:border-[#5483B3] focus:outline-none"
                 >
                   <option>Laayoune</option>
                   <option>Casablanca</option>
@@ -238,23 +238,23 @@ export function OzonExpressWorkspace() {
                 </select>
               </div>
               <div>
-                <label className="block text-slate-400 mb-1">Adresse (parcel-address)</label>
+                <label className="block text-[#7DA0CA] mb-1">Adresse (parcel-address)</label>
                 <input
                   type="text"
                   value={address}
                   onChange={(e) => setAddress(e.target.value)}
-                  className="w-full rounded-xl bg-[#121418] border border-white/15 px-3 py-2 text-white focus:border-[#EF4444] focus:outline-none"
+                  className="w-full rounded-xl bg-[#021024]/80 border border-[#5483B3]/30 px-3 py-2 text-white focus:border-[#5483B3] focus:outline-none"
                 />
               </div>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <div className="sm:col-span-2">
-                <label className="block text-slate-400 mb-1">Article Stock (parcel-stock=1)</label>
+                <label className="block text-[#7DA0CA] mb-1">Article Stock (parcel-stock=1)</label>
                 <select
                   value={selectedSku}
                   onChange={(e) => setSelectedSku(e.target.value)}
-                  className="w-full rounded-xl bg-[#121418] border border-white/15 px-3 py-2 text-white focus:border-[#EF4444] focus:outline-none"
+                  className="w-full rounded-xl bg-[#021024]/80 border border-[#5483B3]/30 px-3 py-2 text-white focus:border-[#5483B3] focus:outline-none"
                 >
                   {INVENTORY_PRESETS.map((item) => (
                     <option key={item.sku} value={item.sku}>
@@ -264,13 +264,13 @@ export function OzonExpressWorkspace() {
                 </select>
               </div>
               <div>
-                <label className="block text-slate-400 mb-1">Quantité</label>
+                <label className="block text-[#7DA0CA] mb-1">Quantité</label>
                 <input
                   type="number"
                   min={1}
                   value={qty}
                   onChange={(e) => setQty(Number(e.target.value) || 1)}
-                  className="w-full rounded-xl bg-[#121418] border border-white/15 px-3 py-2 font-mono text-white focus:border-[#EF4444] focus:outline-none"
+                  className="w-full rounded-xl bg-[#021024]/80 border border-[#5483B3]/30 px-3 py-2 font-mono text-white focus:border-[#5483B3] focus:outline-none tabular-nums"
                 />
               </div>
             </div>
@@ -278,7 +278,7 @@ export function OzonExpressWorkspace() {
             <button
               type="submit"
               disabled={isPending}
-              className="w-full rounded-xl bg-[#EF4444] hover:bg-[#DC2626] py-2.5 text-xs font-bold text-white transition-colors cursor-pointer disabled:opacity-50"
+              className="w-full rounded-xl bg-[#5483B3] hover:bg-[#7DA0CA] py-2.5 text-xs font-bold text-[#021024] transition-colors cursor-pointer disabled:opacity-50"
             >
               {isPending
                 ? "Expédition en cours..."
@@ -286,38 +286,38 @@ export function OzonExpressWorkspace() {
             </button>
           </div>
 
-          <div className="rounded-xl bg-[#121418] border border-white/10 p-4 flex flex-col justify-between space-y-3">
+          <div className="rounded-xl bg-[#021024]/70 border border-[#5483B3]/20 p-4 flex flex-col justify-between space-y-3">
             <div>
               <h4 className="text-xs font-bold text-white uppercase tracking-wider">
                 Résultat Expédition (add-parcel)
               </h4>
-              <p className="text-[11px] text-slate-400 mt-1">
+              <p className="text-[11px] text-[#7DA0CA] mt-1">
                 Déduit le stock FIFO local et génère le Tracking Number Ozon Express.
               </p>
             </div>
 
             {dispatchResult ? (
-              <div className="space-y-2 rounded-xl border border-white/10 p-4 bg-white/[0.02] text-xs font-mono">
+              <div className="space-y-2 rounded-xl border border-[#5483B3]/20 p-4 bg-[#052659]/40 text-xs font-mono">
                 <div className="flex items-center justify-between">
-                  <span className="text-slate-400">Tracking Number:</span>
-                  <span className="font-bold text-[#EF4444]">{dispatchResult.trackingNumber}</span>
+                  <span className="text-[#7DA0CA]">Tracking Number:</span>
+                  <span className="font-bold text-[#C1E8FF] tabular-nums">{dispatchResult.trackingNumber}</span>
                 </div>
                 <div className="flex items-center justify-between">
-                  <span className="text-slate-400">Statut Ozon:</span>
+                  <span className="text-[#7DA0CA]">Statut Ozon:</span>
                   <span
-                    className="rounded-full px-2.5 py-0.5 text-[10px] font-bold text-[#121418]"
+                    className="rounded-full px-2.5 py-0.5 text-[10px] font-bold text-[#021024]"
                     style={{ backgroundColor: dispatchResult.ozonStatus.badgeHex }}
                   >
                     {dispatchResult.ozonStatus.ozonCode}
                   </span>
                 </div>
                 <div className="flex items-center justify-between">
-                  <span className="text-slate-400">Mode:</span>
+                  <span className="text-[#7DA0CA]">Mode:</span>
                   <span className="text-white font-bold">{dispatchResult.mode}</span>
                 </div>
               </div>
             ) : (
-              <div className="text-xs text-slate-400 py-8 text-center border border-dashed border-white/10 rounded-xl">
+              <div className="text-xs text-[#7DA0CA] py-8 text-center border border-dashed border-[#5483B3]/20 rounded-xl">
                 Soumettez le formulaire pour créer un colis Ozon Express.
               </div>
             )}
@@ -334,13 +334,13 @@ export function OzonExpressWorkspace() {
               value={trackingInput}
               onChange={(e) => setTrackingInput(e.target.value)}
               placeholder="Codes tracking séparés par virgule..."
-              className="flex-1 rounded-xl bg-[#121418] border border-white/15 px-3 py-2.5 text-xs font-mono text-white focus:border-[#EF4444] focus:outline-none"
+              className="flex-1 rounded-xl bg-[#021024]/80 border border-[#5483B3]/30 px-3 py-2.5 text-xs font-mono text-white focus:border-[#5483B3] focus:outline-none"
             />
             <button
               type="button"
               onClick={handleBulkTracking}
               disabled={isPending}
-              className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#EF4444] hover:bg-[#DC2626] px-4 py-2.5 text-xs font-bold text-white cursor-pointer disabled:opacity-50"
+              className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#5483B3] hover:bg-[#7DA0CA] px-4 py-2.5 text-xs font-bold text-[#021024] cursor-pointer disabled:opacity-50 transition-colors"
             >
               <RefreshCw className={`h-3.5 w-3.5 ${isPending ? "animate-spin" : ""}`} />
               <span>Synchroniser Lot (Bulk JSON)</span>
@@ -348,25 +348,25 @@ export function OzonExpressWorkspace() {
           </div>
 
           {trackingResults.length > 0 && (
-            <div className="overflow-x-auto rounded-xl border border-white/10">
+            <div className="overflow-x-auto rounded-xl border border-[#5483B3]/25 bg-[#021024]/80">
               <table className="w-full text-left border-collapse text-xs">
                 <thead>
-                  <tr className="border-b border-white/10 bg-white/[0.02] text-[11px] font-mono uppercase text-slate-400">
+                  <tr className="border-b border-[#5483B3]/20 bg-[#021024]/95 text-[11px] font-mono uppercase text-[#7DA0CA]">
                     <th className="px-4 py-3">Tracking</th>
                     <th className="px-4 py-3">Statut Ozon</th>
                     <th className="px-4 py-3">Statut Interne</th>
                     <th className="px-4 py-3">Situation</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-white/10">
+                <tbody className="divide-y divide-[#5483B3]/15">
                   {trackingResults.map((item) => (
-                    <tr key={item.trackingNumber} className="even:bg-white/[0.025]">
-                      <td className="px-4 py-3 font-mono font-bold text-[#EF4444]">
+                    <tr key={item.trackingNumber} className="even:bg-[#021024]/40">
+                      <td className="px-4 py-3 font-mono font-bold text-[#C1E8FF] tabular-nums">
                         {item.trackingNumber}
                       </td>
                       <td className="px-4 py-3">
                         <span
-                          className="inline-flex items-center rounded-full px-2.5 py-0.5 text-[10px] font-mono font-bold text-[#121418]"
+                          className="inline-flex items-center rounded-full px-2.5 py-0.5 text-[10px] font-mono font-bold text-[#021024]"
                           style={{ backgroundColor: item.ozonStatus.badgeHex }}
                         >
                           {item.ozonStatus.ozonCode}
@@ -397,9 +397,9 @@ export function OzonExpressWorkspace() {
             ].map((step) => (
               <div
                 key={step}
-                className="rounded-xl bg-[#121418] border border-white/10 p-3 flex items-center gap-2 text-white font-mono"
+                className="rounded-xl bg-[#021024]/70 border border-[#5483B3]/20 p-3 flex items-center gap-2 text-white font-mono"
               >
-                <CheckCircle2 className="h-4 w-4 text-[#EF4444] shrink-0" />
+                <CheckCircle2 className="h-4 w-4 text-[#5483B3] shrink-0" />
                 <span>{step}</span>
               </div>
             ))}
@@ -411,25 +411,25 @@ export function OzonExpressWorkspace() {
               value={blCodesInput}
               onChange={(e) => setBlCodesInput(e.target.value)}
               placeholder="Codes colis à inclure dans le BL..."
-              className="flex-1 rounded-xl bg-[#121418] border border-white/15 px-3 py-2.5 text-xs font-mono text-white focus:border-[#EF4444] focus:outline-none"
+              className="flex-1 rounded-xl bg-[#021024]/80 border border-[#5483B3]/30 px-3 py-2.5 text-xs font-mono text-white focus:border-[#5483B3] focus:outline-none"
             />
             <button
               type="button"
               onClick={handleGenerateBl}
               disabled={isPending}
-              className="rounded-xl bg-[#EF4444] hover:bg-[#DC2626] px-5 py-2.5 text-xs font-bold text-white cursor-pointer disabled:opacity-50"
+              className="rounded-xl bg-[#5483B3] hover:bg-[#7DA0CA] px-5 py-2.5 text-xs font-bold text-[#021024] cursor-pointer disabled:opacity-50 transition-colors"
             >
               {isPending ? "Génération BL..." : "Exécuter Workflow BL (4 Étapes)"}
             </button>
           </div>
 
           {blResult && (
-            <div className="rounded-xl bg-[#121418] border border-[#EF4444]/40 p-4 space-y-4">
+            <div className="rounded-xl bg-[#021024]/90 border border-[#5483B3]/40 p-4 space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-mono">
                 <span className="text-white font-bold">
-                  BL Référence : <span className="text-[#EF4444]">{blResult.ref}</span>
+                  BL Référence : <span className="text-[#C1E8FF]">{blResult.ref}</span>
                 </span>
-                <span className="text-slate-400">{blResult.parcelCount} colis inclus</span>
+                <span className="text-[#7DA0CA] tabular-nums">{blResult.parcelCount} colis inclus</span>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -443,10 +443,10 @@ export function OzonExpressWorkspace() {
                     href={doc.url}
                     target="_blank"
                     rel="noreferrer"
-                    className="flex items-center justify-between rounded-xl bg-[#121418] border border-white/15 hover:border-[#EF4444] px-4 py-3 text-xs font-bold text-white transition-colors"
+                    className="flex items-center justify-between rounded-xl bg-[#052659]/80 border border-[#5483B3]/30 hover:border-[#5483B3] px-4 py-3 text-xs font-bold text-white transition-colors"
                   >
                     <span>{doc.label}</span>
-                    <Download className="h-4 w-4 text-[#EF4444]" />
+                    <Download className="h-4 w-4 text-[#5483B3]" />
                   </a>
                 ))}
               </div>
@@ -461,20 +461,20 @@ export function OzonExpressWorkspace() {
           <div className="space-y-4">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
               <div>
-                <label className="block text-slate-400 mb-1">orderId / Tracking</label>
+                <label className="block text-[#7DA0CA] mb-1">orderId / Tracking</label>
                 <input
                   type="text"
                   value={whOrderId}
                   onChange={(e) => setWhOrderId(e.target.value)}
-                  className="w-full rounded-xl bg-[#121418] border border-white/15 px-3 py-2 font-mono text-white focus:border-[#EF4444] focus:outline-none"
+                  className="w-full rounded-xl bg-[#021024]/80 border border-[#5483B3]/30 px-3 py-2 font-mono text-white focus:border-[#5483B3] focus:outline-none"
                 />
               </div>
               <div>
-                <label className="block text-slate-400 mb-1">orderStatus (Ozon)</label>
+                <label className="block text-[#7DA0CA] mb-1">orderStatus (Ozon)</label>
                 <select
                   value={whStatus}
                   onChange={(e) => setWhStatus(e.target.value)}
-                  className="w-full rounded-xl bg-[#121418] border border-white/15 px-3 py-2 font-mono text-white focus:border-[#EF4444] focus:outline-none"
+                  className="w-full rounded-xl bg-[#021024]/80 border border-[#5483B3]/30 px-3 py-2 font-mono text-white focus:border-[#5483B3] focus:outline-none"
                 >
                   {Object.keys(OZON_STATUS_DICTIONARY).map((key) => (
                     <option key={key} value={key}>
@@ -488,19 +488,19 @@ export function OzonExpressWorkspace() {
             <button
               type="button"
               onClick={handleTestWebhook}
-              className="w-full rounded-xl bg-[#EF4444] hover:bg-[#DC2626] py-2.5 text-xs font-bold text-white cursor-pointer"
+              className="w-full rounded-xl bg-[#5483B3] hover:bg-[#7DA0CA] py-2.5 text-xs font-bold text-[#021024] cursor-pointer transition-colors"
             >
               Simuler POST /api/webhooks/ozon-express
             </button>
 
             {whResponse && (
-              <pre className="rounded-xl bg-[#121418] border border-white/15 p-3 text-[11px] font-mono text-white overflow-x-auto max-h-56">
+              <pre className="rounded-xl bg-[#021024] border border-[#5483B3]/30 p-3 text-[11px] font-mono text-[#C1E8FF] overflow-x-auto max-h-56">
                 {whResponse}
               </pre>
             )}
           </div>
 
-          <div className="rounded-xl bg-[#121418] border border-white/10 p-4 space-y-3">
+          <div className="rounded-xl bg-[#021024]/70 border border-[#5483B3]/20 p-4 space-y-3">
             <h4 className="text-xs font-bold text-white uppercase tracking-wider">
               Dictionnaire Complet des Statuts Ozon Express
             </h4>
@@ -508,7 +508,7 @@ export function OzonExpressWorkspace() {
               {Object.values(OZON_STATUS_DICTIONARY).map((st) => (
                 <span
                   key={st.ozonCode}
-                  className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[10px] font-mono font-bold text-[#121418]"
+                  className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[10px] font-mono font-bold text-[#021024]"
                   style={{ backgroundColor: st.badgeHex }}
                 >
                   <span>{st.ozonCode}</span>

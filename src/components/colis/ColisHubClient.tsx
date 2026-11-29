@@ -133,8 +133,8 @@ function getArabicStatusPill(parcel: ColisParcelRecord): {
     return {
       label: "في الغايب",
       daysTag: `${parcel.custodyDays}d`,
-      cls: "bg-[#D8EB8A]/15 text-[#D8EB8A] border-[#D8EB8A]/35",
-      dotCls: "bg-[#D8EB8A]",
+      cls: "bg-[#7DA0CA]/15 text-[#7DA0CA] border-[#7DA0CA]/35",
+      dotCls: "bg-[#7DA0CA]",
       pulse: true,
     };
   }
@@ -177,8 +177,8 @@ function getSettlementLabel(parcel: ColisParcelRecord): {
   if (parcel.status === "LIVRE_ATTENTE_VIREMENT") {
     return {
       label: "بانتظار التحويل",
-      cls: "bg-[#D8EB8A]/15 text-[#D8EB8A] border-[#D8EB8A]/30",
-      dotCls: "bg-[#D8EB8A]",
+      cls: "bg-[#7DA0CA]/15 text-[#7DA0CA] border-[#7DA0CA]/30",
+      dotCls: "bg-[#7DA0CA]",
     };
   }
   return {
@@ -769,8 +769,8 @@ export function ColisHubClient({
       }}
     >
       {/* Subtle Ambient Crystal Glow */}
-      <div className="pointer-events-none fixed top-10 right-1/4 h-96 w-96 rounded-full bg-[#4C621A]/12 blur-[150px] -z-10" />
-      <div className="pointer-events-none fixed bottom-10 left-1/4 h-96 w-96 rounded-full bg-[#D8EB8A]/8 blur-[160px] -z-10" />
+      <div className="pointer-events-none fixed top-10 right-1/4 h-96 w-96 rounded-full bg-[#052659]/12 blur-[150px] -z-10" />
+      <div className="pointer-events-none fixed bottom-10 left-1/4 h-96 w-96 rounded-full bg-[#7DA0CA]/8 blur-[160px] -z-10" />
 
       {/* ==================================================================== */}
       {/* 1. KPI COMMAND STRIP (4 MODERN YOUTHFUL CRYSTAL GLASS KPI CARDS)     */}
@@ -786,15 +786,15 @@ export function ColisHubClient({
           }}
           className={`group relative overflow-hidden text-start rounded-2xl backdrop-blur-md border shadow-[inset_0_1px_0_0_rgba(255,255,255,0.09)] p-5 transition-all duration-200 ease-out hover:-translate-y-0.5 cursor-pointer ${
             subBranch === "ALL" && !followUpOnly && paymentFilter === "ALL"
-              ? "bg-white dark:bg-[#161922]/90 border-[#4C621A]/50 shadow-[0_10px_30px_-10px_rgba(164,198,57,0.28)]"
-              : "bg-white dark:bg-[#121418]/75 border-white/[0.07] hover:bg-[#1A1D24]/90 hover:border-[#4C621A]/40"
+              ? "bg-white dark:bg-[#161922]/90 border-[#052659]/50 shadow-[0_10px_30px_-10px_rgba(84,131,179,0.28)]"
+              : "bg-white dark:bg-[#121418]/75 border-white/[0.07] hover:bg-[#1A1D24]/90 hover:border-[#052659]/40"
           }`}
         >
-          <div className="pointer-events-none absolute -top-10 -left-10 h-28 w-28 rounded-full bg-[#4C621A]/20 blur-2xl opacity-60 group-hover:opacity-100 transition-opacity duration-200" />
-          <span className="absolute inset-y-2 right-0 w-1 rounded-l-full bg-gradient-to-b from-[#4C621A] to-[#151C08] opacity-85 group-hover:opacity-100" />
+          <div className="pointer-events-none absolute -top-10 -left-10 h-28 w-28 rounded-full bg-[#052659]/20 blur-2xl opacity-60 group-hover:opacity-100 transition-opacity duration-200" />
+          <span className="absolute inset-y-2 right-0 w-1 rounded-l-full bg-gradient-to-b from-[#052659] to-[#021024] opacity-85 group-hover:opacity-100" />
           <div className="flex items-center justify-between">
             <span className="text-[13px] font-semibold text-white/85">إجمالي الطلبيات</span>
-            <span className="h-9 w-9 rounded-xl bg-gradient-to-br from-[#4C621A]/25 to-[#151C08]/20 border border-[#4C621A]/35 flex items-center justify-center text-[#D8EB8A] shadow-[0_0_15px_rgba(164,198,57,0.2)]">
+            <span className="h-9 w-9 rounded-xl bg-gradient-to-br from-[#052659]/25 to-[#021024]/20 border border-[#052659]/35 flex items-center justify-center text-[#7DA0CA] shadow-[0_0_15px_rgba(84,131,179,0.2)]">
               <Package className="h-4 w-4" />
             </span>
           </div>
@@ -807,7 +807,7 @@ export function ColisHubClient({
             </span>
             <span
               dir="ltr"
-              className="rounded-full bg-[#D8EB8A]/10 border border-[#D8EB8A]/25 px-2.5 py-0.5 text-xs font-mono font-semibold text-[#D8EB8A] tabular-nums"
+              className="rounded-full bg-[#7DA0CA]/10 border border-[#7DA0CA]/25 px-2.5 py-0.5 text-xs font-mono font-semibold text-[#7DA0CA] tabular-nums"
             >
               {sumCod(parcels).toLocaleString("en-US")} MAD
             </span>
@@ -815,7 +815,7 @@ export function ColisHubClient({
           <div className="mt-3 pt-2.5 border-t border-white/[0.05] flex items-center justify-between text-xs text-white/70">
             <span>
               جملة:{" "}
-              <strong dir="ltr" className="font-mono font-semibold text-[#D8EB8A] tabular-nums">
+              <strong dir="ltr" className="font-mono font-semibold text-[#7DA0CA] tabular-nums">
                 {wholesaleCount}
               </strong>{" "}
               • تقسيط:{" "}
@@ -839,22 +839,22 @@ export function ColisHubClient({
           }}
           className={`group relative overflow-hidden text-start rounded-2xl backdrop-blur-md border shadow-[inset_0_1px_0_0_rgba(255,255,255,0.09)] p-5 transition-all duration-200 ease-out hover:-translate-y-0.5 cursor-pointer ${
             paymentFilter === "PENDING"
-              ? "bg-[#161922]/90 border-[#D8EB8A]/50 shadow-[0_10px_30px_-10px_rgba(216,235,138,0.22)]"
-              : "bg-[#121418]/75 border-white/[0.07] hover:bg-[#1A1D24]/90 hover:border-[#D8EB8A]/40"
+              ? "bg-[#161922]/90 border-[#7DA0CA]/50 shadow-[0_10px_30px_-10px_rgba(125,160,202,0.22)]"
+              : "bg-[#121418]/75 border-white/[0.07] hover:bg-[#1A1D24]/90 hover:border-[#7DA0CA]/40"
           }`}
         >
-          <div className="pointer-events-none absolute -top-10 -left-10 h-28 w-28 rounded-full bg-[#D8EB8A]/15 blur-2xl opacity-60 group-hover:opacity-100 transition-opacity duration-200" />
-          <span className="absolute inset-y-2 right-0 w-1 rounded-l-full bg-gradient-to-b from-[#D8EB8A] to-[#4C621A] opacity-80 group-hover:opacity-100" />
+          <div className="pointer-events-none absolute -top-10 -left-10 h-28 w-28 rounded-full bg-[#7DA0CA]/15 blur-2xl opacity-60 group-hover:opacity-100 transition-opacity duration-200" />
+          <span className="absolute inset-y-2 right-0 w-1 rounded-l-full bg-gradient-to-b from-[#7DA0CA] to-[#052659] opacity-80 group-hover:opacity-100" />
           <div className="flex items-center justify-between">
             <span className="text-[13px] font-semibold text-white/85">مبالغ التحصيل COD</span>
-            <span className="h-9 w-9 rounded-xl bg-[#D8EB8A]/15 border border-[#D8EB8A]/35 flex items-center justify-center text-[#D8EB8A] shadow-[0_0_15px_rgba(216,235,138,0.18)]">
+            <span className="h-9 w-9 rounded-xl bg-[#7DA0CA]/15 border border-[#7DA0CA]/35 flex items-center justify-center text-[#7DA0CA] shadow-[0_0_15px_rgba(125,160,202,0.18)]">
               <Wallet className="h-4 w-4" />
             </span>
           </div>
           <div className="mt-3 flex items-baseline justify-between gap-2">
             <span
               dir="ltr"
-              className="text-2xl font-bold font-mono text-[#D8EB8A] tabular-nums tracking-tight"
+              className="text-2xl font-bold font-mono text-[#7DA0CA] tabular-nums tracking-tight"
             >
               {sumCod(pendingCodParcels).toLocaleString("en-US")}{" "}
               <span className="text-xs font-semibold text-white/70">MAD</span>
@@ -910,7 +910,7 @@ export function ColisHubClient({
                 {livreFacturationParcels.length}
               </strong>{" "}
               مُسلّمة •{" "}
-              <strong dir="ltr" className="font-mono font-semibold text-[#D8EB8A] tabular-nums">
+              <strong dir="ltr" className="font-mono font-semibold text-[#7DA0CA] tabular-nums">
                 {fiAlGhayebParcels.length}
               </strong>{" "}
               بالطريق
@@ -1004,7 +1004,7 @@ export function ColisHubClient({
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="بحث فوري بالكود (MLH-2026)، الزبون، الهاتف، SKU، المدينة..."
-              className="w-full rounded-xl bg-[#0B0B0C]/90 border border-white/[0.08] pr-10 pl-14 py-2.5 text-xs font-normal text-white placeholder:text-white/55 focus:border-[#4C621A] focus:shadow-[0_0_18px_rgba(164,198,57,0.22)] focus:outline-none transition-all duration-200 ease-out"
+              className="w-full rounded-xl bg-[#0B0B0C]/90 border border-white/[0.08] pr-10 pl-14 py-2.5 text-xs font-normal text-white placeholder:text-white/55 focus:border-[#052659] focus:shadow-[0_0_18px_rgba(84,131,179,0.22)] focus:outline-none transition-all duration-200 ease-out"
             />
             {searchQuery ? (
               <button
@@ -1033,7 +1033,7 @@ export function ColisHubClient({
                 onClick={() => setViewMode("TABLE")}
                 className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 font-medium transition-all duration-200 ease-out cursor-pointer ${
                   viewMode === "TABLE"
-                    ? "bg-gradient-to-l from-[#4C621A] to-[#151C08] text-white shadow-[0_0_14px_rgba(164,198,57,0.35)]"
+                    ? "bg-gradient-to-l from-[#052659] to-[#021024] text-white shadow-[0_0_14px_rgba(84,131,179,0.35)]"
                     : "text-white/70 hover:text-white"
                 }`}
               >
@@ -1045,7 +1045,7 @@ export function ColisHubClient({
                 onClick={() => setViewMode("KANBAN")}
                 className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 font-medium transition-all duration-200 ease-out cursor-pointer ${
                   viewMode === "KANBAN"
-                    ? "bg-gradient-to-l from-[#4C621A] to-[#151C08] text-white shadow-[0_0_14px_rgba(164,198,57,0.35)]"
+                    ? "bg-gradient-to-l from-[#052659] to-[#021024] text-white shadow-[0_0_14px_rgba(84,131,179,0.35)]"
                     : "text-white/70 hover:text-white"
                 }`}
               >
@@ -1059,11 +1059,11 @@ export function ColisHubClient({
               onClick={() => setQrStationOpen((prev) => !prev)}
               className={`inline-flex items-center gap-1.5 rounded-xl border px-3.5 py-2 text-xs font-medium cursor-pointer transition-all duration-200 ease-out active:scale-[0.98] ${
                 qrStationOpen
-                  ? "bg-[#151C08]/65 border-[#4C621A] text-[#D8EB8A] shadow-[0_0_16px_rgba(164,198,57,0.28)]"
-                  : "bg-[#0B0B0C]/80 border-white/[0.08] text-slate-200 hover:border-[#D8EB8A]/60 hover:bg-[#1A1D24]/80"
+                  ? "bg-[#021024]/65 border-[#052659] text-[#7DA0CA] shadow-[0_0_16px_rgba(84,131,179,0.28)]"
+                  : "bg-[#0B0B0C]/80 border-white/[0.08] text-slate-200 hover:border-[#7DA0CA]/60 hover:bg-[#1A1D24]/80"
               }`}
             >
-              <QrCode className="h-3.5 w-3.5 text-[#D8EB8A]" />
+              <QrCode className="h-3.5 w-3.5 text-[#7DA0CA]" />
               <span>مسح QR ⚡</span>
             </button>
 
@@ -1084,14 +1084,14 @@ export function ColisHubClient({
               className="inline-flex items-center gap-1.5 rounded-xl bg-[#0B0B0C]/80 border border-white/[0.08] hover:border-white/25 hover:bg-[#1A1D24]/80 px-3.5 py-2 text-xs font-medium text-slate-200 transition-all duration-200 ease-out active:scale-[0.98] cursor-pointer"
               title="طباعة وتصدير لائحة الطلبيات"
             >
-              <Printer className="h-3.5 w-3.5 text-[#D8EB8A]" />
+              <Printer className="h-3.5 w-3.5 text-[#7DA0CA]" />
               <span className="hidden sm:inline">طباعة / PDF</span>
             </button>
 
             <button
               type="button"
               onClick={() => setCreateModalOpen(true)}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-l from-[#4C621A] to-[#151C08] hover:from-[#A4C639] hover:to-[#4C621A] px-4 py-2 text-xs font-semibold text-white shadow-[0_0_22px_rgba(164,198,57,0.4)] hover:shadow-[0_0_28px_rgba(164,198,57,0.55)] transition-all duration-200 ease-out active:scale-[0.98] cursor-pointer"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-l from-[#052659] to-[#021024] hover:from-[#5483B3] hover:to-[#052659] px-4 py-2 text-xs font-semibold text-white shadow-[0_0_22px_rgba(84,131,179,0.4)] hover:shadow-[0_0_28px_rgba(84,131,179,0.55)] transition-all duration-200 ease-out active:scale-[0.98] cursor-pointer"
             >
               <Plus className="h-4 w-4" />
               <span>+ طلبية جديدة</span>
@@ -1139,14 +1139,14 @@ export function ColisHubClient({
                     onClick={() => setSubBranch(tab.id)}
                     className={`shrink-0 inline-flex items-center gap-2 rounded-full border px-3.5 py-1.5 text-xs font-medium transition-all duration-200 ease-out cursor-pointer ${
                       active
-                        ? "bg-gradient-to-l from-[#151C08]/80 to-[#4C621A]/60 border-[#4C621A] text-white shadow-[0_0_16px_rgba(164,198,57,0.28),inset_0_1px_0_0_rgba(255,255,255,0.15)]"
+                        ? "bg-gradient-to-l from-[#021024]/80 to-[#052659]/60 border-[#052659] text-white shadow-[0_0_16px_rgba(84,131,179,0.28),inset_0_1px_0_0_rgba(255,255,255,0.15)]"
                         : "bg-[#0B0B0C]/75 border-white/[0.07] text-white/70 hover:text-white hover:border-white/20"
                     }`}
                   >
                     <span>{tab.label}</span>
                     <span
                       dir="ltr"
-                      className="rounded-full bg-white/10 px-2 py-0.5 text-[10px] font-mono font-semibold text-[#D8EB8A] tabular-nums"
+                      className="rounded-full bg-white/10 px-2 py-0.5 text-[10px] font-mono font-semibold text-[#7DA0CA] tabular-nums"
                     >
                       {tab.count}
                     </span>
@@ -1175,7 +1175,7 @@ export function ColisHubClient({
                     setCustodyAging("ALL");
                     setFollowUpOnly(false);
                   }}
-                  className="text-[11px] font-medium text-[#D8EB8A] hover:underline cursor-pointer"
+                  className="text-[11px] font-medium text-[#7DA0CA] hover:underline cursor-pointer"
                 >
                   مسح الفلاتر (
                   <span dir="ltr" className="font-mono tabular-nums">
@@ -1190,7 +1190,7 @@ export function ColisHubClient({
                 onClick={() => setFiltersOpen((prev) => !prev)}
                 className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-medium transition-all duration-200 cursor-pointer ${
                   activeFiltersCount > 0 || filtersOpen
-                    ? "bg-[#151C08]/55 border-[#4C621A] text-[#D8EB8A]"
+                    ? "bg-[#021024]/55 border-[#052659] text-[#7DA0CA]"
                     : "bg-[#0B0B0C]/80 border-white/[0.08] text-slate-200 hover:border-white/25"
                 }`}
               >
@@ -1199,7 +1199,7 @@ export function ColisHubClient({
                 {activeFiltersCount > 0 && (
                   <span
                     dir="ltr"
-                    className="rounded-full bg-[#4C621A] px-1.5 text-[10px] font-mono text-white tabular-nums"
+                    className="rounded-full bg-[#052659] px-1.5 text-[10px] font-mono text-white tabular-nums"
                   >
                     {activeFiltersCount}
                   </span>
@@ -1221,7 +1221,7 @@ export function ColisHubClient({
                         setCustodyAging("ALL");
                         setFollowUpOnly(false);
                       }}
-                      className="text-[11px] font-medium text-[#D8EB8A] hover:underline cursor-pointer"
+                      className="text-[11px] font-medium text-[#7DA0CA] hover:underline cursor-pointer"
                     >
                       إعادة ضبط
                     </button>
@@ -1337,7 +1337,7 @@ export function ColisHubClient({
 
       {/* COLLAPSIBLE SINGLE-LINE QR SCAN BAR (ONLY WHEN TOGGLED) */}
       {qrStationOpen && (
-        <div className="rounded-2xl bg-[#121418]/80 backdrop-blur-md border border-[#4C621A]/40 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.08)] px-4 py-3 space-y-2.5">
+        <div className="rounded-2xl bg-[#121418]/80 backdrop-blur-md border border-[#052659]/40 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.08)] px-4 py-3 space-y-2.5">
           <form
             onSubmit={(e) => {
               e.preventDefault();
@@ -1364,11 +1364,11 @@ export function ColisHubClient({
               onChange={(e) => setQrInput(e.target.value)}
               placeholder="امسح الكود الموحد MLH-2026-XXXX..."
               dir="ltr"
-              className="flex-1 min-w-[200px] rounded-xl bg-[#0B0B0C] border border-white/[0.1] px-3 py-2 font-mono text-white focus:border-[#4C621A] focus:outline-none tabular-nums"
+              className="flex-1 min-w-[200px] rounded-xl bg-[#0B0B0C] border border-white/[0.1] px-3 py-2 font-mono text-white focus:border-[#052659] focus:outline-none tabular-nums"
             />
             <button
               type="submit"
-              className="rounded-xl bg-gradient-to-l from-[#4C621A] to-[#151C08] px-4 py-2 font-semibold text-white cursor-pointer"
+              className="rounded-xl bg-gradient-to-l from-[#052659] to-[#021024] px-4 py-2 font-semibold text-white cursor-pointer"
             >
               مسح فوري
             </button>
@@ -1379,7 +1379,7 @@ export function ColisHubClient({
                   scanMode === "RAMASSAGE" ? "MLH-2026-4101" : "MLH-2026-4106"
                 )
               }
-              className="rounded-xl bg-[#0B0B0C] border border-white/[0.1] px-3 py-2 font-mono text-[#D8EB8A] cursor-pointer tabular-nums"
+              className="rounded-xl bg-[#0B0B0C] border border-white/[0.1] px-3 py-2 font-mono text-[#7DA0CA] cursor-pointer tabular-nums"
             >
               تجربة ({scanMode === "RAMASSAGE" ? "4101" : "4106"})
             </button>
@@ -1447,7 +1447,7 @@ export function ColisHubClient({
                     );
                   }
                 }}
-                className="accent-[#4C621A] cursor-pointer"
+                className="accent-[#052659] cursor-pointer"
                 aria-label="تحديد الكل"
               />
               <span>كود الطلبية والبراند</span>
@@ -1461,7 +1461,7 @@ export function ColisHubClient({
 
           {visibleParcels.length === 0 ? (
             <div className="rounded-2xl bg-[#121418]/75 backdrop-blur-md border border-white/[0.07] shadow-[inset_0_1px_0_0_rgba(255,255,255,0.09)] p-12 text-center space-y-2.5">
-              <Package className="h-9 w-9 text-[#D8EB8A]/80 mx-auto" />
+              <Package className="h-9 w-9 text-[#7DA0CA]/80 mx-auto" />
               <p className="text-sm font-semibold text-white">
                 لا توجد طلبيات مطابقة لمعايير البحث أو التصفية الحالية
               </p>
@@ -1495,16 +1495,16 @@ export function ColisHubClient({
                     onClick={() => setLifecycleParcelCode(parcel.unifiedCode)}
                     className={`group relative overflow-hidden rounded-xl backdrop-blur-md border shadow-[inset_0_1px_0_0_rgba(255,255,255,0.09)] px-5 py-4 transition-all duration-200 ease-out hover:-translate-y-[1px] cursor-pointer ${
                       isSelected
-                        ? "bg-[#1A1D24]/95 border-[#4C621A]/65 shadow-[0_8px_28px_-6px_rgba(164,198,57,0.28)]"
-                        : "bg-[#121418]/75 border-white/[0.07] hover:bg-[#1A1D24]/90 hover:border-[#4C621A]/40 hover:shadow-[0_10px_28px_-8px_rgba(0,0,0,0.65),0_0_20px_rgba(164,198,57,0.12)]"
+                        ? "bg-[#1A1D24]/95 border-[#052659]/65 shadow-[0_8px_28px_-6px_rgba(84,131,179,0.28)]"
+                        : "bg-[#121418]/75 border-white/[0.07] hover:bg-[#1A1D24]/90 hover:border-[#052659]/40 hover:shadow-[0_10px_28px_-8px_rgba(0,0,0,0.65),0_0_20px_rgba(84,131,179,0.12)]"
                     }`}
                   >
                     {/* Soft Hovered Ambient Radial Glow */}
-                    <div className="pointer-events-none absolute -right-12 -top-12 h-28 w-28 rounded-full bg-[#4C621A]/15 blur-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-200" />
+                    <div className="pointer-events-none absolute -right-12 -top-12 h-28 w-28 rounded-full bg-[#052659]/15 blur-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-200" />
 
                     {/* Right-Edge Specular Crimson Accent Indicator */}
                     <span
-                      className={`pointer-events-none absolute inset-y-2 right-0 w-1 rounded-l-full bg-gradient-to-b from-[#4C621A] to-[#151C08] transition-opacity duration-200 ${
+                      className={`pointer-events-none absolute inset-y-2 right-0 w-1 rounded-l-full bg-gradient-to-b from-[#052659] to-[#021024] transition-opacity duration-200 ${
                         isSelected
                           ? "opacity-100"
                           : "opacity-35 group-hover:opacity-100"
@@ -1525,18 +1525,18 @@ export function ColisHubClient({
                                 : [...prev, parcel.unifiedCode]
                             )
                           }
-                          className="mt-1 accent-[#4C621A] cursor-pointer"
+                          className="mt-1 accent-[#052659] cursor-pointer"
                           aria-label={`تحديد ${parcel.unifiedCode}`}
                         />
                         <div className="space-y-1.5 min-w-0">
                           <div
                             dir="ltr"
-                            className="text-[14px] font-bold font-mono text-[#F8FAFC] tabular-nums tracking-tight group-hover:text-[#D8EB8A] transition-colors"
+                            className="text-[14px] font-bold font-mono text-[#F8FAFC] tabular-nums tracking-tight group-hover:text-[#7DA0CA] transition-colors"
                           >
                             {parcel.unifiedCode}
                           </div>
                           <div className="flex flex-wrap items-center gap-1.5">
-                            <span className="rounded-full bg-gradient-to-l from-[#151C08] to-[#4C621A]/85 border border-[#4C621A]/50 px-2.5 py-0.5 text-[10px] font-mono font-semibold text-[#D8EB8A] shadow-[0_0_10px_rgba(164,198,57,0.2)]">
+                            <span className="rounded-full bg-gradient-to-l from-[#021024] to-[#052659]/85 border border-[#052659]/50 px-2.5 py-0.5 text-[10px] font-mono font-semibold text-[#7DA0CA] shadow-[0_0_10px_rgba(84,131,179,0.2)]">
                               {parcel.brand}
                             </span>
                             {primaryBadge && (
@@ -1545,7 +1545,7 @@ export function ColisHubClient({
                                   primaryBadge === "URGENT"
                                     ? "bg-[#EF4444]/15 border-[#EF4444]/35 text-[#EF4444]"
                                     : primaryBadge === "GROS"
-                                    ? "bg-[#D8EB8A]/15 border-[#D8EB8A]/40 text-[#D8EB8A]"
+                                    ? "bg-[#7DA0CA]/15 border-[#7DA0CA]/40 text-[#7DA0CA]"
                                     : "bg-white/10 border-white/15 text-slate-200"
                                 }`}
                               >
@@ -1596,7 +1596,7 @@ export function ColisHubClient({
                           dir="ltr"
                           className="inline-flex items-center gap-1.5 text-[11px] font-mono text-white/65 tabular-nums"
                         >
-                          <Clock className="h-3 w-3 text-[#D8EB8A]" />
+                          <Clock className="h-3 w-3 text-[#7DA0CA]" />
                           <span>
                             {parcel.preferredDeliveryDate} ({parcel.preferredTimeSlot})
                           </span>
@@ -1625,7 +1625,7 @@ export function ColisHubClient({
                               {parcel.productName}
                             </p>
                             {isWholesale ? (
-                              <span className="shrink-0 rounded-full bg-[#D8EB8A]/15 border border-[#D8EB8A]/45 px-2.5 py-0.5 text-[10px] font-medium text-[#D8EB8A] shadow-[0_0_12px_rgba(216,235,138,0.18)]">
+                              <span className="shrink-0 rounded-full bg-[#7DA0CA]/15 border border-[#7DA0CA]/45 px-2.5 py-0.5 text-[10px] font-medium text-[#7DA0CA] shadow-[0_0_12px_rgba(125,160,202,0.18)]">
                                 جملة •{" "}
                                 <span dir="ltr" className="font-mono font-semibold">
                                   GROS
@@ -1645,7 +1645,7 @@ export function ColisHubClient({
                               {parcel.sku}
                             </span>{" "}
                             •{" "}
-                            <span className="text-[#D8EB8A]">
+                            <span className="text-[#7DA0CA]">
                               {parcel.productDimensions}
                             </span>{" "}
                             •{" "}
@@ -1659,7 +1659,7 @@ export function ColisHubClient({
                       {/* Col 4: Courier Name, Tracking / BL & Livreur Phone */}
                       <div className="space-y-1 min-w-0">
                         <div className="flex items-center gap-1.5">
-                          <Truck className="h-3.5 w-3.5 text-[#D8EB8A] shrink-0" />
+                          <Truck className="h-3.5 w-3.5 text-[#7DA0CA] shrink-0" />
                           <span className="text-[13px] font-semibold font-mono text-[#F8FAFC] truncate">
                             {parcel.carrierName}
                           </span>
@@ -1695,7 +1695,7 @@ export function ColisHubClient({
                           className="text-[15px] font-bold font-mono text-[#F8FAFC] tabular-nums"
                         >
                           {parcel.codAmountMad.toLocaleString("en-US")}{" "}
-                          <span className="text-[11px] font-semibold text-[#D8EB8A]">
+                          <span className="text-[11px] font-semibold text-[#7DA0CA]">
                             MAD
                           </span>
                         </div>
@@ -1738,7 +1738,7 @@ export function ColisHubClient({
                             type="button"
                             title="عرض دورة الحياة 360°"
                             onClick={() => setLifecycleParcelCode(parcel.unifiedCode)}
-                            className="h-7 w-7 rounded-xl bg-[#0B0B0C]/85 border border-white/[0.08] hover:border-[#D8EB8A]/60 hover:bg-[#D8EB8A]/10 flex items-center justify-center text-white/70 hover:text-[#D8EB8A] transition-all duration-200 ease-out cursor-pointer"
+                            className="h-7 w-7 rounded-xl bg-[#0B0B0C]/85 border border-white/[0.08] hover:border-[#7DA0CA]/60 hover:bg-[#7DA0CA]/10 flex items-center justify-center text-white/70 hover:text-[#7DA0CA] transition-all duration-200 ease-out cursor-pointer"
                           >
                             <Eye className="h-3.5 w-3.5" />
                           </button>
@@ -1831,7 +1831,7 @@ export function ColisHubClient({
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
           {[
             { title: "في الانتظار", items: enAttenteParcels, accent: "#F59E0B" },
-            { title: "في الغايب", items: fiAlGhayebParcels, accent: "#D8EB8A" },
+            { title: "في الغايب", items: fiAlGhayebParcels, accent: "#7DA0CA" },
             { title: "المُسلّمة والفوترة", items: livreFacturationParcels, accent: "#10B981" },
             { title: "المرتجعات وفحص QR", items: retoursQrParcels, accent: "#EF4444" },
           ].map((col) => (
@@ -1860,23 +1860,23 @@ export function ColisHubClient({
                       key={p.unifiedCode}
                       type="button"
                       onClick={() => setLifecycleParcelCode(p.unifiedCode)}
-                      className="group relative overflow-hidden w-full text-start rounded-xl bg-[#0B0B0C]/85 border border-white/[0.07] hover:bg-[#1A1D24]/90 hover:border-[#4C621A]/50 hover:-translate-y-0.5 hover:shadow-[0_8px_24px_-6px_rgba(164,198,57,0.2)] p-3.5 space-y-1.5 transition-all duration-200 ease-out cursor-pointer"
+                      className="group relative overflow-hidden w-full text-start rounded-xl bg-[#0B0B0C]/85 border border-white/[0.07] hover:bg-[#1A1D24]/90 hover:border-[#052659]/50 hover:-translate-y-0.5 hover:shadow-[0_8px_24px_-6px_rgba(84,131,179,0.2)] p-3.5 space-y-1.5 transition-all duration-200 ease-out cursor-pointer"
                     >
-                      <span className="absolute inset-y-1.5 right-0 w-1 rounded-l-full bg-gradient-to-b from-[#4C621A] to-[#151C08] opacity-40 group-hover:opacity-100 transition-opacity" />
+                      <span className="absolute inset-y-1.5 right-0 w-1 rounded-l-full bg-gradient-to-b from-[#052659] to-[#021024] opacity-40 group-hover:opacity-100 transition-opacity" />
                       <div className="flex items-center justify-between">
                         <span
                           dir="ltr"
-                          className="font-mono text-xs font-bold text-white tabular-nums group-hover:text-[#D8EB8A] transition-colors"
+                          className="font-mono text-xs font-bold text-white tabular-nums group-hover:text-[#7DA0CA] transition-colors"
                         >
                           {p.unifiedCode}
                         </span>
                         <div className="flex items-center gap-1.5">
                           {isWholesale && (
-                            <span className="rounded-full bg-[#D8EB8A]/15 border border-[#D8EB8A]/40 px-2 py-0.5 text-[9px] font-medium text-[#D8EB8A]">
+                            <span className="rounded-full bg-[#7DA0CA]/15 border border-[#7DA0CA]/40 px-2 py-0.5 text-[9px] font-medium text-[#7DA0CA]">
                               جملة
                             </span>
                           )}
-                          <span className="rounded-full bg-gradient-to-l from-[#151C08] to-[#4C621A]/80 border border-[#4C621A]/40 px-2 py-0.5 text-[10px] font-mono font-semibold text-[#D8EB8A]">
+                          <span className="rounded-full bg-gradient-to-l from-[#021024] to-[#052659]/80 border border-[#052659]/40 px-2 py-0.5 text-[10px] font-mono font-semibold text-[#7DA0CA]">
                             {p.brand}
                           </span>
                         </div>
@@ -1915,8 +1915,8 @@ export function ColisHubClient({
       {/* FLOATING BOTTOM BULK ACTION DOCK (1+ SELECTED)                       */}
       {/* ==================================================================== */}
       {selectedCodes.length > 0 && (
-        <div className="fixed bottom-5 inset-x-4 z-40 mx-auto max-w-5xl rounded-2xl bg-[#1A1D24]/95 backdrop-blur-xl border border-[#4C621A]/40 shadow-[0_0_40px_rgba(0,0,0,0.75)] p-3.5 flex flex-wrap items-center justify-between gap-3 text-xs">
-          <span className="rounded-full bg-gradient-to-l from-[#4C621A] to-[#151C08] px-3 py-1 font-medium text-white">
+        <div className="fixed bottom-5 inset-x-4 z-40 mx-auto max-w-5xl rounded-2xl bg-[#1A1D24]/95 backdrop-blur-xl border border-[#052659]/40 shadow-[0_0_40px_rgba(0,0,0,0.75)] p-3.5 flex flex-wrap items-center justify-between gap-3 text-xs">
+          <span className="rounded-full bg-gradient-to-l from-[#052659] to-[#021024] px-3 py-1 font-medium text-white">
             <span dir="ltr" className="font-mono font-bold tabular-nums">
               {selectedCodes.length}
             </span>{" "}
@@ -1927,7 +1927,7 @@ export function ColisHubClient({
             <button
               type="button"
               onClick={handleBulkSmartDispatch}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-[#121418] border border-[#D8EB8A]/40 px-3 py-1.5 font-medium text-[#D8EB8A] cursor-pointer"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-[#121418] border border-[#7DA0CA]/40 px-3 py-1.5 font-medium text-[#7DA0CA] cursor-pointer"
             >
               <Sparkles className="h-3.5 w-3.5" />
               <span>توزيع ذكي تلقائي</span>
@@ -1961,7 +1961,7 @@ export function ColisHubClient({
             <button
               type="button"
               onClick={handleBulkBlAndTicket}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-l from-[#4C621A] to-[#151C08] px-3 py-1.5 font-medium text-white cursor-pointer"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-l from-[#052659] to-[#021024] px-3 py-1.5 font-medium text-white cursor-pointer"
             >
               <Printer className="h-3.5 w-3.5" />
               <span>توليد BL + طباعة تيكيت جماعي</span>

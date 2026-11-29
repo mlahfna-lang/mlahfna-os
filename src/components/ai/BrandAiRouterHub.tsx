@@ -105,24 +105,24 @@ export function BrandAiRouterHub({
   return (
     <div className="space-y-6 text-white">
       {/* Architecture Flow Card */}
-      <div className="rounded-2xl bg-[#121418] border border-white/10 p-6 shadow-xl space-y-6">
-        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-white/10 pb-4">
+      <div className="rounded-2xl bg-[#052659]/80 border border-[#5483B3]/25 backdrop-blur-xl p-6 shadow-xl space-y-6">
+        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#5483B3]/20 pb-4">
           <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#EF4444]/15 border border-[#EF4444]/30 text-[#EF4444]">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#021024]/70 border border-[#5483B3]/30 text-[#C1E8FF]">
               <Bot className="h-5 w-5" />
             </div>
             <div>
               <h2 className="text-base font-bold text-white">
                 موزّع وكلاء الذكاء الاصطناعي متعددي القنوات (Omnichannel Brand AI Router)
               </h2>
-              <p className="text-xs text-slate-400 mt-0.5">
+              <p className="text-xs text-[#7DA0CA] mt-0.5">
                 توجيه تلقائي حسب الصفحة والرقم إلى الـ AI Agent الخاص بكل براند مع ربط حي بـ OzonExpress والمخزون
               </p>
             </div>
           </div>
 
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-[#EF4444]/15 border border-[#EF4444]/30 px-3 py-1 text-[10px] font-mono font-bold text-[#EF4444]">
-            <span className="h-1.5 w-1.5 rounded-full bg-[#EF4444] animate-ping" />
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-[#021024]/80 border border-[#5483B3]/30 px-3 py-1 text-[10px] font-mono font-bold text-[#C1E8FF]">
+            <span className="h-1.5 w-1.5 rounded-full bg-[#5483B3] animate-ping" />
             POST /api/ai-agent
           </span>
         </div>
@@ -138,8 +138,8 @@ export function BrandAiRouterHub({
                   onClick={() => setSelectedChannel(ch.id)}
                   className={`w-full rounded-xl p-2.5 border text-left transition-all cursor-pointer flex items-center justify-between gap-2 ${
                     active
-                      ? "bg-[#EF4444] border-[#EF4444] text-white shadow-lg shadow-[#EF4444]/25"
-                      : "bg-[#1B1E2F] border-[#242F49] text-slate-300 hover:border-[#EF4444]/50 hover:text-white"
+                      ? "bg-[#5483B3] border-[#C1E8FF]/40 text-white shadow-lg shadow-[#5483B3]/25"
+                      : "bg-[#021024]/70 border-[#5483B3]/20 text-[#7DA0CA] hover:border-[#5483B3]/50 hover:text-white"
                   }`}
                 >
                   <div className="flex items-center gap-2 min-w-0">
@@ -157,21 +157,21 @@ export function BrandAiRouterHub({
 
         {/* Router Connector */}
         <div className="flex flex-col items-center justify-center gap-1.5 py-1">
-          <ArrowDown className="h-4 w-4 text-[#EF4444]" />
-          <div className="rounded-full bg-[#121418] border border-[#EF4444]/40 px-4 py-1.5 text-xs font-mono text-white">
+          <ArrowDown className="h-4 w-4 text-[#5483B3]" />
+          <div className="rounded-full bg-[#021024]/90 border border-[#5483B3]/30 px-4 py-1.5 text-xs font-mono text-white">
             Router API محدد حسب الصفحة والرقم:{" "}
-            <span className="text-[#EF4444] font-bold">
+            <span className="text-[#C1E8FF] font-bold">
               {getRouteIdentifier(selectedChannel, selectedBrand)}
             </span>
           </div>
-          <ArrowDown className="h-4 w-4 text-[#EF4444]" />
+          <ArrowDown className="h-4 w-4 text-[#5483B3]" />
         </div>
 
         {/* Tier 2: Dedicated Brand AI Agent Selector */}
-        <div className="rounded-xl bg-[#121418] border border-white/15 p-4 space-y-3">
+        <div className="rounded-xl bg-[#021024]/80 border border-[#5483B3]/20 p-4 space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <span className="text-xs font-bold text-white flex items-center gap-2">
-              <Sparkles className="h-4 w-4 text-[#EF4444]" />
+              <Sparkles className="h-4 w-4 text-[#5483B3]" />
               <span>الـ AI Agent المخصص للبراند: {activeProfile.agentName}</span>
             </span>
             <div className="flex flex-wrap gap-1.5">
@@ -182,8 +182,8 @@ export function BrandAiRouterHub({
                   onClick={() => setSelectedBrand(brandKey)}
                   className={`px-2.5 py-1 rounded-lg text-[10px] font-mono font-bold transition-colors cursor-pointer ${
                     selectedBrand === brandKey
-                      ? "bg-[#EF4444] text-white"
-                      : "bg-white/5 text-slate-400 hover:text-white"
+                      ? "bg-[#5483B3] text-white"
+                      : "bg-[#052659]/60 text-[#7DA0CA] hover:text-white"
                   }`}
                 >
                   {brandKey}
@@ -195,12 +195,12 @@ export function BrandAiRouterHub({
           {/* Tier 3: 3 Live Knowledge & Action Pillars */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2">
             {/* Pillar 1: Persona */}
-            <div className="rounded-xl bg-[#121418] border border-white/10 p-4 space-y-2">
+            <div className="rounded-xl bg-[#052659]/60 border border-[#5483B3]/20 p-4 space-y-2">
               <div className="flex items-center gap-2 text-xs font-bold text-white">
-                <UserCheck className="h-4 w-4 text-[#EF4444]" />
+                <UserCheck className="h-4 w-4 text-[#5483B3]" />
                 <span>السير الذاتي والسياسات</span>
               </div>
-              <ul className="space-y-1.5 text-[11px] text-slate-300">
+              <ul className="space-y-1.5 text-[11px] text-[#7DA0CA]">
                 <li>• <strong className="text-white">الأسعار:</strong> {activeProfile.persona.pricingSummary}</li>
                 <li>• <strong className="text-white">سياسة الشحن:</strong> {activeProfile.persona.shippingPolicy}</li>
                 <li>• <strong className="text-white">لهجة البراند:</strong> {activeProfile.persona.dialect}</li>
@@ -208,12 +208,12 @@ export function BrandAiRouterHub({
             </div>
 
             {/* Pillar 2: Catalog */}
-            <div className="rounded-xl bg-[#121418] border border-white/10 p-4 space-y-2">
+            <div className="rounded-xl bg-[#052659]/60 border border-[#5483B3]/20 p-4 space-y-2">
               <div className="flex items-center gap-2 text-xs font-bold text-white">
-                <BookOpen className="h-4 w-4 text-[#EF4444]" />
+                <BookOpen className="h-4 w-4 text-[#5483B3]" />
                 <span>كتالوج المنتجات</span>
               </div>
-              <ul className="space-y-1.5 text-[11px] text-slate-300">
+              <ul className="space-y-1.5 text-[11px] text-[#7DA0CA]">
                 {activeProfile.catalogFocus.map((item) => (
                   <li key={item}>• {item}</li>
                 ))}
@@ -221,15 +221,15 @@ export function BrandAiRouterHub({
             </div>
 
             {/* Pillar 3: Inventory & OzonExpress */}
-            <div className="rounded-xl bg-[#121418] border border-white/10 p-4 space-y-2">
+            <div className="rounded-xl bg-[#052659]/60 border border-[#5483B3]/20 p-4 space-y-2">
               <div className="flex items-center gap-2 text-xs font-bold text-white">
-                <Boxes className="h-4 w-4 text-[#EF4444]" />
+                <Boxes className="h-4 w-4 text-[#5483B3]" />
                 <span>المخزون والكونتينرات</span>
               </div>
-              <ul className="space-y-1.5 text-[11px] text-slate-300">
+              <ul className="space-y-1.5 text-[11px] text-[#7DA0CA]">
                 <li>
                   • <strong className="text-white">عدد اللفات (Rolls):</strong>{" "}
-                  <span dir="ltr" className="font-mono font-bold text-[#EF4444] tabular-nums">
+                  <span dir="ltr" className="font-mono font-bold text-[#C1E8FF] tabular-nums">
                     {activeProfile.defaultRollsAvailable} Rolls
                   </span>
                 </li>
@@ -241,18 +241,18 @@ export function BrandAiRouterHub({
         </div>
 
         {/* Live Router Simulator */}
-        <form onSubmit={handleSimulateRoute} className="space-y-3 pt-2 border-t border-white/10">
+        <form onSubmit={handleSimulateRoute} className="space-y-3 pt-2 border-t border-[#5483B3]/20">
           <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-            <label className="inline-flex items-center gap-2 text-slate-300 cursor-pointer">
+            <label className="inline-flex items-center gap-2 text-[#7DA0CA] cursor-pointer">
               <input
                 type="checkbox"
                 checked={isPublicComment}
                 onChange={(e) => setIsPublicComment(e.target.checked)}
-                className="accent-[#EF4444] rounded"
+                className="accent-[#5483B3] rounded"
               />
               <span>محاكاة تعليق عام (Comment-to-DM + رابط واتساب)</span>
             </label>
-            <span className="text-[11px] font-mono text-slate-400">
+            <span className="text-[11px] font-mono text-[#7DA0CA]">
               المتابعة: {activeProfile.persona.suiviSupervisor}
             </span>
           </div>
@@ -263,12 +263,12 @@ export function BrandAiRouterHub({
               value={messageInput}
               onChange={(e) => setMessageInput(e.target.value)}
               placeholder="اكتب رسالة زبون لاختبار توجيه الـ AI Agent..."
-              className="flex-1 rounded-xl bg-[#121418] border border-white/15 px-4 py-2.5 text-xs text-white placeholder:text-slate-500 focus:border-[#EF4444] focus:outline-none"
+              className="flex-1 rounded-xl bg-[#021024]/80 border border-[#5483B3]/30 px-4 py-2.5 text-xs text-white placeholder:text-[#7DA0CA] focus:border-[#5483B3] focus:outline-none font-mono"
             />
             <button
               type="submit"
               disabled={isLoading}
-              className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#EF4444] hover:bg-[#DC2626] px-5 py-2.5 text-xs font-bold text-white cursor-pointer disabled:opacity-50"
+              className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#5483B3] hover:bg-[#7DA0CA] px-5 py-2.5 text-xs font-bold text-[#021024] cursor-pointer disabled:opacity-50 transition-colors"
             >
               <Send className="h-3.5 w-3.5" />
               <span>{isLoading ? "جاري التوجيه..." : "اختبار الـ AI Router"}</span>
@@ -276,16 +276,16 @@ export function BrandAiRouterHub({
           </div>
 
           {routerResult && (
-            <div className="rounded-xl bg-[#121418] border border-[#EF4444]/40 p-4 space-y-3 text-xs">
+            <div className="rounded-xl bg-[#021024]/90 border border-[#5483B3]/40 p-4 space-y-3 text-xs">
               <div className="flex flex-wrap items-center justify-between gap-2 font-mono">
-                <span className="text-[#EF4444] font-bold">
+                <span className="text-[#C1E8FF] font-bold">
                   {routerResult.routedBrand} • {routerResult.agentName}
                 </span>
                 <div className="flex items-center gap-1.5">
                   {routerResult.pillarsUsed.map((p) => (
                     <span
                       key={p}
-                      className="rounded-full bg-[#EF4444]/15 border border-[#EF4444]/30 px-2 py-0.5 text-[10px] font-bold text-[#EF4444]"
+                      className="rounded-full bg-[#5483B3]/20 border border-[#5483B3]/30 px-2 py-0.5 text-[10px] font-bold text-[#C1E8FF]"
                     >
                       {p}
                     </span>
@@ -294,19 +294,19 @@ export function BrandAiRouterHub({
               </div>
 
               {routerResult.commentAutoReply && (
-                <div className="rounded-lg bg-white/[0.03] border border-white/10 p-2.5 text-xs text-slate-200">
-                  <span className="text-[#EF4444] font-bold">رد التعليق التلقائي (&lt;1s): </span>
+                <div className="rounded-lg bg-white/[0.03] border border-[#5483B3]/20 p-2.5 text-xs text-slate-200">
+                  <span className="text-[#C1E8FF] font-bold">رد التعليق التلقائي (&lt;1s): </span>
                   {routerResult.commentAutoReply}
                 </div>
               )}
 
               <p className="text-sm text-white leading-relaxed">{routerResult.replyText}</p>
 
-              <div className="pt-2 border-t border-white/10 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-400">
+              <div className="pt-2 border-t border-[#5483B3]/20 flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#7DA0CA]">
                 <span>
                   جمع البيانات: {routerResult.leadCaptureChecklist.join(" • ")}
                 </span>
-                <span className="text-[#EF4444] font-mono font-bold">
+                <span className="text-[#C1E8FF] font-mono font-bold">
                   CRM Notify ➔ {routerResult.suiviNotificationTarget}
                 </span>
               </div>

@@ -42,24 +42,24 @@ export const KANBAN_COLUMNS: KanbanColumnConfig[] = [
     id: "TO_CONFIRM",
     title: "À Confirmer",
     titleAr: "في انتظار التأكيد",
-    badgeColor: "bg-[#A4C639]/10 text-[#A4C639] border-[#A4C639]/30",
-    accentBorder: "border-[#A4C639]/30",
+    badgeColor: "bg-[#5483B3]/10 text-[#5483B3] border-[#5483B3]/30",
+    accentBorder: "border-[#5483B3]/30",
     targetStatus: "En Cours",
   },
   {
     id: "CONFIRMED",
     title: "Confirmé & En Préparation",
     titleAr: "مؤكد وجاري التجهيز",
-    badgeColor: "bg-[#A4C639]/10 text-[#A4C639] border-[#A4C639]/30",
-    accentBorder: "border-[#A4C639]/30",
+    badgeColor: "bg-[#5483B3]/10 text-[#5483B3] border-[#5483B3]/30",
+    accentBorder: "border-[#5483B3]/30",
     targetStatus: "Payé",
   },
   {
     id: "SHIPPED",
     title: "Expédié (En Transit)",
     titleAr: "قيد الشحن والتوصيل",
-    badgeColor: "bg-[#A4C639]/10 text-[#A4C639] border-[#A4C639]/30",
-    accentBorder: "border-[#A4C639]/30",
+    badgeColor: "bg-[#5483B3]/10 text-[#5483B3] border-[#5483B3]/30",
+    accentBorder: "border-[#5483B3]/30",
     targetStatus: "Ramassé",
   },
   {
@@ -133,14 +133,14 @@ function DraggableOrderCard({
       style={style}
       {...attributes}
       {...listeners}
-      className={`group relative rounded-2xl border border-[#384358] bg-[#1E2538]/90 p-3.5 shadow-lg backdrop-blur-md transition-all duration-200 hover:border-[#A4C639]/60 hover:shadow-2xl ${
-        isDragging ? "ring-2 ring-[#A4C639] z-50 shadow-2xl" : ""
+      className={`group relative rounded-2xl border border-[#5483B3]/25 bg-[#021024]/85 p-3.5 shadow-lg backdrop-blur-md transition-all duration-200 hover:border-[#5483B3]/60 hover:shadow-2xl ${
+        isDragging ? "ring-2 ring-[#5483B3] z-50 shadow-2xl" : ""
       }`}
     >
       {/* Top Header: ID & Price */}
       <div className="flex items-center justify-between text-xs font-mono">
         <span className="font-bold text-white tracking-wide">{order.id}</span>
-        <span className="font-black text-[#A4C639] tabular-nums">
+        <span className="font-black text-[#5483B3] tabular-nums">
           {order.price.toLocaleString("fr-FR")} MAD
         </span>
       </div>
@@ -152,7 +152,7 @@ function DraggableOrderCard({
           riskScore={order.customerRiskScore ?? order.risk.scorePercent}
           returnsCount={order.risk.returnsCount}
         />
-        <h4 className="truncate text-xs font-semibold text-white group-hover:text-[#A4C639] transition-colors">
+        <h4 className="truncate text-xs font-semibold text-white group-hover:text-[#5483B3] transition-colors">
           {order.customerName}
         </h4>
       </div>
@@ -160,7 +160,7 @@ function DraggableOrderCard({
       {/* City & Carrier */}
       <div className="mt-2 flex items-center justify-between text-[11px] text-slate-400">
         <span className="flex items-center gap-1 truncate">
-          <MapPin className="h-3 w-3 text-[#A4C639] shrink-0" />
+          <MapPin className="h-3 w-3 text-[#5483B3] shrink-0" />
           <span className="truncate">{order.city}</span>
         </span>
         <span className="flex items-center gap-1 font-mono text-[10px] text-slate-500">
@@ -170,9 +170,9 @@ function DraggableOrderCard({
       </div>
 
       {/* Footer: Phone + Duplicate Merge Alert + Drawer Button */}
-      <div className="mt-3 flex items-center justify-between border-t border-[#384358]/60 pt-2 text-[11px] font-mono text-slate-400">
+      <div className="mt-3 flex items-center justify-between border-t border-[#5483B3]/20 pt-2 text-[11px] font-mono text-[#7DA0CA]">
         <span className="flex items-center gap-1 text-[10px]">
-          <Phone className="h-3 w-3 text-[#A4C639] shrink-0" />
+          <Phone className="h-3 w-3 text-[#5483B3] shrink-0" />
           <span>{order.phone}</span>
         </span>
 
@@ -187,7 +187,7 @@ function DraggableOrderCard({
                 onMergeOrders(order.id, otherDuplicateId);
               }}
               title={`Numéro en double avec ${otherDuplicateId}. Fusionner ?`}
-              className="flex items-center gap-1 rounded border border-rose-500/40 bg-rose-500/20 px-1.5 py-0.5 text-[9px] font-bold text-rose-300 hover:bg-rose-500/30 animate-pulse"
+              className="flex items-center gap-1 rounded border border-[#EF4444]/40 bg-[#EF4444]/20 px-1.5 py-0.5 text-[9px] font-bold text-[#EF4444] hover:bg-[#EF4444]/30 animate-pulse"
             >
               <Merge className="h-2.5 w-2.5" />
               <span>Fusionner</span>
@@ -200,7 +200,7 @@ function DraggableOrderCard({
             onPointerDown={(e) => e.stopPropagation()}
             onClick={() => onSelectOrder(order)}
             title="Inspecter détails 360"
-            className="rounded p-1 text-slate-400 hover:bg-white/10 hover:text-white"
+            className="rounded p-1 text-[#7DA0CA] hover:bg-white/10 hover:text-white"
           >
             <Eye className="h-3.5 w-3.5" />
           </button>
@@ -238,14 +238,14 @@ function DroppableKanbanColumn({
   return (
     <div
       ref={setNodeRef}
-      className={`flex flex-col rounded-3xl border bg-[#242F49]/70 p-4 shadow-xl backdrop-blur-xl transition-all duration-200 ${
+      className={`flex flex-col rounded-3xl border bg-[#052659]/80 p-4 shadow-xl backdrop-blur-xl transition-all duration-200 ${
         isOver
-          ? "border-[#A4C639] bg-[#242F49]/90 ring-2 ring-[#A4C639]/30"
+          ? "border-[#5483B3] bg-[#052659]/95 ring-2 ring-[#5483B3]/30"
           : `${config.accentBorder}`
       }`}
     >
       {/* Column Header */}
-      <div className="flex items-center justify-between pb-3 border-b border-[#384358]/60">
+      <div className="flex items-center justify-between pb-3 border-b border-[#5483B3]/20">
         <div>
           <div className="flex items-center gap-2">
             <h3 className="text-xs font-bold text-white tracking-wide">
@@ -257,12 +257,12 @@ function DroppableKanbanColumn({
               {orders.length}
             </span>
           </div>
-          <div className="text-[10px] text-slate-400 font-sans mt-0.5">
+          <div className="text-[10px] text-[#7DA0CA] font-sans mt-0.5">
             {config.titleAr}
           </div>
         </div>
 
-        <div className="text-right font-mono text-[11px] text-slate-400">
+        <div className="text-right font-mono text-[11px] text-[#7DA0CA]">
           <span className="font-bold text-white tabular-nums">
             {totalAmount.toLocaleString("fr-FR")}
           </span>{" "}
@@ -273,8 +273,8 @@ function DroppableKanbanColumn({
       {/* Cards Area */}
       <div className="mt-3 flex-1 space-y-2.5 overflow-y-auto min-h-[480px] max-h-[700px] pr-1">
         {orders.length === 0 ? (
-          <div className="flex h-32 flex-col items-center justify-center rounded-2xl border border-dashed border-[#384358]/60 text-center p-3">
-            <span className="text-[11px] text-slate-500 font-mono">
+          <div className="flex h-32 flex-col items-center justify-center rounded-2xl border border-dashed border-[#5483B3]/30 text-center p-3">
+            <span className="text-[11px] text-[#7DA0CA] font-mono">
               Glissez une commande ici
             </span>
           </div>

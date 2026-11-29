@@ -133,19 +133,19 @@ function CameraFormContent({
         animate={{ scale: 1, opacity: 1, y: 0 }}
         exit={{ scale: 0.95, opacity: 0, y: 15 }}
         transition={{ type: "spring", damping: 25, stiffness: 300 }}
-        className="relative w-full max-w-xl overflow-hidden rounded-3xl border border-[#384358] bg-[#1E2538]/95 p-6 shadow-2xl backdrop-blur-2xl"
+        className="relative w-full max-w-xl overflow-hidden rounded-3xl border border-[#5483B3]/30 bg-[#052659]/95 p-6 shadow-2xl backdrop-blur-2xl"
       >
         {/* Header */}
-        <div className="flex items-center justify-between border-b border-[#384358]/60 pb-4">
+        <div className="flex items-center justify-between border-b border-[#5483B3]/20 pb-4">
           <div className="flex items-center gap-3">
-            <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#A4C639]/10 text-[#A4C639] border border-[#A4C639]/20">
+            <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#021024]/70 text-[#C1E8FF] border border-[#5483B3]/30">
               <CameraIcon className="h-5 w-5" />
             </div>
             <div>
-              <h3 className="text-lg font-semibold text-white">
+              <h3 className="text-lg font-bold text-white">
                 {isEditing ? "Modifier la Caméra" : "Ajouter une Nouvelle Caméra"}
               </h3>
-              <p className="text-xs text-slate-400">
+              <p className="text-xs text-[#7DA0CA]">
                 {isEditing
                   ? "Mettez à jour les paramètres de transmission et d'accès"
                   : "Intégrez une caméra IP, webcam USB ou flux vidéo RTSP"}
@@ -156,7 +156,7 @@ function CameraFormContent({
           <button
             onClick={onClose}
             disabled={loading}
-            className="rounded-xl p-2 text-slate-400 transition-colors hover:bg-white/5 hover:text-white"
+            className="rounded-xl p-2 text-[#7DA0CA] transition-colors hover:bg-white/5 hover:text-white"
           >
             <X className="h-5 w-5" />
           </button>
@@ -167,9 +167,9 @@ function CameraFormContent({
           <motion.div
             initial={{ opacity: 0, y: -8 }}
             animate={{ opacity: 1, y: 0 }}
-            className="mt-4 flex items-center gap-2 rounded-2xl border border-red-500/30 bg-red-500/10 p-3 text-xs text-red-300"
+            className="mt-4 flex items-center gap-2 rounded-2xl border border-[#EF4444]/30 bg-[#EF4444]/10 p-3 text-xs text-[#EF4444]"
           >
-            <AlertCircle className="h-4 w-4 shrink-0 text-red-400" />
+            <AlertCircle className="h-4 w-4 shrink-0 text-[#EF4444]" />
             <span>{errorMessage}</span>
           </motion.div>
         )}
@@ -185,10 +185,10 @@ function CameraFormContent({
               <button
                 type="button"
                 onClick={() => setType("IP_CAMERA")}
-                className={`flex flex-col items-center justify-center gap-1.5 rounded-2xl border p-3 text-xs font-medium transition-all ${
+                className={`flex flex-col items-center justify-center gap-1.5 rounded-2xl border p-3 text-xs font-bold transition-all ${
                   type === "IP_CAMERA"
-                    ? "border-[#A4C639] bg-[#A4C639]/10 text-[#A4C639]"
-                    : "border-[#384358] bg-[#242F49]/40 text-slate-400 hover:border-slate-500 hover:text-white"
+                    ? "border-[#5483B3] bg-[#5483B3] text-white shadow-md shadow-[#5483B3]/25"
+                    : "border-[#5483B3]/25 bg-[#021024]/60 text-[#7DA0CA] hover:border-[#5483B3]/50 hover:text-white"
                 }`}
               >
                 <Server className="h-4 w-4" />
@@ -198,10 +198,10 @@ function CameraFormContent({
               <button
                 type="button"
                 onClick={() => setType("USB_WEBCAM")}
-                className={`flex flex-col items-center justify-center gap-1.5 rounded-2xl border p-3 text-xs font-medium transition-all ${
+                className={`flex flex-col items-center justify-center gap-1.5 rounded-2xl border p-3 text-xs font-bold transition-all ${
                   type === "USB_WEBCAM"
-                    ? "border-[#A4C639] bg-[#A4C639]/10 text-[#A4C639]"
-                    : "border-[#384358] bg-[#242F49]/40 text-slate-400 hover:border-slate-500 hover:text-white"
+                    ? "border-[#5483B3] bg-[#5483B3] text-white shadow-md shadow-[#5483B3]/25"
+                    : "border-[#5483B3]/25 bg-[#021024]/60 text-[#7DA0CA] hover:border-[#5483B3]/50 hover:text-white"
                 }`}
               >
                 <Video className="h-4 w-4" />
@@ -211,10 +211,10 @@ function CameraFormContent({
               <button
                 type="button"
                 onClick={() => setType("RTSP_STREAM")}
-                className={`flex flex-col items-center justify-center gap-1.5 rounded-2xl border p-3 text-xs font-medium transition-all ${
+                className={`flex flex-col items-center justify-center gap-1.5 rounded-2xl border p-3 text-xs font-bold transition-all ${
                   type === "RTSP_STREAM"
-                    ? "border-[#A4C639] bg-[#A4C639]/10 text-[#A4C639]"
-                    : "border-[#384358] bg-[#242F49]/40 text-slate-400 hover:border-slate-500 hover:text-white"
+                    ? "border-[#5483B3] bg-[#5483B3] text-white shadow-md shadow-[#5483B3]/25"
+                    : "border-[#5483B3]/25 bg-[#021024]/60 text-[#7DA0CA] hover:border-[#5483B3]/50 hover:text-white"
                 }`}
               >
                 <Radio className="h-4 w-4" />
@@ -230,14 +230,14 @@ function CameraFormContent({
                 Nom de la Caméra
               </label>
               <div className="relative">
-                <CameraIcon className="absolute left-3 top-3 h-4 w-4 text-slate-500" />
+                <CameraIcon className="absolute left-3 top-3 h-4 w-4 text-[#7DA0CA]" />
                 <input
                   type="text"
                   required
                   placeholder="ex. Entrée Quai Chargement #1"
                   value={name}
                   onChange={(e) => setName(e.target.value)}
-                  className="w-full rounded-2xl border border-[#384358] bg-[#242F49]/60 py-2.5 pl-9 pr-3 text-sm text-white placeholder-slate-500 focus:border-[#A4C639] focus:outline-none focus:ring-1 focus:ring-[#A4C639]"
+                  className="w-full rounded-2xl border border-[#5483B3]/30 bg-[#021024]/80 py-2.5 pl-9 pr-3 text-sm text-white placeholder-[#7DA0CA] focus:border-[#5483B3] focus:outline-none"
                 />
               </div>
             </div>
@@ -247,11 +247,11 @@ function CameraFormContent({
                 Emplacement / Hub
               </label>
               <div className="relative">
-                <MapPin className="absolute left-3 top-3 h-4 w-4 text-slate-500" />
+                <MapPin className="absolute left-3 top-3 h-4 w-4 text-[#7DA0CA]" />
                 <select
                   value={location}
                   onChange={(e) => setLocation(e.target.value)}
-                  className="w-full rounded-2xl border border-[#384358] bg-[#242F49]/90 py-2.5 pl-9 pr-3 text-sm text-white focus:border-[#A4C639] focus:outline-none focus:ring-1 focus:ring-[#A4C639]"
+                  className="w-full rounded-2xl border border-[#5483B3]/30 bg-[#021024]/90 py-2.5 pl-9 pr-3 text-sm text-white focus:border-[#5483B3] focus:outline-none"
                 >
                   <option value="Laâyoune Logistics Hub">Laâyoune Logistics Hub</option>
                   <option value="Marrakech Guéliz Workshop">Marrakech Guéliz Workshop</option>
@@ -270,16 +270,16 @@ function CameraFormContent({
               initial={{ opacity: 0, height: 0 }}
               animate={{ opacity: 1, height: "auto" }}
               exit={{ opacity: 0, height: 0 }}
-              className="space-y-3 rounded-2xl border border-[#384358]/60 bg-[#242F49]/30 p-3.5"
+              className="space-y-3 rounded-2xl border border-[#5483B3]/25 bg-[#021024]/60 p-3.5"
             >
-              <div className="flex items-center gap-1.5 text-xs font-semibold text-[#A4C639]">
-                <Globe className="h-3.5 w-3.5" />
+              <div className="flex items-center gap-1.5 text-xs font-bold text-[#C1E8FF]">
+                <Globe className="h-3.5 w-3.5 text-[#5483B3]" />
                 <span>Configuration Réseau Caméra IP</span>
               </div>
 
               <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3">
                 <div className="sm:col-span-2">
-                  <label className="mb-1 block text-[11px] text-slate-400">
+                  <label className="mb-1 block text-[11px] text-[#7DA0CA]">
                     Adresse IP
                   </label>
                   <input
@@ -287,11 +287,11 @@ function CameraFormContent({
                     placeholder="192.168.1.100"
                     value={ipAddress}
                     onChange={(e) => setIpAddress(e.target.value)}
-                    className="w-full rounded-xl border border-[#384358] bg-[#1B1E2F] px-3 py-2 text-xs font-mono text-white placeholder-slate-600 focus:border-[#A4C639] focus:outline-none"
+                    className="w-full rounded-xl border border-[#5483B3]/30 bg-[#021024]/80 px-3 py-2 text-xs font-mono text-white placeholder-[#7DA0CA] focus:border-[#5483B3] focus:outline-none"
                   />
                 </div>
                 <div>
-                  <label className="mb-1 block text-[11px] text-slate-400">
+                  <label className="mb-1 block text-[11px] text-[#7DA0CA]">
                     Port RTSP
                   </label>
                   <input
@@ -299,47 +299,47 @@ function CameraFormContent({
                     placeholder="554"
                     value={port}
                     onChange={(e) => setPort(e.target.value)}
-                    className="w-full rounded-xl border border-[#384358] bg-[#1B1E2F] px-3 py-2 text-xs font-mono text-white placeholder-slate-600 focus:border-[#A4C639] focus:outline-none"
+                    className="w-full rounded-xl border border-[#5483B3]/30 bg-[#021024]/80 px-3 py-2 text-xs font-mono text-white placeholder-[#7DA0CA] focus:border-[#5483B3] focus:outline-none"
                   />
                 </div>
               </div>
 
               <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
                 <div>
-                  <label className="mb-1 block text-[11px] text-slate-400">
+                  <label className="mb-1 block text-[11px] text-[#7DA0CA]">
                     Nom d&apos;utilisateur
                   </label>
                   <div className="relative">
-                    <User className="absolute left-2.5 top-2.5 h-3.5 w-3.5 text-slate-500" />
+                    <User className="absolute left-2.5 top-2.5 h-3.5 w-3.5 text-[#7DA0CA]" />
                     <input
                       type="text"
                       placeholder="admin"
                       value={username}
                       onChange={(e) => setUsername(e.target.value)}
-                      className="w-full rounded-xl border border-[#384358] bg-[#1B1E2F] py-2 pl-8 pr-3 text-xs text-white placeholder-slate-600 focus:border-[#A4C639] focus:outline-none"
+                      className="w-full rounded-xl border border-[#5483B3]/30 bg-[#021024]/80 py-2 pl-8 pr-3 text-xs text-white placeholder-[#7DA0CA] focus:border-[#5483B3] focus:outline-none"
                     />
                   </div>
                 </div>
 
                 <div>
-                  <label className="mb-1 block text-[11px] text-slate-400">
+                  <label className="mb-1 block text-[11px] text-[#7DA0CA]">
                     Mot de passe
                   </label>
                   <div className="relative">
-                    <Lock className="absolute left-2.5 top-2.5 h-3.5 w-3.5 text-slate-500" />
+                    <Lock className="absolute left-2.5 top-2.5 h-3.5 w-3.5 text-[#7DA0CA]" />
                     <input
                       type="password"
                       placeholder={isEditing ? "(Inchangé si vide)" : "••••••••"}
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
-                      className="w-full rounded-xl border border-[#384358] bg-[#1B1E2F] py-2 pl-8 pr-3 text-xs text-white placeholder-slate-600 focus:border-[#A4C639] focus:outline-none"
+                      className="w-full rounded-xl border border-[#5483B3]/30 bg-[#021024]/80 py-2 pl-8 pr-3 text-xs text-white placeholder-[#7DA0CA] focus:border-[#5483B3] focus:outline-none"
                     />
                   </div>
                 </div>
               </div>
 
               <div>
-                <label className="mb-1 block text-[11px] text-slate-400">
+                <label className="mb-1 block text-[11px] text-[#7DA0CA]">
                   URL de Flux RTSP Personnalisée (Optionnel)
                 </label>
                 <input
@@ -347,9 +347,9 @@ function CameraFormContent({
                   placeholder="rtsp://admin:pass@192.168.1.100:554/h264Preview_01_main"
                   value={streamUrl}
                   onChange={(e) => setStreamUrl(e.target.value)}
-                  className="w-full rounded-xl border border-[#384358] bg-[#1B1E2F] px-3 py-2 text-xs font-mono text-slate-300 placeholder-slate-600 focus:border-[#A4C639] focus:outline-none"
+                  className="w-full rounded-xl border border-[#5483B3]/30 bg-[#021024]/80 px-3 py-2 text-xs font-mono text-slate-300 placeholder-[#7DA0CA] focus:border-[#5483B3] focus:outline-none"
                 />
-                <p className="mt-1 text-[10px] text-slate-500">
+                <p className="mt-1 text-[10px] text-[#7DA0CA]">
                   Si laissé vide, l&apos;URL RTSP sera automatiquement synthétisée avec l&apos;IP, le port et les identifiants.
                 </p>
               </div>
@@ -362,14 +362,14 @@ function CameraFormContent({
               initial={{ opacity: 0, height: 0 }}
               animate={{ opacity: 1, height: "auto" }}
               exit={{ opacity: 0, height: 0 }}
-              className="space-y-2.5 rounded-2xl border border-[#384358]/60 bg-[#242F49]/30 p-3.5"
+              className="space-y-2.5 rounded-2xl border border-[#5483B3]/25 bg-[#021024]/60 p-3.5"
             >
-              <div className="flex items-center gap-1.5 text-xs font-semibold text-[#A4C639]">
-                <Radio className="h-3.5 w-3.5" />
+              <div className="flex items-center gap-1.5 text-xs font-bold text-[#C1E8FF]">
+                <Radio className="h-3.5 w-3.5 text-[#5483B3]" />
                 <span>Flux Vidéo RTSP Direct</span>
               </div>
               <div>
-                <label className="mb-1 block text-[11px] text-slate-400">
+                <label className="mb-1 block text-[11px] text-[#7DA0CA]">
                   URL Complète du Flux (RTSP / HLS / WebRTC)
                 </label>
                 <input
@@ -378,7 +378,7 @@ function CameraFormContent({
                   placeholder="rtsp://video.warehouse.mlahfna.internal:8554/live/dock1"
                   value={streamUrl}
                   onChange={(e) => setStreamUrl(e.target.value)}
-                  className="w-full rounded-xl border border-[#384358] bg-[#1B1E2F] px-3 py-2 text-xs font-mono text-white placeholder-slate-600 focus:border-[#A4C639] focus:outline-none"
+                  className="w-full rounded-xl border border-[#5483B3]/30 bg-[#021024]/80 px-3 py-2 text-xs font-mono text-white placeholder-[#7DA0CA] focus:border-[#5483B3] focus:outline-none"
                 />
               </div>
             </motion.div>
@@ -390,23 +390,23 @@ function CameraFormContent({
               initial={{ opacity: 0, height: 0 }}
               animate={{ opacity: 1, height: "auto" }}
               exit={{ opacity: 0, height: 0 }}
-              className="rounded-2xl border border-emerald-500/30 bg-emerald-500/10 p-3 text-xs text-emerald-300"
+              className="rounded-2xl border border-[#10B981]/30 bg-[#10B981]/10 p-3 text-xs text-[#10B981]"
             >
               <div className="flex items-center gap-2 font-medium">
-                <Check className="h-4 w-4 shrink-0 text-emerald-400" />
+                <Check className="h-4 w-4 shrink-0 text-[#10B981]" />
                 <span>Détection Automatique Plug-and-Play</span>
               </div>
-              <p className="mt-1 text-[11px] text-emerald-200/80">
+              <p className="mt-1 text-[11px] text-[#10B981]/80">
                 Cette caméra sera reconnue directement via l&apos;API navigateur WebRTC / MediaDevices du poste de travail local (ex. Scanner de quai ou poste emballage).
               </p>
             </motion.div>
           )}
 
           {/* Status Switch */}
-          <div className="flex items-center justify-between rounded-2xl border border-[#384358]/60 bg-[#242F49]/40 p-3">
+          <div className="flex items-center justify-between rounded-2xl border border-[#5483B3]/20 bg-[#021024]/60 p-3">
             <div>
               <span className="text-xs font-medium text-white">Activer Immédiatement</span>
-              <p className="text-[11px] text-slate-400">
+              <p className="text-[11px] text-[#7DA0CA]">
                 Mettre la caméra en ligne dans la salle de contrôle
               </p>
             </div>
@@ -414,7 +414,7 @@ function CameraFormContent({
               type="button"
               onClick={() => setIsActive(!isActive)}
               className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none ${
-                isActive ? "bg-emerald-500" : "bg-slate-700"
+                isActive ? "bg-[#10B981]" : "bg-[#021024] border border-[#5483B3]/40"
               }`}
             >
               <span
@@ -431,14 +431,14 @@ function CameraFormContent({
               type="button"
               onClick={onClose}
               disabled={loading}
-              className="rounded-2xl border border-[#384358] px-4 py-2.5 text-xs font-medium text-slate-300 transition-colors hover:bg-white/5"
+              className="rounded-2xl border border-[#5483B3]/30 px-4 py-2.5 text-xs font-bold text-[#7DA0CA] transition-colors hover:bg-white/5 hover:text-white"
             >
               Annuler
             </button>
             <button
               type="submit"
               disabled={loading}
-              className="flex items-center gap-2 rounded-2xl bg-[#A4C639] px-5 py-2.5 text-xs font-semibold text-[#1B1E2F] shadow-lg shadow-[#A4C639]/20 transition-all hover:bg-[#ff9773] active:scale-95 disabled:opacity-50"
+              className="flex items-center gap-2 rounded-2xl bg-[#5483B3] hover:bg-[#7DA0CA] px-5 py-2.5 text-xs font-black text-[#021024] shadow-lg shadow-[#5483B3]/25 transition-all active:scale-95 disabled:opacity-50 cursor-pointer"
             >
               {loading && <Loader2 className="h-4 w-4 animate-spin" />}
               <span>{isEditing ? "Enregistrer les Modifications" : "Connecter la Caméra"}</span>

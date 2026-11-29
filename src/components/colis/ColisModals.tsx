@@ -148,12 +148,12 @@ export function CreateColisOrderModal({
         onClick={(e) => e.stopPropagation()}
         className="w-full max-w-2xl max-h-[92vh] overflow-y-auto rounded-2xl bg-[#1A1D24] border border-[#262A34] shadow-2xl text-white"
       >
-        <div className="h-1 w-full bg-gradient-to-r from-[#151C08] via-[#4C621A] to-[#D8EB8A]" />
+        <div className="h-1 w-full bg-gradient-to-r from-[#021024] via-[#052659] to-[#7DA0CA]" />
         <div className="p-5 border-b border-[#262A34] flex items-center justify-between">
           <div>
             <h3 className="text-base font-black text-white">+ طلبية جديدة (نموذج الـ 6 حقول الموحد)</h3>
             <p className="text-xs text-slate-400">
-              يولّد تلقائياً كود طلبية موحد <span dir="ltr" className="font-mono text-[#D8EB8A]">MLH-2026-XXXX</span> مرتبط بالـ QR و BL وشركات التوصيل
+              يولّد تلقائياً كود طلبية موحد <span dir="ltr" className="font-mono text-[#7DA0CA]">MLH-2026-XXXX</span> مرتبط بالـ QR و BL وشركات التوصيل
             </p>
           </div>
           <button
@@ -174,7 +174,7 @@ export function CreateColisOrderModal({
 
           {/* 6 Standardized Customer Fields */}
           <div className="rounded-xl bg-[#121418] border border-[#262A34] p-4 space-y-3">
-            <p className="text-[11px] font-bold text-[#D8EB8A]">
+            <p className="text-[11px] font-bold text-[#7DA0CA]">
               الحقول الـ 6 القياسية للزبون (6-Field Order Capture)
             </p>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -186,7 +186,7 @@ export function CreateColisOrderModal({
                   value={customerName}
                   onChange={(e) => setCustomerName(e.target.value)}
                   placeholder="مثال: فاطمة الزهراء العلوي"
-                  className="w-full rounded-xl bg-[#1A1D24] border border-[#262A34] px-3 py-2 text-white focus:border-[#4C621A] focus:outline-none"
+                  className="w-full rounded-xl bg-[#1A1D24] border border-[#262A34] px-3 py-2 text-white focus:border-[#052659] focus:outline-none"
                 />
               </div>
               <div>
@@ -198,7 +198,7 @@ export function CreateColisOrderModal({
                   onChange={(e) => setActivePhone(e.target.value)}
                   placeholder="06XXXXXXXX"
                   dir="ltr"
-                  className="w-full rounded-xl bg-[#1A1D24] border border-[#262A34] px-3 py-2 font-mono text-white focus:border-[#4C621A] focus:outline-none"
+                  className="w-full rounded-xl bg-[#1A1D24] border border-[#262A34] px-3 py-2 font-mono text-white focus:border-[#052659] focus:outline-none"
                 />
               </div>
               <div>
@@ -208,7 +208,7 @@ export function CreateColisOrderModal({
                   required
                   value={city}
                   onChange={(e) => setCity(e.target.value)}
-                  className="w-full rounded-xl bg-[#1A1D24] border border-[#262A34] px-3 py-2 text-white focus:border-[#4C621A] focus:outline-none"
+                  className="w-full rounded-xl bg-[#1A1D24] border border-[#262A34] px-3 py-2 text-white focus:border-[#052659] focus:outline-none"
                 />
               </div>
               <div>
@@ -219,7 +219,7 @@ export function CreateColisOrderModal({
                   value={exactAddress}
                   onChange={(e) => setExactAddress(e.target.value)}
                   placeholder="الحي، الشارع، رقم الإقامة والشقة"
-                  className="w-full rounded-xl bg-[#1A1D24] border border-[#262A34] px-3 py-2 text-white focus:border-[#4C621A] focus:outline-none"
+                  className="w-full rounded-xl bg-[#1A1D24] border border-[#262A34] px-3 py-2 text-white focus:border-[#052659] focus:outline-none"
                 />
               </div>
               <div>
@@ -230,7 +230,7 @@ export function CreateColisOrderModal({
                   value={preferredDeliveryDate}
                   onChange={(e) => setPreferredDeliveryDate(e.target.value)}
                   dir="ltr"
-                  className="w-full rounded-xl bg-[#1A1D24] border border-[#262A34] px-3 py-2 font-mono text-white focus:border-[#4C621A] focus:outline-none"
+                  className="w-full rounded-xl bg-[#1A1D24] border border-[#262A34] px-3 py-2 font-mono text-white focus:border-[#052659] focus:outline-none"
                 />
               </div>
               <div>
@@ -238,7 +238,7 @@ export function CreateColisOrderModal({
                 <select
                   value={preferredTimeSlot}
                   onChange={(e) => setPreferredTimeSlot(e.target.value)}
-                  className="w-full rounded-xl bg-[#1A1D24] border border-[#262A34] px-3 py-2 font-mono text-white focus:border-[#4C621A] focus:outline-none"
+                  className="w-full rounded-xl bg-[#1A1D24] border border-[#262A34] px-3 py-2 font-mono text-white focus:border-[#052659] focus:outline-none"
                 >
                   <option value="09:00 - 12:00">09:00 - 12:00</option>
                   <option value="12:00 - 14:00">12:00 - 14:00</option>
@@ -410,7 +410,7 @@ export function CreateColisOrderModal({
                       onClick={() => toggleBadge(b.id)}
                       className={`rounded-full border px-2.5 py-1 text-[10px] font-bold cursor-pointer ${
                         active
-                          ? "bg-[#4C621A] border-[#4C621A] text-white"
+                          ? "bg-[#052659] border-[#052659] text-white"
                           : "bg-[#121418] border-[#262A34] text-slate-300"
                       }`}
                     >
@@ -432,7 +432,7 @@ export function CreateColisOrderModal({
             </button>
             <button
               type="submit"
-              className="inline-flex items-center gap-1.5 rounded-xl bg-[#4C621A] hover:bg-[#151C08] px-4 py-2 font-bold text-white cursor-pointer"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-[#052659] hover:bg-[#021024] px-4 py-2 font-bold text-white cursor-pointer"
             >
               <Plus className="h-4 w-4" />
               <span>إنشاء الطلبية بكود موحد</span>
@@ -476,13 +476,13 @@ export function VisualReturnInspectionModal({
         onClick={(e) => e.stopPropagation()}
         className="w-full max-w-lg rounded-2xl bg-[#1A1D24] border border-[#262A34] shadow-2xl text-white overflow-hidden"
       >
-        <div className="h-1.5 w-full bg-gradient-to-r from-[#EF4444] via-[#4C621A] to-[#D8EB8A]" />
+        <div className="h-1.5 w-full bg-gradient-to-r from-[#EF4444] via-[#052659] to-[#7DA0CA]" />
         <div className="p-5 border-b border-[#262A34] flex items-center justify-between">
           <div>
             <h3 className="text-base font-black text-white">
               التحقق البصري للمرتجع (Retour QR Inspection)
             </h3>
-            <p dir="ltr" className="text-xs font-mono text-[#D8EB8A] mt-0.5">
+            <p dir="ltr" className="text-xs font-mono text-[#7DA0CA] mt-0.5">
               {parcel.unifiedCode} • {parcel.brand} • {parcel.carrierName}
             </p>
           </div>
@@ -499,7 +499,7 @@ export function VisualReturnInspectionModal({
           {/* Reference Product Photo & Spec */}
           <div className="rounded-2xl bg-[#121418] border border-[#262A34] p-4 flex items-center gap-4">
             <div
-              className="h-24 w-24 rounded-2xl border-2 border-[#D8EB8A]/40 flex flex-col items-center justify-center font-mono text-xs font-black shrink-0 shadow-lg"
+              className="h-24 w-24 rounded-2xl border-2 border-[#7DA0CA]/40 flex flex-col items-center justify-center font-mono text-xs font-black shrink-0 shadow-lg"
               style={{
                 backgroundColor: parcel.thumbnailBg,
                 color: parcel.thumbnailAccent,
@@ -510,7 +510,7 @@ export function VisualReturnInspectionModal({
               <span className="text-[10px] opacity-80">{parcel.productDimensions}</span>
             </div>
             <div className="space-y-1">
-              <span className="inline-block rounded bg-[#151C08] px-2 py-0.5 text-[10px] font-mono text-[#D8EB8A]">
+              <span className="inline-block rounded bg-[#021024] px-2 py-0.5 text-[10px] font-mono text-[#7DA0CA]">
                 الصورة المرجعية الأصلية
               </span>
               <p className="text-sm font-bold text-white">{parcel.productName}</p>
@@ -519,7 +519,7 @@ export function VisualReturnInspectionModal({
               </p>
               <p className="font-mono text-slate-300">
                 الكمية الأصلية: <strong className="text-white">{parcel.quantity} قطعة</strong> • COD:{" "}
-                <strong className="text-[#D8EB8A]">{parcel.codAmountMad} MAD</strong>
+                <strong className="text-[#7DA0CA]">{parcel.codAmountMad} MAD</strong>
               </p>
             </div>
           </div>
@@ -572,7 +572,7 @@ export function VisualReturnInspectionModal({
                 onConfirmRestock(parcel.unifiedCode);
                 onClose();
               }}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-[#10B981] hover:bg-emerald-600 disabled:opacity-40 px-4 py-2 font-bold text-black cursor-pointer"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-brand-primary text-brand-canvas hover:bg-brand-muted disabled:opacity-40 px-4 py-2 font-bold transition-colors cursor-pointer"
             >
               <CheckCircle2 className="h-4 w-4" />
               <span>تأكيد Stock Réintégré (إغلاق في الغايب)</span>
@@ -633,7 +633,7 @@ export function VirementReconciliationModal({
         onClick={(e) => e.stopPropagation()}
         className="w-full max-w-3xl max-h-[92vh] overflow-y-auto rounded-2xl bg-[#1A1D24] border border-[#262A34] shadow-2xl text-white"
       >
-        <div className="h-1.5 w-full bg-gradient-to-r from-[#10B981] via-[#D8EB8A] to-[#4C621A]" />
+        <div className="h-1.5 w-full bg-gradient-to-r from-[#10B981] via-[#7DA0CA] to-[#052659]" />
         <div className="p-5 border-b border-[#262A34] flex items-center justify-between gap-3">
           <div>
             <h3 className="text-base font-black text-white">
@@ -656,7 +656,7 @@ export function VirementReconciliationModal({
           {/* File Upload & Parsed Header */}
           <div className="rounded-xl bg-[#121418] border border-[#262A34] p-4 space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <label className="inline-flex items-center gap-2 rounded-xl bg-[#1A1D24] border border-[#262A34] hover:border-[#D8EB8A] px-3 py-1.5 font-bold text-[#D8EB8A] cursor-pointer">
+              <label className="inline-flex items-center gap-2 rounded-xl bg-[#1A1D24] border border-[#262A34] hover:border-[#7DA0CA] px-3 py-1.5 font-bold text-[#7DA0CA] cursor-pointer">
                 <FileCheck2 className="h-4 w-4" />
                 <span>اختيار ملف PDF (فيرمون شركة التوصيل)</span>
                 <input
@@ -677,7 +677,7 @@ export function VirementReconciliationModal({
             <div className="grid grid-cols-2 sm:grid-cols-5 gap-2 font-mono tabular-nums text-center">
               <div className="rounded-lg bg-[#1A1D24] border border-[#262A34] p-2">
                 <span className="block text-[10px] text-slate-400">Virement ID</span>
-                <span className="font-bold text-[#D8EB8A]">{preview.virementId}</span>
+                <span className="font-bold text-[#7DA0CA]">{preview.virementId}</span>
               </div>
               <div className="rounded-lg bg-[#1A1D24] border border-[#262A34] p-2">
                 <span className="block text-[10px] text-slate-400">Bank</span>
@@ -764,7 +764,7 @@ export function VirementReconciliationModal({
                   onCommitApprovedVirement(preview);
                   onClose();
                 }}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-[#10B981] hover:bg-emerald-600 disabled:opacity-40 px-4 py-2 font-bold text-black cursor-pointer"
+                className="inline-flex items-center gap-1.5 rounded-xl bg-brand-primary text-brand-canvas hover:bg-brand-muted disabled:opacity-40 px-4 py-2 font-bold transition-colors cursor-pointer"
               >
                 <CheckCircle2 className="h-4 w-4" />
                 <span>تأكيد واعتماد الفيرمون ({preview.exactMatchCount} طلبية)</span>
@@ -1019,7 +1019,7 @@ export function Colis360LifecycleModal({
             >
               {parcel.unifiedCode}
             </span>
-            <span className="rounded-lg bg-[#151C08]/70 border border-[#4C621A]/50 px-2.5 py-0.5 text-[11px] font-mono font-bold text-[#D8EB8A]">
+            <span className="rounded-lg bg-[#021024]/70 border border-[#052659]/50 px-2.5 py-0.5 text-[11px] font-mono font-bold text-[#7DA0CA]">
               {parcel.brand}
             </span>
             <span
@@ -1044,7 +1044,7 @@ export function Colis360LifecycleModal({
               }
               className="inline-flex items-center gap-1.5 rounded-xl bg-[#121418] border border-[#262A34] hover:border-slate-500 px-3 py-2 text-xs font-semibold text-slate-200 transition-colors cursor-pointer"
             >
-              <ArrowDownUp className="h-3.5 w-3.5 text-[#D8EB8A]" />
+              <ArrowDownUp className="h-3.5 w-3.5 text-[#7DA0CA]" />
               <span>
                 {sortOrder === "NEWEST_FIRST"
                   ? "من الأحدث إلى الأقدم"
@@ -1097,7 +1097,7 @@ export function Colis360LifecycleModal({
                       setActionsMenuOpen(false);
                       onManualResendLivre(parcel.unifiedCode);
                     }}
-                    className="w-full text-start px-3 py-2 rounded-lg hover:bg-white/[0.06] text-[#D8EB8A] font-semibold flex items-center gap-2 cursor-pointer"
+                    className="w-full text-start px-3 py-2 rounded-lg hover:bg-white/[0.06] text-[#7DA0CA] font-semibold flex items-center gap-2 cursor-pointer"
                   >
                     <RotateCw className="h-3.5 w-3.5" />
                     <span>إعادة إرسال رسالة التسليم ({parcel.manualResendCount})</span>
@@ -1110,7 +1110,7 @@ export function Colis360LifecycleModal({
               <button
                 type="button"
                 onClick={() => onMatchVirementPdf(parcel.unifiedCode)}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-[#10B981] hover:bg-emerald-500 px-3.5 py-2 text-xs font-bold text-[#0B0B0C] transition-colors cursor-pointer"
+                className="inline-flex items-center gap-1.5 rounded-xl bg-brand-primary text-brand-canvas hover:bg-brand-muted px-3.5 py-2 text-xs font-bold transition-colors cursor-pointer"
               >
                 <FileCheck2 className="h-4 w-4" />
                 <span>مطابقة إثبات تحويل بنكي PDF</span>
@@ -1145,7 +1145,7 @@ export function Colis360LifecycleModal({
                         isDone
                           ? "bg-[#10B981]/15 border-[#10B981] text-[#10B981]"
                           : isActive
-                          ? "bg-[#D8EB8A]/15 border-[#D8EB8A] text-[#D8EB8A]"
+                          ? "bg-[#7DA0CA]/15 border-[#7DA0CA] text-[#7DA0CA]"
                           : "bg-[#1A1D24] border-[#262A34] text-slate-500"
                       }`}
                     >
@@ -1156,7 +1156,7 @@ export function Colis360LifecycleModal({
                         isDone
                           ? "text-white"
                           : isActive
-                          ? "text-[#D8EB8A]"
+                          ? "text-[#7DA0CA]"
                           : "text-slate-500"
                       }`}
                     >
@@ -1188,10 +1188,10 @@ export function Colis360LifecycleModal({
               <div className="rounded-2xl bg-[#1A1D24] border border-[#262A34] p-4 space-y-3">
                 <div className="flex items-center justify-between text-xs text-[#94A3B8]">
                   <span className="font-bold text-white flex items-center gap-1.5">
-                    <Ship className="h-3.5 w-3.5 text-[#D8EB8A]" />
+                    <Ship className="h-3.5 w-3.5 text-[#7DA0CA]" />
                     <span>المنتج والحاوية</span>
                   </span>
-                  <span dir="ltr" className="font-mono text-[11px] text-[#D8EB8A]">
+                  <span dir="ltr" className="font-mono text-[11px] text-[#7DA0CA]">
                     {parcel.brand}
                   </span>
                 </div>
@@ -1281,7 +1281,7 @@ export function Colis360LifecycleModal({
               <div className="rounded-2xl bg-[#1A1D24] border border-[#262A34] p-4 space-y-3 text-xs">
                 <div className="flex items-center justify-between">
                   <span className="font-bold text-white flex items-center gap-1.5">
-                    <MapPin className="h-3.5 w-3.5 text-[#D8EB8A]" />
+                    <MapPin className="h-3.5 w-3.5 text-[#7DA0CA]" />
                     <span>بيانات الزبون والموزع</span>
                   </span>
                   <span className="rounded-md bg-[#121418] border border-[#262A34] px-2 py-0.5 text-[10px] font-mono text-slate-300">
@@ -1303,7 +1303,7 @@ export function Colis360LifecycleModal({
                       <a
                         href={`tel:${parcel.activePhone}`}
                         title="اتصال"
-                        className="h-6 w-6 rounded-lg bg-[#121418] border border-[#262A34] hover:border-[#D8EB8A] flex items-center justify-center text-slate-300 hover:text-white"
+                        className="h-6 w-6 rounded-lg bg-[#121418] border border-[#262A34] hover:border-[#7DA0CA] flex items-center justify-center text-slate-300 hover:text-white"
                       >
                         <Phone className="h-3 w-3" />
                       </a>
@@ -1333,7 +1333,7 @@ export function Colis360LifecycleModal({
                       <Clock className="h-3 w-3" />
                       <span>الموعد المفضل</span>
                     </span>
-                    <span dir="ltr" className="font-mono text-[11px] text-[#D8EB8A] tabular-nums">
+                    <span dir="ltr" className="font-mono text-[11px] text-[#7DA0CA] tabular-nums">
                       {parcel.preferredDeliveryDate} • {parcel.preferredTimeSlot}
                     </span>
                   </div>
@@ -1342,7 +1342,7 @@ export function Colis360LifecycleModal({
                 <div className="pt-3 border-t border-[#262A34] space-y-1.5">
                   <div className="flex items-center justify-between">
                     <span className="text-[#94A3B8] flex items-center gap-1">
-                      <Truck className="h-3 w-3 text-[#D8EB8A]" />
+                      <Truck className="h-3 w-3 text-[#7DA0CA]" />
                       <span>شركة التوصيل</span>
                     </span>
                     <span className="font-bold text-white">{parcel.carrierName}</span>
@@ -1375,7 +1375,7 @@ export function Colis360LifecycleModal({
                       onClick={() => setActiveFilter(tab.id)}
                       className={`shrink-0 whitespace-nowrap rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
                         isActive
-                          ? "bg-[#4C621A] border-[#4C621A] text-white"
+                          ? "bg-[#052659] border-[#052659] text-white"
                           : "bg-[#1A1D24] border-[#262A34] text-[#94A3B8] hover:text-white"
                       }`}
                     >
@@ -1401,8 +1401,8 @@ export function Colis360LifecycleModal({
                         : ev.tone === "red"
                         ? "#EF4444"
                         : ev.tone === "amber"
-                        ? "#D8EB8A"
-                        : "#4C621A";
+                        ? "#7DA0CA"
+                        : "#052659";
 
                     return (
                       <article

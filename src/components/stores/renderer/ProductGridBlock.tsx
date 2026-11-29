@@ -94,7 +94,7 @@ export function ProductGridBlock({
 
             {/* Product Info */}
             <div className="space-y-2 mb-4 flex-1">
-              <h3 className="text-base font-bold text-white group-hover:text-[#D8EB8A] transition-colors leading-snug">
+              <h3 className="text-base font-bold text-white group-hover:text-[#7DA0CA] transition-colors leading-snug">
                 {prod.nameAr}
               </h3>
               <p className="text-xs text-white/60 line-clamp-2">
@@ -114,9 +114,9 @@ export function ProductGridBlock({
                 </div>
 
                 <div className="text-left">
-                  <span className="text-[11px] text-[#D8EB8A] block">سعر الجملة (≥ 10)</span>
+                  <span className="text-[11px] text-[#7DA0CA] block">سعر الجملة (≥ 10)</span>
                   <div className="flex items-baseline gap-1 justify-end">
-                    <span className="text-base font-bold text-[#D8EB8A] font-mono tabular-nums">
+                    <span className="text-base font-bold text-[#7DA0CA] font-mono tabular-nums">
                       {prod.wholesalePriceMAD}
                     </span>
                     <span className="text-[10px] text-white/60 font-sans">درهم</span>
@@ -141,7 +141,7 @@ export function ProductGridBlock({
                 onClick={() => onBuyNow(prod)}
                 className="inline-flex items-center justify-center gap-1.5 rounded-xl px-3 py-2 text-xs font-bold text-white transition-all shadow-md hover:scale-[1.02] active:scale-[0.98] cursor-pointer"
                 style={{
-                  background: `linear-gradient(135deg, ${theme.darkAccent || "#151C08"}, ${theme.accentColor || "#4C621A"})`,
+                  background: `linear-gradient(135deg, ${theme.darkAccent || "#021024"}, ${theme.accentColor || "#052659"})`,
                 }}
               >
                 <Zap className="h-3.5 w-3.5 fill-current" />

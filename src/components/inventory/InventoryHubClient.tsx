@@ -380,7 +380,7 @@ export function InventoryHubClient() {
       {/* Clean 2-Tier Executive Header */}
       <div className="rounded-2xl bg-[#1A1D24] border border-[#262A34] p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div className="flex items-center gap-3.5">
-          <div className="h-12 w-12 rounded-2xl bg-gradient-to-br from-[#151C08] to-[#4C621A] border border-[#D8EB8A]/30 flex items-center justify-center text-[#D8EB8A]">
+          <div className="h-12 w-12 rounded-2xl bg-gradient-to-br from-[#021024] to-[#052659] border border-[#7DA0CA]/30 flex items-center justify-center text-[#7DA0CA]">
             <Layers className="h-6 w-6" />
           </div>
           <div>
@@ -390,7 +390,7 @@ export function InventoryHubClient() {
               </h1>
               <span
                 dir="ltr"
-                className="rounded-full bg-[#151C08]/50 border border-[#4C621A]/50 px-2.5 py-0.5 text-[11px] font-mono font-semibold text-[#D8EB8A] tabular-nums"
+                className="rounded-full bg-[#021024]/50 border border-[#052659]/50 px-2.5 py-0.5 text-[11px] font-mono font-semibold text-[#7DA0CA] tabular-nums"
               >
                 FIFO • QR • WMS
               </span>
@@ -404,14 +404,14 @@ export function InventoryHubClient() {
         <div className="flex flex-wrap items-center gap-2">
           <Link
             href="/products"
-            className="inline-flex items-center gap-1.5 rounded-xl bg-[#121418] border border-[#262A34] hover:border-[#D8EB8A] px-3.5 py-2 text-xs font-bold text-[#D8EB8A]"
+            className="inline-flex items-center gap-1.5 rounded-xl bg-[#121418] border border-[#262A34] hover:border-[#7DA0CA] px-3.5 py-2 text-xs font-bold text-[#7DA0CA]"
           >
             <span>قسم الكتالوج والتسعير</span>
             <ArrowUpLeft className="h-3.5 w-3.5" />
           </Link>
           <Link
             href="/supply-chain"
-            className="inline-flex items-center gap-1.5 rounded-xl bg-[#4C621A] hover:bg-[#151C08] px-3.5 py-2 text-xs font-bold text-white"
+            className="inline-flex items-center gap-1.5 rounded-xl bg-[#052659] hover:bg-[#021024] px-3.5 py-2 text-xs font-bold text-white"
           >
             <Ship className="h-3.5 w-3.5" />
             <span>إطلاق حاوية / دفعة جديدة</span>
@@ -492,7 +492,7 @@ export function InventoryHubClient() {
               onClick={() => setActiveTab(t.id as InventoryTab)}
               className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-bold cursor-pointer ${
                 activeTab === t.id
-                  ? "bg-[#4C621A] text-white"
+                  ? "bg-[#052659] text-white"
                   : "text-slate-300 hover:text-white hover:bg-[#121418]"
               }`}
             >
@@ -560,7 +560,7 @@ export function InventoryHubClient() {
                           <div>
                             <p className="font-bold text-white">{s.titleAr}</p>
                             <p dir="ltr" className="text-[10px] font-mono text-[#94A3B8]">
-                              {s.sku} • <span className="text-[#D8EB8A]">{s.originContainerId}</span> • {s.variantSpec}
+                              {s.sku} • <span className="text-[#7DA0CA]">{s.originContainerId}</span> • {s.variantSpec}
                             </p>
                           </div>
                         </div>
@@ -571,7 +571,7 @@ export function InventoryHubClient() {
                       <td dir="ltr" className="py-3 px-3 text-end text-amber-300">
                         {s.buckets.stockReserve}
                       </td>
-                      <td dir="ltr" className="py-3 px-3 text-end text-[#D8EB8A]">
+                      <td dir="ltr" className="py-3 px-3 text-end text-[#7DA0CA]">
                         {s.buckets.stockFiAlGhayeb}
                       </td>
                       <td dir="ltr" className="py-3 px-3 text-end text-[#EF4444]">
@@ -598,7 +598,7 @@ export function InventoryHubClient() {
           <div className="lg:col-span-6 rounded-2xl bg-[#1A1D24] border border-[#262A34] p-5 space-y-4 text-xs">
             <div className="flex items-center justify-between">
               <h3 className="text-sm font-semibold text-white flex items-center gap-2">
-                <Ship className="h-4 w-4 text-[#D8EB8A]" />
+                <Ship className="h-4 w-4 text-[#7DA0CA]" />
                 <span>استلام الكراتين الذكية (Pre-Ship Smart Cartons MONO / MIXED)</span>
               </h3>
               <span
@@ -699,7 +699,7 @@ export function InventoryHubClient() {
               <button
                 type="button"
                 onClick={() => typeof window !== "undefined" && window.print()}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-[#121418] border border-[#262A34] px-3.5 py-2.5 font-medium text-[#D8EB8A] cursor-pointer"
+                className="inline-flex items-center gap-1.5 rounded-xl bg-[#121418] border border-[#262A34] px-3.5 py-2.5 font-medium text-[#7DA0CA] cursor-pointer"
               >
                 <Printer className="h-4 w-4" />
                 <span>طباعة ملصق الكرتونة</span>
@@ -723,7 +723,7 @@ export function InventoryHubClient() {
                     </p>
                     <p dir="ltr" className="text-[11px] text-white/70">
                       SKU: {b.sku} • Rack:{" "}
-                      <span className="text-[#D8EB8A] font-semibold">{b.fifoRackCode}</span>{" "}
+                      <span className="text-[#7DA0CA] font-semibold">{b.fifoRackCode}</span>{" "}
                       • Landed: {b.unitLandedCostMad} MAD
                     </p>
                   </div>
@@ -780,7 +780,7 @@ export function InventoryHubClient() {
               <button
                 type="button"
                 onClick={() => handlePackBarcodeScan()}
-                className="rounded-xl bg-[#4C621A] px-4 py-2 font-semibold text-white cursor-pointer"
+                className="rounded-xl bg-[#052659] px-4 py-2 font-semibold text-white cursor-pointer"
               >
                 مسح وتحقق
               </button>
@@ -893,7 +893,7 @@ export function InventoryHubClient() {
                         <p className="font-semibold text-white mt-0.5">
                           {lastScanOutcome.expectedItem.productName}
                         </p>
-                        <p dir="ltr" className="font-mono text-[11px] text-[#D8EB8A]">
+                        <p dir="ltr" className="font-mono text-[11px] text-[#7DA0CA]">
                           {lastScanOutcome.expectedItem.sku} •{" "}
                           {lastScanOutcome.expectedItem.dimensions}
                         </p>
@@ -986,7 +986,7 @@ export function InventoryHubClient() {
               <button
                 type="button"
                 onClick={handleProcessRetour}
-                className="w-full rounded-xl bg-gradient-to-l from-[#4C621A] to-[#151C08] px-4 py-2.5 font-semibold text-white cursor-pointer"
+                className="w-full rounded-xl bg-gradient-to-l from-[#052659] to-[#021024] px-4 py-2.5 font-semibold text-white cursor-pointer"
               >
                 اعتماد مسح المرتجع وتحديث الأرصدة
               </button>
@@ -1003,7 +1003,7 @@ export function InventoryHubClient() {
             className="rounded-2xl bg-[#1A1D24] border border-[#262A34] p-5 space-y-4 text-xs"
           >
             <h3 className="text-sm font-bold text-white flex items-center gap-2">
-              <QrCode className="h-4 w-4 text-[#D8EB8A]" />
+              <QrCode className="h-4 w-4 text-[#7DA0CA]" />
               <span>محطة تفريغ الحاوية — المرحلة 5 (Dépotage QR Reception)</span>
             </h3>
             <p className="text-[#94A3B8]">
@@ -1079,7 +1079,7 @@ export function InventoryHubClient() {
 
           <div className="rounded-2xl bg-[#1A1D24] border border-[#262A34] p-5 space-y-4 text-xs">
             <h3 className="text-sm font-bold text-white flex items-center gap-2">
-              <Printer className="h-4 w-4 text-[#D8EB8A]" />
+              <Printer className="h-4 w-4 text-[#7DA0CA]" />
               <span>ملصقات QR المولّدة للوحدات / الدفعة (Unit &amp; Batch QR Stickers)</span>
             </h3>
             <div className="rounded-2xl bg-[#121418] border border-[#262A34] p-5 space-y-3 flex flex-col items-center text-center">
@@ -1101,7 +1101,7 @@ export function InventoryHubClient() {
               <button
                 type="button"
                 onClick={() => typeof window !== "undefined" && window.print()}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-[#4C621A] hover:bg-[#151C08] px-4 py-2 font-bold text-white cursor-pointer"
+                className="inline-flex items-center gap-1.5 rounded-xl bg-[#052659] hover:bg-[#021024] px-4 py-2 font-bold text-white cursor-pointer"
               >
                 <Printer className="h-4 w-4" />
                 <span>طباعة ملصقات QR للدفعة (50×30mm)</span>
@@ -1139,7 +1139,7 @@ export function InventoryHubClient() {
                     <span dir="ltr" className="font-mono font-bold text-white">
                       {ev.sku}
                     </span>
-                    <span dir="ltr" className="font-mono text-[#D8EB8A]">
+                    <span dir="ltr" className="font-mono text-[#7DA0CA]">
                       Ref: {ev.referenceCode}
                     </span>
                   </div>
@@ -1203,7 +1203,7 @@ export function InventoryHubClient() {
                     {days < 14 && (
                       <Link
                         href="/supply-chain"
-                        className="rounded-lg bg-[#4C621A] px-2.5 py-1 text-[10px] font-bold text-white"
+                        className="rounded-lg bg-[#052659] px-2.5 py-1 text-[10px] font-bold text-white"
                       >
                         طلب حاوية
                       </Link>
@@ -1225,7 +1225,7 @@ export function InventoryHubClient() {
                   key={b.brand}
                   className="rounded-xl bg-[#121418] border border-[#262A34] px-3.5 py-2.5 flex items-center justify-between"
                 >
-                  <span className="font-bold text-[#D8EB8A]">{b.brand}</span>
+                  <span className="font-bold text-[#7DA0CA]">{b.brand}</span>
                   <span className="text-[#94A3B8]">{b.totalUnitsInAsset} pcs</span>
                   <span className="font-bold text-white">
                     {b.assetValueMad.toLocaleString("en-US")} MAD

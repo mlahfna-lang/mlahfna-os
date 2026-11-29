@@ -163,22 +163,22 @@ export function FounderCommandPulseSection({
       {/* Section Header */}
       <div className="flex flex-wrap items-center justify-between gap-3 px-1">
         <div className="flex items-center gap-2.5">
-          <span className="h-2.5 w-2.5 rounded-full bg-[#4C621A] animate-pulse" />
-          <h2 className="text-sm font-black tracking-wide text-white">
+          <span className="h-2.5 w-2.5 rounded-full bg-[#5483B3] animate-pulse" />
+          <h2 className="text-sm font-extrabold tracking-wide text-[#C1E8FF]">
             برج المراقبة التنفيذي • Founder&apos;s Command Pulse &amp; True Bank Profit
           </h2>
         </div>
         <div className="flex items-center gap-2 text-xs">
           <Link
             href="/colis"
-            className="inline-flex items-center gap-1 rounded-xl bg-[#1A1D24] border border-[#262A34] hover:border-[#4C621A] px-3 py-1.5 font-bold text-[#D8EB8A]"
+            className="inline-flex items-center gap-1 rounded-xl bg-[#052659]/80 border border-[#5483B3]/30 hover:border-[#5483B3]/70 px-3 py-1.5 font-bold text-[#C1E8FF] transition-colors"
           >
             <span>COLIS (القلب النابض)</span>
             <ArrowUpLeft className="h-3.5 w-3.5" />
           </Link>
           <Link
             href="/carriers"
-            className="inline-flex items-center gap-1 rounded-xl bg-[#1A1D24] border border-[#262A34] hover:border-[#4C621A] px-3 py-1.5 font-bold text-slate-200"
+            className="inline-flex items-center gap-1 rounded-xl bg-[#052659]/80 border border-[#5483B3]/30 hover:border-[#5483B3]/70 px-3 py-1.5 font-bold text-[#7DA0CA] hover:text-[#C1E8FF] transition-colors"
           >
             <span>شركة التوصيل</span>
             <ArrowUpLeft className="h-3.5 w-3.5" />
@@ -242,17 +242,17 @@ export function FounderCommandPulseSection({
         {pulse.pendingFloatByCarrier.map((item) => (
           <div
             key={item.carrierSlug}
-            className="rounded-2xl bg-[#1A1D24] border border-[#262A34] px-4 py-3 flex items-center justify-between text-xs"
+            className="rounded-2xl bg-[#052659]/80 border border-[#5483B3]/25 px-4 py-3 flex items-center justify-between text-xs"
           >
             <div>
-              <span className="font-bold text-white">{item.carrierName}</span>
-              <span className="block text-[11px] text-slate-400">
+              <span className="font-bold text-[#C1E8FF]">{item.carrierName}</span>
+              <span className="block text-[11px] text-[#7DA0CA]">
                 Pending COD Float ({item.pendingOrdersCount} Livré)
               </span>
             </div>
             <span
               dir="ltr"
-              className={`font-mono font-black text-[#D8EB8A] tabular-nums ${
+              className={`font-mono font-black text-white tabular-nums ${
                 isPrivacyMode ? "blur-sm select-none" : ""
               }`}
             >
@@ -263,16 +263,16 @@ export function FounderCommandPulseSection({
       </div>
 
       {/* Phase 3 Intelligence Switcher: True Bank Profit | Container ROI | Smart Reorder Radar */}
-      <div className="rounded-2xl bg-[#1A1D24] border border-[#262A34] p-5 space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#262A34] pb-3">
+      <div className="rounded-2xl bg-[#052659]/80 border border-[#5483B3]/25 p-5 space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#5483B3]/20 pb-3">
           <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
               onClick={() => setActiveBottomTab("BANK_PROFIT")}
-              className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-bold cursor-pointer ${
+              className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-bold transition-all cursor-pointer ${
                 activeBottomTab === "BANK_PROFIT"
-                  ? "bg-[#4C621A] text-white"
-                  : "bg-[#121418] text-slate-300 hover:text-white"
+                  ? "bg-[#5483B3] text-white shadow-md shadow-[#5483B3]/25"
+                  : "bg-[#021024]/70 border border-[#5483B3]/25 text-[#7DA0CA] hover:text-white hover:bg-[#5483B3]/20"
               }`}
             >
               <TrendingUp className="h-3.5 w-3.5" />
@@ -281,10 +281,10 @@ export function FounderCommandPulseSection({
             <button
               type="button"
               onClick={() => setActiveBottomTab("CONTAINER_ROI")}
-              className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-bold cursor-pointer ${
+              className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-bold transition-all cursor-pointer ${
                 activeBottomTab === "CONTAINER_ROI"
-                  ? "bg-[#4C621A] text-white"
-                  : "bg-[#121418] text-slate-300 hover:text-white"
+                  ? "bg-[#5483B3] text-white shadow-md shadow-[#5483B3]/25"
+                  : "bg-[#021024]/70 border border-[#5483B3]/25 text-[#7DA0CA] hover:text-white hover:bg-[#5483B3]/20"
               }`}
             >
               <Ship className="h-3.5 w-3.5" />
@@ -293,10 +293,10 @@ export function FounderCommandPulseSection({
             <button
               type="button"
               onClick={() => setActiveBottomTab("REORDER_RADAR")}
-              className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-bold cursor-pointer ${
+              className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-bold transition-all cursor-pointer ${
                 activeBottomTab === "REORDER_RADAR"
-                  ? "bg-[#4C621A] text-white"
-                  : "bg-[#121418] text-slate-300 hover:text-white"
+                  ? "bg-[#5483B3] text-white shadow-md shadow-[#5483B3]/25"
+                  : "bg-[#021024]/70 border border-[#5483B3]/25 text-[#7DA0CA] hover:text-white hover:bg-[#5483B3]/20"
               }`}
             >
               <AlertTriangle className="h-3.5 w-3.5" />
@@ -305,7 +305,7 @@ export function FounderCommandPulseSection({
               </span>
             </button>
           </div>
-          <span className="text-[11px] font-mono text-slate-400">
+          <span className="text-[11px] font-mono text-[#7DA0CA]">
             Realized Bank Cash vs. Projected Profit
           </span>
         </div>
@@ -314,8 +314,8 @@ export function FounderCommandPulseSection({
         {activeBottomTab === "BANK_PROFIT" && (
           <div className="space-y-4">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div className="rounded-xl bg-emerald-500/10 border border-emerald-500/35 p-4 space-y-1">
-                <div className="flex items-center justify-between text-xs text-emerald-300 font-bold">
+              <div className="rounded-xl bg-[#10B981]/15 border border-[#10B981]/40 p-4 space-y-1">
+                <div className="flex items-center justify-between text-xs text-[#10B981] font-bold">
                   <span>الربح البنكي الصافي المحقق (Realized Bank Cash Profit)</span>
                   <CheckCircle2 className="h-4 w-4" />
                 </div>
@@ -332,14 +332,14 @@ export function FounderCommandPulseSection({
                 </p>
               </div>
 
-              <div className="rounded-xl bg-amber-500/10 border border-amber-500/35 p-4 space-y-1">
-                <div className="flex items-center justify-between text-xs text-amber-300 font-bold">
+              <div className="rounded-xl bg-[#F59E0B]/15 border border-[#F59E0B]/40 p-4 space-y-1">
+                <div className="flex items-center justify-between text-xs text-[#F59E0B] font-bold">
                   <span>الربح المتوقع (Projected — Livré بانتظار Virement)</span>
                   <Coins className="h-4 w-4" />
                 </div>
                 <p
                   dir="ltr"
-                  className={`text-2xl font-black font-mono text-[#D8EB8A] tabular-nums ${
+                  className={`text-2xl font-black font-mono text-white tabular-nums ${
                     isPrivacyMode ? "blur-sm select-none" : ""
                   }`}
                 >
@@ -354,7 +354,7 @@ export function FounderCommandPulseSection({
             <div className="overflow-x-auto">
               <table className="w-full text-xs text-start border-collapse">
                 <thead>
-                  <tr className="border-b border-[#262A34] text-slate-400 font-mono">
+                  <tr className="border-b border-[#5483B3]/20 text-[#7DA0CA] font-mono">
                     <th className="py-2 px-3 text-start">العلامة التجارية</th>
                     <th className="py-2 px-3 text-end">الطلبيات</th>
                     <th className="py-2 px-3 text-end">الربح البنكي المحقق</th>
@@ -363,10 +363,10 @@ export function FounderCommandPulseSection({
                     <th className="py-2 px-3 text-end">عمولات القطع</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#262A34] font-mono tabular-nums">
+                <tbody className="divide-y divide-[#5483B3]/20 font-mono tabular-nums">
                   {ledger.perBrand.map((row) => (
-                    <tr key={row.brand} className="hover:bg-white/[0.02]">
-                      <td className="py-2.5 px-3 font-bold text-[#D8EB8A]">{row.brand}</td>
+                    <tr key={row.brand} className="hover:bg-[#5483B3]/10 transition-colors">
+                      <td className="py-2.5 px-3 font-bold text-[#C1E8FF]">{row.brand}</td>
                       <td className="py-2.5 px-3 text-end text-slate-300">{row.ordersCount}</td>
                       <td dir="ltr" className="py-2.5 px-3 text-end font-bold text-[#10B981]">
                         {row.realizedBankNetProfitMad.toLocaleString("en-US")} MAD
@@ -394,14 +394,14 @@ export function FounderCommandPulseSection({
             {containers.map((c) => (
               <div
                 key={c.containerId}
-                className="rounded-xl bg-[#121418] border border-[#262A34] p-4 space-y-3 text-xs"
+                className="rounded-xl bg-[#021024]/70 border border-[#5483B3]/25 p-4 space-y-3 text-xs"
               >
                 <div className="flex items-center justify-between">
                   <div>
                     <p dir="ltr" className="font-mono font-black text-white">
                       {c.containerId}
                     </p>
-                    <p className="text-[10px] text-[#D8EB8A] font-mono">
+                    <p className="text-[10px] text-[#7DA0CA] font-mono">
                       {c.brands.join(" • ")}
                     </p>
                   </div>
@@ -409,10 +409,10 @@ export function FounderCommandPulseSection({
                     dir="ltr"
                     className={`rounded-full px-2.5 py-0.5 text-[11px] font-mono font-black ${
                       c.paybackStatus === "PROFITABLE"
-                        ? "bg-emerald-500/15 text-[#10B981]"
+                        ? "bg-[#10B981]/15 text-[#10B981]"
                         : c.paybackStatus === "RECOVERING"
-                        ? "bg-amber-500/15 text-amber-300"
-                        : "bg-[#A4C639]/15 text-[#A4C639]"
+                        ? "bg-[#F59E0B]/15 text-[#F59E0B]"
+                        : "bg-[#5483B3]/15 text-[#C1E8FF]"
                     }`}
                   >
                     ROI {c.roiPercent > 0 ? `+${c.roiPercent}%` : `${c.roiPercent}%`}
@@ -420,27 +420,27 @@ export function FounderCommandPulseSection({
                 </div>
 
                 <div className="grid grid-cols-2 gap-2 font-mono tabular-nums text-[11px]">
-                  <div className="rounded-lg bg-[#1A1D24] p-2">
-                    <span className="block text-slate-400 text-[10px]">تكلفة الدفعة</span>
+                  <div className="rounded-lg bg-[#052659]/60 border border-[#5483B3]/20 p-2">
+                    <span className="block text-[#7DA0CA] text-[10px]">تكلفة الدفعة</span>
                     <span className="font-bold text-white">
                       {c.totalBatchCostMad.toLocaleString("en-US")} MAD
                     </span>
                   </div>
-                  <div className="rounded-lg bg-[#1A1D24] p-2">
-                    <span className="block text-slate-400 text-[10px]">كاش بنكي محقق</span>
+                  <div className="rounded-lg bg-[#052659]/60 border border-[#5483B3]/20 p-2">
+                    <span className="block text-[#7DA0CA] text-[10px]">كاش بنكي محقق</span>
                     <span className="font-bold text-[#10B981]">
                       {c.netBankCashGeneratedMad.toLocaleString("en-US")} MAD
                     </span>
                   </div>
-                  <div className="rounded-lg bg-[#1A1D24] p-2">
-                    <span className="block text-slate-400 text-[10px]">المخزون المتبقي</span>
-                    <span className="font-bold text-[#D8EB8A]">
+                  <div className="rounded-lg bg-[#052659]/60 border border-[#5483B3]/20 p-2">
+                    <span className="block text-[#7DA0CA] text-[10px]">المخزون المتبقي</span>
+                    <span className="font-bold text-[#C1E8FF]">
                       {c.remainingWarehouseStock} pcs
                     </span>
                   </div>
-                  <div className="rounded-lg bg-[#1A1D24] p-2">
-                    <span className="block text-slate-400 text-[10px]">مرتجعات عالقة</span>
-                    <span className="font-bold text-[#A4C639]">
+                  <div className="rounded-lg bg-[#052659]/60 border border-[#5483B3]/20 p-2">
+                    <span className="block text-[#7DA0CA] text-[10px]">مرتجعات عالقة</span>
+                    <span className="font-bold text-[#EF4444]">
                       {c.unitsReturnedBlocked} blocked / {c.unitsReturnedRestocked} restocked
                     </span>
                   </div>
@@ -458,15 +458,15 @@ export function FounderCommandPulseSection({
                 key={item.sku}
                 className={`rounded-xl border p-3.5 space-y-2 text-xs ${
                   item.alertLevel === "CRITICAL_REORDER"
-                    ? "bg-[#A4C639]/10 border-[#A4C639]/40"
+                    ? "bg-[#EF4444]/15 border-[#EF4444]/40"
                     : item.alertLevel === "WATCH_SOON"
-                    ? "bg-amber-500/10 border-amber-500/35"
-                    : "bg-[#121418] border-[#262A34]"
+                    ? "bg-[#F59E0B]/15 border-[#F59E0B]/35"
+                    : "bg-[#021024]/70 border-[#5483B3]/25"
                 }`}
               >
                 <div className="flex items-start justify-between gap-2">
                   <div>
-                    <span className="font-mono font-bold text-[#D8EB8A]">
+                    <span className="font-mono font-bold text-[#7DA0CA]">
                       {item.sku} • {item.brand}
                     </span>
                     <p className="font-bold text-white mt-0.5">
@@ -477,10 +477,10 @@ export function FounderCommandPulseSection({
                     dir="ltr"
                     className={`rounded-full px-2 py-0.5 text-[10px] font-mono font-black shrink-0 ${
                       item.alertLevel === "CRITICAL_REORDER"
-                        ? "bg-[#A4C639] text-white"
+                        ? "bg-[#EF4444] text-white"
                         : item.alertLevel === "WATCH_SOON"
-                        ? "bg-amber-400 text-black"
-                        : "bg-emerald-500/20 text-[#10B981]"
+                        ? "bg-[#F59E0B] text-black"
+                        : "bg-[#10B981]/20 text-[#10B981]"
                     }`}
                   >
                     {item.estimatedDaysToStockout}d
@@ -489,7 +489,7 @@ export function FounderCommandPulseSection({
 
                 <div className="flex items-center justify-between text-[11px] font-mono text-slate-300 tabular-nums">
                   <span className="inline-flex items-center gap-1">
-                    <Package className="h-3 w-3 text-slate-400" />
+                    <Package className="h-3 w-3 text-[#7DA0CA]" />
                     Stock: {item.remainingStock} pcs
                   </span>
                   <span>السرعة: {item.weeklyDeliveryVelocity} pcs/sem</span>

@@ -43,7 +43,7 @@ export function HeroBannerBlock({ config, theme, onCtaClick }: HeroBannerBlockPr
         {/* Badge */}
         {config.badgeTextAr && (
           <div className="inline-flex items-center gap-2 rounded-full bg-white/10 backdrop-blur-md border border-white/20 px-4 py-1.5 text-xs sm:text-sm font-medium text-white shadow-lg">
-            <Sparkles className="h-4 w-4 text-[#D8EB8A] animate-pulse" />
+            <Sparkles className="h-4 w-4 text-[#7DA0CA] animate-pulse" />
             <span>{config.badgeTextAr}</span>
           </div>
         )}
@@ -65,7 +65,7 @@ export function HeroBannerBlock({ config, theme, onCtaClick }: HeroBannerBlockPr
             onClick={onCtaClick}
             className="group relative inline-flex items-center gap-2 rounded-2xl px-7 py-3.5 text-sm sm:text-base font-bold text-white shadow-xl transition-all duration-300 hover:scale-[1.03] active:scale-[0.98] cursor-pointer"
             style={{
-              background: `linear-gradient(135deg, ${theme.darkAccent || "#151C08"}, ${theme.accentColor || "#4C621A"})`,
+              background: `linear-gradient(135deg, ${theme.darkAccent || "#021024"}, ${theme.accentColor || "#052659"})`,
               boxShadow: `0 8px 30px -4px ${theme.accentColor}66`,
             }}
           >

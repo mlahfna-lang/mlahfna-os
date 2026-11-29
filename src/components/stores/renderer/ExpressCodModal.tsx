@@ -133,7 +133,7 @@ export function ExpressCodModal({
             </div>
 
             <div className="space-y-1">
-              <span className="text-xs font-mono font-bold text-[#D8EB8A]">
+              <span className="text-xs font-mono font-bold text-[#7DA0CA]">
                 ORDER CONFIRMED #{orderReference}
               </span>
               <h3 className="text-2xl font-bold text-white">
@@ -162,7 +162,7 @@ export function ExpressCodModal({
               </div>
               <div className="flex justify-between items-baseline pt-1">
                 <span className="text-white/60">المبلغ الإجمالي للدفع:</span>
-                <div className="flex items-baseline gap-1 font-mono font-black text-lg text-[#D8EB8A] tabular-nums">
+                <div className="flex items-baseline gap-1 font-mono font-black text-lg text-[#7DA0CA] tabular-nums">
                   <span>{totalAmount}</span>
                   <span className="text-xs text-white/70 font-sans">درهم</span>
                 </div>
@@ -204,7 +204,7 @@ export function ExpressCodModal({
               </div>
               <div className="text-left font-mono">
                 <span className="text-[10px] text-white/50 block">المجموع مع التوصيل</span>
-                <span className="text-base font-extrabold text-[#D8EB8A] tabular-nums">
+                <span className="text-base font-extrabold text-[#7DA0CA] tabular-nums">
                   {totalAmount} MAD
                 </span>
               </div>
@@ -225,7 +225,7 @@ export function ExpressCodModal({
                     placeholder="مثال: ليلى الصحراوي"
                     value={fullName}
                     onChange={(e) => setFullName(e.target.value)}
-                    className="w-full rounded-xl bg-[#0B0B0C] border border-white/[0.1] pr-9 pl-3.5 py-2.5 text-white placeholder-white/30 focus:border-[#D8EB8A] focus:outline-none"
+                    className="w-full rounded-xl bg-[#0B0B0C] border border-white/[0.1] pr-9 pl-3.5 py-2.5 text-white placeholder-white/30 focus:border-[#7DA0CA] focus:outline-none"
                   />
                 </div>
               </div>
@@ -244,7 +244,7 @@ export function ExpressCodModal({
                     placeholder="06 XX XX XX XX"
                     value={phone}
                     onChange={(e) => setPhone(e.target.value)}
-                    className="w-full rounded-xl bg-[#0B0B0C] border border-white/[0.1] pr-3.5 pl-3.5 py-2.5 text-white placeholder-white/30 focus:border-[#D8EB8A] focus:outline-none font-mono text-right"
+                    className="w-full rounded-xl bg-[#0B0B0C] border border-white/[0.1] pr-3.5 pl-3.5 py-2.5 text-white placeholder-white/30 focus:border-[#7DA0CA] focus:outline-none font-mono text-right"
                   />
                 </div>
               </div>
@@ -259,7 +259,7 @@ export function ExpressCodModal({
                   <select
                     value={city}
                     onChange={(e) => setCity(e.target.value)}
-                    className="w-full rounded-xl bg-[#0B0B0C] border border-white/[0.1] pr-9 pl-3.5 py-2.5 text-white focus:border-[#D8EB8A] focus:outline-none appearance-none"
+                    className="w-full rounded-xl bg-[#0B0B0C] border border-white/[0.1] pr-9 pl-3.5 py-2.5 text-white focus:border-[#7DA0CA] focus:outline-none appearance-none"
                   >
                     {MOROCCAN_CITIES.map((c) => (
                       <option key={c} value={c} className="bg-[#121418] text-white">
@@ -281,7 +281,7 @@ export function ExpressCodModal({
                   placeholder="مثال: حي الوفاق، زنقة 14، قرب مسجد النور، المنزل رقم 22"
                   value={address}
                   onChange={(e) => setAddress(e.target.value)}
-                  className="w-full rounded-xl bg-[#0B0B0C] border border-white/[0.1] p-3 text-white placeholder-white/30 focus:border-[#D8EB8A] focus:outline-none"
+                  className="w-full rounded-xl bg-[#0B0B0C] border border-white/[0.1] p-3 text-white placeholder-white/30 focus:border-[#7DA0CA] focus:outline-none"
                 />
               </div>
 
@@ -295,7 +295,7 @@ export function ExpressCodModal({
                   placeholder="مثال: الاتصال قبل المجيء بساعة"
                   value={notes}
                   onChange={(e) => setNotes(e.target.value)}
-                  className="w-full rounded-xl bg-[#0B0B0C] border border-white/[0.1] p-2.5 text-white placeholder-white/30 focus:border-[#D8EB8A] focus:outline-none"
+                  className="w-full rounded-xl bg-[#0B0B0C] border border-white/[0.1] p-2.5 text-white placeholder-white/30 focus:border-[#7DA0CA] focus:outline-none"
                 />
               </div>
 
@@ -311,7 +311,7 @@ export function ExpressCodModal({
                       type="date"
                       value={deliveryDate}
                       onChange={(e) => setDeliveryDate(e.target.value)}
-                      className="w-full rounded-xl bg-[#0B0B0C] border border-white/[0.1] pr-9 pl-3 py-2.5 text-white font-mono focus:border-[#D8EB8A] focus:outline-none"
+                      className="w-full rounded-xl bg-[#0B0B0C] border border-white/[0.1] pr-9 pl-3 py-2.5 text-white font-mono focus:border-[#7DA0CA] focus:outline-none"
                     />
                   </div>
                 </div>
@@ -325,7 +325,7 @@ export function ExpressCodModal({
                     <select
                       value={timeSlot}
                       onChange={(e) => setTimeSlot(e.target.value)}
-                      className="w-full rounded-xl bg-[#0B0B0C] border border-white/[0.1] pr-9 pl-3 py-2.5 text-white focus:border-[#D8EB8A] focus:outline-none appearance-none"
+                      className="w-full rounded-xl bg-[#0B0B0C] border border-white/[0.1] pr-9 pl-3 py-2.5 text-white focus:border-[#7DA0CA] focus:outline-none appearance-none"
                     >
                       <option value="10:00 - 13:00 (الفترة الصباحية)" className="bg-[#121418]">
                         10:00 - 13:00 (صباحاً)
@@ -352,7 +352,7 @@ export function ExpressCodModal({
                     onClick={() => setCarrier("OZON_EXPRESS")}
                     className={`rounded-xl border p-2.5 text-right flex items-center justify-between cursor-pointer transition-all ${
                       carrier === "OZON_EXPRESS"
-                        ? "bg-[#4C621A]/20 border-[#4C621A] text-white"
+                        ? "bg-[#052659]/20 border-[#052659] text-white"
                         : "bg-[#0B0B0C] border-white/10 text-white/60"
                     }`}
                   >
@@ -360,7 +360,7 @@ export function ExpressCodModal({
                       <span className="font-bold text-xs block">Ozon Express</span>
                       <span className="text-[10px] text-white/50">توصيل سريع 24-48h</span>
                     </div>
-                    {carrier === "OZON_EXPRESS" && <CheckCircle2 className="h-4 w-4 text-[#D8EB8A]" />}
+                    {carrier === "OZON_EXPRESS" && <CheckCircle2 className="h-4 w-4 text-[#7DA0CA]" />}
                   </button>
 
                   <button
@@ -368,7 +368,7 @@ export function ExpressCodModal({
                     onClick={() => setCarrier("CATHEDIS")}
                     className={`rounded-xl border p-2.5 text-right flex items-center justify-between cursor-pointer transition-all ${
                       carrier === "CATHEDIS"
-                        ? "bg-[#4C621A]/20 border-[#4C621A] text-white"
+                        ? "bg-[#052659]/20 border-[#052659] text-white"
                         : "bg-[#0B0B0C] border-white/10 text-white/60"
                     }`}
                   >
@@ -376,7 +376,7 @@ export function ExpressCodModal({
                       <span className="font-bold text-xs block">Cathedis</span>
                       <span className="text-[10px] text-white/50">تغطية لكافة القرى</span>
                     </div>
-                    {carrier === "CATHEDIS" && <CheckCircle2 className="h-4 w-4 text-[#D8EB8A]" />}
+                    {carrier === "CATHEDIS" && <CheckCircle2 className="h-4 w-4 text-[#7DA0CA]" />}
                   </button>
                 </div>
               </div>
@@ -388,7 +388,7 @@ export function ExpressCodModal({
                 type="submit"
                 className="w-full inline-flex items-center justify-center gap-2 rounded-2xl py-3.5 text-sm font-bold text-white shadow-xl transition-all hover:scale-[1.01] active:scale-[0.98] cursor-pointer"
                 style={{
-                  background: `linear-gradient(135deg, ${theme.darkAccent || "#151C08"}, ${theme.accentColor || "#4C621A"})`,
+                  background: `linear-gradient(135deg, ${theme.darkAccent || "#021024"}, ${theme.accentColor || "#052659"})`,
                 }}
               >
                 <Send className="h-4 w-4" />

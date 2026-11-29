@@ -40,21 +40,21 @@ export const HOLDING_BRAND_REGISTRY: Record<HoldingBrandCode, BrandMetadata> = {
     nameFr: "Mlahfna Heritage",
     nameAr: "ملحفنا للتراث الصحراوي",
     specialty: "Authentic Sahrawi Mlhfa & Traditional Garments (4.50m x 1.50m)",
-    accentColor: "#151C08",
+    accentColor: "#021024",
   },
   MUQAM: {
     code: "MUQAM",
     nameFr: "Muqam Haute Modestie",
     nameAr: "مقام للموضة المحتشمة",
     specialty: "Contemporary Abayas & Everyday Modern Elegance",
-    accentColor: "#4C621A",
+    accentColor: "#052659",
   },
   DÔU: {
     code: "DÔU",
     nameFr: "Dôu Soie & Cérémonie",
     nameAr: "ضوء للحرير والمناسبات",
     specialty: "Exclusive Luxury Evening Wear & Hand-Embroidered Silks",
-    accentColor: "#D8EB8A",
+    accentColor: "#7DA0CA",
   },
   SABR: {
     code: "SABR",
@@ -68,7 +68,7 @@ export const HOLDING_BRAND_REGISTRY: Record<HoldingBrandCode, BrandMetadata> = {
     nameFr: "Le Reem Mariage & Broderie",
     nameAr: "الريم لفساتين الأعراس",
     specialty: "Bridal Couture, Bespoke Brocades & Ceremonial Attire",
-    accentColor: "#A4C639",
+    accentColor: "#5483B3",
   },
   ARZI: {
     code: "ARZI",

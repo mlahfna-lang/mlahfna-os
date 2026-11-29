@@ -43,13 +43,13 @@ const PRESET_BATCHES: Record<string, {
 }> = {
   "OF-2026-001": {
     ordreDeFabId: "OF-2026-001",
-    brandCode: "MUQAM",
-    outputSku: "MUQ-TNC-SOI-0001",
-    name: "قميص مُقام حرير مفصل (MUQAM)",
+    brandCode: "MLAHFNA",
+    outputSku: "MLH-MLF-SOI-0001",
+    name: "ملحفة حرير ملكي أزرق سماوي",
     currentStage: "ASSEMBLY",
     targetQty: 120,
     completedQty: 40,
-    spec: "Sizes: S, M, L, XL • Colors: Navy, Sand",
+    spec: "Standard Fabric (Rolls)",
   },
   "OF-2026-002": {
     ordreDeFabId: "OF-2026-002",
@@ -59,7 +59,7 @@ const PRESET_BATCHES: Record<string, {
     currentStage: "ASSEMBLY",
     targetQty: 80,
     completedQty: 20,
-    spec: "24V / 120 LED/m",
+    spec: "Size M/L (Standard)",
   },
   "OF-2026-003": {
     ordreDeFabId: "OF-2026-003",
@@ -69,7 +69,7 @@ const PRESET_BATCHES: Record<string, {
     currentStage: "QUALITY",
     targetQty: 50,
     completedQty: 15,
-    spec: "Standard Size 58",
+    spec: "Size S/M (Standard)",
   },
 };
 
@@ -102,8 +102,8 @@ const PREDEFINED_DEFECTS = [
   },
   {
     id: "DIMENSION_MISMATCH",
-    titleAr: "اختلاف المقاسات أو الوزن (Sizes / GSM)",
-    titleEn: "Size / GSM Mismatch",
+    titleAr: "اختلاف المقاسات (Standard Sizing)",
+    titleEn: "Dimension Mismatch",
     desc: "قياس القطعة أصغر أو أكبر من مواصفات الدفعة",
   },
 ];
@@ -539,41 +539,41 @@ export function UsineTabletOperatorClient() {
               </span>
             </div>
 
-            {/* Large Text Input Field Labeled "أدخل كود QR" ABOVE the Camera Icon */}
-            <form
-              onSubmit={(e) => {
-                e.preventDefault();
-                if (manualInput.trim()) {
-                  handleSelectLot(manualInput.trim());
-                  setManualInput("");
-                }
-              }}
-              className="mb-4 space-y-2"
-            >
-              <label
-                htmlFor="tablet-lot-qr-input"
-                className="text-sm font-black text-brand-ice block"
-              >
-                أدخل كود QR (Enter QR Code)
+            {/* Critical Scanner Input for Hardware Laser Guns */}
+            <div className="mb-4 space-y-1.5">
+              <label className="text-xs sm:text-sm font-black text-brand-ice flex items-center justify-between">
+                <span className="flex items-center gap-1.5">
+                  <QrCode className="h-4 w-4 text-brand-primary" />
+                  <span>أدخل كود QR (Scanner Input):</span>
+                </span>
+                <span className="text-[10px] font-mono text-brand-muted">
+                  جاهز لالتقاط المسح الآلي
+                </span>
               </label>
-              <div className="flex gap-2">
+              <div className="relative">
                 <input
-                  id="tablet-lot-qr-input"
                   ref={inputRef}
                   type="text"
                   value={manualInput}
-                  onChange={(e) => setManualInput(e.target.value)}
-                  placeholder="أدخل كود QR أو امسح بالليزر (OF-2026-001)..."
-                  className="flex-1 min-h-[60px] px-4 rounded-xl bg-brand-canvas border-2 border-brand-primary/60 font-mono text-lg font-black text-brand-ice focus:border-brand-primary focus:outline-none"
+                  onChange={(e) => {
+                    const val = e.target.value;
+                    setManualInput(val);
+                    if (val.trim().length >= 4) {
+                      handleSelectLot(val);
+                    }
+                  }}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter") {
+                      e.preventDefault();
+                      handleSelectLot(manualInput);
+                      setManualInput("");
+                    }
+                  }}
+                  placeholder="أدخل كود QR أو امسح بمسدس الباركود..."
+                  className="w-full min-h-[56px] px-4 rounded-xl bg-brand-canvas border-2 border-brand-primary/60 focus:border-semantic-success font-mono text-lg font-black text-brand-ice placeholder:text-brand-muted/40 transition-colors"
                 />
-                <button
-                  type="submit"
-                  className="min-h-[60px] px-6 rounded-xl bg-brand-primary text-brand-canvas font-black text-base cursor-pointer hover:brightness-110 transition-all"
-                >
-                  تأكيد
-                </button>
               </div>
-            </form>
+            </div>
 
             {/* Camera Viewport / Placeholder */}
             <div className="relative overflow-hidden rounded-2xl bg-brand-canvas border-2 border-dashed border-brand-muted/40 min-h-[220px] sm:min-h-[260px] flex flex-col items-center justify-center p-4">
@@ -623,6 +623,36 @@ export function UsineTabletOperatorClient() {
                 )}
               </button>
             </div>
+
+            {/* Hardware Scanner Manual Input with Laser Auto-Catch */}
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                handleSelectLot(manualInput);
+                setManualInput("");
+              }}
+              className="mt-4 space-y-2"
+            >
+              <label className="text-xs font-bold text-brand-muted block">
+                مسح بالماسح الضوئي (USB/BT Laser Gun) أو إدخال يدوي:
+              </label>
+              <div className="flex gap-2">
+                <input
+                  ref={inputRef}
+                  type="text"
+                  value={manualInput}
+                  onChange={(e) => setManualInput(e.target.value)}
+                  placeholder="OF-2026-001..."
+                  className="flex-1 min-h-[56px] px-4 rounded-xl bg-brand-canvas border border-brand-muted/40 font-mono text-lg font-black text-brand-ice focus:border-brand-primary focus:outline-none"
+                />
+                <button
+                  type="submit"
+                  className="min-h-[56px] px-6 rounded-xl bg-brand-primary text-brand-canvas font-black text-base cursor-pointer hover:brightness-110 transition-all"
+                >
+                  تأكيد
+                </button>
+              </div>
+            </form>
           </div>
 
           {/* Quick Batch Selector Chips (min-h-[56px] touch target) */}

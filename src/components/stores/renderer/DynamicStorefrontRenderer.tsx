@@ -114,7 +114,7 @@ export function DynamicStorefrontRenderer({
   return (
     <div
       dir="rtl"
-      className="min-h-screen bg-[#0B0B0C] text-white font-sans selection:bg-[#4C621A] selection:text-white"
+      className="min-h-screen bg-[#0B0B0C] text-white font-sans selection:bg-[#052659] selection:text-white"
     >
       {/* Dynamic CSS injection */}
       {activeCustomCss && <style>{activeCustomCss.scriptCode}</style>}
@@ -123,7 +123,7 @@ export function DynamicStorefrontRenderer({
       {isPreview && (
         <div className="bg-[#1A1D24] border-b border-white/10 px-4 py-2 text-center text-xs flex items-center justify-center gap-2">
           <span className="h-2 w-2 rounded-full bg-[#10B981] animate-ping" />
-          <span className="font-mono text-[#D8EB8A] font-bold">LIVE PREVIEW IFRAME</span>
+          <span className="font-mono text-[#7DA0CA] font-bold">LIVE PREVIEW IFRAME</span>
           <span className="text-white/60">
             • {data.brandNameAr} ({data.brandName}) • v{data.version}
           </span>
@@ -136,7 +136,7 @@ export function DynamicStorefrontRenderer({
       )}
 
       {/* Top Announcement Bar */}
-      <div className="bg-gradient-to-l from-[#151C08] to-[#4C621A] text-white px-4 py-2 text-center text-xs font-medium flex items-center justify-between shadow-md">
+      <div className="bg-gradient-to-l from-[#021024] to-[#052659] text-white px-4 py-2 text-center text-xs font-medium flex items-center justify-between shadow-md">
         <div className="flex items-center gap-1.5 mx-auto">
           <Truck className="h-3.5 w-3.5" />
           <span>توصيل سريع لكافة المدن المغربية • المعاينة وفتح الطرد قبل الأداء</span>
@@ -155,7 +155,7 @@ export function DynamicStorefrontRenderer({
             <div
               className="h-10 w-10 rounded-2xl flex items-center justify-center font-black text-white text-base shadow-lg"
               style={{
-                backgroundColor: data.theme.accentColor || "#4C621A",
+                backgroundColor: data.theme.accentColor || "#052659",
                 boxShadow: `0 0 20px ${data.theme.accentColor}50`,
               }}
             >
@@ -177,10 +177,10 @@ export function DynamicStorefrontRenderer({
             onClick={() => setIsCartOpen(true)}
             className="group relative inline-flex items-center gap-2 rounded-2xl bg-white/10 hover:bg-white/15 border border-white/15 px-4 py-2 text-xs font-semibold text-white transition-all cursor-pointer"
           >
-            <ShoppingCart className="h-4 w-4 text-[#D8EB8A] transition-transform group-hover:scale-110" />
+            <ShoppingCart className="h-4 w-4 text-[#7DA0CA] transition-transform group-hover:scale-110" />
             <span>السلة</span>
             {totalCartCount > 0 && (
-              <span className="rounded-full bg-[#4C621A] text-white text-[11px] font-mono font-bold px-2 py-0.5 tabular-nums">
+              <span className="rounded-full bg-[#052659] text-white text-[11px] font-mono font-bold px-2 py-0.5 tabular-nums">
                 {totalCartCount}
               </span>
             )}

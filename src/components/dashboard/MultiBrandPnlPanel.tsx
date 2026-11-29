@@ -147,31 +147,31 @@ export function MultiBrandPnlPanel() {
   const totalNetProfit = BRAND_PNL_DATA.reduce((sum, b) => sum + b.netProfitMad, 0);
 
   return (
-    <div className="rounded-2xl bg-[#121418] border border-white/10 p-6 shadow-xl space-y-5">
+    <div className="rounded-2xl bg-[#052659]/80 border border-[#5483B3]/25 p-6 shadow-xl space-y-5 backdrop-blur-xl">
       {/* Header + Tab Switcher */}
-      <div className="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-white/10">
+      <div className="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-[#5483B3]/20">
         <div className="flex items-center gap-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#A4C639]/15 border border-[#A4C639]/30 text-[#A4C639]">
+          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#5483B3]/20 border border-[#5483B3]/40 text-[#C1E8FF]">
             <Landmark className="h-5 w-5" />
           </div>
           <div>
-            <h3 className="text-base font-bold text-white tracking-tight">
+            <h3 className="text-base font-bold text-[#C1E8FF] tracking-tight">
               P&amp;L Multi-Marques &amp; Performance Équipe
             </h3>
-            <p className="text-xs text-slate-400 mt-0.5">
+            <p className="text-xs text-[#7DA0CA] mt-0.5">
               Consolidation COD (7 marques) • Frais fixes 50 MAD/colis (Ozon Express &amp; Digylog)
             </p>
           </div>
         </div>
 
-        <div className="flex items-center gap-1.5 rounded-xl bg-[#121418] border border-white/10 p-1">
+        <div className="flex items-center gap-1.5 rounded-xl bg-[#021024]/70 border border-[#5483B3]/25 p-1">
           <button
             type="button"
             onClick={() => setActiveTab("PNL")}
             className={`px-3.5 py-1.5 rounded-lg text-xs font-bold transition-colors cursor-pointer ${
               activeTab === "PNL"
-                ? "bg-[#A4C639] text-white"
-                : "text-slate-400 hover:text-white"
+                ? "bg-[#5483B3] text-white shadow-md shadow-[#5483B3]/25"
+                : "text-[#7DA0CA] hover:text-white"
             }`}
           >
             P&amp;L 7 Marques
@@ -181,8 +181,8 @@ export function MultiBrandPnlPanel() {
             onClick={() => setActiveTab("TEAM")}
             className={`px-3.5 py-1.5 rounded-lg text-xs font-bold transition-colors cursor-pointer ${
               activeTab === "TEAM"
-                ? "bg-[#A4C639] text-white"
-                : "text-slate-400 hover:text-white"
+                ? "bg-[#5483B3] text-white shadow-md shadow-[#5483B3]/25"
+                : "text-[#7DA0CA] hover:text-white"
             }`}
           >
             Performance Équipe
@@ -192,37 +192,37 @@ export function MultiBrandPnlPanel() {
 
       {/* Consolidated Financial Strip */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div className="rounded-xl bg-[#121418] border border-white/10 p-4">
-          <p className="text-xs text-slate-400">COD Brut Encaissé (7 Marques)</p>
-          <p dir="ltr" className="text-xl font-bold text-white tabular-nums mt-1">
+        <div className="rounded-xl bg-[#021024]/70 border border-[#5483B3]/20 p-4">
+          <p className="text-xs text-[#7DA0CA]">COD Brut Encaissé (7 Marques)</p>
+          <p dir="ltr" className="text-xl font-black font-mono text-white tabular-nums mt-1">
             {totalGrossCod.toLocaleString("fr-FR")} MAD
           </p>
         </div>
-        <div className="rounded-xl bg-[#121418] border border-white/10 p-4">
-          <p className="text-xs text-slate-400 flex items-center gap-1.5">
-            <Truck className="h-3.5 w-3.5 text-[#A4C639]" />
+        <div className="rounded-xl bg-[#021024]/70 border border-[#5483B3]/20 p-4">
+          <p className="text-xs text-[#7DA0CA] flex items-center gap-1.5">
+            <Truck className="h-3.5 w-3.5 text-[#5483B3]" />
             <span>Coûts Livraison (50 MAD fixe)</span>
           </p>
-          <p dir="ltr" className="text-xl font-bold text-white tabular-nums mt-1">
+          <p dir="ltr" className="text-xl font-black font-mono text-white tabular-nums mt-1">
             {totalShipping.toLocaleString("fr-FR")} MAD
           </p>
         </div>
-        <div className="rounded-xl bg-[#121418] border border-[#A4C639]/30 p-4">
-          <p className="text-xs text-slate-400 flex items-center gap-1.5">
-            <TrendingUp className="h-3.5 w-3.5 text-[#A4C639]" />
+        <div className="rounded-xl bg-[#021024]/70 border border-[#5483B3]/30 p-4">
+          <p className="text-xs text-[#7DA0CA] flex items-center gap-1.5">
+            <TrendingUp className="h-3.5 w-3.5 text-[#10B981]" />
             <span>Bénéfice Net Holding</span>
           </p>
-          <p dir="ltr" className="text-xl font-bold text-white tabular-nums mt-1">
-            {totalNetProfit.toLocaleString("fr-FR")} MAD
+          <p dir="ltr" className="text-xl font-black font-mono text-[#10B981] tabular-nums mt-1">
+            +{totalNetProfit.toLocaleString("fr-FR")} MAD
           </p>
         </div>
       </div>
 
       {activeTab === "PNL" ? (
-        <div className="overflow-x-auto rounded-xl border border-white/10 bg-[#121418]">
+        <div className="overflow-x-auto rounded-xl border border-[#5483B3]/25 bg-[#021024]/80">
           <table className="w-full text-left border-collapse">
             <thead>
-              <tr className="border-b border-white/10 text-[11px] font-mono uppercase tracking-wider text-slate-400 bg-white/[0.02]">
+              <tr className="border-b border-[#5483B3]/20 text-[11px] font-mono uppercase tracking-wider text-[#7DA0CA] bg-[#021024]/95">
                 <th className="px-4 py-3">Code</th>
                 <th className="px-4 py-3">Marque</th>
                 <th className="px-4 py-3">Partenaire Logistique</th>
@@ -233,19 +233,19 @@ export function MultiBrandPnlPanel() {
                 <th className="px-4 py-3">Marge</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-white/10 text-xs">
+            <tbody className="divide-y divide-[#5483B3]/15 text-xs">
               {BRAND_PNL_DATA.map((row) => (
                 <tr
                   key={row.brandCode}
-                  className="even:bg-white/[0.025] odd:bg-transparent hover:bg-white/[0.05] transition-colors"
+                  className="even:bg-[#021024]/40 odd:bg-transparent hover:bg-[#5483B3]/10 transition-colors"
                 >
-                  <td className="px-4 py-3 font-mono font-bold text-[#A4C639] whitespace-nowrap">
+                  <td className="px-4 py-3 font-mono font-bold text-[#C1E8FF] whitespace-nowrap">
                     {row.brandCode}
                   </td>
                   <td className="px-4 py-3 font-bold text-white whitespace-nowrap">
                     {row.brandName}
                   </td>
-                  <td className="px-4 py-3 text-slate-300 whitespace-nowrap">
+                  <td className="px-4 py-3 text-[#7DA0CA] whitespace-nowrap">
                     {row.carrier}
                   </td>
                   <td dir="ltr" className="px-4 py-3 font-mono font-bold text-white tabular-nums">
@@ -254,14 +254,14 @@ export function MultiBrandPnlPanel() {
                   <td dir="ltr" className="px-4 py-3 font-mono font-bold text-white tabular-nums whitespace-nowrap">
                     {row.grossCodMad.toLocaleString("fr-FR")} MAD
                   </td>
-                  <td dir="ltr" className="px-4 py-3 font-mono text-slate-300 tabular-nums whitespace-nowrap">
+                  <td dir="ltr" className="px-4 py-3 font-mono text-[#7DA0CA] tabular-nums whitespace-nowrap">
                     {row.shippingFeeTotalMad.toLocaleString("fr-FR")} MAD
                   </td>
-                  <td dir="ltr" className="px-4 py-3 font-mono font-bold text-white tabular-nums whitespace-nowrap">
-                    {row.netProfitMad.toLocaleString("fr-FR")} MAD
+                  <td dir="ltr" className="px-4 py-3 font-mono font-black text-[#10B981] tabular-nums whitespace-nowrap">
+                    +{row.netProfitMad.toLocaleString("fr-FR")} MAD
                   </td>
                   <td className="px-4 py-3 whitespace-nowrap">
-                    <span className="inline-flex items-center rounded-full bg-[#A4C639]/15 border border-[#A4C639]/30 px-2.5 py-0.5 text-[10px] font-mono font-bold text-[#A4C639]">
+                    <span className="inline-flex items-center rounded-full bg-[#10B981]/15 border border-[#10B981]/30 px-2.5 py-0.5 text-[10px] font-mono font-bold text-[#10B981]">
                       {row.marginPercent.toFixed(1)}%
                     </span>
                   </td>
@@ -271,10 +271,10 @@ export function MultiBrandPnlPanel() {
           </table>
         </div>
       ) : (
-        <div className="overflow-x-auto rounded-xl border border-white/10 bg-[#121418]">
+        <div className="overflow-x-auto rounded-xl border border-[#5483B3]/25 bg-[#021024]/80">
           <table className="w-full text-left border-collapse">
             <thead>
-              <tr className="border-b border-white/10 text-[11px] font-mono uppercase tracking-wider text-slate-400 bg-white/[0.02]">
+              <tr className="border-b border-[#5483B3]/20 text-[11px] font-mono uppercase tracking-wider text-[#7DA0CA] bg-[#021024]/95">
                 <th className="px-4 py-3">Agent ID</th>
                 <th className="px-4 py-3">Collaborateur</th>
                 <th className="px-4 py-3">Rôle &amp; Marques</th>
@@ -284,24 +284,24 @@ export function MultiBrandPnlPanel() {
                 <th className="px-4 py-3">Commission (Zero-Debt)</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-white/10 text-xs">
+            <tbody className="divide-y divide-[#5483B3]/15 text-xs">
               {TEAM_PERFORMANCE.map((agent) => (
                 <tr
                   key={agent.agentId}
-                  className="even:bg-white/[0.025] odd:bg-transparent hover:bg-white/[0.05] transition-colors"
+                  className="even:bg-[#021024]/40 odd:bg-transparent hover:bg-[#5483B3]/10 transition-colors"
                 >
-                  <td className="px-4 py-3 font-mono font-bold text-[#A4C639] whitespace-nowrap">
+                  <td className="px-4 py-3 font-mono font-bold text-[#C1E8FF] whitespace-nowrap">
                     {agent.agentId}
                   </td>
                   <td className="px-4 py-3 font-bold text-white whitespace-nowrap flex items-center gap-2">
-                    <Users className="h-3.5 w-3.5 text-[#A4C639]" />
+                    <Users className="h-3.5 w-3.5 text-[#5483B3]" />
                     <span>{agent.name}</span>
                   </td>
                   <td className="px-4 py-3">
-                    <span className="inline-flex items-center rounded-full bg-[#A4C639]/15 border border-[#A4C639]/30 px-2 py-0.5 text-[10px] font-mono font-bold text-[#A4C639] mr-2">
+                    <span className="inline-flex items-center rounded-full bg-[#5483B3]/20 border border-[#5483B3]/40 px-2 py-0.5 text-[10px] font-mono font-bold text-[#C1E8FF] mr-2">
                       {agent.role}
                     </span>
-                    <span className="text-[11px] text-slate-400">{agent.brandFocus}</span>
+                    <span className="text-[11px] text-[#7DA0CA]">{agent.brandFocus}</span>
                   </td>
                   <td dir="ltr" className="px-4 py-3 font-mono font-bold text-white tabular-nums">
                     {agent.confirmedOrders}
@@ -312,10 +312,10 @@ export function MultiBrandPnlPanel() {
                   <td dir="ltr" className="px-4 py-3 font-mono font-bold text-white tabular-nums">
                     {agent.deliveryRate}%
                   </td>
-                  <td dir="ltr" className="px-4 py-3 font-mono font-bold text-white tabular-nums whitespace-nowrap">
+                  <td dir="ltr" className="px-4 py-3 font-mono font-bold text-[#10B981] tabular-nums whitespace-nowrap">
                     <span className="inline-flex items-center gap-1.5">
-                      <Award className="h-3.5 w-3.5 text-[#A4C639]" />
-                      {agent.commissionEligibleMad.toLocaleString("fr-FR")} MAD
+                      <Award className="h-3.5 w-3.5 text-[#10B981]" />
+                      +{agent.commissionEligibleMad.toLocaleString("fr-FR")} MAD
                     </span>
                   </td>
                 </tr>
