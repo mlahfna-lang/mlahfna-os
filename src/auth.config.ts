@@ -60,3 +60,5 @@ export const authConfig = {
     },
   },
 } satisfies NextAuthConfig;
+
+export default authConfig;
