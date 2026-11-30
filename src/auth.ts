@@ -1,0 +1,263 @@
+import NextAuth from "next-auth";
+import { authConfig } from "@/auth.config";
+import Credentials from "next-auth/providers/credentials";
+import bcrypt from "bcryptjs";
+import { prisma } from "@/lib/prisma";
+import { checkRateLimit } from "@/lib/rate-limiter";
+import { withResilience } from "@/lib/resilience";
+import { withSpan, logTelemetry } from "@/lib/telemetry";
+import { LoginCredentialsSchema } from "@/features/auth/schemas";
+
+// Precomputed cost-12 bcrypt hash for constant-time timing-attack mitigation
+const DUMMY_BCRYPT_HASH =
+  "$2a$12$R9h/cIPz0gi.URNNX3kh2OPST9/PgBkqquzi.Ss7KIUgO2t0jWMUW";
+
+const authUserSelect = {
+  id: true,
+  email: true,
+  name: true,
+  avatarUrl: true,
+  passwordHash: true,
+  isActive: true,
+  companyId: true,
+  role: {
+    select: {
+      code: true,
+      permissions: {
+        select: {
+          code: true,
+        },
+      },
+    },
+  },
+  company: {
+    select: {
+      code: true,
+      name: true,
+      isActive: true,
+    },
+  },
+} as const;
+
+/**
+ * Node.js-only Auth.js instance (Prisma + bcrypt + telemetry).
+ * Edge-safe shared settings live in `src/auth.config.ts` and are reused by
+ * `src/proxy.ts`, which must never import this file.
+ */
+export const { handlers, auth, signIn, signOut } = NextAuth({
+  ...authConfig,
+  providers: [
+    Credentials({
+      name: "Credentials",
+      credentials: {
+        email: { label: "Email", type: "email" },
+        password: { label: "Password", type: "password" },
+      },
+      async authorize(rawCredentials) {
+        return withSpan("auth.authorize", async (span) => {
+          const parsed = LoginCredentialsSchema.safeParse(rawCredentials);
+          if (!parsed.success) {
+            span.setAttribute("auth.outcome", "VALIDATION_FAILED");
+            return null;
+          }
+
+          const { email, password } = parsed.data;
+          span.setAttribute("auth.email", email);
+
+          const rate = checkRateLimit({
+            key: `auth:authorize:${email}`,
+            limit: 5,
+            windowMs: 60_000,
+          });
+
+          if (!rate.allowed) {
+            span.setAttribute("auth.outcome", "RATE_LIMITED");
+            return null;
+          }
+
+          try {
+            const user = await withResilience(
+              {
+                operationName: "db.user.findForAuth",
+                maxRetries: 2,
+                timeoutMs: 4000,
+              },
+              () =>
+                prisma.user.findFirst({
+                  where: {
+                    email: {
+                      equals: email,
+                      mode: "insensitive",
+                    },
+                  },
+                  select: authUserSelect,
+                })
+            );
+
+            // Constant-time password verification even if user does not exist
+            const targetHash = user?.passwordHash ?? DUMMY_BCRYPT_HASH;
+            const isValidPassword = await bcrypt.compare(password, targetHash);
+
+            if (
+              !user ||
+              !user.isActive ||
+              (user.company && !user.company.isActive)
+            ) {
+              span.setAttribute("auth.outcome", "USER_INACTIVE_OR_MISSING");
+              return null;
+            }
+
+            if (!isValidPassword) {
+              span.setAttribute("auth.outcome", "INVALID_PASSWORD");
+              await withResilience(
+                {
+                  operationName: "db.auditLog.loginFailed",
+                  maxRetries: 1,
+                  timeoutMs: 3000,
+                },
+                () =>
+                  prisma.auditLog.create({
+                    data: {
+                      action: "AUTH_LOGIN_FAILED",
+                      entity: "User",
+                      entityId: user.id,
+                      userId: user.id,
+                      companyId: user.companyId,
+                      details: {
+                        email: user.email,
+                        reason: "INVALID_PASSWORD",
+                        traceId: span.traceId,
+                      },
+                    },
+                    select: { id: true },
+                  })
+              ).catch((auditErr: unknown) => {
+                logTelemetry(
+                  "WARN",
+                  "auth.audit_fallback",
+                  "Non-blocking audit write failure",
+                  {
+                    error:
+                      auditErr instanceof Error ? auditErr.message : "unknown",
+                  }
+                );
+              });
+
+              return null;
+            }
+
+            await withResilience(
+              {
+                operationName: "db.auth.loginSuccessTx",
+                maxRetries: 2,
+                timeoutMs: 4000,
+              },
+              () =>
+                prisma.$transaction([
+                  prisma.user.update({
+                    where: { id: user.id },
+                    data: { lastLoginAt: new Date() },
+                    select: { id: true },
+                  }),
+                  prisma.auditLog.create({
+                    data: {
+                      action: "AUTH_LOGIN_SUCCESS",
+                      entity: "User",
+                      entityId: user.id,
+                      userId: user.id,
+                      companyId: user.companyId,
+                      details: {
+                        email: user.email,
+                        role: user.role.code,
+                        companyCode: user.company?.code ?? null,
+                        traceId: span.traceId,
+                      },
+                    },
+                    select: { id: true },
+                  }),
+                ])
+            );
+
+            span.setAttribute("auth.outcome", "SUCCESS");
+            span.setAttribute("auth.userId", user.id);
+            span.setAttribute("auth.role", user.role.code);
+
+            return {
+              id: user.id,
+              email: user.email,
+              name: user.name,
+              avatarUrl: user.avatarUrl,
+              role: user.role.code,
+              permissions: user.role.permissions.map((p) => p.code),
+              companyId: user.companyId,
+              companyName: user.company?.name ?? null,
+            };
+          } catch (error) {
+            logTelemetry(
+              "ERROR",
+              "auth.authorize.exception",
+              "Database or resilience failure during login",
+              {
+                email,
+                error: error instanceof Error ? error.message : "Unknown",
+              }
+            );
+            return null;
+          }
+        });
+      },
+    }),
+  ],
+  callbacks: {
+    ...authConfig.callbacks,
+    async jwt(params) {
+      const token = authConfig.callbacks.jwt(params);
+      // Database revalidation on every refresh (Node.js runtime only)
+      if (!params.user && typeof token.id === "string" && token.id.length > 0) {
+        const currentUser = await prisma.user.findUnique({
+          where: { id: token.id },
+          select: {
+            id: true,
+            name: true,
+            email: true,
+            avatarUrl: true,
+            isActive: true,
+            companyId: true,
+            role: {
+              select: {
+                code: true,
+                permissions: { select: { code: true } },
+              },
+            },
+            company: { select: { name: true, isActive: true } },
+          },
+        });
+
+        if (
+          !currentUser ||
+          !currentUser.isActive ||
+          (currentUser.company && !currentUser.company.isActive)
+        ) {
+          token.id = "";
+          token.role = "GUEST";
+          token.permissions = [];
+          token.companyId = null;
+          token.companyName = null;
+          token.name = null;
+          token.email = null;
+          token.avatarUrl = null;
+        } else {
+          token.id = currentUser.id;
+          token.name = currentUser.name;
+          token.email = currentUser.email;
+          token.avatarUrl = currentUser.avatarUrl;
+          token.role = currentUser.role.code;
+          token.permissions = currentUser.role.permissions.map((item) => item.code);
+          token.companyId = currentUser.companyId;
+          token.companyName = currentUser.company?.name ?? null;
+        }
+      }
+      return token;
+    },
+  },
+});
