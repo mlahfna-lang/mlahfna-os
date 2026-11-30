@@ -14,6 +14,9 @@ import {
   Printer,
   ArrowUpLeft,
   ShieldCheck,
+  Factory,
+  Send,
+  ArrowRightLeft,
 } from "lucide-react";
 import { HOLDING_BRAND_NAMES } from "@/features/carriers/types";
 import {
@@ -56,8 +59,57 @@ type InventoryTab =
   | "SMART_CARTONS"
   | "SCAN_TO_PACK"
   | "DEPOTAGE"
+  | "FACTORY"
   | "LEDGER"
   | "RADAR_ACCOUNTING";
+
+interface FactoryProductionBatch {
+  batchId: string;
+  sku: string;
+  modelNameAr: string;
+  brand: (typeof HOLDING_BRAND_NAMES)[number];
+  dimensions: string;
+  producedQty: number;
+  unitCostMad: number;
+  status: "READY_FOR_TRANSFER" | "IN_PRODUCTION" | "TRANSFERRED_TO_STOCK";
+  createdAtDisplay: string;
+}
+
+const INITIAL_FACTORY_BATCHES: FactoryProductionBatch[] = [
+  {
+    batchId: "FAC-2026-901",
+    sku: "MLH-MHJ-450",
+    modelNameAr: "ملحفة المهجر حرير ملكي",
+    brand: "MLAHFNA",
+    dimensions: "4.50m × 1.50m",
+    producedQty: 65,
+    unitCostMad: 68,
+    status: "READY_FOR_TRANSFER",
+    createdAtDisplay: "اليوم • 09:40",
+  },
+  {
+    batchId: "FAC-2026-902",
+    sku: "MLH-TRK-3D",
+    modelNameAr: "ملحفة تركي 3D مطرزة",
+    brand: "MLAHFNA",
+    dimensions: "4.50m × 1.50m",
+    producedQty: 45,
+    unitCostMad: 62,
+    status: "READY_FOR_TRANSFER",
+    createdAtDisplay: "اليوم • 10:15",
+  },
+  {
+    batchId: "FAC-2026-903",
+    sku: "MUQ-TNC-SOI-0001",
+    modelNameAr: "طقم مقام كريب فاخر",
+    brand: "MUQAM",
+    dimensions: "4.50m × 1.50m",
+    producedQty: 50,
+    unitCostMad: 85,
+    status: "IN_PRODUCTION",
+    createdAtDisplay: "اليوم • 11:05",
+  },
+];
 
 export function InventoryHubClient() {
   const isMounted = useSyncExternalStore(emptySubscribe, () => true, () => false);
@@ -112,6 +164,30 @@ export function InventoryHubClient() {
   const [retourDisposition, setRetourDisposition] = useState<
     "RESTOCK_AVAILABLE" | "QUARANTINE_DAMAGED"
   >("RESTOCK_AVAILABLE");
+
+  // Factory ("المصنع") Sub-Tab state
+  const [factoryBatches, setFactoryBatches] = useState<FactoryProductionBatch[]>(
+    INITIAL_FACTORY_BATCHES
+  );
+  const [factoryQrOrSku, setFactoryQrOrSku] = useState("MLH-MHJ-450");
+  const [factoryModelName, setFactoryModelName] = useState("ملحفة المهجر حرير ملكي");
+  const [factoryDimensions, setFactoryDimensions] = useState("4.50m × 1.50m");
+  const [factoryProducedQty, setFactoryProducedQty] = useState(30);
+  const [factoryUnitCostMad, setFactoryUnitCostMad] = useState(68);
+  const [factorySubmitting, setFactorySubmitting] = useState(false);
+
+  // Sync sub-tab with ?tab=factory query param if present
+  useEffect(() => {
+    try {
+      const params = new URLSearchParams(window.location.search);
+      const tabParam = params.get("tab")?.toUpperCase();
+      if (tabParam === "FACTORY") {
+        setActiveTab("FACTORY");
+      }
+    } catch {
+      // Ignore URLSearchParams errors
+    }
+  }, []);
 
   useEffect(() => {
     try {
@@ -481,6 +557,7 @@ export function InventoryHubClient() {
           { id: "SMART_CARTONS", label: "كراتين الشحن الذكية (MONO / MIXED & FIFO)", icon: Ship },
           { id: "SCAN_TO_PACK", label: "بوابة Scan-to-Pack الصارمة والمرتجعات", icon: QrCode },
           { id: "DEPOTAGE", label: "تفريغ الحاويات (Dépotage QR)", icon: Package },
+          { id: "FACTORY", label: "المصنع", icon: Factory },
           { id: "LEDGER", label: `سجل حركات المخزون (${ledger.length})`, icon: History },
           { id: "RADAR_ACCOUNTING", label: "رادار النفاد والتقييم المحاسبي", icon: ShieldCheck },
         ].map((t) => {
@@ -1110,6 +1187,385 @@ export function InventoryHubClient() {
           </div>
         </div>
       )}
+
+      {/* TAB: FACTORY ("المصنع") — PRODUCTION SUMMARY, QUICK QR/SKU INPUT & STOCK TRANSFER */}
+      {activeTab === "FACTORY" && (() => {
+        const readyToTransferUnits = factoryBatches
+          .filter((b) => b.status === "READY_FOR_TRANSFER")
+          .reduce((acc, b) => acc + b.producedQty, 0);
+        const inProductionUnits = factoryBatches
+          .filter((b) => b.status === "IN_PRODUCTION")
+          .reduce((acc, b) => acc + b.producedQty, 0);
+        const totalProductionCostMad = factoryBatches.reduce(
+          (acc, b) => acc + b.producedQty * b.unitCostMad,
+          0
+        );
+
+        const handleFactorySubmit = async (e: React.FormEvent) => {
+          e.preventDefault();
+          const cleanedSku = factoryQrOrSku.trim().toUpperCase();
+          if (!cleanedSku || factoryProducedQty <= 0) return;
+
+          setFactorySubmitting(true);
+          try {
+            await fetch("/api/usine/scan", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                ordreDeFabId: "OF-2026-001",
+                operatorName: "ورشة المصنع",
+                targetStage: "WMS_READY",
+                qtyProcessed: factoryProducedQty,
+                defectCode: "NONE",
+                tabletMode: false,
+              }),
+            });
+          } catch {
+            // Continue local state update even if offline
+          } finally {
+            setFactorySubmitting(false);
+          }
+
+          const matchedSku = skus.find((s) => s.sku.toUpperCase() === cleanedSku);
+          const newBatch: FactoryProductionBatch = {
+            batchId: `FAC-2026-${900 + factoryBatches.length + 1}`,
+            sku: cleanedSku,
+            modelNameAr: matchedSku?.titleAr ?? (factoryModelName.trim() || cleanedSku),
+            brand: matchedSku?.brand ?? "MLAHFNA",
+            dimensions: factoryDimensions.trim() || "4.50m × 1.50m",
+            producedQty: factoryProducedQty,
+            unitCostMad: factoryUnitCostMad,
+            status: "READY_FOR_TRANSFER",
+            createdAtDisplay: "الآن • مسح QR",
+          };
+
+          setFactoryBatches((prev) => [newBatch, ...prev]);
+          setToast(
+            `✅ تم تسجيل دفعة المصنع ${newBatch.batchId} (${newBatch.sku} • +${newBatch.producedQty} وحدة) وإرسالها إلى API المصنع.`
+          );
+          window.setTimeout(() => setToast(null), 5000);
+        };
+
+        const handleTransferBatchToStock = (batch: FactoryProductionBatch) => {
+          if (batch.status === "TRANSFERRED_TO_STOCK") return;
+
+          setFactoryBatches((prev) =>
+            prev.map((item) =>
+              item.batchId === batch.batchId
+                ? { ...item, status: "TRANSFERRED_TO_STOCK" }
+                : item
+            )
+          );
+
+          setSkus((prev) => {
+            const exists = prev.some((s) => s.sku === batch.sku);
+            if (!exists) return prev;
+            return prev.map((s) =>
+              s.sku === batch.sku
+                ? {
+                    ...s,
+                    buckets: {
+                      ...s.buckets,
+                      stockDisponible:
+                        s.buckets.stockDisponible + batch.producedQty,
+                    },
+                  }
+                : s
+            );
+          });
+
+          const nowIso = new Date().toISOString();
+          const auditEntry: StockMovementAuditEntry = {
+            id: `LED-FAC-${Date.now()}`,
+            timestampIso: nowIso,
+            displayTime: nowIso.replace("T", " ").slice(0, 19),
+            type: "DEPOTAGE_IN",
+            sku: batch.sku,
+            brand: batch.brand,
+            referenceCode: batch.batchId,
+            deltaUnits: batch.producedQty,
+            bucketAffected: "stockDisponible",
+            operator: "مسؤول المصنع",
+            reasonAr: `ترحيل دفعة إنتاج المصنع (${batch.modelNameAr} • ${batch.dimensions}) إلى المخزون المتاح`,
+            accountingImpactMad: batch.producedQty * batch.unitCostMad,
+          };
+          setLedger((prev) => [auditEntry, ...prev]);
+
+          setToast(
+            `✅ تم ترحيل دفعة المصنع ${batch.batchId} (+${batch.producedQty} وحدة من ${batch.sku}) إلى المخزون المتاح (Stock Disponible).`
+          );
+          window.setTimeout(() => setToast(null), 5000);
+        };
+
+        return (
+          <div className="space-y-4">
+            {/* 1. بطاقات ملخص سريعة للإنتاج */}
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div className="rounded-2xl bg-[#1A1D24] border border-[#262A34] p-5 space-y-1.5">
+                <div className="flex items-center justify-between text-xs text-slate-300">
+                  <span className="font-bold">إنتاج اليوم الجاهز للتحويل</span>
+                  <CheckCircle2 className="h-4 w-4 text-[#10B981]" />
+                </div>
+                <p
+                  dir="ltr"
+                  className="text-2xl font-black font-mono tabular-nums text-[#10B981]"
+                >
+                  {readyToTransferUnits.toLocaleString("en-US")} pcs
+                </p>
+                <p className="text-[11px] text-[#94A3B8]">
+                  دفعات مكتملة الفحص وجاهزة للترحيل إلى المخزون المتاح
+                </p>
+              </div>
+
+              <div className="rounded-2xl bg-[#1A1D24] border border-[#262A34] p-5 space-y-1.5">
+                <div className="flex items-center justify-between text-xs text-slate-300">
+                  <span className="font-bold">قيد التصنيع</span>
+                  <Factory className="h-4 w-4 text-[#7DA0CA]" />
+                </div>
+                <p
+                  dir="ltr"
+                  className="text-2xl font-black font-mono tabular-nums text-white"
+                >
+                  {inProductionUnits.toLocaleString("en-US")} pcs
+                </p>
+                <p className="text-[11px] text-[#94A3B8]">
+                  وحدات جارية على خطوط الإنتاج والتفصيل حالياً
+                </p>
+              </div>
+
+              <div className="rounded-2xl bg-[#1A1D24] border border-[#262A34] p-5 space-y-1.5">
+                <div className="flex items-center justify-between text-xs text-slate-300">
+                  <span className="font-bold">تكلفة الإنتاج (MAD)</span>
+                  <Coins className="h-4 w-4 text-[#F59E0B]" />
+                </div>
+                <p
+                  dir="ltr"
+                  className="text-2xl font-black font-mono tabular-nums text-[#C1E8FF]"
+                >
+                  {totalProductionCostMad.toLocaleString("en-US")} MAD
+                </p>
+                <p className="text-[11px] text-[#94A3B8]">
+                  إجمالي تكلفة المواد والتشغيل لدفعات الإنتاج المسجلة
+                </p>
+              </div>
+            </div>
+
+            {/* 2. نموذج إدخال سريع لمسح QR / رمز SKU وإدخال الكمية المنتجة */}
+            <form
+              onSubmit={handleFactorySubmit}
+              className="rounded-2xl bg-[#1A1D24] border border-[#262A34] p-5 space-y-4"
+            >
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h3 className="text-sm font-bold text-white flex items-center gap-2">
+                  <QrCode className="h-4 w-4 text-[#7DA0CA]" />
+                  <span>إدخال سريع لدفعة إنتاج جديدة (مسح QR / رمز SKU)</span>
+                </h3>
+                <span className="text-[11px] font-mono text-[#7DA0CA]">
+                  POST /api/usine/scan
+                </span>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 text-xs">
+                <div>
+                  <label className="text-[#94A3B8] block mb-1">
+                    مسح QR / رمز SKU
+                  </label>
+                  <input
+                    type="text"
+                    value={factoryQrOrSku}
+                    onChange={(e) => {
+                      const val = e.target.value;
+                      setFactoryQrOrSku(val);
+                      const found = skus.find(
+                        (s) => s.sku.toUpperCase() === val.trim().toUpperCase()
+                      );
+                      if (found) setFactoryModelName(found.titleAr);
+                    }}
+                    placeholder="مثال: MLH-MHJ-450"
+                    className="w-full rounded-xl bg-[#121418] border border-[#262A34] px-3 py-2 font-mono text-white"
+                  />
+                </div>
+
+                <div>
+                  <label className="text-[#94A3B8] block mb-1">
+                    اسم الموديل
+                  </label>
+                  <input
+                    type="text"
+                    value={factoryModelName}
+                    onChange={(e) => setFactoryModelName(e.target.value)}
+                    placeholder="ملحفة المهجر حرير ملكي"
+                    className="w-full rounded-xl bg-[#121418] border border-[#262A34] px-3 py-2 text-white"
+                  />
+                </div>
+
+                <div>
+                  <label className="text-[#94A3B8] block mb-1">
+                    المقاس
+                  </label>
+                  <input
+                    type="text"
+                    value={factoryDimensions}
+                    onChange={(e) => setFactoryDimensions(e.target.value)}
+                    placeholder="4.50m × 1.50m"
+                    className="w-full rounded-xl bg-[#121418] border border-[#262A34] px-3 py-2 font-mono text-white"
+                  />
+                </div>
+
+                <div>
+                  <label className="text-[#94A3B8] block mb-1">
+                    الكمية المنتجة
+                  </label>
+                  <input
+                    type="number"
+                    min={1}
+                    value={factoryProducedQty}
+                    onChange={(e) =>
+                      setFactoryProducedQty(Number(e.target.value) || 0)
+                    }
+                    className="w-full rounded-xl bg-[#121418] border border-[#262A34] px-3 py-2 font-mono tabular-nums text-[#10B981]"
+                  />
+                </div>
+
+                <div>
+                  <label className="text-[#94A3B8] block mb-1">
+                    تكلفة الوحدة (MAD)
+                  </label>
+                  <input
+                    type="number"
+                    min={1}
+                    value={factoryUnitCostMad}
+                    onChange={(e) =>
+                      setFactoryUnitCostMad(Number(e.target.value) || 0)
+                    }
+                    className="w-full rounded-xl bg-[#121418] border border-[#262A34] px-3 py-2 font-mono tabular-nums text-white"
+                  />
+                </div>
+              </div>
+
+              <div className="flex justify-end">
+                <button
+                  type="submit"
+                  disabled={factorySubmitting}
+                  className="inline-flex items-center gap-2 rounded-xl bg-[#052659] hover:bg-[#5483B3] disabled:opacity-50 px-5 py-2.5 text-xs font-black text-white transition-colors cursor-pointer"
+                >
+                  <Send className="h-3.5 w-3.5" />
+                  <span>
+                    {factorySubmitting
+                      ? "جاري الحفظ والإرسال..."
+                      : "حفظ وإرسال للـ API الخاص بالمصنع"}
+                  </span>
+                </button>
+              </div>
+            </form>
+
+            {/* 3. جدول دفعات الإنتاج مع زر ترحيل / تحويل للمخزون */}
+            <div className="rounded-2xl bg-[#1A1D24] border border-[#262A34] p-5 space-y-3">
+              <div className="flex items-center justify-between">
+                <h3 className="text-sm font-bold text-white">
+                  جدول دفعات الإنتاج والترحيل للمخزون ({factoryBatches.length})
+                </h3>
+                <span className="text-xs text-[#94A3B8]">
+                  ترحيل مباشر إلى رصيد المخزون المتاح (Stock Disponible)
+                </span>
+              </div>
+
+              <div className="overflow-x-auto">
+                <table className="w-full text-xs text-right border-collapse">
+                  <thead>
+                    <tr className="border-b border-[#262A34] text-[#94A3B8]">
+                      <th className="py-2.5 px-3">رقم الدفعة</th>
+                      <th className="py-2.5 px-3">الموديل / SKU</th>
+                      <th className="py-2.5 px-3">المقاس</th>
+                      <th className="py-2.5 px-3">الكمية المنتجة</th>
+                      <th className="py-2.5 px-3">التكلفة (MAD)</th>
+                      <th className="py-2.5 px-3">الحالة</th>
+                      <th className="py-2.5 px-3 text-left">الإجراء</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-[#262A34]">
+                    {factoryBatches.map((batch) => {
+                      const batchCost = batch.producedQty * batch.unitCostMad;
+                      return (
+                        <tr
+                          key={batch.batchId}
+                          className="hover:bg-[#121418]/70 transition-colors"
+                        >
+                          <td className="py-3 px-3 font-mono font-bold text-[#C1E8FF]">
+                            {batch.batchId}
+                            <div className="text-[10px] font-sans text-[#94A3B8]">
+                              {batch.createdAtDisplay}
+                            </div>
+                          </td>
+                          <td className="py-3 px-3">
+                            <div className="font-bold text-white">
+                              {batch.modelNameAr}
+                            </div>
+                            <div
+                              dir="ltr"
+                              className="text-[11px] font-mono text-[#7DA0CA]"
+                            >
+                              {batch.sku} • {batch.brand}
+                            </div>
+                          </td>
+                          <td
+                            dir="ltr"
+                            className="py-3 px-3 font-mono text-slate-200"
+                          >
+                            {batch.dimensions}
+                          </td>
+                          <td
+                            dir="ltr"
+                            className="py-3 px-3 font-mono tabular-nums font-black text-[#10B981]"
+                          >
+                            +{batch.producedQty} pcs
+                          </td>
+                          <td
+                            dir="ltr"
+                            className="py-3 px-3 font-mono tabular-nums text-white"
+                          >
+                            {batchCost.toLocaleString("en-US")} MAD
+                          </td>
+                          <td className="py-3 px-3">
+                            {batch.status === "TRANSFERRED_TO_STOCK" ? (
+                              <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/15 border border-emerald-500/40 px-2.5 py-0.5 text-[11px] font-bold text-[#10B981]">
+                                تم الترحيل للمخزون ✓
+                              </span>
+                            ) : batch.status === "READY_FOR_TRANSFER" ? (
+                              <span className="inline-flex items-center gap-1 rounded-full bg-[#052659] border border-[#5483B3]/50 px-2.5 py-0.5 text-[11px] font-bold text-[#C1E8FF]">
+                                جاهز للتحويل
+                              </span>
+                            ) : (
+                              <span className="inline-flex items-center gap-1 rounded-full bg-amber-500/15 border border-amber-500/40 px-2.5 py-0.5 text-[11px] font-bold text-[#F59E0B]">
+                                قيد التصنيع
+                              </span>
+                            )}
+                          </td>
+                          <td className="py-3 px-3 text-left">
+                            <button
+                              type="button"
+                              disabled={batch.status === "TRANSFERRED_TO_STOCK"}
+                              onClick={() => handleTransferBatchToStock(batch)}
+                              className="inline-flex items-center gap-1.5 rounded-xl bg-[#052659] hover:bg-[#5483B3] disabled:opacity-40 px-3 py-1.5 text-[11px] font-bold text-white transition-colors cursor-pointer"
+                            >
+                              <ArrowRightLeft className="h-3.5 w-3.5" />
+                              <span>
+                                {batch.status === "TRANSFERRED_TO_STOCK"
+                                  ? "تم التحويل"
+                                  : "ترحيل للمخزون"}
+                              </span>
+                            </button>
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        );
+      })()}
 
       {/* TAB 3: IMMUTABLE STOCK MOVEMENT AUDIT LEDGER */}
       {activeTab === "LEDGER" && (
